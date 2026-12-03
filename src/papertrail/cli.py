@@ -13,7 +13,6 @@ from collections.abc import Callable, Sequence
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
-    "scan": ("10", "GPTZero scan units: plan, export, import, api, report"),
     "run": ("11", "full pipeline from a brief to the final draft"),
     "resume": ("11", "continue an interrupted run from its archive"),
     "baseline": ("13", "B0 baseline: same model, brief only, one call"),
@@ -207,6 +206,10 @@ def build_parser() -> argparse.ArgumentParser:
         "with other inputs is never replaced, so a changed loop runs as another chain",
     )
     revise.set_defaults(func=_cmd_revise)
+
+    from papertrail.scan_command import add_scan_parser  # light module: the scan code loads on use
+
+    add_scan_parser(sub)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

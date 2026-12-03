@@ -366,6 +366,17 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 - **扫描预算分级**：`scan plan` 先打印单元数和总词数。额度够 → 全部留出集论文 14 单元；额度紧 → 演示论文 14 单元 + 其余论文只扫 v0 与最终版全文；另留 3–5 段人类参考文本做校准扫描（检验检测器在同题材人类文本上的误报）。
 - **合规**：GPTZero 服务条款禁止用脚本/机器人访问网站、禁止自动化或虚假注册账号。人工扫描只能真人手动操作真实账号。
 
+实现（步骤 10；`tools/detector.py`、`scans.py`、`scan_command.py`；理由见 DECISIONS 中步骤 10 的条目）：
+
+- **扫描纯文本规则 `scan_text@v1`**（人工粘贴与 API 用同一份文本，写进评估报告）：来源是存档版本的各节；只扫正文段落，不含标题行、论文题目和参考文献；每段删去引用标记连同它前面的空白（"interest [@S01]." → "interest."），去掉行内 Markdown 记号（`**x**`、`*x*`、`_x_`、`` `x` ``、`[x](链接)` → `x`），空白压成一个空格；一节 = 各段以一个空行相连；`full` = 六节按论文顺序以一个空行相连，所以全文词数等于六节之和。词数用 `text.word_count`（与 linter 相同，GPTZero 自己的计数可能不同），哈希用 `text.text_sha256`。认不出的引用标记报错，不扫。
+- **单元与文件名**：`unit_id = <run_id>/<version_id>/<scope>`；文件名 `<version_id>__<scope>`：`runs/<id>/scans/units/<文件名>.txt`、`scores/gptzero/<文件名>.json`、原始返回 `scores/gptzero/raw/<文件名>-<UTC 时间>.json`、截图 `eval/gptzero/<run_id>/<文件名>.png`（或 `.jpg`）。另有 `scans/plan.json`（最近一次计划）、`scans/exported.json`（每个导出单元导出时的哈希）、`scans/todo.md` 与 `todo.csv`（待办清单；CSV 可填好后 `--from-csv` 导入）、`scans/report.md`（最近一次报告）。
+- **`final` 的解析**（每次都打印结果）：给了 `--chain` → 该链 `loop_report.json` 的 `final_version_id`；否则有 `report.json`（finalize 写）→ 其 `final_version_id`（文件存在但没有这个字段就报错）；否则 `PAPERTRAIL_STYLE_STRATEGY`（缺省 O）对应的链；否则唯一的一条链；否则报错，要求 `--chain` 或显式版本号。两个名字是同一版本时（例如 `final` 就是 v0）只扫一次。
+- **相同文本**：与前面某个单元文本完全相同（哈希相同）的单元不必另扫，计划里标出、不计入"要扫的词数"，报告里显示那次扫描的分数并注明 "same text as …"。
+- **人工录入**：百分数（98、98%）或 0–1 小数；三者之和须在录入精度的舍入范围内等于 1（整数百分数允许 99–101），存 0–1 小数并记 `values.precision`；扫描日期不能在未来、不能早于导出；截图必须按单元命名保存且是 PNG/JPEG；导出时记下的哈希、文本文件的当前哈希、由版本重算的当前哈希三者一致才接受，否则提示 "text changed, export again"；同一文本已有不同分数时要 `--replace`，旧记录移到 `scores/gptzero/replaced/`，不删除。
+- **API**：只解析上面确认过的字段（`version` 先看 `documents[0]`，再看顶层），原始返回先存再解析；无密钥时退出并说明人工路线；单条命令默认最多发 5,000 词（`--max-words`）；已有有效分数或与已发送单元文本相同的单元不再发送。截至步骤 10 还没有任何真实返回，句级字段留在原始 JSON 里待定。
+- **mock**：只在测试里构造；读取分数时一律经过 `reportable_scores`，遇到即抛错。
+- **校准扫描**（人类参考段落）推迟：还没有人类参考段落（步骤 08 的校准已推迟，D-022 第 5 条）。
+
 ## 11. 命令行（`uv run papertrail ...`）
 
 ```
@@ -384,7 +395,14 @@ revise --run-id <id> --strategy G|H|O|S3|S4 --rounds N [--chain <名字>]
                                                          从该运行的 v0 跑一条修改链，存于 chains/<名字>/（缺省名字为策略字母）；
                                                          步骤 09 实现了 O 与 G（D-061），步骤 09B 实现了 H（1–2 轮，缺省 1 轮；
                                                          打印每节结果和同一 v0 上 O 与 H 的对比表），S3/S4 为 P2
-scan plan|export|import|api|report --run-id <id> [--versions v0,final] [--tier full|lite]
+scan plan|export|report --run-id <id> [--versions v0,final] [--tier full|lite] [--chain <名字>]
+                                                         单元表与词数 / 导出待粘贴的文本与待办清单 / 修改前后对比表（步骤 10，§10）
+scan import --run-id <id> --unit <单元> --ai A --human H --mixed M --predicted-class ai|human|mixed
+            --scanned-on YYYY-MM-DD [--screenshot <路径>] [--detector-version <版本>] [--replace]
+scan import --run-id <id> --from-csv runs/<id>/scans/todo.csv [--replace]
+                                                         录入人工扫描的数值；从不在终端提问
+scan api --run-id <id> (--units <单元,...> | --versions v0,final [--tier] [--chain]) [--max-words N] [--replace]
+                                                         有 GPTZERO_API_KEY 时走官方 API；没有则提示人工路线
 baseline --brief <file>                  B0：同一模型、只给 brief、一次调用
 eval run --split dev|heldout [--only <task_id>]
 eval audit-sample | eval audit-import | eval report --split dev|heldout

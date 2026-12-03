@@ -1527,3 +1527,60 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 - 带工具的 agent 先用单节试跑：五次单节试跑（合计不到 $0.10）暴露了"不交稿"和"不改写"两个问题；直接跑整条链的话，每试一次都要多花几倍。
 - 结构化输出里的布尔字段，名字本身就是问题：弱模型按字段名作答，不看说明。字段名要读起来就是"真 = 没问题"。
 - agent 结束的方式要由代码保证（每回合必须调用工具，加上交稿工具），不能只靠提示词。
+
+## [2026-12-04 07:50] 步骤 10：GPTZero 打分工具（扫描计划、导出、人工导入、报告；与步骤 09B 并行）
+
+**做了什么**
+- `uv run papertrail scan plan|export|import|api|report`（`src/papertrail/scan_command.py`，`cli.py` 注册）。按 D-022 第 7 条只做工具，真实扫描留给开发者。
+- 扫描单元：每个版本 7 个（full + 六节），`unit_id = <run_id>/<version_id>/<scope>`，带词数和文本哈希；文件名 `<version_id>__<scope>`。扫描文本按纯文本规则 `scan_text@v1` 生成（`tools/detector.py`，D-073）。
+- 版本解析：显式版本号（v0、O-v2 …）和 `final`（`--chain` → `report.json` → `PAPERTRAIL_STYLE_STRATEGY` 的链 → 唯一的链 → 报错），每次都打印解析结果（D-074）。
+- 人工导入：命令行参数或填好的 `todo.csv`，从不在终端提问。校验：导出时的哈希 = 文本文件当前哈希 = 由版本重算的哈希（否则 "text changed, export again"）；三个概率之和 ≈ 1；截图按单元命名、且是 PNG/JPEG。存为 `ScoreRecord(detector=gptzero, source_mode=manual)`，数值是 0–1 小数并记录精度（D-076）。
+- API 模式：`POST https://api.gptzero.me/v2/predict/text`，请求头 `x-api-key`，请求体 `{"document": …}`；原始返回先存 `scores/gptzero/raw/` 再解析，只解析 SPEC §10 确认过的字段，缺了就报错；没有密钥时提示走人工路线。只用 `httpx.MockTransport` 测试，没有真实调用（D-077）。
+- 失效规则（哈希不符算没有、报告显示 "rescan needed"）；mock 记录进入报告即抛错（`reportable_scores`）；前后对比表（全文 + 六节，带词数、来源、扫描日期、检测器版本，未扫显示 pending）。文本完全相同的单元共用一次扫描的分数，并注明出处（D-075）。
+- 测试 71 条（`tests/test_detector.py` 37、`tests/test_scans.py` 34），全部离线。
+
+**怎么做的**
+- 读了 STEP_10、SPEC §4/§10/§15、COURSE_FACTS §7、PROTOCOL §5、D-002/D-024/D-061–D-064，以及 `schemas.py`、`store.py`、`text.py`、`run_data.py`、`style_loop.py`（只用其公开接口 `list_chains`、`read_loop_report`、`chain_final_version`、`read_chain_version`）。
+- 纯文本复用 `text.strip_citations`、`word_count`、`text_sha256`，与 linter 口径一致。DEV-01 的全文词数 1883 / 1892 与 linter 的数相同。
+- 测试直接在存档里搭运行：v0，加只改 experiments 一节的 O 链和以平台期结束的 G 链。截图是只有 PNG 文件头的合成字节；API 返回体是按 SPEC §10 字段名拼出的合成数据，函数名就叫 `synthetic_gptzero_body`，不代表 GPTZero 的真实输出。
+- 与 09B 并行：共享文件只做小范围修改（`cli.py` 两处、`config.py` 末尾追加一段、SPEC 只动 §10/§11）。提交时编排者把这三处从 09B 的提交里拆出来，放进本条的提交。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| ruff 报 33 行超长（E501） | 格式化后字符串字面量缩进变深 | 我们的问题（代码风格） | 用一次性脚本在空格处拆分字面量；脚本拆坏了一处赋值（没有括号的隐式拼接，语法错误），还留下零碎片段，都手工改正 | – |
+| 报告里与 v0 文本相同的待扫单元只显示 pending，看不出不用另扫 | 报告行没用到"相同文本"信息 | 我们的设计疏漏 | 待扫单元在 Source 栏注明 "same text as v0/abstract" | `test_plan_export_and_report_commands_print_what_final_resolved_to` |
+| 测试初稿往 CSV 行尾追加数值（应填进已有的空列）；"缺截图"检查之前截图已经存在 | 测试写法错误 | 测试的 bug（运行前审读发现） | 改用 csv 模块填写；改用不存截图的辅助函数 | – |
+| **子代理把一个一次性脚本写到了会话临时目录（仓库外），违反当晚"不在仓库外增删改文件、临时文件放 build/"的规定** | 疏忽 | 流程 | 用完即删；编排者在夜间报告里如实列出 | – |
+| 并行期间全量 pytest 有 3 个失败、`ruff check .` 有 10 处 E501 | 当时 09B 正在改 `revise --strategy H`、新增 `HumanizerAuditDraft` 和 `tests/test_humanizer.py` | 不属于本步骤 | 没有改 09B 的文件；09B 完成后全量 670 条通过、ruff 通过 | – |
+
+**证据**
+- 子代理（约 06:40–07:00）：`uv run pytest -q --basetemp=build/pytest-tmp-10 tests/test_scans.py tests/test_detector.py` → `71 passed`；全量当时 `3 failed, 663 passed`（失败全在 09B 范围）。
+- 编排者复核（2026-12-04 07:45–07:50，两个子代理都结束后）：
+  - `uv run pytest -q` → `670 passed`；`ruff check .` 通过；`ruff format --check .` → `111 files already formatted`。
+  - `uv run papertrail scan plan --run-id 20261203-195706-dev-01-b224 --versions v0,final` → 退出码 0；`final -> O-v2 (chain O): no report.json yet (finalize has not run); PAPERTRAIL_STYLE_STRATEGY=O -> chain O; its loop report names O-v2 as the final version (strategy O, stop reason max_rounds)`；`Total: 14 units, 7,550 words. To scan: 10 units, 6,193 words (4 unit(s) have exactly the same text as an earlier unit and share its score).`
+  - `uv run papertrail scan export …` → 退出码 0；`exported 14 unit text(s), tier full`；`To-do list: …\scans\todo.md (and todo.csv to fill in)`；截图目录 `eval\gptzero\20261203-195706-dev-01-b224`。
+  - `uv run papertrail scan report --run-id 20261203-195706-dev-01-b224` → 退出码 0；`Primary metric (full unit, class_probabilities.ai): v0 pending -> O-v2 pending`；`Units: 14; scanned 0, pending 14, rescan needed 0.`
+  - `uv run papertrail scan api --run-id 20261203-195706-dev-01-b224 --versions v0 --tier lite` → 退出码 2：`GPTZERO_API_KEY is not set, so there is no API route. Use the manual route …`（没有发出任何请求）。
+- 核对（子代理）：v0 各节词数 177/340/409/431/387/139（合计 1883），O-v2 为 177/340/409/431/393/142（合计 1892）；`v0__full.txt` 正好等于六个节文件相连；引用标记连同前面的空格一起删除。
+- 提交号：见本条所在的提交（"Add GPTZero scan tools"）。
+- 相关运行：runs/20261203-195706-dev-01-b224（`scans/`）
+
+**人工验收的结论**
+- 未做（夜间无人值守）。待开发者完成：
+  1. 用自己的真实账号在 GPTZero 网页上人工扫描两个单元：`v0/full`（`runs/20261203-195706-dev-01-b224/scans/units/v0__full.txt`）和 `O-v2/full`（`O-v2__full.txt`），整段粘贴、不改动；截图存为 `eval/gptzero/20261203-195706-dev-01-b224/v0__full.png` 和 `O-v2__full.png`；再运行 `uv run papertrail scan import --run-id 20261203-195706-dev-01-b224 --unit v0/full --ai <AI%> --human <human%> --mixed <mixed%> --predicted-class <ai|human|mixed> --scanned-on <YYYY-MM-DD> --screenshot eval/gptzero/20261203-195706-dev-01-b224/v0__full.png`（O-v2/full 同理），然后 `uv run papertrail scan report --run-id 20261203-195706-dev-01-b224`。
+  2. 把数值、截图文件名和你的解读写进 DEVLOG。这是第一次看到修改对 GPTZero 有没有用。如果修改后没有改善，先记一条失败案例，不要马上改提示词。
+  3. 记下网页是否显示模型版本（有就用 `--detector-version` 录入），以及额度情况（B-002）。
+
+**花费**：本步骤 OpenAI $0，GPTZero $0（没有任何真实调用）；累计 $0.499494（含步骤 09B）。
+
+**与规范不一致之处 / 以后再说**
+- SPEC §5 与步骤文件写 `scans/units/<unit_id>.txt`，实际文件名是 `<version_id>__<scope>.txt`（unit_id 含斜杠）；SPEC §10 已写明，§5 未改。步骤文件验收里的 `scan import --run-id <id>`（不带数值）在这里不会提问，必须给参数或 `--from-csv`。
+- 校准扫描（人类参考段落，第 7 项）推迟：还没有人类参考段落（步骤 08 的校准已推迟，D-022 第 5 条）。
+- API 第一次真实返回后：按原始 JSON 核对字段，更新 SPEC §10，决定是否使用句级字段（S3 需要）。
+- 步骤 11 的 finalize 要在 `report.json` 写 `final_version_id`（和 `chain`），`scan` 依赖这两个字段。
+- 导出命令会在仓库里建一个空目录 `eval/gptzero/<run_id>/`（Git 不跟踪空目录），截图放这里，之后要提交进仓库作为证据。
+
+**教训**
+- 先定"分数属于哪一段确切文本"（规则 + 哈希 + 导出记录），导入、失效、报告就都是同一个判断。
+- 格式化后的超长字符串不要用脚本批量拆分，拆完必须逐处审读。

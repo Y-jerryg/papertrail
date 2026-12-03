@@ -553,3 +553,42 @@ HUMANIZER_ADDED_MIN_NEW_WORDS = 0.5
 def s2_api_key() -> str | None:
     """The Semantic Scholar key from the environment, or None when it is not set."""
     return os.environ.get(S2_KEY_VAR, "").strip() or None
+
+
+# --------------------------------------------------------------------------- second-half strategy (SPEC §13)
+STYLE_STRATEGY_VAR = "PAPERTRAIL_STYLE_STRATEGY"
+STYLE_STRATEGIES = ("O", "H")  # the two second-half flows; G is a control arm, not a pipeline strategy
+DEFAULT_STYLE_STRATEGY = "O"
+
+
+def style_strategy() -> str:
+    """The configured second-half strategy (``PAPERTRAIL_STYLE_STRATEGY``, default O). Any other value is an
+    error, never silently replaced by the default."""
+    raw = os.environ.get(STYLE_STRATEGY_VAR, "").strip()
+    if not raw:
+        return DEFAULT_STYLE_STRATEGY
+    if raw.upper() not in STYLE_STRATEGIES:
+        raise ValueError(f"{STYLE_STRATEGY_VAR}={raw!r} must be one of {', '.join(STYLE_STRATEGIES)}")
+    return raw.upper()
+
+
+# --------------------------------------------------------------------------- GPTZero (step 10, SPEC §10)
+# Official API (SPEC §10): POST with the key in the x-api-key header and the text in "document". Used only by
+# `papertrail scan api` when GPTZERO_API_KEY is set; the website is never automated (CLAUDE.md red line 6).
+GPTZERO_API_URL = "https://api.gptzero.me/v2/predict/text"
+GPTZERO_KEY_VAR = "GPTZERO_API_KEY"  # sent as the x-api-key header; never printed, cached or logged
+GPTZERO_TIMEOUT_S = 60.0
+# `scan api` refuses to send more words than this in one command unless --max-words says otherwise: API scans
+# are billed per word and one paper before and after is about 7,500 words (step 10).
+GPTZERO_API_MAX_WORDS = 5000
+
+
+def gptzero_api_key() -> str | None:
+    """The GPTZero API key from the environment, or None when it is not set (manual route)."""
+    return os.environ.get(GPTZERO_KEY_VAR, "").strip() or None
+
+
+def gptzero_evidence_dir() -> Path:
+    """``eval/gptzero/``: screenshots of manual GPTZero scans, ``<run_id>/<unit file name>.png`` (step 10).
+    Follows PAPERTRAIL_HOME so that tests never write into the repository."""
+    return project_root() / "eval" / "gptzero"
