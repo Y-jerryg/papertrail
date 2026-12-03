@@ -434,6 +434,37 @@ SCOUT_RANK_ABSTRACT_CHARS = 400
 EVIDENCE_MAX_ITEMS = 5
 READ_MAX_WORKERS = 3
 
+# --------------------------------------------------------------------------- ideate and pick_idea (step 06)
+# ideate: candidate ideas kept at most (PROMPTS_V1 §5 asks for exactly 3, §6 for up to 3; a longer answer is
+# trimmed and the report says so).
+IDEATE_MAX_IDEAS = 3
+# Novelty check of every candidate (SPEC §8; D-050): NOVELTY_QUERIES queries from novelty_queries, each run
+# once like a scripted-scout query (Semantic Scholar first, arXiv when it is unavailable; no venue or year
+# filter, prior work of any venue and year counts). The judge then compares the idea with at most
+# NOVELTY_MAX_COMPARED papers: up to NOVELTY_GAP_SOURCES sources that the idea's gap cites, and the search
+# results in the services' relevance order (the two queries interleaved). Fewer than NOVELTY_MIN_COMPARED
+# papers is reported as a thin comparison. Each abstract is shown up to NOVELTY_ABSTRACT_CHARS characters
+# (arXiv abstracts are at most 1,920). The judge names at most NOVELTY_MAX_CLOSEST closest papers.
+NOVELTY_QUERIES = 2
+# A novelty query must have this many keywords (counted as the arXiv search counts them, stop words left
+# out); otherwise it is re-asked once (first real run: 10 to 14 keywords found nothing, DEVLOG step 06).
+NOVELTY_QUERY_MIN_KEYWORDS = 2
+NOVELTY_QUERY_MAX_KEYWORDS = 4
+# A verdict "likely_already_done" with a defensibility score above this contradicts itself and is
+# re-asked once (first real run: likely_already_done with 4/5, DEVLOG step 06).
+NOVELTY_DONE_MAX_SCORE = 3
+# An arXiv novelty query that finds fewer than NOVELTY_BROADEN_BELOW papers is run again without one keyword
+# at a time (the last first, never the core subject in front), at most NOVELTY_MAX_BROADEN times, until a
+# retry finds that many (D-050; DEVLOG step 06: 'bitcoin leakage embargo' found nothing, 'bitcoin leakage
+# evaluation' found the leakage critiques).
+NOVELTY_BROADEN_BELOW = 3
+NOVELTY_MAX_BROADEN = 3
+NOVELTY_MIN_COMPARED = 5
+NOVELTY_MAX_COMPARED = 8
+NOVELTY_GAP_SOURCES = 3
+NOVELTY_ABSTRACT_CHARS = 2000
+NOVELTY_MAX_CLOSEST = 3
+
 
 def s2_api_key() -> str | None:
     """The Semantic Scholar key from the environment, or None when it is not set."""

@@ -201,30 +201,55 @@ def make_manifest(**overrides: Any) -> s.RunManifest:
     return s.RunManifest(**{**data, **overrides})
 
 
+def make_novelty(**overrides: Any) -> s.NoveltyCheck:
+    data: dict[str, Any] = {
+        "queries": ["bitcoin forecasting leakage", "walk forward evaluation crypto"],
+        "closest_prior": ["S01"],
+        "status": "related_work_exists",
+        "rationale": "S01 evaluates direction forecasts but does not audit leakage.",
+        "score": 4,
+    }
+    return s.NoveltyCheck(**{**data, **overrides})
+
+
+def make_idea(**overrides: Any) -> s.Idea:
+    data: dict[str, Any] = {
+        "id": "I1",
+        "title": "Auditing look-ahead leakage in Bitcoin direction forecasts",
+        "one_line": "Reported accuracy gains shrink under walk-forward evaluation with an embargo.",
+        "gap": "Prior work reports accuracy without an embargo between training and test data.",
+        "gap_evidence_ids": ["E01-1"],
+        "method_sketch": "Re-evaluate five model families under walk-forward splits with an embargo.",
+        "planned_evaluation": "Directional accuracy against a random walk on public daily data.",
+        "risks": ["The effect may be small.", "A similar audit may exist."],
+        "origin": "generated",
+    }
+    return s.Idea(**{**data, **overrides})
+
+
+def make_choice(**overrides: Any) -> s.IdeaChoice:
+    data: dict[str, Any] = {
+        "idea": make_idea(novelty=make_novelty()),
+        "chosen_by": "auto",
+        "method": "auto_rule",
+        "reason": "highest novelty score (4/5) among the candidates not judged likely_already_done",
+        "novelty_claim_forbidden": False,
+        "warnings": [],
+        "candidates_sha256": SHA,
+        "chosen_at": T0,
+    }
+    return s.IdeaChoice(**{**data, **overrides})
+
+
 def archive_samples() -> list[BaseModel]:
     """One valid instance of every archive model."""
     return [
         make_brief(),
         make_source(),
         make_evidence(),
-        s.NoveltyCheck(
-            queries=["bitcoin forecasting leakage", "walk forward evaluation crypto"],
-            closest_prior=["S01"],
-            status="related_work_exists",
-            rationale="S01 evaluates direction forecasts but does not audit leakage.",
-            score=4,
-        ),
-        s.Idea(
-            id="I1",
-            title="Auditing look-ahead leakage in Bitcoin direction forecasts",
-            one_line="Reported accuracy gains shrink under walk-forward evaluation with an embargo.",
-            gap="Prior work reports accuracy without an embargo between training and test data.",
-            gap_evidence_ids=["E01-1"],
-            method_sketch="Re-evaluate five model families under walk-forward splits with an embargo.",
-            planned_evaluation="Directional accuracy against a random walk on public daily data.",
-            risks=["The effect may be small.", "A similar audit may exist."],
-            origin="generated",
-        ),
+        make_novelty(),
+        make_idea(),
+        make_choice(),
         make_claim(),
         s.SectionPlan(goal="Place the audit in prior work.", claims=[make_claim()], word_budget=(350, 450)),
         make_plan(),

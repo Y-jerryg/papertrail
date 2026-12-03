@@ -102,6 +102,11 @@ class Idea:             id: str                       # "I1" 起，代码编号
                         gap_evidence_ids: list[str]   # 非空，且只能引用存在、verbatim_ok 的证据（D-023）
                         method_sketch: str; planned_evaluation: str; risks: list[str]
                         novelty: NoveltyCheck|None; origin: Literal["generated","user_given","user_refined"]
+class IdeaChoice:       idea: Idea                    # idea.json，pick_idea 写（D-051）；idea.novelty 必须已有
+                        chosen_by: Literal["auto","user"]; method: Literal["auto_rule","choice_option","terminal","interrupt"]
+                        reason: str; novelty_claim_forbidden: bool   # 仅当查新结论为 likely_already_done 时为真
+                        warnings: list[str]; candidates_sha256: str  # 做选择时 ideas.json 的哈希
+                        chosen_at: datetime
 class Claim:            id: str                       # "<节名>-c<n>"，如 "related_work-c3"
                         section: SectionName; text: str
                         kind: Literal["literature_fact","proposal","hypothesis","planned_experiment",
@@ -161,7 +166,7 @@ class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category:
 | `ScoutQueriesDraft`（`SearchQueryDraft`） | 2 `scout_queries` | 节点直接使用 |
 | `PaperSelectionDraft`（`PaperChoiceDraft`，每篇另有 `kind`：method/survey/evaluation/dataset/other，D-045） | 3 `scout_rank`；也是 scout agent 的 `select_papers` 工具参数 | 步骤 05 按候选库映射成 `Source` |
 | `EvidenceExtractionDraft`（`EvidenceDraft`） | 4 `evidence_extract` | `evidence_from_draft`：编号，并由代码判定 `verbatim_ok` |
-| `IdeationDraft`（`IdeaDraft`） | 5 `ideate`、6 `idea_refine` | `ideas_from_draft` |
+| `IdeationDraft`（`IdeaDraft`） | 5 `ideate`、6 `idea_refine` | `ideas_from_draft`；ideate 节点逐个转换，引用了不存在或未核对证据的想法重问一次后丢弃（D-053） |
 | `NoveltyQueriesDraft` | 7 `novelty_queries` | 节点直接使用 |
 | `NoveltyJudgeDraft` | 7 `novelty_judge` | `novelty_from_draft`（`closest_prior` 只能是给 judge 看过的来源） |
 | `PlanDraft`（`SectionPlanDraft`、`ClaimDraft`、`TermDraft`） | 8 `plan` | `plan_from_draft` |
@@ -191,6 +196,8 @@ class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category:
 manifest.json  events.jsonl  calls.jsonl  brief.json
 search_log.json  sources.json  evidence.json  ideas.json  idea.json  plan.json
 candidates.json  scout_agent_messages.json  evidence_report.json      # 步骤 05 补充（D-047、D-048）
+ideation_report.json  novelty.json  novelty_sources.json  novelty_evidence.json  novelty_evidence_report.json   # 步骤 06 补充（D-050、D-053）
+                                              # 之后的阶段经 nodes/run_data.py 读来源与证据的并集，不只读 sources.json/evidence.json
 versions/v0.json v0.md v1.json v1.md ...      # 被拒绝的版本也保留，accepted=false
 audit/support_v0.json  audit/revision_r1.json ...
 scores/style_v0.json ...  scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
@@ -210,7 +217,7 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 
 **模型由使用者选择（D-017）。** 三个角色各读一个环境变量：`PAPERTRAIL_WRITER_MODEL`、`PAPERTRAIL_AGENT_MODEL`、`PAPERTRAIL_JUDGE_MODEL`，值的格式是 `提供方:模型名`，上表是缺省值。实现上用 LangChain 的 `init_chat_model` 创建模型对象（以安装版本的文档为准），并为所选提供方 `uv add` 对应的集成包。价格放在 `config/prices.yaml`：每个模型三项（输入、缓存输入、输出，美元每百万 token）加核对日期。所选模型没有价格条目时，`doctor` 报 FAIL 并说明怎么补，因为没有价格就无法执行预算上限。
 
-- 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。另有关键字 `node=`（账本里记到哪个节点）和 `max_output_tokens=`（覆盖该角色的输出上限）。网关实例用 `LLMGateway(store=<RunStore>, node=...)` 绑定运行和节点，`bind(node=...)` 换节点。用 `init_chat_model` 建的 `ChatOpenAI` 的 `with_structured_output(<严格 JSON schema>, method="json_schema", include_raw=True)`，从原始消息的 `usage_metadata` 取用量。传给它的是由 Pydantic 类生成的严格 JSON schema，不是类本身；JSON 解析和 Pydantic 校验由网关自己做，这样校验失败的那次调用也能记上用量（D-027）。
+- 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。另有关键字 `node=`（账本里记到哪个节点）和 `max_output_tokens=`（覆盖该角色的输出上限）；`call_structured` 还有 `followup=`：在提示词之后追加 (assistant, 上一次回复)、(user, 问题说明) 消息，供节点用自己的检查结果重问一次，只在提供时进入缓存键（D-053）。网关实例用 `LLMGateway(store=<RunStore>, node=...)` 绑定运行和节点，`bind(node=...)` 换节点。用 `init_chat_model` 建的 `ChatOpenAI` 的 `with_structured_output(<严格 JSON schema>, method="json_schema", include_raw=True)`，从原始消息的 `usage_metadata` 取用量。传给它的是由 Pydantic 类生成的严格 JSON schema，不是类本身；JSON 解析和 Pydantic 校验由网关自己做，这样校验失败的那次调用也能记上用量（D-027）。
 - **能力探测**（`doctor --probe-llm`，花费应小于 $0.01）：两个模型是否可用、是否接受 `temperature`、是否接受 `reasoning` 参数、用量里是否有缓存命中数和推理 token 数。结果写 `capabilities.json`（不进 Git），网关据此组参数；文件不存在时用保守默认（不传 `temperature`，不传推理参数）并提示先运行探测。`nano` 不可用时 `judge` 回退到 `mini` 并记 DECISIONS。探测调用同样走缓存，被拒绝的参数组合（HTTP 400）也缓存，所以第二次探测不发请求（D-032）。
   - 已核实（2026-12-04 探测，花费 $0.000734）：`gpt-5.4-mini` 和 `gpt-5.4-nano` 都可用；Chat Completions 接受 `reasoning_effort="low"`；在该推理强度下 `temperature` 只接受默认值 1（传 0.0 返回 400）；Responses API 也可用；用量里有缓存命中数和推理 token 数；输出 token 已包含推理 token。网关采用 Chat Completions（D-029），所有角色的推理强度为 `low`（D-028）。例外：带函数工具的调用在 Chat Completions 上不能同时传推理强度（2026-12-04 第一次 scout agent 真实调用返回 HTTP 400），所以 agent 角色传 `reasoning_effort="none"`（D-049）。agent 的每一轮模型调用经 `LLMGateway.call_external` 记账、受上限约束并缓存（D-043）。
 - **磁盘缓存**：键 = sha256(模型, 参数, prompt_id+版本, 提示词正文的哈希, 变量的规范 JSON, schema 哈希, nonce)（加入正文哈希见 D-030）。缓存命中不花钱、不计入预算，但在账本里记 `cache_hit=true`。想要"重新生成"时传新的 `nonce`。
@@ -256,8 +263,8 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 | `intake` | 校验 brief，建运行目录与 manifest | brief 不合法直接报错，不猜 |
 | `scout` | 选出 6–12 篇（quick 模式 4–5 篇，D-048）来源，写 `sources.json` 与 `search_log.json` | 只能选工具结果里出现过的 id；先带 venue 检索，结果少于 5 篇再放宽并**如实记录**（脚本版的"相关"与 arXiv 查询放宽见 D-044）；组合要求：至少 1 篇综述或评测类、至少 3 篇方法类、尽量含近 3 年（按模型标的 `kind` 由代码检查，不满足可改选一次，D-045）；agent 超步数/超预算 → 脚本版兜底（预算、步数与兜底条件见 D-046） |
 | `read` | 每篇来源抽 2–5 条证据 | 引文必须是逐字子串（规范化空白后比较），不合格的丢弃并计数；没有摘要的来源不产生证据（只有通过的条目编号，丢弃项及原因记在 `evidence_report.json`，D-047） |
-| `ideate` | 给 3 个候选想法并逐个查新 | 每个想法必须写明：针对的空白（带证据 id）、方法草图、计划的评估、风险；查新 = 1–2 个定向检索 + judge 对比最接近的已有工作；查新时新发现的近邻论文并入 sources 并补抽证据；brief 带 `given_idea` 时改为"打磨该想法 + 查新" |
-| `pick_idea` | 等人选择 | 只做 `interrupt` 和记录；`--auto`：排除 `likely_already_done`，其余取 judge 评分最高者 |
+| `ideate` | 给 3 个候选想法并逐个查新 | 每个想法必须写明：针对的空白（带证据 id）、方法草图、计划的评估、风险；查新 = 1–2 个定向检索 + judge 对比最接近的已有工作；查新时新发现的近邻论文并入 sources 并补抽证据；brief 带 `given_idea` 时改为"打磨该想法 + 查新"。实现（D-050、D-053）：证据 id 必须存在且已核对，否则带着问题重问一次，仍不合格的想法丢弃并记录（用户自己的想法不能落地则失败）；每个想法 2 个 2–4 词的检索词，S2 优先、不可用时 arXiv，不加 venue 与年份过滤，arXiv 结果少于 3 篇时逐个去掉一个关键词重查；judge 对比至多 8 篇（"空白"引用的来源至多 3 篇 + 检索结果按相关性交错），新论文在给 judge 看之前编号；`closest_prior` 中的新论文写进 `novelty_sources.json` 并补抽证据，`sources.json` 不改 |
+| `pick_idea` | 等人选择 | 只做 `interrupt` 和记录；`--auto`：排除 `likely_already_done`，其余取 judge 评分最高者。补充（D-051、D-052）：缺分视为最低，平分取靠前者，全部被排除则不选并提示换方向；人可以坚持选 `likely_already_done`，`idea.json` 记 `novelty_claim_forbidden` 与警告；`decide` 之前不写任何东西（`interrupt()` 恢复时节点从头重跑） |
 | `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis` |
 | `draft` | 按提纲逐节写（可并发，≤3 路），摘要最后写 | 写作提示词是**中性的学术写作提示词，不含"去 AI 味"规则**（风格在循环里处理并被测量）；只能引用提纲给定的证据对应的来源 |
 | `verify` | `verify_citations` 确定性检查 + 支持度审计（judge）→ 最多修复 1 轮 → 冻结 v0 | 修复后仍不被支持的句子**删除并记录**，不许改成无引用的断言；v0 一旦冻结不可变 |
@@ -324,7 +331,8 @@ doctor [--online] [--probe-llm]          环境、依赖版本、密钥是否存
 budget                                   已花费、剩余、按节点分布
 search "<query>" --source s2|arxiv [--limit N]   工具自测：结果表、耗时、是否来自磁盘缓存
 scout --brief <file> --scout agent|scripted              只跑检索与证据抽取
-ideate --run-id <id> [--auto]                            在已有检索结果的运行上生成想法、查新、选择
+ideate --run-id <id> [--auto | --choice N]               在已有检索结果的运行上生成想法、查新、选择；都不给时在终端提问，
+                                                         标准输入不是终端或已结束时不等待，提示用 --auto 或 --choice（D-052）
 draft --run-id <id>                                      在已选定想法的运行上写到 v0
 run --brief <file> --mode quick|full [--strategy O|H] [--auto] [--run-id <id>] [--max-rounds N]    完整流水线
 resume --run-id <id>

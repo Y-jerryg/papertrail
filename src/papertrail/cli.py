@@ -12,7 +12,6 @@ from collections.abc import Callable, Sequence
 
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
-    "ideate": ("06", "generate, novelty-check and pick an idea for a run"),
     "draft": ("07", "write the outline and the draft up to the frozen v0"),
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
     "revise": ("09", "run a revision chain (strategy O/G/H) from a run's v0"),
@@ -85,6 +84,14 @@ def _cmd_scout(args: argparse.Namespace) -> int:
     return run_scout_command(args.brief, scout=args.scout, mode=args.mode)
 
 
+def _cmd_ideate(args: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.ideate_command import run_ideate_command
+
+    config.load_env()  # keys, models, caps and S2_API_KEY come from .env
+    return run_ideate_command(args.run_id, auto=args.auto, choice=args.choice)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="papertrail",
@@ -134,6 +141,24 @@ def build_parser() -> argparse.ArgumentParser:
         "--mode", choices=("quick", "full"), default="full", help="full: 6-12 sources (default); quick: 4-5"
     )
     scout.set_defaults(func=_cmd_scout)
+
+    ideate = sub.add_parser(
+        "ideate", help="generate candidate ideas, check their novelty and pick one (continues a scouted run)"
+    )
+    ideate.add_argument("--run-id", required=True, help="a run that finished `papertrail scout`")
+    how = ideate.add_mutually_exclusive_group()
+    how.add_argument(
+        "--auto",
+        action="store_true",
+        help="pick by rule: drop ideas judged likely_already_done, take the highest novelty score",
+    )
+    how.add_argument(
+        "--choice",
+        metavar="N",
+        help="pick candidate N (1, 2, ... or I1, I2, ...) without asking; without --auto or --choice the "
+        "command asks in the terminal",
+    )
+    ideate.set_defaults(func=_cmd_ideate)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

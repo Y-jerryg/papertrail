@@ -38,7 +38,7 @@ import re
 import sys
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -361,6 +361,24 @@ def schema_fingerprint(schema: type[BaseModel]) -> str:
     """Hash of the schema's class path and strict JSON schema (part of the cache key)."""
     payload = f"{schema.__module__}.{schema.__qualname__}\n{_strict_schema_json(schema)}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+FOLLOWUP_ROLES = frozenset({"assistant", "user"})
+
+
+def _followup_messages(followup: Sequence[tuple[str, str]] | None) -> tuple[tuple[str, str], ...]:
+    """Validated follow-up messages of a call (see ``LLMGateway.call_structured``)."""
+    if not followup:
+        return ()
+    messages: list[tuple[str, str]] = []
+    for item in followup:
+        role, text = item
+        if role not in FOLLOWUP_ROLES:
+            raise ValueError(f"a follow-up message has role {role!r}; allowed: {sorted(FOLLOWUP_ROLES)}")
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("a follow-up message needs a non-empty text")
+        messages.append((role, text))
+    return tuple(messages)
 
 
 def parse_structured(text: str, schema: type[BaseModel]) -> BaseModel:
@@ -871,9 +889,15 @@ class LLMGateway:
         nonce: str | None = None,
         node: str | None = None,
         max_output_tokens: int | None = None,
+        followup: Sequence[tuple[str, str]] | None = None,
     ) -> tuple[BaseModel, CallRecord]:
         """Ask for an instance of ``schema``. Returns ``(parsed, record)``; ``record`` is the ledger line of
-        the answering attempt (earlier failed attempts have their own lines)."""
+        the answering attempt (earlier failed attempts have their own lines).
+
+        ``followup`` continues the conversation after the rendered prompt with ``(role, text)`` messages,
+        roles ``assistant`` and ``user``: a node that checks a reply with rules of its own (e.g. "every
+        cited evidence id exists") re-asks once by passing its previous reply and the problems it found.
+        The messages are part of the cache key; without ``followup`` the key is the same as before."""
         model = self.model_for(role)
         params = self.params_for(role, model, max_output_tokens=max_output_tokens)
         return self.invoke(
@@ -886,6 +910,7 @@ class LLMGateway:
             cache=cache,
             nonce=nonce,
             node=node,
+            followup=followup,
         )
 
     def call_text(
@@ -1097,11 +1122,13 @@ class LLMGateway:
         nonce: str | None = None,
         node: str | None = None,
         cache_rejections: bool = False,
+        followup: Sequence[tuple[str, str]] | None = None,
     ) -> tuple[Any, CallRecord]:
         """Lower-level call with an explicit model and parameters (used by the capability probe).
 
         ``cache_rejections`` also caches a request the provider rejected as invalid (HTTP 400), so that
         asking again replays the rejection instead of sending it; the probe uses this for parameter tests.
+        ``followup``: see :meth:`call_structured`.
         """
         if role not in config.ROLES:
             raise LLMConfigError(f"unknown role {role!r}; expected one of {config.ROLES}")
@@ -1115,18 +1142,22 @@ class LLMGateway:
                 f"prompt {prompt.ref} declares output {prompt.output!r}, not {expected_output!r}"
             )
         rendered = prompt.render(variables)
+        extra = _followup_messages(followup)
         response_format = response_format_for(schema) if schema is not None else None
-        key = input_hash(
-            cache_format=CACHE_FORMAT,
-            kind="structured" if schema is not None else "text",
-            model=model,
-            params=params.cache_part(),
-            prompt=prompt.ref,
-            prompt_sha256=prompt.sha256,
-            variables=dict(variables),
-            schema=schema_fingerprint(schema) if schema is not None else None,
-            nonce=nonce,
-        )
+        key_parts: dict[str, Any] = {
+            "cache_format": CACHE_FORMAT,
+            "kind": "structured" if schema is not None else "text",
+            "model": model,
+            "params": params.cache_part(),
+            "prompt": prompt.ref,
+            "prompt_sha256": prompt.sha256,
+            "variables": dict(variables),
+            "schema": schema_fingerprint(schema) if schema is not None else None,
+            "nonce": nonce,
+        }
+        if extra:  # only then: every key of a call without follow-up messages stays what it was
+            key_parts["followup"] = [list(message) for message in extra]
+        key = input_hash(**key_parts)
         meta = _CallMeta(role=role, model=model, prompt=prompt, node=node, key=key)
 
         if cache:
@@ -1134,7 +1165,7 @@ class LLMGateway:
             if hit is not None:
                 return hit
         price = _price(model)
-        messages: tuple[tuple[str, str], ...] = (("user", rendered),)
+        messages: tuple[tuple[str, str], ...] = (("user", rendered), *extra)
         schema_chars = len(json.dumps(response_format)) if response_format else 0
         retries = 0
         reasks = 0

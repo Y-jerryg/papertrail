@@ -130,6 +130,144 @@ def _venue_label(source: Source) -> str:
     return "arXiv preprint" if source.source_db == "arxiv" else "venue unknown"
 
 
+# =========================================================================== extraction (shared)
+def extract_evidence(
+    store: RunStore,
+    gateway: LLMGateway,
+    sources: list[Source],
+    *,
+    node: str,
+    stage_version: int,
+    max_items: int,
+    max_workers: int,
+) -> tuple[list[Evidence], dict[str, Any]]:
+    """Extract and check the evidence of ``sources`` (module docstring): one ``evidence_extract`` call per
+    source with an abstract, at most ``max_workers`` at a time. Returns the kept evidence and the report
+    (``evidence_report.json`` format; ``stage_version`` is the calling stage's). Events go to ``node``.
+
+    Used by the read stage for the scout's sources and by the ideate stage for the novelty check's new
+    sources (step 06). ``gateway`` must already be bound to the run and node. Raises :class:`ReadError`
+    when an extraction failed for good (the successful calls are cached) and
+    :class:`~papertrail.llm.BudgetExceeded` when a cap is reached."""
+    readable = [s for s in sources if s.abstract]
+    for source in sources:
+        if not source.abstract:
+            store.log_event(
+                node, "progress", f"{source.key} has no abstract: no evidence (read level metadata)"
+            )
+
+    def extract(source: Source) -> tuple[EvidenceExtractionDraft, CallRecord]:
+        variables = {
+            "title": source.title,
+            "year": source.year if source.year is not None else "year unknown",
+            "venue": _venue_label(source),
+            "text": source.abstract,
+        }
+        draft, record = gateway.call_structured("judge", PROMPT_ID, variables, EvidenceExtractionDraft)
+        return draft, record  # type: ignore[return-value]
+
+    with ThreadPoolExecutor(max_workers=max(1, max_workers)) as pool:
+        futures = [(source, pool.submit(extract, source)) for source in readable]
+    evidence: list[Evidence] = []
+    dropped_all: list[dict[str, Any]] = []
+    per_source: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for source in sources:
+        row: dict[str, Any] = {
+            "key": source.key,
+            "title": source.title,
+            "has_abstract": source.abstract is not None,
+            "returned": 0,
+            "kept": 0,
+            "dropped": 0,
+            "evidence_ids": [],
+            "cost_usd": 0.0,
+            "cache_hit": None,
+            "error": None,
+        }
+        per_source.append(row)
+    rows = {row["key"]: row for row in per_source}
+    for source, future in futures:
+        row = rows[source.key]
+        try:
+            draft, record = future.result()
+        except BudgetExceeded:
+            raise
+        except LLMError as exc:
+            row["error"] = f"{type(exc).__name__}: {exc}"[:500]
+            errors.append(f"{source.key}: {row['error']}")
+            store.log_event(node, "error", f"{source.key}: evidence extraction failed: {row['error']}")
+            continue
+        kept, dropped = check_evidence(
+            draft, source_key=source.key, text=source.abstract or "", max_items=max_items
+        )
+        evidence.extend(kept)
+        dropped_all.extend(dropped)
+        row.update(
+            returned=len(draft.items),
+            kept=len(kept),
+            dropped=len(dropped),
+            evidence_ids=[e.id for e in kept],
+            cost_usd=record.cost_usd,
+            cache_hit=record.cache_hit,
+        )
+        reasons = ", ".join(sorted({d["reason"] for d in dropped}))
+        store.log_event(
+            node,
+            "progress",
+            f"{source.key}: {len(kept)} evidence item(s) kept, {len(dropped)} dropped"
+            + (f" ({reasons})" if reasons else ""),
+            {"key": source.key, "kept": [e.id for e in kept], "dropped": dropped},
+        )
+    if errors:
+        raise ReadError("evidence extraction failed for " + "; ".join(errors))
+    by_reason: dict[str, int] = {}
+    for item in dropped_all:
+        by_reason[item["reason"]] = by_reason.get(item["reason"], 0) + 1
+    prompt = load_prompt(PROMPT_ID)
+    report = {
+        "stage_version": stage_version,
+        "prompt": prompt.ref,
+        "model": gateway.model_for("judge"),
+        "totals": {
+            "sources": len(sources),
+            "with_abstract": len(readable),
+            "returned": sum(r["returned"] for r in per_source),
+            "kept": len(evidence),
+            "dropped": len(dropped_all),
+            "dropped_by_reason": by_reason,
+            "kept_per_source_with_abstract": round(len(evidence) / len(readable), 2) if readable else None,
+            "all_kept_verbatim": all(e.verbatim_ok for e in evidence),
+            "cost_usd": round(sum(r["cost_usd"] for r in per_source), 6),
+        },
+        "per_source": per_source,
+        "dropped": dropped_all,
+    }
+    return evidence, report
+
+
+def log_dropped_quotes(store: RunStore, report: dict[str, Any], *, stage: str, report_file: str) -> None:
+    """One ``evidence_not_verbatim`` failure case per quote the verbatim check dropped (D-047); a case
+    replayed from the caches is not logged twice."""
+    task_id = store.read_manifest().brief.task_id
+    for item in report["dropped"]:
+        if item["reason"] != "not_verbatim":
+            continue
+        append_failure_once(
+            stage=stage,
+            type="evidence_not_verbatim",
+            severity=1,
+            summary=(
+                f"{item['source_key']} item {item['position']}: quote dropped, {item['diagnosis']}: "
+                f"{item['quote'][:200]!r}"
+            ),
+            detected_by="guard",
+            run_id=store.run_id,
+            task_id=task_id,
+            evidence_path=f"runs/{store.run_id}/{report_file}",
+        )
+
+
 # =========================================================================== the stage
 def read_input_hash(store: RunStore, gateway: LLMGateway, options: ReadOptions) -> str:
     prompt = load_prompt(PROMPT_ID)
@@ -167,125 +305,23 @@ def run_read(store: RunStore, gateway: LLMGateway, options: ReadOptions | None =
         f"{options.max_workers} at a time)",
         {"sources": len(sources), "with_abstract": len(readable)},
     )
-    for source in sources:
-        if not source.abstract:
-            store.log_event(
-                STAGE, "progress", f"{source.key} has no abstract: no evidence (read level metadata)"
-            )
-
-    def extract(source: Source) -> tuple[EvidenceExtractionDraft, CallRecord]:
-        variables = {
-            "title": source.title,
-            "year": source.year if source.year is not None else "year unknown",
-            "venue": _venue_label(source),
-            "text": source.abstract,
-        }
-        draft, record = gateway.call_structured("judge", PROMPT_ID, variables, EvidenceExtractionDraft)
-        return draft, record  # type: ignore[return-value]
-
     try:
-        with ThreadPoolExecutor(max_workers=max(1, options.max_workers)) as pool:
-            futures = [(source, pool.submit(extract, source)) for source in readable]
-        evidence: list[Evidence] = []
-        dropped_all: list[dict[str, Any]] = []
-        per_source: list[dict[str, Any]] = []
-        errors: list[str] = []
-        for source in sources:
-            row: dict[str, Any] = {
-                "key": source.key,
-                "title": source.title,
-                "has_abstract": source.abstract is not None,
-                "returned": 0,
-                "kept": 0,
-                "dropped": 0,
-                "evidence_ids": [],
-                "cost_usd": 0.0,
-                "cache_hit": None,
-                "error": None,
-            }
-            per_source.append(row)
-        rows = {row["key"]: row for row in per_source}
-        for source, future in futures:
-            row = rows[source.key]
-            try:
-                draft, record = future.result()
-            except BudgetExceeded:
-                raise
-            except LLMError as exc:
-                row["error"] = f"{type(exc).__name__}: {exc}"[:500]
-                errors.append(f"{source.key}: {row['error']}")
-                store.log_event(STAGE, "error", f"{source.key}: evidence extraction failed: {row['error']}")
-                continue
-            kept, dropped = check_evidence(
-                draft, source_key=source.key, text=source.abstract or "", max_items=options.max_items
-            )
-            evidence.extend(kept)
-            dropped_all.extend(dropped)
-            row.update(
-                returned=len(draft.items),
-                kept=len(kept),
-                dropped=len(dropped),
-                evidence_ids=[e.id for e in kept],
-                cost_usd=record.cost_usd,
-                cache_hit=record.cache_hit,
-            )
-            reasons = ", ".join(sorted({d["reason"] for d in dropped}))
-            store.log_event(
-                STAGE,
-                "progress",
-                f"{source.key}: {len(kept)} evidence item(s) kept, {len(dropped)} dropped"
-                + (f" ({reasons})" if reasons else ""),
-                {"key": source.key, "kept": [e.id for e in kept], "dropped": dropped},
-            )
-        if errors:
-            raise ReadError("evidence extraction failed for " + "; ".join(errors))
-        by_reason: dict[str, int] = {}
-        for item in dropped_all:
-            by_reason[item["reason"]] = by_reason.get(item["reason"], 0) + 1
-        prompt = load_prompt(PROMPT_ID)
-        report = {
-            "stage_version": STAGE_VERSION,
-            "prompt": prompt.ref,
-            "model": gateway.model_for("judge"),
-            "totals": {
-                "sources": len(sources),
-                "with_abstract": len(readable),
-                "returned": sum(r["returned"] for r in per_source),
-                "kept": len(evidence),
-                "dropped": len(dropped_all),
-                "dropped_by_reason": by_reason,
-                "kept_per_source_with_abstract": round(len(evidence) / len(readable), 2)
-                if readable
-                else None,
-                "all_kept_verbatim": all(e.verbatim_ok for e in evidence),
-                "cost_usd": round(sum(r["cost_usd"] for r in per_source), 6),
-            },
-            "per_source": per_source,
-            "dropped": dropped_all,
-        }
+        evidence, report = extract_evidence(
+            store,
+            gateway,
+            sources,
+            node=STAGE,
+            stage_version=STAGE_VERSION,
+            max_items=options.max_items,
+            max_workers=options.max_workers,
+        )
         store.write_json(EVIDENCE_FILE, evidence, schema=list[Evidence])
         store.write_json(EVIDENCE_REPORT_FILE, report)
     except Exception as exc:
         store.stage_failed(STAGE, error=f"{type(exc).__name__}: {exc}"[:1000], input_hash=h)
         store.log_event(STAGE, "error", f"Read failed: {type(exc).__name__}: {exc}"[:2000])
         raise
-    task_id = store.read_manifest().brief.task_id
-    for item in dropped_all:
-        if item["reason"] != "not_verbatim":
-            continue
-        append_failure_once(
-            stage=STAGE,
-            type="evidence_not_verbatim",
-            severity=1,
-            summary=(
-                f"{item['source_key']} item {item['position']}: quote dropped, {item['diagnosis']}: "
-                f"{item['quote'][:200]!r}"
-            ),
-            detected_by="guard",
-            run_id=store.run_id,
-            task_id=task_id,
-            evidence_path=f"runs/{store.run_id}/{EVIDENCE_REPORT_FILE}",
-        )
+    log_dropped_quotes(store, report, stage=STAGE, report_file=EVIDENCE_REPORT_FILE)
     store.stage_done(STAGE, input_hash=h, outputs=[EVIDENCE_FILE, EVIDENCE_REPORT_FILE])
     totals = report["totals"]
     average = totals["kept_per_source_with_abstract"]

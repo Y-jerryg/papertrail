@@ -157,6 +157,37 @@ def test_cache_key_follows_variables_prompt_text_and_parameters(env):
     assert fake.calls == 4
 
 
+def test_follow_up_messages_continue_the_conversation_and_have_their_own_cache_key(env):
+    """Step 06: a node re-asks once with its own check's problems (D-050)."""
+    fake = FakeLLM({"judge_case": GOOD})
+    gateway, _, _ = make_gateway(fake)
+    _, plain = gateway.call_structured("judge", "judge_case", {"claim": "c1"}, Verdict)
+    followup = [("assistant", GOOD.model_dump_json()), ("user", "The reason cites a missing id; fix it.")]
+    _, asked = gateway.call_structured("judge", "judge_case", {"claim": "c1"}, Verdict, followup=followup)
+    _, again = gateway.call_structured("judge", "judge_case", {"claim": "c1"}, Verdict, followup=followup)
+    assert fake.calls == 2 and again.cache_hit and again.cache_key == asked.cache_key != plain.cache_key
+    sent = fake.requests[1].messages
+    assert [role for role, _ in sent] == ["user", "assistant", "user"]
+    assert sent[0][1] == "Judge the claim: c1" and sent[2][1] == "The reason cites a missing id; fix it."
+    # Without follow-up messages the key is exactly what it was before follow-ups existed.
+    prompt = load_prompt("judge_case")
+    params = gateway.params_for("judge", NANO)
+    old_key = llm.input_hash(
+        cache_format=llm.CACHE_FORMAT,
+        kind="structured",
+        model=NANO,
+        params=params.cache_part(),
+        prompt=prompt.ref,
+        prompt_sha256=prompt.sha256,
+        variables={"claim": "c1"},
+        schema=llm.schema_fingerprint(Verdict),
+        nonce=None,
+    )
+    assert plain.cache_key == old_key
+    with pytest.raises(ValueError, match="role 'system'"):
+        gateway.call_structured("judge", "judge_case", {"claim": "c1"}, Verdict, followup=[("system", "x")])
+
+
 def test_cache_false_neither_reads_nor_writes(env):
     fake = FakeLLM({"write_case": "A sentence."})
     gateway, _, _ = make_gateway(fake)

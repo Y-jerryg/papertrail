@@ -373,6 +373,49 @@ class Idea(ArchiveModel):
         return self
 
 
+ChoiceMethod = Literal["auto_rule", "choice_option", "terminal", "interrupt"]
+
+
+class IdeaChoice(ArchiveModel):
+    """``idea.json``: the idea picked for the paper (``pick_idea``, D-051), how and why.
+
+    ``chosen_by`` is ``auto`` for the ``--auto`` rule and ``user`` for a person's choice; ``method`` says
+    through which channel (the ``--choice`` option, the terminal prompt, or a LangGraph ``interrupt``
+    resume value). ``novelty_claim_forbidden`` is true when the novelty check judged the idea
+    ``likely_already_done``: a person may still pick it, but the paper must not claim novelty, and the
+    reason is in ``warnings``. ``candidates_sha256`` is the SHA-256 of the ``ideas.json`` the choice was
+    made from.
+    """
+
+    idea: Idea
+    chosen_by: Literal["auto", "user"]
+    method: ChoiceMethod
+    reason: Text
+    novelty_claim_forbidden: bool
+    warnings: list[Text] = Field(default_factory=list)
+    candidates_sha256: Sha256
+    chosen_at: UtcDatetime
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        novelty = self.idea.novelty
+        if novelty is None:
+            raise ValueError("an idea is picked only after its novelty check (idea.novelty is missing)")
+        if (self.chosen_by == "auto") != (self.method == "auto_rule"):
+            raise ValueError("chosen_by 'auto' and method 'auto_rule' go together")
+        if novelty.status == "likely_already_done":
+            if self.chosen_by == "auto":
+                raise ValueError("the --auto rule never picks an idea judged likely_already_done")
+            if not self.novelty_claim_forbidden or not self.warnings:
+                raise ValueError(
+                    "an idea judged likely_already_done is recorded with novelty_claim_forbidden=true and a "
+                    "warning that the paper must not claim novelty"
+                )
+        elif self.novelty_claim_forbidden:
+            raise ValueError("novelty_claim_forbidden is only set for an idea judged likely_already_done")
+        return self
+
+
 class Claim(ArchiveModel):
     """One planned statement of the paper. See the module docstring for the contract rules."""
 

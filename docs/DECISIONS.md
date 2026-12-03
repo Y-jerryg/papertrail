@@ -513,3 +513,107 @@
 - 理由：B 是报错信息本身给出的做法，只改一个配置值；不产生推理 token，更便宜。A 要处理 Responses API 在 `store=False` 下多轮对话回传推理条目的问题（D-029 已决定不存 OpenAI 侧的对话），改动和风险都大得多。按 正确 > 简单 > 省钱 选 B。
 - 验证：改后 DEV-01、DEV-03 的 agent 都跑通（DEVLOG 步骤 05）；离线测试断言 agent 请求体里 `reasoning_effort` 为 `none`。能力探测按"每个模型的第一个角色"测推理强度（mini 的第一个角色是 writer，仍测 low），所以 `capabilities.json` 不受影响。
 - 影响：步骤 09B 的重写 agent 同样是 agent 角色、同样带工具，直接适用。SPEC §6 已注明。以后若要给 agent 推理能力，再评估 A。
+
+## D-050 查新：检索方式、对比名单、给 judge 看之前编号，以及近邻论文并入来源的方式（2026-12-04，生效）
+- 背景：步骤 06 要求每个候选想法做查新：`novelty_queries` 出 2 个检索词 → 用步骤 04 的工具检索（S2 优先，失败用 arXiv）→ 取最相关的 5–8 篇（已在来源里的论文也保留）→ `novelty_judge`；`closest_prior` 若不在来源里，就并入来源（新编号）并补抽证据。SPEC 没有说：
+  - "最相关"怎么算；
+  - judge 用键作答，而新论文这时还没有键；
+  - 并入来源写到哪里。直接改 `sources.json`、`evidence.json`，scout 与 read 阶段记录的输出指纹就对不上，它们的复用与续跑判断会失效。
+- 选项：
+  - 并入方式：A 直接追加进 `sources.json`、`evidence.json`，同时改写 scout/read 的指纹；B 版本化文件（`sources_v2.json` …），读者要知道取哪一版；C ideate 阶段自己的文件 `novelty_sources.json`、`novelty_evidence.json`，再加一个返回并集的读取函数。
+  - "最相关"：A 再调一次 judge 排序；B 关键词重合度打分；C 按服务返回的相关性顺序，两条检索词的结果交错排列。
+  - 编号：A 只给进入 `closest_prior` 的论文编号（做不到：judge 作答前就要看到键）；B judge 看到的每篇新论文先编号，同一论文在整个阶段同一个键，只有进入 `closest_prior` 的并入来源。
+- 决定：并入方式 C，"最相关" C，编号 B。具体做法：
+  1. 检索：每个检索词先问 S2，不带 venue 和年份过滤（已有工作不论出处与年份都算）；S2 不可用后本会话只用 arXiv（与 scout 相同，D-036）。arXiv 要求每个词都在摘要里（D-038），返回少于 3 篇时，依次去掉一个关键词再查：从最后一个词开始，第一个（核心主题词）不去，某次到 3 篇就停，最多 3 次；每次放宽都写进查询日志（`broadened_from`）和事件。
+     - 这与 scout 的"保留前 3 个词"（D-044）不同。原因见 DEVLOG 步骤 06：DEV-02 的 'bitcoin leakage embargo evaluation' 按 D-044 放宽成 'bitcoin leakage embargo'，留下的正是查不到东西的词；逐个去掉以后，'bitcoin leakage evaluation' 找到了讨论评估泄漏的论文。
+  2. 对比名单：最多 8 篇（`config.NOVELTY_MAX_COMPARED`）。
+     - 想法的"空白"所引来源（按引用顺序，最多 3 个）如果不在检索结果里，补在最后。
+     - 其余位置是检索结果：两条检索词各按服务的相关性顺序交错排列，去重。
+     - 已经是来源的论文保留原键（"已经在来源里的论文也保留在对比名单中"）。
+     - 少于 5 篇时如实记为"对比偏少"的警告，不凑数。
+  3. 编号：judge 看到的每篇不是来源的论文，在给 judge 看之前就分配下一个空闲键，接在 scout 的键之后。同一论文在本阶段内（按 id、别名和 D-037 的合并规则判断）始终用同一个键。
+     - 只有进入某个想法 `closest_prior` 的新论文才并入来源，所以并集的键可能不连续，例如 S01–S07 之后是 S08、S12、S15、S16。参考文献编号由 finalize 按引用顺序生成，不受影响。
+     - 如果后来的检索发现两个键是同一篇论文，保留较小的键，`closest_prior` 改用它（`novelty.json` 的 `same_paper_keys`）。
+  4. 并入：
+     - `novelty_sources.json`：`Source` 记录，`selected_reason` 写明它是哪些想法的最接近工作；
+     - `novelty_evidence.json`、`novelty_evidence_report.json`：证据由与 read 阶段同一个函数 `extract_evidence` 抽取，逐字检查相同；
+     - `sources.json`、`evidence.json` 永远不改。
+  5. 读取：之后所有阶段通过 `papertrail.nodes.run_data` 的 `run_sources(store)`、`run_evidence(store)` 读取并集（另有 `run_ideas`、`run_choice`）。访问器检查以下几项，不满足就报错：
+     - 键与证据 id 唯一；
+     - 每条证据都属于并集中的来源；
+     - novelty 文件正是已完成的 ideate 阶段写下的那一份（与 manifest 里的指纹核对）。
+- 理由：
+  - 并入：A 改变了 scout/read 的产物，它们的复用判断随之失效；而重新检索会因为 S2 时好时坏而分叉、重新花钱（D-043）。B 要求每个读者都知道版本号。C 不碰上游，读者只调一个函数。
+  - 最相关：A 多花钱，B 要另一套启发式规则；C 免费、可复现，交错排列保证两条检索词都有代表。
+  - 编号：judge 用键作答，B 是唯一可行的做法。
+- 影响：
+  - 步骤 07 必须用 `run_sources` / `run_evidence` / `run_ideas` / `run_choice` 读取，不能只读 `sources.json`、`evidence.json`。
+  - 一次查新：S2 不可用时先有一次约 45 秒的退避，再加若干次 arXiv 请求（每次间隔 3 秒）。今晚 ideate 一次约 1–2 分钟。
+  - SPEC §5、§8 已同步。
+
+## D-051 `idea.json` 的格式（`IdeaChoice`），以及选了 `likely_already_done` 想法时的警告（2026-12-04，生效）
+- 背景：SPEC §5 列了 `idea.json`，§4 没有对应的模型。步骤文件要求：用户坚持选 `likely_already_done` 的想法时，在 `idea.json` 里记录警告，后续论文不得声称新颖。`Idea` 模型没有放警告的字段。
+- 选项：A `idea.json` 就是被选中的 `Idea`；B 新增存档模型 `IdeaChoice`，字段为：`idea`、`chosen_by`（auto/user）、`method`（auto_rule/choice_option/terminal/interrupt）、`reason`、`novelty_claim_forbidden`、`warnings`、`candidates_sha256`、`chosen_at`。
+- 决定：B。校验规则：
+  - 被选的想法必须已有查新结论；
+  - `chosen_by=auto` 与 `method=auto_rule` 成对出现；
+  - `likely_already_done` 不能由 `--auto` 选出；人选了它，就必须 `novelty_claim_forbidden=true` 并附警告（"present it as a re-examination"）；其他结论不得设这个标志；
+  - `no_close_match_found` 另记一条警告："没找到接近的"不等于证明新颖，论文不得自称第一个；
+  - 写盘时带上证据上下文校验，gap 引用的证据必须存在。
+- 理由：A 放不下警告与来历。B 让步骤 07 只看一个布尔值就能决定写作约束（不得声称新颖），同时保留了是谁、通过什么方式、为什么选的。
+- 影响：SPEC §4 新增 `IdeaChoice`，`tests/samples.py` 加了样例。步骤 07 的 plan/draft 要读 `novelty_claim_forbidden` 和 `warnings`。
+
+## D-052 选择的实现：生成与等待分成 ideate、pick_idea 两个阶段；`decide` 函数；命令行的 `--auto`、`--choice N` 与终端提问（2026-12-04，生效）
+- 背景：
+  - 步骤文件：`pick_idea` 只做两件事，`interrupt()` 交出候选，恢复后记录选择；命令行下用编号选择，`--auto` 按规则选。
+  - LangGraph 的 `interrupt()` 在恢复时会把整个节点从头重跑（本机安装的 langgraph 1.2.11 源码与离线实验 `build/scratch06/` 都确认：恢复后 pick 节点执行了 2 次，ideate 节点 1 次）。
+  - 今晚的规则：任何命令都不能等键盘输入。
+- 选项（终端）：A 只支持 `--auto`；B `--auto`、`--choice N`、终端提问三种，标准输入不是交互终端时不提问。
+- 决定：B。具体：
+  1. ideate（花钱）与 pick_idea 是两个阶段，各有输入哈希与产物。pick_idea 在 `decide` 返回之前不写任何东西（不写事件、不标阶段状态），所以在 LangGraph 里 `interrupt()` 之后从头重跑是安全的。
+  2. `run_pick_idea(store, decide, *, override=False)` 的 `decide` 接收 `ChoiceRequest`，返回 `ChoiceAnswer`。`ChoiceRequest` 包含候选、查新结论、最接近工作的标题和 `--auto` 规则的建议；它的 `payload()` 是可 JSON 序列化的字典，也就是交给 `interrupt` 的值。
+     - 现成的 `decide` 有三个：`auto_decider`、`fixed_decider(N)`、`interrupt_decider`。
+     - `interrupt_decider` 内部调用 `langgraph.types.interrupt`，恢复值可以是 "I2"、2、"2" 或 `{"idea_id": "I2"}`。
+     - 步骤 11 的 pick_idea 节点直接用 `interrupt_decider`。离线测试用一个两节点的图（`InMemorySaver` + `Command(resume=...)`）证明：ideate 只执行 1 次，恢复后没有任何模型调用，pick_idea 的事件只写了一次；新进程从存档续跑时不再提问。
+  3. `--auto` 规则：排除 `likely_already_done`，其余取 judge 分数最高者；缺分视为最低；平分时取靠前的。全部被排除就不选（`NoIdeaPicked`，退出码 1），提示换方向（改 brief 后重新 scout），并说明也可以用 `--choice N` 坚持选（会记录警告）。
+  4. 命令行：`--auto` 与 `--choice N` 互斥（argparse 互斥组）。两者都不给时，只有标准输入是交互终端才提问：
+     - 回车取 `--auto` 的建议；q 退出；答案无法识别时最多问 3 次；选 `likely_already_done` 的想法要再输入 y 确认；
+     - 标准输入不是终端，或输入已结束时，立即退出（退出码 2），提示 "use --auto or pass --choice N"；
+     - 候选照常打印，方便接着用 `--choice`。
+  5. 已记录的选择：
+     - `ideas.json` 没变就复用，不再提问；`--auto` 也保留已有的选择，规则不覆盖人做的决定；
+     - `--choice N` 与记录不同时覆盖，事件里记下"replaces I1"；
+     - `ideas.json` 变了（例如重新生成），旧选择失效，要重新选。
+- 理由：B 覆盖了演示（终端里点选）、脚本与夜间构建（`--choice`、`--auto`）和步骤 11 的图（`interrupt`）三种用法，而且没有一种会卡住。
+- 影响：SPEC §8、§11 已同步。步骤 11 的图里，ideate 和 pick_idea 各是一个节点，`thread_id` 用 `run_id`。
+
+## D-053 节点自己的检查与"重问一次"：网关的 follow-up 消息与 `check_retry`；ideate 阶段的各项检查（2026-12-04，生效）
+- 背景：步骤 06 要求校验候选引用的证据 id 都存在；任务说明要求"带着具体错误重问一次，否则丢弃该想法并记录"。网关只对 schema 校验失败重问（D-027），而证据 id 是否存在要看本次运行的证据，schema 本身不知道；`ideas_from_draft` 遇到问题时，整批想法一起失败。
+- 选项：
+  - A 让 `IdeationDraft` 的校验读上下文，由网关的 schema 重问处理。第二次仍不合格就整次调用失败，所有想法一起丢掉。
+  - B 另写一个单轮的"修正"提示词。要复述整个任务，模型也看不到自己上一次的回答。
+  - C 给网关的 `call_structured` 加 `followup` 参数：在渲染后的提示词之后追加 (assistant, 上一次回复的 JSON) 和 (user, 问题说明) 两条消息，节点据此重问一次。
+- 决定：C。具体：
+  1. 网关：`followup` 只接受 assistant、user 两种角色和非空文本。它是缓存键的一部分，但只在提供时才加入，所以不带 `followup` 的调用，缓存键与以前完全相同（有测试断言），已有的缓存全部继续有效。
+  2. 问题说明用一个带版本的提示词 `check_retry`，与 `schema_retry` 同类。
+  3. ideate 对想法的检查：
+     - 每个想法的 `gap_evidence_ids` 非空，每个 id 原样存在于本次证据中，对应证据 `verbatim_ok`；
+     - 有问题就重问一次；第二次仍有问题的想法丢弃，写进 `ideation_report.json`、事件和 failures。丢弃的是整个想法，而不是删掉坏 id 后保留想法，因为 gap 的文字可能正是建立在那个 id 上；
+     - 用户自己的想法（refine 的第一个）被丢弃时，整个阶段失败：变体不能代替它；
+     - 一个想法也不剩时，阶段失败；
+     - 多于 3 个想法时只取前 3 个，并记录。
+  4. `novelty_queries`：按 arXiv 的方式（去掉停用词）数每个检索词的关键词，必须是 2–4 个，否则重问一次；仍不合格就照用，记一条警告，靠逐词放宽（D-050）兜底。
+  5. `novelty_judge`，下列情况都重问一次：
+     - `closest_prior` 里有没给它看过的键；
+     - 结论是 `likely_already_done` 或 `related_work_exists`，却一篇也没点名；
+     - `likely_already_done` 的分数高于 3（与"可辩护程度"自相矛盾，`config.NOVELTY_DONE_MAX_SCORE`）。
+
+     重问之后仍有没看过的键，就删掉这些键、保留结论，并记一条 `novelty_miss` 失败案例；`closest_prior` 超过 3 个时只取前 3 个。
+  6. 名称检查（步骤文件常见问题表里的可选项）：
+     - 检查想法文本里的缩写、驼峰词和句中的大写词，在证据（引句与转述）、来源标题和 brief 中都找不到的，列为警告，不删除；
+     - 下列不算名称：我们自己的编号（E03-2、S03、I2），常见的行情代码与指标名（BTC、USD、AUC、F1、MCC、Sharpe 等）。
+- 理由：A 会因为一个想法有问题而丢掉全部想法。B 既要复述任务，模型也看不到自己的上一次回答。C 与网关已有的 schema 重问是同一种对话方式，改动小，能缓存，能测试。
+- 影响：
+  - 步骤 07 的 plan（"不合格带着具体错误重问一次"）可以直接用 `followup` + `check_retry`。
+  - 第 4、5 项和第 6 项的通用词表，是第一次真实运行以后加的（DEVLOG 步骤 06），所以 ideate 阶段的版本号升到 3，提示词 `novelty_queries` 与 `novelty_judge` 升到 v2。
+  - SPEC §6 的接口说明已同步。

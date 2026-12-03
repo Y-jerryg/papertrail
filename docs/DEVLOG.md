@@ -793,3 +793,204 @@ agent 版（运行 6 = 验收运行 8，S2 部分可用），8 篇：S01 2018 ar
 - 提示词里的"2–6 个词"要和工具真实的检索语义对得上：arXiv 的 AND 检索下，词越多结果越少。先看一次真实返回再定规则。
 - 带工具的 agent 调用要在能力探测里单独测：结构化输出能用，不代表工具调用能用。
 - 日志里的"仅用 arXiv"这类结论性说法要从数据算出来，不能从一个状态推断。
+
+## [2026-12-04 04:40] 步骤 06：想法生成、查新、由人选择（夜间无人值守构建）
+
+**做了什么**
+- `ideate` 阶段（`src/papertrail/nodes/ideate.py`），三部分：
+  - 生成：brief 没有想法时用 `ideate` 出 3 个候选；有 `given_idea` 时用 `idea_refine`，第一个候选是用户想法的精确重述（`origin="user_given"`），其余是变体（`user_refined`）。
+  - 证据检查：代码检查每个候选引用的证据 id 都存在且通过了逐字检查；不合格就带着具体问题重问一次，仍不合格的想法丢弃并记录。
+  - 查新：每个候选出 2 个检索词 → 检索（S2 优先，不可用时只用 arXiv）→ judge 对比至多 8 篇论文给出结论。judge 点名的最接近工作如果还不是来源，就并入来源（新编号）并补抽证据。
+- 新来源写进 ideate 阶段自己的文件 `novelty_sources.json`、`novelty_evidence.json`、`novelty_evidence_report.json`，`sources.json`、`evidence.json` 一个字节都不改，所以 scout 与 read 阶段仍可复用（有测试断言）。之后的阶段统一用 `src/papertrail/nodes/run_data.py` 的 `run_sources`、`run_evidence`、`run_ideas`、`run_choice` 读取并集（D-050）。
+- `pick_idea` 阶段（`src/papertrail/nodes/pick_idea.py`）只做两件事：交出候选（`ChoiceRequest.payload()`，可 JSON 序列化），以及把答案记进 `idea.json`（新存档模型 `IdeaChoice`，D-051）。答案由传入的 `decide` 函数给出：`auto_decider`（`--auto` 规则）、`fixed_decider`（`--choice N`）、`interrupt_decider`（LangGraph 的 `interrupt()`，留给步骤 11）、终端提问。`decide` 返回之前什么都不写，所以 `interrupt()` 恢复时整个节点重跑是安全的（D-052）。
+- `uv run papertrail ideate --run-id <id> [--auto | --choice N]`（`src/papertrail/ideate_command.py`，`cli.py` 注册）：
+  - 打印每个候选的标题、一句话主张、空白与证据 id、查新结论与分数、最接近的工作（带标题，标出哪些是查新新加的来源）、理由和警告，然后打印 `--auto` 规则的建议、选择、本条命令的花费与耗时。
+  - 不给 `--auto` 也不给 `--choice` 时，只在标准输入是交互终端时提问；不是终端或输入结束时立即退出并提示 "use --auto or pass --choice N"，绝不等待。
+- 两个公共改动：
+  - 网关 `call_structured` 新增 `followup=`，用于节点用自己的检查结果重问一次，问题说明用新提示词 `check_retry`；没有 `followup` 的调用缓存键不变（D-053）。
+  - read 阶段的抽取与逐字检查提成函数 `extract_evidence`，供查新的新来源复用；read 阶段的行为、事件和报告格式不变，原有测试全部通过。
+- 测试：新增 43 条，全部离线。
+  - `tests/test_ideate.py` 19 条、`tests/test_pick_idea.py` 21 条（含 LangGraph 中断与恢复、命令行的三种选择方式）；
+  - `tests/test_llm.py` 1 条（follow-up 消息与缓存键）；
+  - `IdeaChoice` 的两条往返测试（schemas、store）。
+  - 全套由 407 条变为 450 条，全部通过。
+
+**怎么做的**
+- 先读本机安装版本：langgraph 1.2.11 的 `langgraph/types.py`（`interrupt`、`Command`、`Interrupt`）、`pregel/main.py` 的 `invoke`（v1 输出在被中断时带 `__interrupt__` 键），以及 `langgraph.checkpoint.memory.InMemorySaver`。用临时脚本 `build/scratch06/interrupt_probe.py`（已删除）离线验证：两节点图在 pick 节点 `interrupt()`，再用 `Command(resume=...)` 恢复后，ideate 节点执行 1 次，pick 节点执行 2 次。然后才写代码。
+- 查新检索复用步骤 05 的 `ScoutSession`（查询日志、事件、S2 不可用后不再请求），但传入一个去掉 venue 和年份的 brief：已有工作不论出处与年份都算。会话的候选库预先放入现有来源（优先取 scout 的 `candidates.json` 里带别名的记录），所以检索结果里已有的来源会认出来并保留原键。
+- 对比名单（D-050）：
+  - 想法"空白"所引的来源（最多 3 个）如果检索没出现，补在名单末尾；
+  - 其余位置是两条检索词的结果，按服务的相关性顺序交错排列，去重；
+  - 新论文在给 judge 看之前分配下一个空闲键，同一论文在整个阶段保持同一个键。
+- 重问一次（D-053）：网关把上一次回复（JSON）作为 assistant 消息、把 `check_retry` 渲染出的问题清单作为 user 消息，接在原提示词之后。检查的内容有三类：
+  - 想法：`gap_evidence_ids` 为空、id 不存在、引用的证据未通过逐字检查；
+  - 检索词：关键词个数不在 2–4 之间；
+  - judge：点名了没给它看过的键；"有重合"的结论没点名任何论文；`likely_already_done` 却给出高于 3 的分数。
+- 名称检查（步骤文件常见问题表的可选项）：想法文字中的缩写、驼峰词、句中大写词，如果在证据、来源标题和 brief 里都找不到，就列为警告，不删除。
+- 文件：
+  - 新增：`nodes/ideate.py`、`nodes/pick_idea.py`、`nodes/run_data.py`、`ideate_command.py`，以及提示词 `ideate`、`idea_refine`、`novelty_queries`、`novelty_judge`、`check_retry`；
+  - 修改：`llm.py`（`followup`）、`nodes/read.py`（`extract_evidence`、`log_dropped_quotes`）、`schemas.py`（`IdeaChoice`）、`config.py`（`IDEATE_*`、`NOVELTY_*`）、`cli.py`、`tests/samples.py`。
+- 测试里的替身只在 `tests/`：FakeLLM（按提示词 id 作答，judge 根据提示词里列出的键作答）；查新检索由步骤 04 冻结的真实 arXiv 返回经 `httpx.MockTransport` 提供；S2 的 429 用真实捕获的返回体。
+
+**提示词改动（每一次）**
+
+| 提示词 | 版本 | 相对 PROMPTS_V1 改了什么 | 为什么 |
+|---|---|---|---|
+| `ideate` | v1 | 加了一句"每个想法针对不同的空白" | 步骤文件常见问题表："三个想法大同小异"。在真实运行之前加入 |
+| `idea_refine` | v1 | 补上 §5 的字段定义（§6 只列了字段名）；显示约束；要求重述的想法在 gap 里说明已有工作做了什么、留下了什么，在 method_sketch 里说明差别 | §6 说"same format as below"，下面却只有字段名；DEV-02 要求重述的想法写明与已有工作的差别。在真实运行之前加入 |
+| `novelty_queries` | v1 | 2–6 个词改为 2–4 个词、以核心主题词开头、用通用说法、显示研究领域 | 步骤 05 的教训（arXiv 要求每个词都在摘要里）；常见问题表"检索词照抄标题，过于具体"。在真实运行之前加入 |
+| `novelty_queries` | v2 | 长度规则放到最前，写成硬上限并给出模式 `<core subject> <task> <method or data>`；两个检索词分工 | 第一次真实运行（`20261203-195706-dev-01-b224`）：6 个检索词中 4 个有 10–14 个关键词，arXiv 全部 0 结果 |
+| `novelty_judge` | v1 | `closest_prior` 写明"只能用上面列表里的键" | 减少编造的键。在真实运行之前加入 |
+| `novelty_judge` | v2 | `likely_already_done` 按研究问题定义（"同样的任务、数据或模型族不够"）；分数说明"很可能已做过的想法很难辩护" | 第一次真实运行：I1（跨市场状态的稳定性）因为 S06 用了相同的数据和模型，被判 `likely_already_done` 且给了 4/5，而它自己的理由里写明了实质差别 |
+| `check_retry` | v1 | 新增（不在 PROMPTS_V1 里） | 节点用自己的检查结果重问一次时的问题说明（D-053） |
+
+**真实运行**（按时间顺序；花费以账本为准；S2 和 arXiv 免费）
+
+| # | 命令 | 运行 | ideate 阶段版本 | 结果 | 花费 | 用时 |
+|---|---|---|---|---|---|---|
+| 1 | `scout --brief DEV-01 --scout agent` | `20261203-195706-dev-01-b224` | – | 8 篇来源，26 条证据；大部分命中缓存 | $0.004926 | 11.5 s |
+| 2 | `ideate --run-id …b224 --auto` | 同上 | 1 | 3 个候选；查新检索词过长、近邻不相关；I1 被误判为 `likely_already_done`（见问题表） | $0.009937 | 95.7 s |
+| 3 | 同上（提示词 v2 与代码检查之后） | 同上 | 2 | 检索词 3–5 个词，找到 S13 "Bitcasting"、S12 "Hurst Exponent"；I1 → `related_work_exists` 2/5；自动选 I2 | $0.004812 | 134.5 s |
+| 4 | `ideate --run-id …b224 --choice 1`，然后 `--choice 2` | 同上 | 2（复用） | 0 次模型调用；选择 I2 → I1 → I2 | $0 | 各 0.1 s |
+| 5 | `scout --brief DEV-02 --scout agent` | `20261203-200557-dev-02-d0eb` | – | S2 429，仅 arXiv；7 篇来源（选择第 2 次被接受），26 条证据 | $0.012150 | 73.9 s |
+| 6 | `ideate --run-id …d0eb --auto` | 同上 | 2 | 用户的想法（I1）的查新没看到同一阶段为 I2 找到的评估泄漏论文（见问题表） | $0.014754 | 110.5 s |
+| 7 | 同上（逐个去词放宽之后） | 同上 | 3 | I1 的最接近工作是 S08（评估泄漏论文）；自动选 I1 | $0.003024 | 63.6 s |
+| 8 | `ideate --run-id …b224 --auto` | DEV-01 | 3 | 12 次调用全部命中缓存，结果与运行 3 相同；保留已记录的选择 I2 | $0 | 53.9 s |
+| 9 | 两个 ideate 再各跑一次（验收） | 两个运行 | 3（复用） | "reused from the archive"，0 次模型调用 | $0 | 各 0.1 s |
+
+单次 ideate 的实际成本：$0.003–0.015，主要是 writer 生成想法的那一次调用。用时 1–2 分钟，其中约 45 秒是 S2 的 429 退避，其余主要是 arXiv 的 3 秒限速。
+
+**DEV-01（`20261203-195706-dev-01-b224`）的候选与查新**（最终版：运行 3 = 运行 8）
+
+| 候选 | 一句话主张 | 查新结论 | 最接近的工作 |
+|---|---|---|---|
+| I1 Rolling-window Bitcoin direction across regimes | A model that looks strong on one backtest will keep its directional edge across different Bitcoin market regimes. | `related_work_exists` 2/5（运行 2 为 `likely_already_done` 4/5，误报，已修） | S06 Impact Machine Learning Classification And Technical Indicators, Forecast The Direction Of Bitcoin (2023)；S13 Bitcasting: A Proposal of Multi-Horizon Bitcoin Direction Prediction Using Machine Learning (2025，查新新加)；S12 Short Term Trading Models Using Hurst Exponent and Machine Learning (2021，查新新加) |
+| I2 Which public feature set adds directional signal? | Public sentiment or on-chain variables do not improve short-horizon Bitcoin direction forecasting beyond technical indicators alone. | `related_work_exists` 3/5 | S01 Predicting the bitcoin return direction with logistic, discriminant analysis and machine learning classification techniques (2021)；S03 Deep learning for Bitcoin price direction prediction (2024)；S04 Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning (2024) |
+| I3 Forecast accuracy versus tradable Bitcoin edge | Better directional accuracy does not necessarily translate into a profitable Bitcoin trading rule after costs and abstention are considered. | `likely_already_done` 2/5 | S03；S08 Technical Analysis Meets Machine Learning: Bitcoin Evidence (2025)；S04 |
+
+- `--auto` 选了 I2：I3 被排除（`likely_already_done`），I2 的 3/5 高于 I1 的 2/5。运行 2 中也选了 I2，当时的理由是：I1 被排除，I2 与 I3 平分 3/5，取靠前的 I2。
+- 验收时演示了 `--choice 1` 和 `--choice 2`，所以 `idea.json` 最终记录的是 `--choice 2`（`chosen_by=user`、`method=choice_option`），与 `--auto` 选的是同一个想法；`events.jsonl` 里有自动选择 → I1 → I2 的完整过程。
+- 新来源：S12、S13，共 9 条证据。
+- 两个检索词共用一个 'bitcoin direction forecast indicators'（I1、I2）。I2 的第 2 个检索词重问后仍有 5 个关键词，照用并记了警告。
+
+**DEV-01 每个候选的三问**（编码代理自己的判断，不是人工验收；依据是 `ideas.json` 和所引证据的原文）
+
+| 候选 | 1. 能被一个实验结果推翻吗 | 2. "空白"所引的证据真的在说这个空白吗 | 3. 一个学生用公开数据能做吗 |
+|---|---|---|---|
+| I1 | 能。计划的评估写了支持与反驳的条件（各市场状态下滚动窗口都稳定优于静态切分和朴素基线即支持；出现大幅波动或只在一个状态里有优势即反驳）。"looks strong""keep its edge"要在提纲里量化 | 部分。E01-3（样本内误分类约 4%、样本外约 41%）、E03-3（82.44% 准确率）、E08-3（不到一年 65.23% 累计收益）都是单一切分或单一数字，支持这个空白；但 E06-2 说该文用 "Time Series Split" 做交叉验证，部分反驳了 "mostly evaluate a single split"。"没有检验跨市场状态"是从摘要没提推出来的 | 能：公开日线价格、简单分类器、滚动窗口、按波动率划分状态 |
+| I2 | 能。加入情绪或链上特征后，在各折上稳定提升即为反驳 | 是。E01-2（宏观变量与 Google Trends）、E03-2（链上数据）、E04-3（Fear&Greed 与技术指标）、E06-1（技术指标与机器学习）、E08-1（机器学习与技术分析策略对比）分别各用一类公开数据。"没有在同一设置下比较各数据源的增量"是对这组证据的合理推断 | 能：日线价格、Google Trends、公开的日度链上指标 |
+| I3 | 勉强。"does not necessarily translate" 是对冲式的说法，很难被一个实验推翻（已记 `idea_generic`）；计划的评估倒是给了反驳条件（扣成本后稳定盈利、风险调整后优于基线） | 部分。E03-4（年化 6654%）、E03-5、E04-4、E08-3 都是不提交易成本的收益结论，支持"只报告收益"；但摘要不提成本，不等于论文没考虑成本 | 能 |
+
+结论：I2 三问都过关，满足"三个候选里至少一个三问都过关"。
+
+**DEV-02（`20261203-200557-dev-02-d0eb`，用户自带想法：评估中的前视泄漏）的候选与查新**（最终版：运行 7）
+
+| 候选 | 一句话主张 | 查新结论 | 最接近的工作 |
+|---|---|---|---|
+| I1 Leakage audit for Bitcoin direction models（用户想法的重述，`user_given`） | When evaluated with walk-forward splits and an embargo, representative Bitcoin direction models will lose much of their reported advantage over naive baselines. | `related_work_exists` 3/5 | S08 Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation (2026，查新新加)；S01 Exploring the Predictability of Cryptocurrencies via Bayesian Hidden Markov Models (2020)；S03 Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis (2020) |
+| I2 Nested tuning audit for Bitcoin direction（变体） | Directional gains from tuned Bitcoin forecasters will shrink when hyperparameters are selected only inside each training window and never on the test period. | `related_work_exists` 2/5 | S08；S12 When Graph Structure Becomes a Liability: A Critical Re-Evaluation of Graph Neural Networks for Bitcoin Fraud Detection under Temporal Distribution Shift (2026，查新新加)；S02 Next-Day Bitcoin Price Forecast Based on Artificial intelligence Methods (2021) |
+| I3 Unified benchmark for Bitcoin direction（变体） | Under one leakage-safe benchmark, simple lagged-price models will perform as well as or better than more complex Bitcoin direction forecasters. | `related_work_exists` 3/5 | S15 An Open-Source, Event-Driven Pipeline for Cryptocurrency Market Data (2026，查新新加)；S01；S16 A novel approach to trading strategy parameter optimization using double out-of-sample data and walk-forward techniques (2026，查新新加) |
+
+- `--auto` 选了 I1（用户自己的想法）：没有候选被排除，I1 与 I3 平分 3/5，取靠前的 I1。`idea.json` 的 `chosen_by=auto`。
+- 新来源：S08、S12、S15、S16，共 19 条证据，1 条引句因非逐字被丢弃（守卫自动记了失败案例）。
+- 对照步骤文件对 DEV-02 的期望（编码代理的判断）：
+  - 结论不是 `no_close_match_found`：满足，I1 是 `related_work_exists`。
+  - 查新应当找到讨论同类问题的已有论文：部分满足。找到了讨论比特币机器学习"评估泄漏 / 时间切分下重新评估"的论文 S08、S12，以及讲 walk-forward 与双重样本外检验的 S16。但它们都不是比特币价格方向预测本身，前两篇是欺诈检测。只用 arXiv（S2 429）时，没找到价格预测方向的评估批评；是不存在，还是 arXiv 关键词检索查不到，无法判断，已记入 BLOCKERS B-001 的补充。
+  - 重述的想法写明与这些工作的差别：
+    - 重述的 gap 写明了与所引预测论文的差别："does not audit whether those gains survive stricter time-series evaluation with leakage controls"。
+    - 与 S08 的差别写在 I1 的查新理由里："it targets Bitcoin forensics (Elliptic++) rather than Bitcoin direction prediction models on price OHLCV with walk-forward/embargo splits"。
+    - 重述本身是在查新之前写的，不可能提到查新才找到的 S08；把查新理由用进论文的定位留给步骤 07（见"以后再说"）。
+- 运行 6（ideate 阶段 v2）里，I1 的最接近工作是 S01、S03 和 S11 Exploration of Algorithmic Trading Strategies for the Bitcoin Market。评估泄漏的论文只给 I2 的 judge 看过，这是一次查新漏报，已修，见问题表。
+
+**遇到的问题与纠正**
+
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| DEV-01 运行 2：6 个查新检索词中 4 个有 10–14 个关键词（如 'bitcoin short horizon direction forecasting machine learning technical indicators sentiment google trends on chain'）。arXiv 全部 0 结果；保留前 3 个词的放宽变成 'bitcoin short horizon'、'bitcoin next day'，返回的是 "Are Trump and Bitcoin Good Partners?"、"Is Bitcoin A Hedge Against Central Banking?" 这类不相关论文，judge 拿它们做对比 | gpt-5.4-nano 没遵守"2 to 4 keywords"（v1 在长度规则后面又要求"描述任务、方法族、数据类型"）；没有代码检查；arXiv 要求每个词都在摘要里（D-038） | 提示词 + 我们的设计 | `novelty_queries` v2；代码按 arXiv 的方式数关键词，不在 2–4 之间就重问一次（D-053） | `test_a_query_with_too_many_keywords_is_re_asked_once` |
+| DEV-01 运行 2：I1（跨市场状态的稳定性）被判 `likely_already_done`，却给了 4/5，`--auto` 因此排除了它。S06 的摘要只说用 TimeSeriesSplit 做交叉验证，没有涉及市场状态，judge 自己的理由也写明了差别 | v1 把"做了本质上同样的事"写得太宽；nano 把相同的任务、数据和模型族当成了同一个研究问题；没有检查状态与分数是否一致 | 提示词 | `novelty_judge` v2；代码检查：`likely_already_done` 的分数高于 3 就重问一次。重跑后为 `related_work_exists` 2/5 | `test_likely_already_done_with_a_high_score_is_re_asked_once` |
+| 名称警告列出了 E01-3、E03-3 等证据编号（模型把它们写进了 gap 的文字），以及 BTC、AUC、F1、Sharpe；DEV-02 运行 6 里还有 MCC | 启发式把所有全大写或带数字的词都当作名称 | 我们的 bug | 跳过我们自己的编号（E03-2、S03、I2），加一个行情代码与指标名的短表 | `test_our_own_ids_and_generic_metric_names_are_not_warned_about` |
+| DEV-02 运行 6：用户自己的想法 I1 的查新，没看到同一阶段为 I2 找到的评估泄漏论文（"Revisiting Elliptic++ … Leakage-Resistant Evaluation" 等） | I1 的两个检索词各有一个摘要里找不到的词：'walkforward'（重问后模型为了满足词数把 "walk forward" 连写）和 'embargo'。scout 的放宽规则（D-044，保留前 3 个词）恰好留下了 'bitcoin leakage embargo' | 我们的设计 | 查新检索改为逐个去掉一个关键词再查（从最后一个开始，不去核心主题词，最多 3 次，到 3 篇为止；D-050）。重跑后 I1 的最接近工作是 S08 | `test_a_novelty_query_without_results_is_retried_without_one_keyword_at_a_time` |
+| 命令行最初打印 scout 的说法 "this run used arXiv only"，放在查新部分不准确（scout 可能用过 S2） | 直接复用了 scout 的摘要句子 | 我们的 bug（真实运行之前发现） | 改为 "After Semantic Scholar became unavailable, the novelty searches used arXiv only." | 无（文字） |
+| 全部命中缓存的那次重跑之后，命令打印 "the ideate stage of this run cost $0.000000 when it ran"，容易误读为总花费 | 显示的是最后一次执行的花费，而那次执行全部命中缓存 | 我们的 bug（文字） | 改为 "when it last ran" | 无 |
+| 同一条非逐字引句被守卫记了两次（DEV-02 运行 6 记为 S18、运行 7 记为 S15，是同一篇论文） | 两次运行里同一篇新论文拿到了不同的键，而 `append_failure_once` 按包含键的摘要去重 | 我们的设计 | 未修，记入"以后再说" | 无 |
+
+**写进 `eval/failures.jsonl` 的 8 条**（现共 21 条）
+- 守卫自动记的 3 条 `evidence_not_verbatim`：DEV-02 运行 6 的 S11、S18 和运行 7 的 S15，都是查新新来源的引句（S18 与 S15 是同一条，见问题表）。
+- 编码代理审读后记的 5 条（`detected_by=build_agent`）：
+  - `other`：查新误报，DEV-01 运行 2 的 I1。已修。
+  - `retrieval_irrelevant`：查新检索词过长，放宽后的结果不相关。已修。
+  - `novelty_miss`：DEV-02 运行 6 中用户想法的查新漏掉了评估泄漏论文。已修。
+  - `other`：名称警告误报。已修。
+  - `idea_generic`：DEV-01 I3 的主张是对冲式的（"does not necessarily"）。未修。
+- 运行 2、6 的 `novelty.json` 已被后来的重跑覆盖，这几条的原始证据在两个运行的 `events.jsonl` 里（检索事件和每个想法的对比名单）。
+
+**证据**
+- 验收命令与关键输出：
+  1. `uv run pytest -q` → `450 passed`。
+  2. `uv run papertrail scout --brief eval/tasks/dev/DEV-01.yaml --scout agent` → 退出码 0。
+     - `Run 20261203-195706-dev-01-b224`；`Semantic Scholar: used for 4 search(es); arXiv: used`；`Venue ICAIF: relaxed`；`Agent: 8 model turns, 7 of 8 tool calls`。
+     - `Selected 8 sources (6 method, 2 evaluation; selection attempts: 1)`；`Evidence: 26 kept (all verbatim: True), 0 dropped`。
+     - `Cost: scout $0.004504 (8 calls, 6 from the cache); read $0.000422 (6 calls, 5 from the cache); total $0.004926`；`Time: 11.5 s`。
+  3. `uv run papertrail ideate --run-id 20261203-195706-dev-01-b224 --auto` → 退出码 0（最终版是运行 3 的结果，运行 8 与验收重跑都由缓存或存档重放）。
+     - `Ideas (ideate@v1, generate; …): 3 candidate(s) from 26 evidence items`；`Novelty check: 12 search(es); Semantic Scholar: used for 1 search(es), then unavailable (HTTP 429 after 5 attempts); arXiv: used`；`2 closest-prior paper(s) joined the sources: S12, S13 (9 evidence item(s) extracted)`。
+     - 三个候选见上表；`Auto rule (…): I2, highest novelty score (3/5) among the 2 candidate(s) not judged likely_already_done; excluded as likely_already_done: I3`；`Recorded in idea.json`。
+     - 付费的两次：`Cost of this command: $0.009937 (8 model call(s), 1 from the cache)`，95.7 s；`$0.004812 (12 model call(s), 1 from the cache)`，134.5 s。
+     - 验收重跑：`Ideas (… reused from the archive)`；`Cost of this command: $0.000000 (0 model call(s), 0 from the cache)`；`Time: 0.1 s`。
+  4. `--choice 1` → `Choice: I1 'Rolling-window Bitcoin direction across regimes' by the user (choice_option): picked by the user (--choice 1); replaces I2`；`Cost of this command: $0.000000 (0 model call(s), 0 from the cache)`；`Time: 0.1 s`。之后 `--choice 2` 改回 I2，同样 $0。
+  5. `uv run papertrail scout --brief eval/tasks/dev/DEV-02.yaml --scout agent` → 退出码 0。
+     - `Run 20261203-200557-dev-02-d0eb`；`Semantic Scholar: unavailable (HTTP 429 after 5 attempts); arXiv: used`；`Agent: 8 model turns, 6 of 8 tool calls`。
+     - `Selected 7 sources (6 method, 1 survey; selection attempts: 2)`；`Evidence: 26 kept (all verbatim: True), 0 dropped`。
+     - `Cost: scout $0.010072 (8 calls, 0 from the cache); read $0.002078 (7 calls, 2 from the cache); total $0.012150`；`Time: 73.9 s`。
+  6. `uv run papertrail ideate --run-id 20261203-200557-dev-02-d0eb --auto` → 退出码 0（运行 7）。
+     - `Ideas (idea_refine@v1, refine; generated now): 3 candidate(s) from 26 evidence items`；`Novelty check: 16 search(es); Semantic Scholar: unavailable (HTTP 429 after 5 attempts); arXiv: used`；`4 closest-prior paper(s) joined the sources: S08, S12, S15, S16 (19 evidence item(s) extracted)`。
+     - `[1] I1  Leakage audit for Bitcoin direction models (the user's idea, restated)`，`Novelty: related_work_exists, score 3/5`，`Closest prior: S08 (2026, added by the novelty check) Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation`。
+     - `Choice: I1 'Leakage audit for Bitcoin direction models' by the --auto rule: highest novelty score (3/5) among the 3 candidate(s) not judged likely_already_done; tie with I3, the earlier candidate wins`；`Cost of this command: $0.003024 (14 model call(s), 10 from the cache)`；`Time: 63.6 s`。
+     - 验收重跑：`reused from the archive`，$0，0.1 s。
+  7. `uv run papertrail budget` → `Total spent: $0.136450 of the $10.00 total cap (1.36%)`；`Calls: 307 ledger lines, 161 served from the cache`；按节点：`ideate 61 calls, 24 cached, … 0.032528`、`scout 82 … 0.070587`、`read 120 … 0.026247`。
+  8. `uv run ruff check .` → `All checks passed!`。
+  9. `uv run ruff format --check .` → `78 files already formatted`。
+- 花费核对：开始前 `budget` 为 $0.086846，各次真实运行之后依次为 $0.091773、$0.101709、$0.106522、$0.118672、$0.133426、$0.136450，最后两次重放和验收重跑没有再花钱。
+- 提交号：见本条所在的提交（"Add ideation, novelty check and idea pick"）。
+- 编排者复核（2026-12-04 04:27–04:30）：`uv run pytest -q` → `450 passed`；按验收顺序新建两个运行：
+  - `scout --brief DEV-01 --scout agent` → `Run 20261203-202558-dev-01-def5`，8 篇、26 条证据，全部命中缓存（$0，0.9 秒）；`ideate --run-id 20261203-202558-dev-01-def5 --auto` → 3 个候选，I3 被判 `likely_already_done` 排除，自动选 I2（3/5）；12 次调用全部命中缓存，$0，48 秒（约 45 秒是 S2 的 429 退避）。
+  - `scout --brief DEV-02 --scout agent` → `Run 20261203-202657-dev-02-aeae`，7 篇、26 条证据，$0；`ideate --run-id 20261203-202657-dev-02-aeae --auto` → I1（用户想法重述）`related_work_exists` 3/5，最接近的是查新新加的 S08（Elliptic++ 欺诈取证里的防泄漏评估），与 I3 平分，按规则取靠前的 I1；14 次调用全部命中缓存，$0。
+  - `uv run papertrail budget` → `Total spent: $0.136450`（复核没有新增花费）；`ruff check .` 通过；`ruff format --check .` → `78 files already formatted`。
+  - 步骤 07 用子代理那两个已选定想法的运行：DEV-01 `20261203-195706-dev-01-b224`（I2）、DEV-02 `20261203-200557-dev-02-d0eb`（I1）。
+- 相关运行：`runs/20261203-195706-dev-01-b224`（DEV-01，已选 I2）、`runs/20261203-200557-dev-02-d0eb`（DEV-02，已选 I1）。步骤 07 用这两个运行。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤文件的人工验收项：
+  1. 对每个候选想法回答三个问题，把答案写进 DEVLOG：
+     - 一句话主张能不能被一个实验结果推翻？
+     - "空白"一栏引用的证据，原文真的在说这个空白吗？
+     - 计划的评估是不是一个学生用公开数据能做的？
+
+     三个候选里至少要有一个三问都过关。编码代理对 DEV-01 的回答见上表，仅供参考，请人工复核，尤其是 I1 的 E06-2 和 I3 的对冲式措辞。
+  2. 演示时在终端里交互选一次：`uv run papertrail ideate --run-id <run_id>`，不带 `--auto`。今晚只用离线测试模拟了终端输入，没有在真实终端里试过。
+  3. 看 DEV-02 的查新：S08、S12 是欺诈检测方向的评估泄漏论文，算不算"讨论同类问题的已有论文"？还缺哪些价格预测方向的评估批评？
+
+**花费**：本步骤 OpenAI 花费 $0.049604（`budget` 前后之差），其中两次 scout 的 scout 与 read 节点 $0.017076，ideate 节点 $0.032528（账本按节点汇总，包括调试重跑；各次命令打印的花费相加为 $0.032527，差 $0.000001 是四舍五入）；累计 $0.136450。没有超过本步骤 $0.40 的上限。
+
+**与规范不一致之处 / 以后再说**
+- 与规范不一致之处（都已写进 DECISIONS，SPEC 已同步）：
+  - D-050：新来源写进单独的 novelty 文件，经 `run_data` 读取并集；查新检索不加 venue 与年份过滤，改为逐个去词放宽；对比名单的组成；先编号再给 judge 看；
+  - D-051：新增 `IdeaChoice`（`idea.json`）；
+  - D-052：`--choice N`、终端提问与"不等待"的规则；`--auto` 不覆盖人已做的选择；
+  - D-053：网关 `followup` 与 `check_retry`；ideate 阶段的各项检查。
+  - 提示词 `ideate`、`idea_refine`、`novelty_queries`、`novelty_judge` 相对 PROMPTS_V1 的改动见上面的提示词表，PROMPTS_V1 本身没改。
+- 以后再说：
+  - 查新只覆盖 arXiv（没有 S2 密钥）。DEV-02 没找到价格方向预测本身的评估批评，有 S2 密钥后重跑查新再看（B-001）。
+  - 重述的想法写在查新之前，提不到查新找到的工作。步骤 07 的 plan 应当用 `NoveltyCheck.rationale` 和 `closest_prior` 写 Related Work 的定位（"与 S08 的差别"）。
+  - 对比名单的"最相关"只是服务的排序交错。arXiv 的 AND 检索会返回字面匹配但不相关的论文（'bitcoin leakage evaluation' 返回了讲 carbon leakage 的论文）。可以先让 judge 筛一遍，或者按与想法文字的关键词重合度排序。
+  - scout 的放宽规则（D-044，保留前 3 个词）有同样的问题，可以改用逐个去词（属于步骤 05 的范围，这次没改）。
+  - 主张里的对冲措辞（"not necessarily""may"）没有代码检查（已记 `idea_generic`）。
+  - 模型常把证据编号写进 gap 的文字，命令行显示时与 "(evidence: …)" 重复。
+  - 同一条失败因为键不同被记两次（见问题表）。
+  - 名称检查的通用词表是手写的短表，会漏，也会误报。
+  - `novelty_queries` 重问一次后仍可能超过 4 个词（DEV-01 I2 的第 2 个检索词有 5 个），目前照用，靠逐个去词兜底。
+- 已知局限：重跑 ideate 会覆盖 `ideas.json`、`novelty.json` 等文件，之前的版本只留在 `events.jsonl` 里（scout 等阶段也是这样）。
+
+**教训**
+- 给模型定"最多几个词"，要由代码去数；还要想到它会为了凑数把两个词连写（'walkforward'）。比卡死规则更稳的，是让检索本身容得下一个多余或罕见的词（逐个去词再查）。
+- judge 输出的几个字段之间要做一致性检查（状态与分数）。自相矛盾的结论会直接左右 `--auto` 的选择。
+- 修了一类问题，要在另一个任务上再看一遍：DEV-01 修好的检索词长度，在 DEV-02 上暴露出罕见词的问题。
