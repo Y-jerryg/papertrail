@@ -274,7 +274,9 @@ def archive_samples() -> list[BaseModel]:
 def draft_samples() -> list[BaseModel]:
     """One valid instance of every LLM-facing draft model."""
     query = s.SearchQueryDraft(query="bitcoin return forecasting", source="s2")
-    choice = s.PaperChoiceDraft(paper_id="649def34f8be52c8b66281af98ae884c09aef38b", reason="A method paper.")
+    choice = s.PaperChoiceDraft(
+        paper_id="649def34f8be52c8b66281af98ae884c09aef38b", reason="A method paper.", kind="method"
+    )
     item = s.EvidenceDraft(
         quote="reach an accuracy of 54.3%", kind="finding", paraphrase="Accuracy was 54.3%."
     )

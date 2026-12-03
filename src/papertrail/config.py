@@ -221,9 +221,13 @@ class RoleParams:
 # found that the model accepts a temperature at that reasoning effort. Probe of 2026-12-04: neither
 # gpt-5.4-mini nor gpt-5.4-nano does ("Unsupported value: 'temperature' does not support 0.0 with this
 # model. Only the default (1) value is supported."), so no temperature is sent to them.
+# The agent role is the exception: its calls carry function tools, and on Chat Completions OpenAI rejects
+# tools together with a reasoning effort (first real scout agent call, 2026-12-04: HTTP 400 "Function tools
+# with reasoning_effort are not supported for gpt-5.4-mini in /v1/chat/completions. To use function tools,
+# use /v1/responses or set reasoning_effort to 'none'."). So the agent sends "none" (DECISIONS D-049).
 ROLE_PARAMS: dict[str, RoleParams] = {
     "writer": RoleParams(max_output_tokens=6000, timeout_s=180.0, reasoning_effort="low", temperature=None),
-    "agent": RoleParams(max_output_tokens=4000, timeout_s=120.0, reasoning_effort="low", temperature=None),
+    "agent": RoleParams(max_output_tokens=4000, timeout_s=120.0, reasoning_effort="none", temperature=None),
     "judge": RoleParams(max_output_tokens=4000, timeout_s=120.0, reasoning_effort="low", temperature=0.0),
 }
 
@@ -357,6 +361,78 @@ ABSTRACT_PREVIEW_CHARS = 200
 def literature_cache_dir() -> Path:
     """Disk cache of literature API responses (``cache/literature/<service>/``)."""
     return cache_dir() / "literature"
+
+
+# --------------------------------------------------------------------------- run modes (SPEC §13)
+@dataclass(frozen=True)
+class ModeParams:
+    """Parameters of one run mode (SPEC §13; values D-048). Times and costs are targets, not limits: step 11
+    measures them. ``min_sources`` / ``max_sources`` bound the scout's selection (SPEC §8: 6-12, quick mode
+    at most 5); ``scout_tool_calls`` is the scout agent's budget of search and lookup calls (D-046)."""
+
+    min_sources: int
+    max_sources: int
+    read_level: str
+    max_revision_rounds: int
+    target_minutes: float
+    target_cost_usd: float
+    scout_tool_calls: int
+
+
+MODE_PARAMS: dict[str, ModeParams] = {
+    # quick: at least 4 so that the composition rule (3 method papers + 1 survey/evaluation) can be met.
+    "quick": ModeParams(
+        min_sources=4,
+        max_sources=5,
+        read_level="abstract",
+        max_revision_rounds=1,
+        target_minutes=4.0,
+        target_cost_usd=0.35,
+        scout_tool_calls=6,
+    ),
+    "full": ModeParams(
+        min_sources=6,
+        max_sources=12,
+        read_level="abstract",
+        max_revision_rounds=2,
+        target_minutes=10.0,
+        target_cost_usd=0.60,
+        scout_tool_calls=8,
+    ),
+}
+
+
+def mode_params(mode: str) -> ModeParams:
+    if mode not in MODE_PARAMS:
+        raise ValueError(f"unknown run mode {mode!r}; expected one of {sorted(MODE_PARAMS)}")
+    return MODE_PARAMS[mode]
+
+
+# --------------------------------------------------------------------------- scout and read (step 05)
+# Agent scout (D-046). LangGraph counts every node run: with one tool call per model turn (parallel tool
+# calls are switched off for a reproducible trajectory), k tool turns take 2k + 1 steps, so a limit of 25
+# allows at most 11 tool turns: the 8 budgeted searches, a selection, one re-selection and one call that
+# the budget refuses. Hitting the limit is the second gate: the scripted scout takes over.
+SCOUT_AGENT_RECURSION_LIMIT = 25
+# Composition of a selection (SPEC §8; step 05 FAQ): at least this many method papers, at least one
+# survey or critical evaluation where the candidates hold one, and work from the last few years.
+SCOUT_MIN_METHOD_PAPERS = 3
+SCOUT_RECENT_YEARS = 3
+# Scripted scout: a venue-filtered Semantic Scholar search that gives fewer than this many relevant
+# results is repeated without the venue, and the query log says so (SPEC §8). "Relevant" here means that
+# the title and abstract contain every keyword of the query (D-044).
+SCOUT_VENUE_MIN_RELEVANT = 5
+# Scripted scout: arXiv returns only papers whose abstract contains every keyword (D-038), so a long query
+# can find nothing. When an arXiv query of more than SCOUT_ARXIV_BROADEN_TO keywords returns fewer than
+# SCOUT_ARXIV_BROADEN_BELOW papers, it is run once more with its first SCOUT_ARXIV_BROADEN_TO keywords
+# (the prompt puts the core subject first) and the query log says so (D-044).
+SCOUT_ARXIV_BROADEN_BELOW = 3
+SCOUT_ARXIV_BROADEN_TO = 3
+# How much of each abstract the scout_rank prompt shows per candidate.
+SCOUT_RANK_ABSTRACT_CHARS = 400
+# read: evidence items kept per source at most (SPEC §8: 2-5) and parallel evidence_extract calls.
+EVIDENCE_MAX_ITEMS = 5
+READ_MAX_WORKERS = 3
 
 
 def s2_api_key() -> str | None:

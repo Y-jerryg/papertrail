@@ -12,7 +12,6 @@ from collections.abc import Callable, Sequence
 
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
-    "scout": ("05", "run literature search and evidence extraction for a brief"),
     "ideate": ("06", "generate, novelty-check and pick an idea for a run"),
     "draft": ("07", "write the outline and the draft up to the frozen v0"),
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
@@ -78,6 +77,14 @@ def _cmd_search(args: argparse.Namespace) -> int:
     return run_search(args.query, source=args.source, limit=args.limit)
 
 
+def _cmd_scout(args: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.scout_command import run_scout_command
+
+    config.load_env()  # keys, models and caps come from .env; must happen before the run is created
+    return run_scout_command(args.brief, scout=args.scout, mode=args.mode)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="papertrail",
@@ -112,6 +119,21 @@ def build_parser() -> argparse.ArgumentParser:
     search.add_argument("--source", choices=("s2", "arxiv"), required=True, help="s2 = Semantic Scholar")
     search.add_argument("--limit", type=int, default=10, help="number of results (default 10)")
     search.set_defaults(func=_cmd_search)
+
+    scout = sub.add_parser(
+        "scout", help="literature search (agent or scripted scout) and evidence extraction for a brief"
+    )
+    scout.add_argument("--brief", required=True, help="task file, e.g. eval/tasks/dev/DEV-01.yaml")
+    scout.add_argument(
+        "--scout",
+        choices=("agent", "scripted"),
+        default="agent",
+        help="agent: the model decides what to search (falls back to scripted); scripted: fixed steps",
+    )
+    scout.add_argument(
+        "--mode", choices=("quick", "full"), default="full", help="full: 6-12 sources (default); quick: 4-5"
+    )
+    scout.set_defaults(func=_cmd_scout)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

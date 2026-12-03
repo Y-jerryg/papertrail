@@ -159,7 +159,7 @@ class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category:
 | Draft 模型 | 对应提示词（`docs/PROMPTS_V1.md`） | 转成存档模型 |
 |---|---|---|
 | `ScoutQueriesDraft`（`SearchQueryDraft`） | 2 `scout_queries` | 节点直接使用 |
-| `PaperSelectionDraft`（`PaperChoiceDraft`） | 3 `scout_rank`；也是 scout agent 的 `select_papers` 工具参数 | 步骤 05 按候选库映射成 `Source` |
+| `PaperSelectionDraft`（`PaperChoiceDraft`，每篇另有 `kind`：method/survey/evaluation/dataset/other，D-045） | 3 `scout_rank`；也是 scout agent 的 `select_papers` 工具参数 | 步骤 05 按候选库映射成 `Source` |
 | `EvidenceExtractionDraft`（`EvidenceDraft`） | 4 `evidence_extract` | `evidence_from_draft`：编号，并由代码判定 `verbatim_ok` |
 | `IdeationDraft`（`IdeaDraft`） | 5 `ideate`、6 `idea_refine` | `ideas_from_draft` |
 | `NoveltyQueriesDraft` | 7 `novelty_queries` | 节点直接使用 |
@@ -190,6 +190,7 @@ class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category:
 ```
 manifest.json  events.jsonl  calls.jsonl  brief.json
 search_log.json  sources.json  evidence.json  ideas.json  idea.json  plan.json
+candidates.json  scout_agent_messages.json  evidence_report.json      # 步骤 05 补充（D-047、D-048）
 versions/v0.json v0.md v1.json v1.md ...      # 被拒绝的版本也保留，accepted=false
 audit/support_v0.json  audit/revision_r1.json ...
 scores/style_v0.json ...  scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
@@ -211,7 +212,7 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 
 - 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。另有关键字 `node=`（账本里记到哪个节点）和 `max_output_tokens=`（覆盖该角色的输出上限）。网关实例用 `LLMGateway(store=<RunStore>, node=...)` 绑定运行和节点，`bind(node=...)` 换节点。用 `init_chat_model` 建的 `ChatOpenAI` 的 `with_structured_output(<严格 JSON schema>, method="json_schema", include_raw=True)`，从原始消息的 `usage_metadata` 取用量。传给它的是由 Pydantic 类生成的严格 JSON schema，不是类本身；JSON 解析和 Pydantic 校验由网关自己做，这样校验失败的那次调用也能记上用量（D-027）。
 - **能力探测**（`doctor --probe-llm`，花费应小于 $0.01）：两个模型是否可用、是否接受 `temperature`、是否接受 `reasoning` 参数、用量里是否有缓存命中数和推理 token 数。结果写 `capabilities.json`（不进 Git），网关据此组参数；文件不存在时用保守默认（不传 `temperature`，不传推理参数）并提示先运行探测。`nano` 不可用时 `judge` 回退到 `mini` 并记 DECISIONS。探测调用同样走缓存，被拒绝的参数组合（HTTP 400）也缓存，所以第二次探测不发请求（D-032）。
-  - 已核实（2026-12-04 探测，花费 $0.000734）：`gpt-5.4-mini` 和 `gpt-5.4-nano` 都可用；Chat Completions 接受 `reasoning_effort="low"`；在该推理强度下 `temperature` 只接受默认值 1（传 0.0 返回 400）；Responses API 也可用；用量里有缓存命中数和推理 token 数；输出 token 已包含推理 token。网关采用 Chat Completions（D-029），所有角色的推理强度为 `low`（D-028）。
+  - 已核实（2026-12-04 探测，花费 $0.000734）：`gpt-5.4-mini` 和 `gpt-5.4-nano` 都可用；Chat Completions 接受 `reasoning_effort="low"`；在该推理强度下 `temperature` 只接受默认值 1（传 0.0 返回 400）；Responses API 也可用；用量里有缓存命中数和推理 token 数；输出 token 已包含推理 token。网关采用 Chat Completions（D-029），所有角色的推理强度为 `low`（D-028）。例外：带函数工具的调用在 Chat Completions 上不能同时传推理强度（2026-12-04 第一次 scout agent 真实调用返回 HTTP 400），所以 agent 角色传 `reasoning_effort="none"`（D-049）。agent 的每一轮模型调用经 `LLMGateway.call_external` 记账、受上限约束并缓存（D-043）。
 - **磁盘缓存**：键 = sha256(模型, 参数, prompt_id+版本, 提示词正文的哈希, 变量的规范 JSON, schema 哈希, nonce)（加入正文哈希见 D-030）。缓存命中不花钱、不计入预算，但在账本里记 `cache_hit=true`。想要"重新生成"时传新的 `nonce`。
 - **可复现的含义**：推理模型不保证同输入同输出。本项目的可复现 = 缓存 + 存档；报告里的数字一律来自存档的运行，不承诺重跑得到相同文字。
 - **账本与预算**：每次调用追加一行到 `runs/<id>/calls.jsonl` 和全局 `ledger/calls.jsonl`（写入要加锁，节点内会并发调用）。价格表在 `config.py`，带核对日期。单次运行和累计都有上限，超过抛 `BudgetExceeded`，流水线保存状态后优雅停止。累计花费到上限的 50%/75%/90% 时打印警告。记账细则见 D-031：每次尝试（含限流、被拒、schema 不合）各记一行；调用前按"估算输入 + 该角色最大输出"预留上界，并发调用的预留一起算；读不到用量时按该上界计费。
@@ -253,8 +254,8 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 | 节点 | 做什么 | 关键规则 |
 |---|---|---|
 | `intake` | 校验 brief，建运行目录与 manifest | brief 不合法直接报错，不猜 |
-| `scout` | 选出 6–12 篇（quick 模式 ≤5）来源，写 `sources.json` 与 `search_log.json` | 只能选工具结果里出现过的 id；先带 venue 检索，结果少于 5 篇再放宽并**如实记录**；组合要求：至少 1 篇综述或评测类、至少 3 篇方法类、尽量含近 3 年；agent 超步数/超预算 → 脚本版兜底 |
-| `read` | 每篇来源抽 2–5 条证据 | 引文必须是逐字子串（规范化空白后比较），不合格的丢弃并计数；没有摘要的来源不产生证据 |
+| `scout` | 选出 6–12 篇（quick 模式 4–5 篇，D-048）来源，写 `sources.json` 与 `search_log.json` | 只能选工具结果里出现过的 id；先带 venue 检索，结果少于 5 篇再放宽并**如实记录**（脚本版的"相关"与 arXiv 查询放宽见 D-044）；组合要求：至少 1 篇综述或评测类、至少 3 篇方法类、尽量含近 3 年（按模型标的 `kind` 由代码检查，不满足可改选一次，D-045）；agent 超步数/超预算 → 脚本版兜底（预算、步数与兜底条件见 D-046） |
+| `read` | 每篇来源抽 2–5 条证据 | 引文必须是逐字子串（规范化空白后比较），不合格的丢弃并计数；没有摘要的来源不产生证据（只有通过的条目编号，丢弃项及原因记在 `evidence_report.json`，D-047） |
 | `ideate` | 给 3 个候选想法并逐个查新 | 每个想法必须写明：针对的空白（带证据 id）、方法草图、计划的评估、风险；查新 = 1–2 个定向检索 + judge 对比最接近的已有工作；查新时新发现的近邻论文并入 sources 并补抽证据；brief 带 `given_idea` 时改为"打磨该想法 + 查新" |
 | `pick_idea` | 等人选择 | 只做 `interrupt` 和记录；`--auto`：排除 `likely_already_done`，其余取 judge 评分最高者 |
 | `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis` |
@@ -363,6 +364,8 @@ demo-run-dir                             （可选）用假数据生成一个演
 | | quick | full |
 |---|---|---|
 | 来源数上限 | 5 | 12 |
+| 来源数下限（D-048） | 4 | 6 |
+| scout agent 的工具调用预算（D-046） | 6 | 8 |
 | 阅读层级 | 摘要 | 摘要（全文为 P2） |
 | 修改轮数上限 | 1 | 2 |
 | 目标耗时 / 成本 | ≤4 分钟 / ≤$0.35 | ≤10 分钟 / ≤$0.60 |

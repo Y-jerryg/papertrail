@@ -823,9 +823,19 @@ class ScoutQueriesDraft(DraftModel):
     queries: list[SearchQueryDraft]
 
 
+PaperKind = Literal["method", "survey", "evaluation", "dataset", "other"]
+
+
 class PaperChoiceDraft(DraftModel):
     paper_id: Text = Field(description="an id exactly as it appeared in the candidates or tool results")
     reason: Text = Field(description="one sentence grounded in the paper's abstract")
+    kind: PaperKind = Field(
+        description=(
+            "method: proposes or applies a method and reports its results; survey: reviews a body of "
+            "work; evaluation: critically evaluates, benchmarks or compares existing approaches; "
+            "dataset: introduces data; other: anything else"
+        )
+    )
 
 
 class PaperSelectionDraft(DraftModel):

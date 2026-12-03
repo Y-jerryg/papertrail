@@ -439,3 +439,77 @@
   5. 所有产物写进一个运行目录（`runs/<run_id>/sources.json`、`thin_slice/*`），两次 writer 调用都经过网关，并绑定到该运行。
 - 理由：薄切片要暴露接口之间的问题，所以它用的必须是系统真正会用的那些模块。
 - 影响：步骤 11 完成后删除 `scripts/thin_slice.py` 和 `src/papertrail/prompts/thin_slice_related_work.md`。
+
+## D-043 agent 的每一轮模型调用经网关记账并缓存：`LLMGateway.call_external` + `GatewayBookingMiddleware`（2026-12-04，生效）
+- 背景：步骤 05 要求 scout agent 的模型调用"同样走网关记账"，并加测试断言账本行数；常见问题表点名了"`create_agent` 直接拿了模型对象，绕过了网关"。`create_agent`（langchain 1.3.18）自己调用模型；读安装版源码确认：模型节点在每次调用外面依次套上中间件的 `wrap_model_call(request, handler)`，`handler(request)` 才真正绑定工具并调用模型。
+- 选项：
+  - A：包装一个自定义 `BaseChatModel`，在 `_generate` 里记账；
+  - B：`AgentMiddleware.wrap_model_call` 中间件，把每一轮交给网关的一个新公开方法记账；
+  - 缓存：C 不缓存 agent 的调用；D 缓存（键 = 模型 + 参数 + 提示词 id/版本/正文哈希 + 完整请求）。
+- 决定：B + D。
+  1. 网关新增 `call_external(role, prompt_id, request, send, input_chars, cache=True, node=None) -> (output, CallRecord)`：调用前按"估算输入 + 角色最大输出"检查两个上限并预留；`send()` 由调用方提供（中间件里就是 `handler(request)`）；限流/5xx/超时/连接错误按网关同样的规则重试；每次尝试一行账本；截断（`finish_reason=length`）和拒答先记账再抛错、不缓存；缓存命中不调用 `send`、记 `cache_hit=true`、$0。另加 `agent_chat_model(role)`（给 `create_agent` 的模型对象，与网关同一套参数）和 `usage_from_message`。
+  2. `papertrail.agents.booking.GatewayBookingMiddleware`：请求的"身份"= 系统提示词、每条消息的类型/内容/名称/工具调用（id、名称、参数）/tool_call_id、工具的 OpenAI schema、tool_choice、model_settings；LangChain 每次随机生成的消息 id、用量和响应元数据不算在内。回复消息以 `message_to_dict` 存进缓存，命中时原样恢复。
+  3. 关掉并行工具调用（`parallel_tool_calls=False`，经 `model_settings` 传给 `bind_tools`）：每轮只调一个工具，工具按固定顺序执行，回复里"剩余预算、已用查询"这类文字可复现，下一轮的请求也就可复现。代价是轮数多一些（每轮的输入大部分命中 OpenAI 的输入缓存）。
+  4. `stop_when`：每轮之前问一次；agent 已登记选择（或被最终拒绝）时不再调用模型，返回空结果加 `Command(update={"jump_to": "end"})` 结束循环，不伪造任何消息。离线验证：在 `select_papers` 之后少一次模型调用。
+- 理由：B 不改模型类，工具绑定、消息转换都仍由 LangChain 自己做；网关的预算、重试、账本规则只有一份实现。D 让同一份 brief 重跑时不花钱且得到同一条轨迹（真实验证：`scout --scout agent` DEV-01 的验收重跑 7 轮全部命中缓存，$0）。
+- 已知局限：重放要求工具返回的文字完全相同。Semantic Scholar 无密钥时时而 429、时而 200，返回一变，后面的请求就全变，会重新花钱并得到另一条轨迹（真实发生过一次，DEVLOG 步骤 05 的运行 6）。
+- 影响：步骤 09B 的重写 agent 直接复用 `GatewayBookingMiddleware`（换 `prompt_id`、`stop_when`）。测试：`tests/test_scout.py` 断言账本行数、角色、prompt_id、成本，重跑全部命中缓存且模型不被调用；另用离线 HTTP 跑通真实的 `ChatOpenAI` 类，检查请求体里的 `parallel_tool_calls: false`。
+
+## D-044 脚本版 scout 的 venue 规则里"相关"的含义，以及 arXiv 查询过长时放宽一次（2026-12-04，生效）
+- 背景：SPEC §8 与步骤文件："带 venue 的先试，少于 5 篇相关结果则去掉 venue 重查"。脚本版没有模型来判断"相关"。真实返回（`tests/fixtures/literature/s2_search_venue.json`，`venue=ICAIF`）：5 篇里只有 1 篇讲比特币价格，其余是股票、NFT、外汇。如果只数返回条数，5 篇就"够了"，不会放宽。
+- 选项（相关）：A 只数返回条数；B 每次放宽前多调一次 judge 判断；C 标题加摘要包含查询的全部关键词（去停用词，按词干前缀匹配：`prediction` 匹配 `predictor`）。
+- 决定：C。真实夹具上 C 判出 1 篇相关（"Is BTC Enough? ..."，确实相关），于是放宽。
+- 另一条（第一次真实运行后加的）：arXiv 检索要求每个关键词都出现在摘要里（D-038），`scout_queries@v1` 给的 6–7 个词的查询大多 0 结果。除了把提示词改成 2–4 个词（v2）之外，代码加一道确定性的保险：多于 3 个关键词的 arXiv 查询返回少于 3 篇时，用它的前 3 个关键词（提示词要求核心主题词在最前）再查一次，查询日志记 `broadened_from` 和原因，并写一条事件。
+- 理由：C 不花钱、可复现，偏严（宁可多放宽；放宽只是多拿候选，最终由 `scout_rank` 判断）；B 增加调用和复杂度。放宽查询这一条对应 `search_arxiv` 工具说明里给 agent 的"查不到就去掉一个词"，脚本版只能由代码来做。
+- 影响：常量在 `config.py`（`SCOUT_VENUE_MIN_RELEVANT`、`SCOUT_ARXIV_BROADEN_BELOW`、`SCOUT_ARXIV_BROADEN_TO`）。回归测试用第一次真实运行捕获的 0 结果返回 `tests/fixtures/literature/arxiv_no_results.xml`（真实返回原样冻结，不是编造的）。
+
+## D-045 选择的组合检查用模型给出的 `kind` 标签；任何问题都允许改选一次（2026-12-04，生效）
+- 背景：常见问题表要求在 `select_papers` 里校验"方法类不少于 3 篇"，不满足返回提示让它重选一次；SPEC §8 还要求至少 1 篇综述或评测、尽量含近 3 年。代码要数"方法类"，就得知道每篇是什么类型。步骤文件对"选出的 id 不在候选库、剔除后不足下限"写的是直接转脚本版。
+- 选项（类型从哪来）：A 代码按标题关键词判断（survey/review/benchmark…）；B 让模型给每篇选择标一个 `kind`（method / survey / evaluation / dataset / other），代码数标签。
+- 决定：B。`PaperChoiceDraft` 新增必填字段 `kind`（因此 `select_papers` 的参数比 PROMPTS_V1 §1 多一个字段，`scout_agent` 与 `scout_rank` 提示词各加一句）。检查规则（`check_selection`）：
+  1. id 不在候选库 → 剔除；同一篇论文换个写法再选一次 → 剔除；剩下的少于下限是"硬问题"。
+  2. 多于上限、方法类少于 3、没有综述或评测、候选里有近 3 年（当前年份往前数 3 年，含当年）的论文却一篇没选，是"软问题"。
+  3. agent：第一次有任何问题（软或硬）都退回并列出问题，允许改选一次；第二次仍有硬问题 → 最终拒绝，循环结束，转脚本版并记失败案例；第二次只有软问题 → 接受，问题写进 warnings；多于上限时按模型给的顺序截取前 N 篇。
+  4. 脚本版：只调一次 `scout_rank`，不重问；软问题写进 warnings；硬问题直接报错（`ScoutError`），这一阶段失败，不用不相关的论文凑数。
+- 与步骤文件的差异：剔除后不足下限时，步骤文件写"转脚本版"，这里先给 agent 一次改正的机会，第二次仍不足才转。理由：与组合问题的处理一致，并且剔除只说明某几个 id 写错了，不说明整个检索失败。
+- 理由：类型是语义判断，标题关键词判断不了"评测类"；B 的标签同时存档（`search_log.json` 的 `selection.papers[].kind`），人能核对。
+- 影响：SPEC §4 Draft 表与 §8 已注明；DEV-03 的真实运行里，第一次选择没有综述或评测被退回，agent 又查了一次，第二次加入一篇评测论文后被接受。
+
+## D-046 scout agent 的工具调用预算、步数上限与兜底条件（2026-12-04，生效）
+- 背景：步骤文件要求工具内部扣减调用次数、`recursion_limit` 约 25、超步数 / 不调 `select_papers` / id 不在候选库剔除后不足下限时转脚本版并记失败案例；没给预算的具体数字。
+- 实测事实（离线脚本，安装版 langgraph 1.2.11）：每轮一个工具调用时，k 轮工具调用要 2k+1 步；`recursion_limit=25` 时最多 11 轮，第 12 轮就会抛 `GraphRecursionError`。
+- 决定：
+  1. 预算：full 模式 8 次（search_papers、search_arxiv、get_paper 计数，`select_papers` 不计），quick 模式 6 次。8 次检索 + 1 次选择 + 1 次改选 + 1 次被预算拒绝的调用 = 11 轮，正好在步数上限内。预算用完后，工具不执行，返回以 `ERROR: budget used up, call select_papers now` 开头的文字。
+  2. 每次工具返回末尾附一行"剩余几次、已用过哪些查询"（常见问题表：防止反复用相近的词）。
+  3. 兜底条件：`GraphRecursionError`；循环结束时没有被接受的选择（从没调 `select_papers`，或第二次仍被拒绝）；agent 的模型调用最终失败（`LLMCallError`，例如 D-049 之前的 400）。`BudgetExceeded` 和配置错误不兜底，直接让阶段失败：继续花钱或配置坏了都不该由脚本版掩盖。
+  4. 兜底时新建一个会话跑脚本版，但继承"Semantic Scholar 已不可用"的状态（不再白等 45 秒）；agent 自己的查询日志、选择尝试和完整对话照样存档（`search_log.json` 的 `agent` 部分、`scout_agent_messages.json`）。每次兜底在 `eval/failures.jsonl` 记一条 `agent_fallback`（`detected_by=runtime`）。
+- 理由：预算和步数上限两道闸互相配合，预算先起作用，步数上限只在模型不理会预算时兜住；兜底条件只针对 agent 自身的失败。
+- 影响：数字在 `config.MODE_PARAMS` 与 `config.SCOUT_AGENT_RECURSION_LIMIT`。真实运行：DEV-01 用了 5–6 次、DEV-03 用了 6 次，都没碰到预算和步数上限。
+
+## D-047 证据的编号与丢弃项的存放（2026-12-04，生效）
+- 背景：步骤文件："通过的编号为 `E03-1` 这样的 id"，输出 `evidence.json` 和统计；SPEC §8："不合格的丢弃并计数"。`evidence_from_draft` 按模型给出的位置编号，包括没通过的条目，所以直接用会在通过的条目之间留下空号；丢弃的条目要留给失败分析。
+- 选项：A `evidence.json` 存全部条目（含 `verbatim_ok=false`），编号带空号；B `evidence.json` 只存通过的条目，按模型给出的顺序连续编号；丢弃的条目另存，不给证据 id。
+- 决定：B。
+  - 规则：引句经 Unicode NFC 和空白规范化后必须是摘要的子串（`is_verbatim_quote`），不做"近似匹配"；同一来源完全相同的引句只保留第一条；每篇最多保留 5 条（SPEC §8 的 2–5，`config.EVIDENCE_MAX_ITEMS`）。
+  - `evidence_report.json`：每篇来源返回几条、保留几条、丢弃几条、证据 id、调用花费和是否命中缓存；每条丢弃项的来源、在模型回复里的位置、引句、转述、原因（`not_verbatim` / `duplicate` / `over_limit`）和"差在哪里"的诊断（只差大小写、只差引号或破折号、只差标点空格、含省略号、改写或拼接）。诊断只用于分析，检查本身从不放宽。
+  - 每条 `not_verbatim` 丢弃项在 `eval/failures.jsonl` 记一条 `evidence_not_verbatim`（`detected_by=guard`）。
+- 理由：被丢弃的条目没有 id，就不可能被任何论断引用（比"有 id 但 `verbatim_ok=false`"更安全）；`evidence.json` 里全部 `verbatim_ok=true`，验收条件可以直接检查。
+- 影响：步骤 06–07 只读 `evidence.json`。真实运行里 5 次 read（另有 4 次整次由缓存重放，不计）共返回 171 条证据，0 条被丢弃（`gpt-5.4-nano` 给的引句全部逐字），所以丢弃路径目前只有离线测试覆盖。
+
+## D-048 `scout` 命令、运行模式参数与几个新的存档文件（2026-12-04，生效）
+- 背景：SPEC §11 的命令是 `scout --brief <file> --scout agent|scripted`；SPEC §13 的模式参数只有来源数上限（quick 5、full 12），没有下限和 agent 的工具预算；SPEC §5 的文件表没有候选库、agent 对话和证据统计。
+- 决定：
+  1. 命令多一个 `--mode quick|full`（默认 full，6–12 篇）；模式参数集中在 `config.MODE_PARAMS`：quick 4–5 篇（下限 4 是为了能满足"3 篇方法 + 1 篇综述或评测"）、full 6–12 篇；工具预算见 D-046；修改轮数、目标耗时与成本按 SPEC §13 抄入。
+  2. 命令依次跑 intake、scout、read，打印 run_id、查询日志摘要（每次查询的工具、过滤条件、返回数、是否缓存、venue 的处理）、来源表（键、年份、venue 或 arXiv 号、类型、有无摘要、证据数、标题、链接）、证据统计、按阶段的成本和总耗时。结束后 manifest 状态记 `interrupted`，并写一条事件说明"scout 命令只跑到 read，步骤 06 用 `ideate --run-id` 接着跑"。不用 `completed`，因为整条流水线并没有跑完。
+  3. 新存档文件：`candidates.json`（产生选择的那个会话里工具返回过的全部论文，选择就是对照它检查的）、`scout_agent_messages.json`（agent 的完整对话，含系统提示词）、`evidence_report.json`（D-047）。
+  4. 新增 `papertrail.store.append_failure_once`：同一任务、阶段、类型、摘要已经记过就不再追加。从缓存重放出来的同一失败只算一个案例（与步骤 04 薄切片的做法相同，D-041）。
+- 理由：模式参数只放在 `config.py`（CLAUDE.md 约定）；这些文件都是审计和失败分析需要的原始材料。
+- 影响：SPEC §5、§13 已同步。
+
+## D-049 agent 角色的推理强度改为 `none`：Chat Completions 不接受"函数工具 + 推理强度"（2026-12-04，生效；修改 D-028 中 agent 一项）
+- 背景：第一次真实运行 scout agent（运行 `20261203-190511-dev-01-c9da`），第一轮就返回 HTTP 400："Function tools with reasoning_effort are not supported for gpt-5.4-mini in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."。兜底按设计生效（转脚本版，因为缓存命中，花费 $0），并自动记了一条 `agent_fallback`。步骤 03 的能力探测只测了结构化输出，没有测"带工具"的调用，所以没有发现。
+- 选项：A agent 角色改用 Responses API（保留推理）；B agent 角色在 Chat Completions 上传 `reasoning_effort="none"`。
+- 决定：B（`config.ROLE_PARAMS["agent"].reasoning_effort = "none"`）。writer 和 judge 不变（仍是 low，它们不带工具）。
+- 理由：B 是报错信息本身给出的做法，只改一个配置值；不产生推理 token，更便宜。A 要处理 Responses API 在 `store=False` 下多轮对话回传推理条目的问题（D-029 已决定不存 OpenAI 侧的对话），改动和风险都大得多。按 正确 > 简单 > 省钱 选 B。
+- 验证：改后 DEV-01、DEV-03 的 agent 都跑通（DEVLOG 步骤 05）；离线测试断言 agent 请求体里 `reasoning_effort` 为 `none`。能力探测按"每个模型的第一个角色"测推理强度（mini 的第一个角色是 writer，仍测 low），所以 `capabilities.json` 不受影响。
+- 影响：步骤 09B 的重写 agent 同样是 agent 角色、同样带工具，直接适用。SPEC §6 已注明。以后若要给 agent 推理能力，再评估 A。

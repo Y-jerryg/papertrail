@@ -203,6 +203,21 @@ class ChatBackend(Protocol):
     def complete(self, request: BackendRequest) -> BackendReply: ...
 
 
+@dataclass(frozen=True)
+class ExternalReply:
+    """What a model call made outside the gateway returned, e.g. one model turn of a LangChain agent.
+
+    ``output`` is JSON-ready data (for an agent turn: the reply messages as dicts); it is what the disk
+    cache stores and what :meth:`LLMGateway.call_external` returns, fresh or cached. ``usage`` is read
+    from the provider's reply (counts it did not report stay None)."""
+
+    output: Any
+    usage: TokenUsage
+    finish_reason: str | None = None
+    refusal: str | None = None
+    provider_model: str | None = None
+
+
 # =========================================================================== prompts
 PROMPT_ID_RE = re.compile(r"[a-z][a-z0-9_]*")
 PROMPT_VERSION_RE = re.compile(r"v[1-9]\d*")
@@ -557,6 +572,12 @@ def _usage_from_message(message: Any) -> TokenUsage:
     )
 
 
+def usage_from_message(message: Any) -> TokenUsage:
+    """Token usage of a LangChain ``AIMessage`` (public form of the reader the real backend uses; agent
+    middleware books agent turns with it)."""
+    return _usage_from_message(message)
+
+
 def _usage_from_openai_completion(completion: Any) -> TokenUsage:
     """Usage of an OpenAI ``ChatCompletion`` carried by the SDK's finish-reason exceptions."""
     usage = getattr(completion, "usage", None)
@@ -893,6 +914,174 @@ class LLMGateway:
             node=node,
         )
         return str(text), record
+
+    # ------------------------------------------------------------------ agents
+    def agent_chat_model(self, role: str = "agent") -> Any:
+        """The LangChain chat model of ``role`` (configured model, probe-limited parameters, SDK retries
+        off), for ``create_agent``, which needs the model object itself. Every call the agent makes with it
+        must be booked with :meth:`call_external`; ``papertrail.agents.booking.GatewayBookingMiddleware``
+        does that for each model turn."""
+        model = self.model_for(role)
+        params = self.params_for(role, model)
+        build = getattr(self.backend, "chat_model", None)
+        if build is None:
+            raise LLMConfigError(
+                f"the {type(self.backend).__name__} backend cannot build chat models for agents"
+            )
+        return build(model, params)
+
+    def call_external(
+        self,
+        *,
+        role: str,
+        prompt_id: str,
+        request: Mapping[str, Any],
+        send: Callable[[], ExternalReply],
+        input_chars: int,
+        cache: bool = True,
+        node: str | None = None,
+    ) -> tuple[Any, CallRecord]:
+        """Book one model call that other code makes, e.g. one model turn of a LangChain agent loop, exactly
+        like the gateway's own calls (ledger, both spending caps, disk cache, retries).
+
+        - ``request`` is a JSON-ready description of everything sent (messages, tool schemas, settings).
+          With the role's model and parameters and the prompt's id, version and text hash it forms the cache
+          key. ``prompt_id`` names the prompt that governs the call (an agent's system prompt); the ledger
+          records it as ``<id>@<version>``.
+        - A cache hit returns the stored output without calling ``send``: a ledger line with
+          ``cache_hit=true`` and no cost.
+        - Otherwise both caps are checked against an upper bound (``input_chars`` at the input price plus
+          the role's maximum output tokens) before ``send`` runs; :class:`BudgetExceeded` means nothing was
+          sent or booked.
+        - Rate limits, server errors, timeouts and connection errors raised by ``send`` are retried with
+          backoff; any other error raises :class:`LLMCallError`. Every attempt is one ledger line.
+        - A reply that stopped at the output limit raises :class:`LLMOutputTruncated`, a refusal
+          :class:`LLMRefusal`; both are booked first and never cached.
+
+        Returns ``(output, record)``: the reply's ``output`` and its ledger line.
+        """
+        if role not in config.ROLES:
+            raise LLMConfigError(f"unknown role {role!r}; expected one of {config.ROLES}")
+        node = node or self.node
+        prompt = load_prompt(prompt_id)
+        if prompt.role is not None and prompt.role != role:
+            raise PromptError(f"prompt {prompt.ref} is written for role {prompt.role!r}, not {role!r}")
+        model = self.model_for(role)
+        params = self.params_for(role, model)
+        key = input_hash(
+            cache_format=CACHE_FORMAT,
+            kind="external",
+            model=model,
+            params=params.cache_part(),
+            prompt=prompt.ref,
+            prompt_sha256=prompt.sha256,
+            request=dict(request),
+        )
+        meta = _CallMeta(role=role, model=model, prompt=prompt, node=node, key=key)
+        if cache:
+            hit = self._external_from_cache(meta)
+            if hit is not None:
+                return hit
+        price = _price(model)
+        retries = 0
+        while True:
+            estimate = estimate_upper_bound(price, (), input_chars, params.max_output_tokens)
+            reservation = self._reserve(estimate, model=model)
+            started = time.monotonic()
+            try:
+                reply = send()
+            except LLMError:
+                self._release(reservation)
+                raise
+            except Exception as exc:  # classify, book the failed attempt, maybe retry
+                status, retryable = classify_error(exc)
+                record = self._record(
+                    meta,
+                    TokenUsage(),
+                    0.0,
+                    time.monotonic() - started,
+                    status=status,
+                    error=_short_error(exc),
+                )
+                self._settle(reservation, record)
+                if retryable and retries < config.MAX_TRANSIENT_RETRIES:
+                    delay = config.RETRY_BACKOFF_S[min(retries, len(config.RETRY_BACKOFF_S) - 1)]
+                    retries += 1
+                    self._shared.sleep(delay)
+                    continue
+                attempts = f" after {retries} retries" if retries else ""
+                raise LLMCallError(
+                    f"{model} call for {prompt.ref} failed{attempts}: {record.error}",
+                    status=status,
+                    record=record,
+                    code=_str_or_none(getattr(exc, "code", None)),
+                    param=_str_or_none(getattr(exc, "param", None)),
+                    retryable=retryable,
+                ) from exc
+            except BaseException:  # e.g. KeyboardInterrupt: free the reservation, book nothing
+                self._release(reservation)
+                raise
+            latency = time.monotonic() - started
+            cost = cost_usd(price, reply.usage)
+            usage_status = STATUS_OK
+            if cost is None:  # usage not reported: charge the pre-call upper bound so the cap still holds
+                cost, usage_status = estimate, STATUS_USAGE_MISSING
+            if reply.finish_reason == "length":
+                record = self._record(
+                    meta,
+                    reply.usage,
+                    cost,
+                    latency,
+                    status=STATUS_TRUNCATED,
+                    error=f"output stopped at max_output_tokens={params.max_output_tokens}",
+                )
+                self._settle(reservation, record)
+                raise LLMOutputTruncated(
+                    f"{model} reply for {prompt.ref} hit the limit of {params.max_output_tokens} output "
+                    "tokens (visible plus reasoning) before it was complete",
+                    status=STATUS_TRUNCATED,
+                    record=record,
+                )
+            if reply.refusal or reply.finish_reason == "content_filter":
+                why = reply.refusal or "stopped by the provider's content filter"
+                record = self._record(
+                    meta,
+                    reply.usage,
+                    cost,
+                    latency,
+                    status=STATUS_REFUSED,
+                    error=_short_error(f"refusal: {why}"),
+                )
+                self._settle(reservation, record)
+                raise LLMRefusal(f"{model} refused {prompt.ref}: {why}", status=STATUS_REFUSED, record=record)
+            record = self._record(meta, reply.usage, cost, latency, status=usage_status)
+            self._settle(reservation, record)
+            if cache:
+                text = json.dumps(reply.output, ensure_ascii=False, sort_keys=True)
+                backend_reply = BackendReply(
+                    text=text,
+                    usage=reply.usage,
+                    finish_reason=reply.finish_reason,
+                    provider_model=reply.provider_model,
+                )
+                self._write_cache(meta, reply.output, backend_reply, cost)
+            return reply.output, record
+
+    def _external_from_cache(self, meta: _CallMeta) -> tuple[Any, CallRecord] | None:
+        started = time.monotonic()
+        path = self._cache_path(meta.key)
+        if not path.is_file():
+            return None
+        try:
+            output = json.loads(path.read_bytes().decode("utf-8"))["output"]
+        except (ValueError, KeyError, TypeError) as exc:  # unreadable: ask again
+            self._warn(f"Ignoring cache entry {path.name} for {meta.prompt.ref}: {_short_error(exc)}")
+            return None
+        record = self._record(
+            meta, TokenUsage(), 0.0, time.monotonic() - started, status=STATUS_OK, cache_hit=True
+        )
+        self._settle(None, record)
+        return output, record
 
     # ------------------------------------------------------------------ the call itself
     def invoke(
@@ -1449,6 +1638,7 @@ __all__ = [
     "BackendRequest",
     "BudgetExceeded",
     "ChatBackend",
+    "ExternalReply",
     "LLMCallError",
     "LLMConfigError",
     "LLMError",
@@ -1468,4 +1658,5 @@ __all__ = [
     "load_prompt",
     "redact",
     "total_spent_usd",
+    "usage_from_message",
 ]

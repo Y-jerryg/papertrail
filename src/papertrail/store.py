@@ -293,6 +293,19 @@ def append_failure(
     return record
 
 
+def append_failure_once(**fields: Any) -> dict[str, Any] | None:
+    """:func:`append_failure`, unless ``eval/failures.jsonl`` already holds the same case (same task, stage,
+    type and summary). A run replayed from the caches reproduces the same texts and so the same failure:
+    it is one case, not a new one (the thin slice of step 04 did the same, D-041). Returns the new record,
+    or None when it was already logged."""
+    key = (fields.get("task_id"), fields.get("stage"), fields.get("type"), fields.get("summary"))
+    with ARCHIVE_LOCK:
+        for item in read_jsonl(config.failures_file(), missing_ok=True):
+            if (item.get("task_id"), item.get("stage"), item.get("type"), item.get("summary")) == key:
+                return None
+        return append_failure(**fields)
+
+
 # --------------------------------------------------------------------------- run metadata
 def git_commit() -> str | None:
     """Commit of the code that is running, or None when git or the repository is not available."""

@@ -635,3 +635,161 @@
 **教训**
 - 判断"有没有改善"要看问题数，不能只看密度：文字变长，密度也会下降。
 - 先让探测脚本独立于客户端跑一遍真实接口，再写解析器：S2 的 `openAccessPdf.url` 是空串、作者名是缩写这类细节，凭文档写不出来。
+
+## [2026-12-04 03:20] 步骤 05：文献搜集 agent（scout）与证据抽取（夜间无人值守构建）
+
+**做了什么**
+- 两种 scout，输出同一种结果（`sources.json` + `search_log.json` + `candidates.json`）：
+  - 脚本版：`scout_queries`（judge）出 4–6 个检索词 → 逐条检索（S2 带 venue 先试，相关结果少于 5 篇就去掉 venue 重查并记"relaxed"；S2 不可用就转 arXiv）→ `scout_rank`（judge）一次选 6–12 篇 → 代码校验 id 与组合；
+  - agent 版：`create_agent(model, tools=[search_papers, search_arxiv, get_paper, select_papers], system_prompt=scout_agent)`，三道约束：工具调用预算（full 8 次）、`recursion_limit=25`、只接受候选库里的 id；以 `select_papers` 工具登记结果；失败时自动转脚本版并记失败案例。
+- agent 的每一轮模型调用都经网关记账、受预算约束并缓存：网关新增公开方法 `LLMGateway.call_external`，中间件 `GatewayBookingMiddleware`（`wrap_model_call`）调用它（D-043）。同一 brief 重跑时，只要工具返回的文字不变，agent 轨迹全部从缓存重放、$0（已真实验证）。
+- `read` 阶段：每篇有摘要的来源调一次 `evidence_extract`（judge，≤3 路并发），代码逐条做逐字子串检查；只有通过的条目编号（`E03-1`…）写进 `evidence.json`，丢弃项连同原因和诊断写进 `evidence_report.json`（D-047）。
+- `uv run papertrail scout --brief <task.yaml> --scout agent|scripted [--mode quick|full]`：建运行（intake）→ scout → read，打印 run_id、查询日志摘要、来源表、证据统计、各阶段成本与耗时。
+- 结构为步骤 11 预留：`src/papertrail/nodes/{intake,scout,read}.py` 都是 `run_<stage>(store, gateway, options)` 普通函数，带输入哈希（提示词版本与正文哈希、选项、模型、上游产物哈希），`stage_started/stage_done`，同输入可复用；`events.jsonl` 写可读的英文事件，agent 的工具调用序列可以从事件日志和 `search_log.json` 完整还原。
+- 测试：新增 39 条（`tests/test_scout.py` 28 条，`tests/test_read.py` 11 条），全部离线；全套由 `368 passed` 变为 `407 passed`。
+
+**怎么做的**
+- 先读安装版源码再写（langchain 1.3.18 / langchain-core 1.6.1 / langgraph 1.2.11）：`create_agent` 的模型节点把中间件的 `wrap_model_call(request, handler)` 套在每次模型调用外面；`create_agent` 自己把 `recursion_limit` 设成 9999，调用时传 `config={"recursion_limit": 25}` 会覆盖它（离线验证会抛 `GraphRecursionError`）；`ToolNode` 把参数校验错误变成给模型的错误消息，其他异常照常抛出；`StructuredTool` 用 `args_schema` 校验后把嵌套的 Pydantic 对象传给函数；`ExtendedModelResponse` 加 `Command(update={"jump_to": "end"})` 能在不调用模型的情况下结束循环。都先用 `build/scratch05/` 里的小脚本离线验证，再写进代码。
+- 离线验证的另一个事实：每轮一个工具调用时，k 轮要 2k+1 步，`recursion_limit=25` 最多 11 轮。由此定预算 8 次（D-046）。
+- 文件：
+  - `src/papertrail/llm.py`：`ExternalReply`、`call_external`、`agent_chat_model`、`usage_from_message`；
+  - `src/papertrail/agents/booking.py`：通用的记账中间件（步骤 09B 复用）；
+  - `src/papertrail/agents/scout.py`：`ScoutSession`（继承步骤 04 的 `LiteratureSession`，覆盖 `before_tool/after_tool`）、`check_selection`、`select_papers`、`scripted_scout`、`agent_scout`；
+  - `src/papertrail/nodes/intake.py`、`nodes/scout.py`、`nodes/read.py`、`src/papertrail/scout_command.py`；`cli.py` 注册 `scout`；
+  - `config.py`：`MODE_PARAMS`（SPEC §13）与 scout/read 常量；`schemas.py`：`PaperChoiceDraft.kind`（D-045）；`store.py`：`append_failure_once`；
+  - 四个提示词 `scout_agent`、`scout_queries`、`scout_rank`、`evidence_extract`（PROMPTS_V1 §1–4，改动见下）。
+- 测试用的替身只在 `tests/`：`tests/fake_chat.py`（`ScriptedChatModel`：langchain-core 的假模型不实现 `bind_tools`，`create_agent` 每轮都要调用它）、FakeLLM、步骤 04 冻结的真实返回加 `httpx.MockTransport`。另有一条测试用离线 HTTP 跑通网关自己建的真实 `ChatOpenAI`，检查请求体（`parallel_tool_calls: false`、工具列表、`reasoning_effort`）和账本里的用量与成本。
+- 新夹具 `tests/fixtures/literature/arxiv_no_results.xml`：第一次真实运行里 arXiv 对 7 个关键词的查询返回的 0 结果原文，从磁盘缓存原样取出（不是编造的），用于"查询过长时放宽"的回归测试。
+
+**提示词改动（每一次）**
+| 提示词 | 版本 | 相对 PROMPTS_V1 改了什么 | 为什么 |
+|---|---|---|---|
+| `scout_agent` | v1 | 加一句"每个查询都含领域核心词（例如 bitcoin）"；结尾要求每篇另给 `kind` | 常见问题表："检索词太泛 → 选出与比特币无关的论文"；`kind` 用于代码检查组合（D-045）。真实运行前写入，未改版本 |
+| `scout_queries` | v1 | 加"每个查询都含领域核心词" | 同上 |
+| `scout_queries` | v2 | 关键词从 2–6 个改为 2–4 个，核心词放最前，并说明 arXiv 要求每个词都在摘要里 | 第一次真实运行（`20261203-185757-dev-01-8769`）：v1 给的 6–7 个词的查询在 arXiv 上 6 次里 4 次 0 篇，另两次 1 篇和 3 篇 |
+| `scout_rank` | v1 | 加"给每篇标 `kind`" | D-045 |
+| `scout_rank` | v2 | 写明"切题"的含义：研究的是领域本身的对象；讲别的资产、市场或领域的，以及没有用到该对象的通用方法，都算离题 | 第一次真实运行：候选只有 12 篇，v1 用 8 篇 ICAIF 的股票、外汇、NFT 论文凑够了 6 篇的下限 |
+| `evidence_extract` | v1 | 与 PROMPTS_V1 §4 逐字相同 | — |
+
+**真实运行（按时间顺序；花费以账本为准）**
+| # | run_id | 命令 | 结果 | 花费 | 用时 |
+|---|---|---|---|---|---|
+| 1 | `20261203-185757-dev-01-8769` | scripted，v1 提示词 | 6 篇，相关 2/6（见下）；arXiv 查询过长，候选 12 篇 | $0.004272（scout 0.001238 + read 0.003034） | 99.7 s |
+| 2 | `20261203-190320-dev-01-4549` | scripted，v2 提示词 + 放宽 | 9 篇，相关 8/9；放宽触发 4 次，候选 34 篇 | $0.006356（0.001959 + 0.004397） | 88.9 s |
+| 3 | `20261203-190511-dev-01-c9da` | agent | 第一轮 HTTP 400（见问题表），自动转脚本版；脚本版全部命中缓存 | $0 | 48.7 s |
+| 4 | `20261203-190712-dev-01-e894` | agent（`reasoning_effort=none` 之后） | 8 篇，相关 7/8；6 轮、5 次工具调用 | $0.012881（0.008913 + 0.003969） | 76.9 s |
+| 5 | `20261203-190854-dev-03-2e2b` | agent，DEV-03 | 9 篇，相关 9/9；8 轮、6 次工具调用、选择第 2 次被接受 | $0.017435（0.012625 + 0.004809） | 75.7 s |
+| 6 | `20261203-191023-dev-01-8757` | agent，DEV-01 重跑 | 前 2 轮命中缓存；S2 这次对第 2 个检索返回 200（运行 4 是 429），之后轨迹分叉；8 篇，相关 6/8 | $0.010550（0.007630 + 0.002920） | 72.7 s |
+| 7 | `20261203-191336-dev-01-04c3` | 验收：scripted | 与运行 2 完全相同（全部命中缓存） | $0 | 47.6 s |
+| 8 | `20261203-191429-dev-01-8054` | 验收：agent DEV-01 | 运行 6 的轨迹，7 轮全部命中缓存（另修了"仅用 arXiv"的说法，见问题表） | $0 | 48.1 s |
+| 9 | `20261203-191525-dev-03-0f42` | 验收：agent DEV-03 | 运行 5 的轨迹，8 轮全部命中缓存 | $0 | 47.8 s |
+
+单次 scout + read 的成本：脚本版 $0.004–0.006，agent 版 $0.011–0.017，都低于 $0.08 的目标。用时里约 45 秒是 S2 的 429 退避（每个运行一次）。
+
+**DEV-01：脚本版与 agent 版选出的来源**（"相关 / 勉强 / 不相关"是编码代理的判断，依据标题和摘要，不是人工验收）
+
+脚本版（运行 2 = 验收运行 7），9 篇全部来自 arXiv：
+| 键 | 年 | arXiv | 标题 | 判断 |
+|---|---|---|---|---|
+| S01 | 2026 | 2606.00071 | Bitcoin Price Prediction: Peer-Reviewed Evidence and Social Media Discourse（综述） | 相关 |
+| S02 | 2025 | 2505.20508 | Intraday Functional PCA Forecasting of Cryptocurrency Returns | 相关 |
+| S03 | 2024 | 2411.06327 | Return and Volatility Forecasting Using On-Chain Flows in Cryptocurrency Markets | 相关 |
+| S04 | 2021 | 2109.01214 | What drives bitcoin? ... deep learning classification models | 相关 |
+| S05 | 2023 | 2305.04884 | Predicting the Price Movement of Cryptocurrencies Using Linear Law-based Transformation | 相关 |
+| S06 | 2024 | 2410.14532 | Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning | 相关 |
+| S07 | 2023 | 2302.13850 | Exploring the Advantages of Transformers for High-Frequency Trading（Bitcoin-USDT 对数收益） | 相关 |
+| S08 | 2025 | 2508.15922 | Probabilistic Forecasting Cryptocurrencies Volatility: From Point to Quantile Forecasts | 勉强（波动率，不是收益或方向） |
+| S09 | 2025 | 2510.15900 | Bitcoin Price Forecasting Based on Hybrid VMD and LSTM | 相关 |
+
+agent 版（运行 4），8 篇全部来自 arXiv：
+| 键 | 年 | arXiv | 标题 | 判断 |
+|---|---|---|---|---|
+| S01 | 2024 | 2405.08089 | Comparative Study of Bitcoin Price Prediction（标为 evaluation） | 相关 |
+| S02 | 2022 | 2201.02729 | Bitcoin Price Predictive Modeling Using Expert Correction | 相关 |
+| S03 | 2020 | 2006.14473 | Real-Time Prediction of BITCOIN Price using ML Techniques and Public Sentiment Analysis | 相关 |
+| S04 | 2022 | 2205.00974 | Cross Cryptocurrency Relationship Mining for Bitcoin Price Prediction | 相关 |
+| S05 | 2020 | 2001.10343 | Predictive analysis of Bitcoin price considering social sentiments | 相关 |
+| S06 | 2018 | 1811.03146 | Multi-channel discourse as an indicator for Bitcoin price and volume movements（标为 evaluation） | 勉强（讨论与价格变动的关系，不是预测模型） |
+| S07 | 2020 | 2008.09667 | A Blockchain Transaction Graph based ML Method for Bitcoin Price Prediction | 相关 |
+| S08 | 2022 | 2210.00883 | Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach | 相关 |
+
+agent 版（运行 6 = 验收运行 8，S2 部分可用），8 篇：S01 2018 arXiv 1802.04065 Bitcoin Volatility Forecasting with a Glimpse into Buy and Sell Orders（勉强，波动率）；S02 2021 Model Assisted Statistics and Applications，Predicting the bitcoin return direction with logistic, discriminant analysis and ML classification techniques（相关）；S03 2024 Proceedings of the 1st Int. Conf. on E-commerce and AI，Prediction of Bitcoin Daily Returns Based on OLS, XGBoost, and CNN（相关）；S04 2023 ICI3C，A Comparative Study Between Economic Models and ML Models for Bitcoin Return Volatility Prediction（勉强，波动率）；S05 2023 BCP Business & Management，Bitcoin Return Prediction based on OLS, RF, LightGBM, and LSTM（相关）；S06 2020 arXiv 2006.14473（相关，与运行 4 的 S03 同一篇）；S07 2021 arXiv 2106.12961 Next-Day Bitcoin Price Forecast Based on AI Methods（相关）；S08 2024 arXiv 2409.15988 Semi-strong Efficient Market of Bitcoin and Twitter ... LightGBM（相关，小时级到日级的可预测性检验）。
+
+对比（编码代理的观察，可用于答辩，但要人工核实）：
+- 相关比例：脚本版 v1 2/6（问题已修），v2 8/9；agent 7/8 和 6/8；DEV-03 的 agent 9/9。都在七成以上。
+- 两种 scout 选出的论文几乎不重合（脚本版与运行 4 零重合），因为检索词不同：agent 的三次 arXiv 检索都自己加了 `category=cs.LG`，范围更窄、结果偏老（运行 4 只有 1 篇是 2024 年及以后的）；脚本版 9 篇里 8 篇是 2023 年及以后的，并且有一篇综述。
+- agent 多花的钱（scout 阶段约 $0.008–0.013 对 $0.002）换来的是适应：S2 能用时会用（运行 6 有 4 篇来自 S2 的已发表论文），venue 不够时自己放宽并在 note 里如实说明，选择被退回时会补检索再改选（DEV-03）。脚本版则可预测、可完全重放，是更稳的演示选择。
+- agent 的 note（原文）："Semantic Scholar was rate-limited, so I relaxed the venue constraint after the first ICAIF search yielded fewer than five clearly relevant Bitcoin papers; the final set uses arXiv preprints only."（运行 4）——与日志一致。
+
+**agent 的实际工具调用序列**（从 `events.jsonl` 摘出；每轮的花费来自账本）
+- 运行 4（DEV-01）：1 `search_papers('bitcoin price prediction machine learning', year_from=2018, venue='ICAIF')` → 5 篇（S2 200）；2 `search_papers('bitcoin return prediction machine learning', year_from=2018)` → S2 429，"Semantic Scholar unavailable (HTTP 429 after 5 attempts)"；3 `search_arxiv('bitcoin price prediction', category='cs.LG', date_from='2018')` → 10 / 65；4 `search_arxiv('bitcoin sentiment prediction', cs.LG)` → 10 / 22；5 `search_arxiv('bitcoin direction prediction', cs.LG)` → 10 / 19；6 `select_papers(8 篇)` → 第 1 次即接受（6 method、2 evaluation）；第 7 轮由代码结束，没有调用模型。6 轮花费 $0.001508、0.000837、0.000553、0.001277、0.001425、0.003313；输入从 1,789 增到 5,930 token，从第 2 轮起大部分命中 OpenAI 输入缓存（如第 6 轮 4,608 / 5,930），每轮输出 32–439 token，推理 0。
+- 运行 6 / 8（DEV-01）：1 同上（缓存）；2 `search_papers('bitcoin return prediction machine learning')` → 10 篇（这次 S2 200）；3 `search_papers('bitcoin direction prediction logistic machine learning')` → 429；4–6 三次 `search_arxiv`（cs.LG）→ 10、1、7 篇；7 `select_papers(8 篇)` → 接受。
+- 运行 5 / 9（DEV-03）：1 `search_papers(..., venue='KDD', limit=5)` → 429；2–5 四次 `search_arxiv`（'bitcoin illicit graph' 10、'bitcoin gnn illicit' 3、'bitcoin transaction anomaly detection' 9、'bitcoin money laundering dataset' 10）；6 `select_papers(8 篇，全是 method)` → 退回："no survey or critical evaluation paper ..."；7 `search_arxiv('bitcoin review evaluation illicit')` → 1 篇；8 `select_papers(9 篇)` → 接受（加了一篇评测论文）。
+
+**证据**
+- 所有运行（5 次真实抽取，另 4 次整次命中缓存）的引句都逐字，丢弃 0 条；有摘要的来源平均每篇 4.0–4.67 条（脚本版运行 2 为 4.22，agent 运行 4 为 4.25，DEV-03 为 4.33）。
+- 编码代理抽看了运行 2 的 3 条：E01-1 引句逐字，转述里的 "today's-price baseline" 不在引句里，但在同一摘要的上一句里；E03-5 转述丢了限定词：引句 "are negatively associated with volatility"，转述 "being associated with volatility"（已记失败案例，见下）；E08-1 引句与转述都准确。代码只检查引句，不检查转述。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 第一次脚本版运行只有 2/6 篇相关，选了股票、外汇论文 | `scout_queries@v1` 允许 6 个词，模型给了 6–7 个词的查询；我们的 arXiv 检索要求每个词都在摘要里（D-038），6 次 arXiv 检索里 4 次 0 篇、另两次 1 篇和 3 篇；候选池 12 篇里 8 篇是 S2 的 ICAIF 结果，`scout_rank@v1` 拿它们凑下限 | 规范有误（PROMPTS_V1 §2 的词数与 arXiv 检索方式不匹配）+ 提示词 | 提示词 v2（2–4 个词、核心词在前；写明"切题"）；代码对"多于 3 个词且少于 3 篇"的 arXiv 查询用前 3 个词再查一次并记录（D-044）。重跑：8/9 相关 | `test_a_long_arxiv_query_without_results_is_broadened_once_and_logged` |
+| agent 第一轮 HTTP 400："Function tools with reasoning_effort are not supported for gpt-5.4-mini in /v1/chat/completions ..." | Chat Completions 不接受"函数工具 + 推理强度"；步骤 03 的能力探测没测带工具的调用 | 外部服务（API 限制） | agent 角色改为 `reasoning_effort="none"`（D-049）；另一方案 Responses API 没选，理由见 D-049。兜底按设计生效，并自动记了失败案例 | `test_the_real_chat_model_class_works_offline_and_sends_no_parallel_tool_calls`（断言请求体 `reasoning_effort == "none"`） |
+| 运行 6 的日志写"this run used arXiv only"，其实 S2 回答了 2 次、8 篇来源里 4 篇来自 S2 | 摘要和事件只看"S2 后来不可用"，没看之前有没有回答过 | 我们的 bug | 统计 S2 回答过几次，分三种说法；运行 8 已是新说法 | `test_arxiv_only_is_not_claimed_when_semantic_scholar_answered_before_it_failed` |
+| agent 重跑没有完全命中缓存（运行 6 花了 $0.01055） | S2 对同一检索这次 200、上次 429，工具返回的文字变了，后面的请求就全变了 | 外部服务 | 不修：缓存只能重放"同样的请求"。写进 D-043 的已知局限和 B-001 | 无 |
+| 测试里 S2 的 ICAIF 夹具，我原以为 5 篇都不相关 | 手判错了："Is BTC Enough? ..." 确实讲比特币价格 | 我们的 bug（测试期望） | 期望改为 1 篇相关 | `test_relevance_for_the_venue_rule_needs_every_query_keyword` |
+| 离线探测里 `KeyError: 'model'` | 我的探测用的假模型每轮都给同一个 tool_call id，LangGraph 认为没有待执行的工具调用 | 我们的 bug（测试替身） | `ScriptedChatModel` 的 tool_call id 按轮次生成 | 所有 agent 测试 |
+
+**写进 `eval/failures.jsonl` 的 6 条**（现共 11 条）
+- `agent_fallback`（`runtime`，系统自己记的）：运行 3 的 400。
+- `retrieval_irrelevant` ×2（`build_agent`，已修）：运行 1 的 S02（股票）和 S05（外汇）。
+- `retrieval_empty`（`build_agent`，已修）：运行 1 的 arXiv 查询过长。
+- `other`（`build_agent`，已修）："仅用 arXiv"的错误说法。
+- `other`（`build_agent`，未修）：E03-5 转述丢了 "negatively"。
+- 没有 `evidence_not_verbatim`：真实运行里没有引句被丢弃。
+
+**证据**
+- 验收命令与关键输出（2026-12-04 03:13–03:16，最终代码）：
+  1. `uv run pytest -q` → `407 passed in 13.30s`
+  2. `uv run papertrail scout --brief eval/tasks/dev/DEV-01.yaml --scout scripted` → 退出码 0；`Run 20261203-191336-dev-01-04c3`；`Semantic Scholar: unavailable (HTTP 429 after 5 attempts); arXiv: used`；`Venue ICAIF: not applied. ...`；11 次查询（含 4 次放宽）；`Selected 9 sources (8 method, 1 survey; selection attempts: 1)`；`Evidence: 38 kept (all verbatim: True), 0 dropped (none); 9 of 9 sources had an abstract; 4.22 kept per source with an abstract`；`Cost: scout $0.000000 (2 calls, 2 from the cache); read $0.000000 (9 calls, 9 from the cache); total $0.000000`；`Time: 47.6 s`
+  3. `uv run papertrail scout --brief eval/tasks/dev/DEV-01.yaml --scout agent` → 退出码 0；`Run 20261203-191429-dev-01-8054`；`Semantic Scholar: used for 2 search(es), then unavailable (HTTP 429 after 5 attempts)`；`Venue ICAIF: relaxed.`；`Agent: 7 model turns, 6 of 8 tool calls, step limit 25, loop ended by code after the selection`；`Selected 8 sources (5 method, 3 evaluation; selection attempts: 1)`；`Evidence: 32 kept (all verbatim: True), 0 dropped`；`Cost: scout $0.000000 (7 calls, 7 from the cache); read $0.000000 (8 calls, 8 from the cache)`；`Time: 48.1 s`
+  4. `uv run papertrail scout --brief eval/tasks/dev/DEV-03.yaml --scout agent` → 退出码 0；`Run 20261203-191525-dev-03-0f42`；`Venue KDD: not applied.`；`Agent: 8 model turns, 6 of 8 tool calls`；`Selected 9 sources (8 method, 1 evaluation; selection attempts: 2)`；`Evidence: 39 kept (all verbatim: True), 0 dropped ... 4.33 kept per source with an abstract`；`Cost: ... total $0.000000`；`Time: 47.8 s`
+  5. `uv run papertrail budget` → `Total spent: $0.058583 of the $10.00 total cap (0.59%)`；`scout 45 calls, 21 cached, 0.032366`；`read 75 calls, 36 cached, 0.019129`；`By status: invalid_request 13, ok 151`（13 次 400 里 12 次是步骤 03 的能力探测，1 次是运行 3）
+  6. `uv run ruff check .` → `All checks passed!`
+  7. `uv run ruff format --check .` → `67 files already formatted`
+- 三个验收运行的付费原始运行：运行 2（脚本版）、运行 6（agent DEV-01）、运行 5（agent DEV-03）；验收时全部由缓存重放。
+- 提交号：见本条所在的提交（"Add scout agent and evidence extraction"）。
+- 编排者复核（2026-12-04 03:25–03:30）：
+  - `uv run pytest -q` → `407 passed`；`ruff check .` 通过；`ruff format --check .` → `67 files already formatted`。
+  - `scout --brief DEV-01 --scout scripted` → 退出码 0，`Run 20261203-192522-dev-01-a16f`，9 篇（8 method、1 survey），证据 38 条全部逐字，`total $0.000000`（全部命中缓存），48.2 秒（其中约 45 秒是 S2 的 429 退避）。
+  - `scout --brief DEV-01 --scout agent` → 退出码 0，`Run 20261203-192612-dev-01-80bc`。**这次 S2 回答了 4 次检索**（子代理那次是 2 次），agent 的缓存回放在中途分叉，选出的 8 篇与子代理那次不同（7 method、1 evaluation，其中 2 篇只有元数据、没有摘要），证据 27 条，花费 $0.010282，115.7 秒。这正是子代理在 D-043 / B-001 里写的"没有 S2 密钥时回放不稳定"，属外部服务问题。
+  - `scout --brief DEV-03 --scout agent` → 退出码 0，`Run 20261203-192816-dev-03-16c6`，同样分叉；10 个模型回合、8/8 次工具调用、选择尝试 2 次，8 篇（6 method、2 dataset），证据 33 条保留、**1 条因非逐字被丢弃**（真实运行里第一次走到丢弃路径），花费 $0.017981，75.3 秒。
+  - `uv run papertrail budget` → `Total spent: $0.086846`。编排者复跑多花 $0.028263，本步骤合计 $0.079758。
+  - PowerShell 里用 `| Select-Object -First N` 截断输出会让上游进程被终止、退出码显示为 -1；改为先存进变量再过滤，退出码都是 0。
+- 相关运行：上表 9 个 `runs/<run_id>`。步骤 06 建议用 `20261203-191429-dev-01-8054`（DEV-01 的 agent 验收运行，最终代码产生；缓存重放得到的就是它）。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤文件的三项人工验收：
+  1. 逐条看 DEV-01 选出的来源，记下"相关 / 勉强 / 不相关"的数量；少于七成相关就是问题。（编码代理的判断见上，仅供参考。）
+  2. 随机点开 3 条证据，对照来源摘要看引句是不是原话、转述有没有加料。（编码代理抽看的 3 条见上，发现 1 条转述丢了限定词。）
+  3. 对比脚本版和 agent 版选出的论文：差别在哪？agent 多花的钱换来了什么？（编码代理的观察见上。）
+
+**花费**：本步骤 OpenAI 花费 $0.051495（真实运行 1–6；验收重跑全部命中缓存，$0）；累计 $0.058583（步骤开始前 $0.007088）。S2 与 arXiv 免费。
+
+**与规范不一致之处 / 以后再说**
+- 与规范不一致（都已写进 DECISIONS，SPEC 已同步）：
+  - D-045 `select_papers` 多了 `kind` 字段；id 不在候选库、剔除后不足下限时先让 agent 改选一次，第二次仍不足才转脚本版；
+  - D-049 agent 角色的推理强度为 `none`（修改 D-028）；
+  - D-048 `scout` 命令多了 `--mode`；新增 `candidates.json`、`scout_agent_messages.json`、`evidence_report.json`；quick 模式下限 4 篇。
+- 以后再说：
+  - S2 返回的 venue 带 HTML 实体（"BCP Business &amp; Management"），S2 客户端应当先反转义。
+  - agent 习惯给 arXiv 检索加 `category=cs.LG`，会漏掉只挂在 q-fin 的论文；要不要在提示词里提醒，等更多运行再定。
+  - 能力探测（步骤 03）应加一次带函数工具的调用，提前发现 D-049 这类限制。
+  - 转述没有检查：可以在步骤 07 的支持度审计之外，给 `read` 加一次便宜的 judge 核对（"转述有没有超出引句"）。
+  - 失败案例由 `runtime` 自动记下时 `root_cause`/`fix` 为空（如运行 3 的 `agent_fallback`）；根因写在本条 DEVLOG，步骤 13 的 `failures` 工具可以补填。
+  - DEV-02、DEV-04 还没有跑过 scout。
+
+**教训**
+- 提示词里的"2–6 个词"要和工具真实的检索语义对得上：arXiv 的 AND 检索下，词越多结果越少。先看一次真实返回再定规则。
+- 带工具的 agent 调用要在能力探测里单独测：结构化输出能用，不代表工具调用能用。
+- 日志里的"仅用 arXiv"这类结论性说法要从数据算出来，不能从一个状态推断。
