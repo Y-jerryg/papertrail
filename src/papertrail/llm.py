@@ -923,8 +923,13 @@ class LLMGateway:
         nonce: str | None = None,
         node: str | None = None,
         max_output_tokens: int | None = None,
+        followup: Sequence[tuple[str, str]] | None = None,
     ) -> tuple[str, CallRecord]:
-        """Ask for plain text (stripped). Returns ``(text, record)``."""
+        """Ask for plain text (stripped). Returns ``(text, record)``.
+
+        ``followup`` works as in :meth:`call_structured`: a node that checks a text with rules of its own
+        (e.g. "no bullet lists", "within the word budget") re-asks once by passing its previous reply and the
+        problems it found (step 07). Without ``followup`` the cache key is the same as before."""
         model = self.model_for(role)
         params = self.params_for(role, model, max_output_tokens=max_output_tokens)
         text, record = self.invoke(
@@ -937,6 +942,7 @@ class LLMGateway:
             cache=cache,
             nonce=nonce,
             node=node,
+            followup=followup,
         )
         return str(text), record
 

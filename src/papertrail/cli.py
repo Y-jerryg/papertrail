@@ -12,7 +12,6 @@ from collections.abc import Callable, Sequence
 
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
-    "draft": ("07", "write the outline and the draft up to the frozen v0"),
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
     "revise": ("09", "run a revision chain (strategy O/G/H) from a run's v0"),
     "scan": ("10", "GPTZero scan units: plan, export, import, api, report"),
@@ -92,6 +91,14 @@ def _cmd_ideate(args: argparse.Namespace) -> int:
     return run_ideate_command(args.run_id, auto=args.auto, choice=args.choice)
 
 
+def _cmd_draft(args: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.draft_command import run_draft_command
+
+    config.load_env()  # keys, models and caps come from .env
+    return run_draft_command(args.run_id)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="papertrail",
@@ -159,6 +166,13 @@ def build_parser() -> argparse.ArgumentParser:
         "command asks in the terminal",
     )
     ideate.set_defaults(func=_cmd_ideate)
+
+    draft = sub.add_parser(
+        "draft",
+        help="plan, write and verify the paper up to the frozen v0 (continues a run with a chosen idea)",
+    )
+    draft.add_argument("--run-id", required=True, help="a run whose idea was picked with `papertrail ideate`")
+    draft.set_defaults(func=_cmd_draft)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

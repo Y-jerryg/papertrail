@@ -9,12 +9,16 @@ Every stage after ideate (step 07's ``plan``, ``draft`` and ``verify``, the expo
 literature through :func:`run_sources` and :func:`run_evidence`, never through the two scout files alone.
 They return the union and check it: source keys and evidence ids are unique, every evidence item belongs
 to a listed source, and the novelty files are exactly the ones the finished ideate stage wrote.
+
+v0, the verified first draft (step 07), is read with :func:`read_v0`. It is frozen: once
+``versions/v0.json`` exists, the plan, draft and verify stages refuse to run again with other inputs
+(:class:`V0FrozenError`), so that ``plan.json`` and ``draft.json`` stay the files v0 was made from.
 """
 
 from __future__ import annotations
 
-from papertrail.schemas import Evidence, Idea, IdeaChoice, Source, contract_context
-from papertrail.store import ArchiveError, RunStore, file_sha256
+from papertrail.schemas import DraftVersion, Evidence, Idea, IdeaChoice, Source, contract_context
+from papertrail.store import VERSIONS_DIR, ArchiveError, RunStore, file_sha256
 
 SOURCES_FILE = "sources.json"
 EVIDENCE_FILE = "evidence.json"
@@ -23,6 +27,46 @@ NOVELTY_EVIDENCE_FILE = "novelty_evidence.json"
 IDEAS_FILE = "ideas.json"
 IDEA_FILE = "idea.json"
 IDEATE_STAGE = "ideate"
+LITERATURE_FILES = (SOURCES_FILE, EVIDENCE_FILE, NOVELTY_SOURCES_FILE, NOVELTY_EVIDENCE_FILE)
+V0_ID = "v0"
+V0_FILE = f"{VERSIONS_DIR}/{V0_ID}.json"
+V0_MARKDOWN_FILE = f"{VERSIONS_DIR}/{V0_ID}.md"
+
+
+class V0FrozenError(ArchiveError):
+    """v0 exists already: the stages that made it do not run again with other inputs."""
+
+
+def v0_exists(store: RunStore) -> bool:
+    return store.exists(V0_FILE)
+
+
+def read_v0(store: RunStore) -> DraftVersion:
+    """The frozen v0 of the run (``versions/v0.json``; its text hash is checked on reading). Raises
+    ``FileNotFoundError`` when the run has no v0 yet."""
+    if not v0_exists(store):
+        raise FileNotFoundError(
+            f"run {store.run_id} has no {V0_FILE}: write it first "
+            f"(`papertrail draft --run-id {store.run_id}`)"
+        )
+    return store.read_version(V0_ID)
+
+
+def refuse_after_v0(store: RunStore, stage: str) -> None:
+    """Raise :class:`V0FrozenError` when v0 exists (called by a stage of step 07 that cannot reuse its
+    archived outputs, i.e. would produce new ones)."""
+    if v0_exists(store):
+        raise V0FrozenError(
+            f"v0 of run {store.run_id} is frozen ({V0_FILE} exists) and the {stage} stage cannot reuse its "
+            "archived outputs (its inputs changed since v0 was made). v0 and the files it was made from stay "
+            "as they are; start a new run to make a different v0"
+        )
+
+
+def literature_sha256(store: RunStore) -> dict[str, str | None]:
+    """SHA-256 of each file the run's sources and evidence come from (None for a file that does not exist):
+    part of the input hash of every stage that reads :func:`run_sources` / :func:`run_evidence`."""
+    return {name: file_sha256(store.path(name)) if store.exists(name) else None for name in LITERATURE_FILES}
 
 
 def _check_novelty_file(store: RunStore, relpath: str) -> bool:

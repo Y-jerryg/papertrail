@@ -617,3 +617,78 @@
   - 步骤 07 的 plan（"不合格带着具体错误重问一次"）可以直接用 `followup` + `check_retry`。
   - 第 4、5 项和第 6 项的通用词表，是第一次真实运行以后加的（DEVLOG 步骤 06），所以 ideate 阶段的版本号升到 3，提示词 `novelty_queries` 与 `novelty_judge` 升到 v2。
   - SPEC §6 的接口说明已同步。
+
+## D-054 v0 的存档方式：核查前的初稿、strategy 标签、parent_id 与冻结规则（2026-12-04，生效）
+- 背景：步骤 07 要求"冻结 v0：写 `versions/v0.json`、`v0.md`，之后任何代码路径都不得修改它"。SPEC §4 的 `DraftVersion.strategy` 有 `draft` 和 `repair` 两个取值，但没说 v0 用哪个；核查前的初稿放哪里、v0 的 `parent_id` 填什么、v0 存在以后上游阶段的输入变了怎么办，都没有规定。
+- 选项：
+  - 核查前的初稿：A 也写进 `versions/`（如 `versions/d0.json`，只写一次）；B 写成运行目录下的 `draft.json`、`draft.md`（draft 阶段的产物）。
+  - v0 的 strategy：A 一律 `draft`；B 核查没有改动时 `draft`，有句子被修复或删除时 `repair`。
+  - v0 的 `parent_id`：A 填 `draft`；B 填 None（v0 是版本链的根）。
+  - v0 已存在、某个阶段的输入又变了：A 重新生成并在写 v0 时报错；B 阶段直接拒绝运行（`run_data.V0FrozenError`），`papertrail draft` 只报告存档。
+- 决定：初稿 B，strategy B，`parent_id` B，冻结 B。具体：
+  1. `draft.json` 是一个 `DraftVersion`（`version_id="draft"`、`strategy="draft"`、`accepted=false`，意思是"还没有作为 v0 被接受"），连同 `draft.md`、`draft_report.json` 是 draft 阶段的输出，v0 冻结之前可以因输入变化而重写。
+  2. v0 由 verify 阶段写：`versions/v0.json`、`versions/v0.md`，`round=0`，`parent_id=None`，`accepted=true`；核查前后文本相同为 `draft`，否则为 `repair`。初稿与 v0 的哈希都记在 `verify_report.json`（`draft_sha256`、`v0_sha256`）。
+  3. `versions/v0.json` 存在以后：plan、draft、verify 三个阶段只要不能复用存档（输入哈希变了），就抛 `V0FrozenError`，什么也不写，所以 `plan.json`、`draft.json` 始终是做出 v0 的那一份。`papertrail draft` 看到 v0 已存在且 verify 已完成，就只打印存档里的结果，不调用任何阶段（提示词以后改了也一样）。唯一的例外是崩溃续跑：verify 阶段状态为未完成且输入哈希相同，重算（全部命中缓存）后文本哈希与已有 v0 相同才算完成，不同就报 `V0FrozenError`。
+- 理由：A 方案把初稿放进只写一次的目录，开发中改提示词重跑 draft 阶段就会撞上"已存在"；初稿不是修改链上的版本，放在 `versions/` 里会让步骤 09 读版本时多一个特例。strategy B 让标签本身说明 v0 是否被核查改过。`parent_id` 指向一个不在 `versions/` 里的 id 会误导读者，所以填 None，来历写在报告里。冻结 B 不花冤枉钱：A 要先把 plan、draft 重跑一遍（花钱）才在写 v0 时失败。
+- 影响：步骤 09 用 `run_data.read_v0(store)` 读 v0，修改链 `chains/<chain>/versions/O-v1.json` 的 `parent_id` 是 `"v0"`；SPEC §5、§8 已同步。
+
+## D-055 `verify_citations` 的规则细节（2026-12-04，生效）
+- 背景：SPEC §7 只列了四项确定性检查（键存在、数字在证据里、结果性表述、无引用的已有工作提示），没有规定标记位置有多严、证据编号写进标记怎么办、没有证据的来源怎么办、数字怎么规范化、百分号怎么处理。
+- 决定（`src/papertrail/tools/citations.py`，逐句检查）：
+  1. 标记：只允许 `[@S01]` 或 `[@S01; @S04]`，每句一个，紧挨句末的 `.` `!` `?`（后面可以跟右引号或右括号）。句中间的标记（`marker_placement`）、一句多个标记（`multiple_markers`）、写错的标记（`malformed_marker`，如 `[S01]`、`[@S1]`、`[@S01, @S04]`）都是错误。正文里出现来源键或证据编号（`bare_key`，如 "S01 predicts ..."）也是错误：finalize 只把标记换成参考文献编号，读者不该看到我们的编号。
+  2. 标记里写了证据编号（`[@E06-2]`）是 `malformed_marker`，但它指向的来源（S06）算作"提到过"：修复时给模型看 S06 的证据，改写可以用 `[@S06]`。这是第一次真实运行之后加的（DEVLOG 步骤 07）。
+  3. 键必须是本次运行的来源（`unknown_key`），而且该来源必须有证据（`key_without_evidence`，例如没有摘要、没有抽证据的来源）：否则没有任何东西能支持这句话。
+  4. 数字：带引用的句子里每个数字都必须出现在所引来源的证据引句里（只看引句，不看转述，因为引句才是逐字原文）。规范化与质量守卫相同（`quality.plain_numbers`）：先去掉引用标记，千分位逗号去掉（`1,000` = `1000`），末尾的百分号不参与比较（`54.3%` 与 `54.3` 互相匹配）。在此之前先去掉我们自己的编号（`S01`、`E03-2`），否则 "S01" 的 1 会被当成数字（第一次真实运行发现的误报，DEVLOG 步骤 07）。其余是严格的字符串比较：`54.30` 不等于 `54.3`，用英文单词写的数字不检查。无引用句子里的数字不检查（计划里的折数、窗口长度等）。
+  5. 结果性表述：用守卫的 `RESULT_CLAIM_RE`，节的范围与守卫的 `PLANNED_SECTIONS` 相同（abstract、methodology、experiments、conclusion）。
+  6. 新颖性表述（"novel"、"the first"、"for the first time" 等）：选中的想法 `novelty_claim_forbidden=true` 时是错误（会被修复或删除），否则是警告（查新不是新颖性的证明）。
+  7. 警告：没有任何引用、却明显在说已有工作的句子（"prior work"、"previous studies"、"has been shown" 等，`PRIOR_WORK_RE`）。摘要按设计不带引用标记，不做这项警告。
+- 理由：标记规则照 SPEC §4"放在句末标点之前"从严执行，因为步骤 09 的守卫和修改审计要依赖"一个句子挂一组来源"；数字规范化与守卫共用一套，修改前后的判断才一致。
+- 影响：测试见 `tests/test_citations.py`；SPEC §7 已同步。
+
+## D-056 修复的输出改为逐句的结构化结果，由代码拼回原文（2026-12-04，生效；偏离 PROMPTS_V1 §12 与 SPEC §4 的 Draft 表）
+- 背景：PROMPTS_V1 §12 的 `repair` 返回"修改后的整节全文"，要求"其余句子逐字不变"。这条要求只能靠模型自觉；代码要做的是：对齐新旧两段文本，找出改了哪几句、有没有动别的句子、有没有加句子。对齐本身就容易出错（句子拆分、合并、段落重排）。
+- 选项：A 照原样返回全文，代码用 difflib 对齐；B 返回逐句的结果 `RepairDraft{items: [{item_id, action: rewrite|delete, text}]}`，代码只替换出问题的句子。
+- 决定：B。`RepairItemDraft` 的校验器要求 `rewrite` 带文本、`delete` 不带文本（不合格由网关按 schema 重问一次）；每个问题编号必须恰好回答一次（`check_retry` 重问一次，仍没有回答的句子删除并记录）。
+- 改写还要过代码检查（`evaluate_rewrite`），任何一条不过就删掉原句并记录：确定性检查全部通过；只能用原句提到过的来源（不许新增引用）；原句带引用，则改写的每一句都要带标记（绝不改成无引用的断言）；不能与原句相同；以大写字母或数字开头、以句末标点结尾（保证拼回段落后句子边界不变）；不能是标题或多段。通过的带引用改写再送支持度审计，`supported` 或 `partial` 才保留。
+- 理由：B 让"其余句子逐字不变"由构造保证，代码简单，可测试（`test_a_repaired_sentence_replaces_only_itself`）。代价是模型只能逐句改，不能顺手调整段落衔接；这一步只要求事实正确，衔接留给步骤 09。
+- 影响：`schemas.py` 新增 `RepairDraft`、`RepairItemDraft`；SPEC §4 的 Draft 表已同步（12 不再是纯文本输出）。修复了的句子（severity 1）和删除的句子（severity 2）都写进 `eval/failures.jsonl`，类型按原问题：审计不支持 → `claim_unsupported`（`detected_by=audit`）；数字 → `number_mismatch`；结果性表述 → `status_upgrade`；未知键、无证据的键 → `claim_unsupported`；其余（标记格式、新颖性）→ `other`（这几类 `detected_by=guard`）。
+
+## D-057 开发期间作废 DEV-01 的第一次 v0（2026-12-04，生效，一次性的人工操作）
+- 背景：DEV-01 第一次真实运行写出了 v0（`runs/20261203-195706-dev-01-b224`），但生成它的代码有缺陷（DEVLOG 步骤 07 问题表）：数字检查把 "S01" 的 1 当成数字；Experiments 的作者把证据编号写进标记，起草阶段没有检查标记，修复也看不到证据，8 句全部被删，Experiments 从 373 词变成 110 词。v0 只写一次，代码不允许覆盖。
+- 选项：A 保留这份有缺陷的 v0，只修代码；B 由编码代理手工把这次的 plan、draft、verify 输出连同 `versions/v0.*` 移到 `runs/<id>/debug/v0-attempt-1/`（附 README 说明原因和原来的阶段记录），从 manifest 删掉这三个阶段的记录，记一条事件，然后用修好的代码重跑；C 把运行复制成一个新的 run id 再跑。
+- 决定：B。
+- 理由：v0 是下半场所有"修改前"测量的起点，一个因已修复的缺陷而残缺的 v0 不能当起点；这份 v0 还没有被任何后续步骤使用；B 保留了全部原始文件和原因，验收命令仍用同一个 run id。A 让基线带着已知缺陷；C 让验收命令里的 run id 失效。"冻结"约束的是代码路径：`RunStore.write_version` 仍然拒绝覆盖，有测试；这次是有记录的人工存档操作，不是代码路径。
+- 影响：第一次尝试写进 `eval/failures.jsonl` 的 23 条记录保留（它们是真实发生的失败），并补上根因。以后同类情况（v0 已被步骤 09 使用之后）不再这样处理，必须先问开发者。
+
+## D-058 支持度审计的细节（2026-12-04，生效）
+- 背景：SPEC §8 与 PROMPTS_V1 §11 只规定"每批至多 8 句，交给 judge，逐句结论"。没有规定：每句给哪些证据、模型漏答或多答怎么办、审计记录怎么与 v0 的句子对应、句子里同时说了我们的计划怎么判。
+- 决定：
+  1. 批大小 8（`config.SUPPORT_AUDIT_BATCH`），最多 3 批同时进行（`config.VERIFY_MAX_WORKERS`）。批的组成按阅读顺序，固定不变，所以重跑命中缓存。
+  2. 每个条目给出句子原文和它所引每个来源的全部已核对证据（引句与转述）；来源不存在或没有证据时写明"没有证据"。
+  3. 每个条目编号 1–8，回答必须每个编号恰好一次。"Item 3"、"#3"、"3." 这类写法规范化成 "3"（只去掉编号外面的标签，不改任何结论）；仍有缺漏就 `check_retry` 重问一次；再不对，verify 阶段失败，绝不替模型补一个结论。
+  4. 提示词加了一句：句子同时描述本文的计划时，只判断它关于被引来源的部分（定位句"与 S08 不同，我们将……"否则总被判为不支持）。
+  5. `AuditRecord.target` 是来历标签：草稿句子 `draft/<句 id>`，修复后的句子 `repair/<句 id>`（一次改写有多句时加 `-<k>`）。v0 的每个句子都带着自己的标签，按位置而不是按文本找到审计记录；第一次写的实现按文本查找，测试发现改写后的句子与别处一句相同时会拿错记录（来历记错），已改。v0 里找不到审计记录的带引用句子在最后的检查里删除。
+  6. `partial` 保留，在 `audit/support_v0.json` 里标 `spot_check: true` 供人工抽查。
+- 已知局限：审计看到的转述是模型写的，可能超出引句（DEV-02 的 E08-2：引句只有 "We identify future information leakage in Elliptic++."，转述却加了"因为位置切分没有按时间顺序"），审计因此判为支持。这句话按摘要原文是对的，但支持链依赖了转述。记入 DEVLOG "以后再说" 和 failures。
+- 影响：`nodes/verify.py` 的 `audit_support` 可被步骤 09B 复用（策略 H 新增的带引用句子）。
+
+## D-059 draft 阶段的做法（2026-12-04，生效）
+- 背景：步骤文件要求五节并发（≤3 路）、每节只给相关证据、共享内容放前面、字数超出 15% 以上重写一次、项目符号或小标题重写一次且不许硬删、摘要最后写。没有规定重写怎么问、"超出 15%"怎么算、重写后仍不合格怎么办。
+- 决定：
+  1. 提示词布局：五节共享的部分（标题、想法、术语、受保护术语、查新结论、全文提纲、写作要求）在前，并且五次调用逐字相同；该节自己的部分（节名、字数、目标、论断、证据、`section_specific`）在后。`section_write` 因此调整了 PROMPTS_V1 §9 的顺序（第一次真实运行之前）。
+  2. `section_specific` 的各节取值放在提示词文件 `prompts/section_specific.md` 里（正文是 YAML 映射，带 id 与版本），而不是写在代码里：提示词文字都在 `prompts/` 下、有版本。
+  3. 每节的证据 = 该节论断引用的证据，按首次出现排序；没有证据的节明确写"(none: this section cites no prior work ...)"。
+  4. 起草时由代码检查，发现问题就重写一次：用网关 `call_text` 新增的 `followup=`（与 D-053 的 `call_structured` 相同：上一次回复作为 assistant 消息，问题清单用新提示词 `text_retry` 渲染成 user 消息；不带 `followup` 时缓存键不变）。检查项：列表、标题行或节标题行；字数少于 下限×(1−0.15) 或多于 上限×(1+0.15)（容差在 `config.WORD_BUDGET_TOLERANCE`）；引用了该节证据之外的来源；`verify_citations` 会判错的标记（第一次真实运行之后加入）；计划性章节里的结果性表述；禁止声称新颖时的新颖性表述；摘要另外要求一段、不带引用标记。
+  5. 重写后格式问题（列表、标题）仍在：阶段失败，绝不用字符串替换删掉；其余问题记为警告，交给 verify。
+  6. 字数预算放在 `config.SECTION_WORD_BUDGETS`（SPEC §8 的数值）；正文各节用 plan.json 里记录的预算，摘要用 config（`DraftOptions.abstract_budget`）。
+- 实测：两次真实运行里，并发的前 5 次章节调用 `cached_input_tokens` 全部为 0；只有重写那次（同一个提示词前缀）命中了 2,304 个缓存 token。共享前缀的布局在这两次运行里没有带来缓存命中，原因未核实。
+- 影响：SPEC §6、§8 已同步。
+
+## D-060 plan 阶段的做法（2026-12-04，生效）
+- 背景：步骤文件要求一次 writer 调用、代码校验（论断类型与证据绑定、Experiments 的类型限制、证据 id 存在）、不合格带着具体错误重问一次；任务说明还要求把查新结论、理由和最接近的工作交给提纲，供 Related Work 定位；被判 `likely_already_done` 的想法不得声称新颖。
+- 决定：
+  1. `plan` 提示词显示：想法全文和查新结果（状态、分数、理由、最接近的工作及其年份和标题）、`novelty_claim_forbidden` 与选择时记录的警告、有证据的来源列表（键、年份、标题）、本次运行的全部已核对证据、用户已有的结果（没有就写 none）。第一次真实运行之后（v2）加了"论断文字里不写来源键和证据编号"。
+  2. 检查分三类：结构问题（缺节、重复的节）重问后仍在 → 阶段失败；单条论断的问题（`literature_fact`/`observed_external_result` 没有证据、证据 id 不存在或未通过逐字检查、Experiments 里出现计划与假设以外的类型、没有 `user_results` 却用 `observed_system_result`、禁止新颖性时的新颖性表述）重问后仍在 → 丢弃该论断，写进 `plan_report.json`、事件和 failures；某节论断被丢光 → 阶段失败；软问题（每节 4–8 条、Related Work 没有引用有证据的最接近工作、术语里同一概念出现两次、可以声称新颖时的新颖性用词）只重问，之后记为警告。
+  3. `plan.json` 由 `plan_from_draft` 生成，按节的规范顺序，并用 `contract_context(brief, evidence)` 写盘，读回时同样校验。
+- 理由：丢弃单条论断而不是整个提纲，与 D-053 处理想法的方式一致；结构问题无法靠丢弃修复，只能失败。
+- 影响：受保护术语由 `nodes/plan.protected_terms(store)` 读取，供步骤 09 的守卫使用。

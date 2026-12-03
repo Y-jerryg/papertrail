@@ -43,7 +43,7 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from langchain_core.tools import BaseTool
@@ -53,13 +53,13 @@ from papertrail import config
 from papertrail import text as textutils
 from papertrail.agents.scout import ScoutSession
 from papertrail.llm import LLMGateway, load_prompt
-from papertrail.nodes import run_data
+from papertrail.nodes import checked, run_data
+from papertrail.nodes.checked import CheckedReply
 from papertrail.nodes.read import extract_evidence, log_dropped_quotes
 from papertrail.nodes.scout import SessionFactory, default_session_factory, services_summary, stage_calls
 from papertrail.schemas import (
     SOURCE_KEY_RE,
     Brief,
-    CallRecord,
     Evidence,
     Idea,
     IdeaDraft,
@@ -166,16 +166,6 @@ def _clip(text: str, limit: int) -> str:
 
 
 # =========================================================================== checking a reply
-@dataclass
-class CheckedReply:
-    """A structured reply after code checked it (and re-asked once if needed). ``problems`` are the ones
-    left in the final reply; ``attempts`` records every reply with its problems, cost and cache use."""
-
-    draft: Any
-    problems: list[str]
-    attempts: list[dict[str, Any]] = field(default_factory=list)
-
-
 def ask_checked(
     store: RunStore,
     gateway: LLMGateway,
@@ -189,44 +179,11 @@ def ask_checked(
 ) -> CheckedReply:
     """One call; if ``check`` finds problems, one re-ask that shows the model its previous reply and the
     problems (``check_retry``). Problems left after that are returned, not hidden: the caller decides
-    (drop the idea, remove a key) and records it."""
-
-    def attempt_log(number: int, draft: BaseModel, record: CallRecord, problems: list[str]) -> dict:
-        return {
-            "attempt": number,
-            "prompt": record.prompt_id,
-            "cache_key": record.cache_key,
-            "cache_hit": record.cache_hit,
-            "cost_usd": record.cost_usd,
-            "problems": problems,
-            "reply": draft.model_dump(mode="json"),
-        }
-
-    draft, record = gateway.call_structured(role, prompt_id, variables, schema)
-    problems = check(draft)
-    attempts = [attempt_log(1, draft, record, problems)]
-    if problems:
-        store.log_event(
-            STAGE,
-            "progress",
-            _clip(f"Re-asking {prompt_id} once ({what}): " + "; ".join(problems), 1500),
-            {"prompt": prompt_id, "problems": problems},
-        )
-        retry = load_prompt(RETRY_PROMPT_ID).render({"problems": "\n".join(f"- {p}" for p in problems)})
-        draft, record = gateway.call_structured(
-            role,
-            prompt_id,
-            variables,
-            schema,
-            followup=[("assistant", draft.model_dump_json()), ("user", retry)],
-        )
-        problems = check(draft)
-        attempts.append(attempt_log(2, draft, record, problems))
-        outcome = "fixed" if not problems else "still: " + "; ".join(problems)
-        store.log_event(
-            STAGE, "progress", _clip(f"{prompt_id} after the re-ask: {outcome}", 1500), {"problems": problems}
-        )
-    return CheckedReply(draft=draft, problems=problems, attempts=attempts)
+    (drop the idea, remove a key) and records it. Since step 07 the shared
+    :func:`papertrail.nodes.checked.ask_checked` does the work; events still go to this stage."""
+    return checked.ask_checked(
+        store, gateway, role, prompt_id, variables, schema, check, what=what, stage=STAGE
+    )
 
 
 def idea_problems_in_draft(item: IdeaDraft, evidence_index: Mapping[str, Evidence]) -> list[str]:

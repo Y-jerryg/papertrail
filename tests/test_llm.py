@@ -188,6 +188,21 @@ def test_follow_up_messages_continue_the_conversation_and_have_their_own_cache_k
         gateway.call_structured("judge", "judge_case", {"claim": "c1"}, Verdict, followup=[("system", "x")])
 
 
+def test_plain_text_calls_take_follow_up_messages_too(env):
+    """Step 07: a section that breaks a rule that code checks (bullets, length) is re-asked once."""
+    fake = FakeLLM({"write_case": "A sentence."})
+    fake.set_output("write_case", "- a bullet", "A sentence.")
+    gateway, _, _ = make_gateway(fake)
+    first, plain = gateway.call_text("writer", "write_case", {"topic": "x"})
+    followup = [("assistant", first), ("user", "No bullet lists; write plain prose.")]
+    text, asked = gateway.call_text("writer", "write_case", {"topic": "x"}, followup=followup)
+    _, again = gateway.call_text("writer", "write_case", {"topic": "x"}, followup=followup)
+    assert (first, text) == ("- a bullet", "A sentence.")
+    assert fake.calls == 2 and again.cache_hit and again.cache_key == asked.cache_key != plain.cache_key
+    assert [role for role, _ in fake.requests[1].messages] == ["user", "assistant", "user"]
+    assert fake.requests[1].messages[1][1] == "- a bullet"
+
+
 def test_cache_false_neither_reads_nor_writes(env):
     fake = FakeLLM({"write_case": "A sentence."})
     gateway, _, _ = make_gateway(fake)

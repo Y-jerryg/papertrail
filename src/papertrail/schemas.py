@@ -980,6 +980,32 @@ class SupportAuditDraft(DraftModel):
     items: list[SupportVerdictDraft]
 
 
+RepairAction = Literal["rewrite", "delete"]
+
+
+class RepairItemDraft(DraftModel):
+    item_id: Text
+    action: RepairAction
+    text: OptionalText = Field(
+        description="the sentence that replaces the problem sentence; null when the action is delete"
+    )
+
+    @model_validator(mode="after")
+    def _text_fits_the_action(self) -> Self:
+        if self.action == "rewrite" and self.text is None:
+            raise ValueError("action 'rewrite' needs the rewritten sentence in text")
+        if self.action == "delete" and self.text is not None:
+            raise ValueError("action 'delete' takes text null")
+        return self
+
+
+class RepairDraft(DraftModel):
+    """Output of prompt ``repair``: one rewrite or deletion per problem sentence (D-056). Code splices the
+    rewrites into the section, so every other sentence stays exactly as it was."""
+
+    items: list[RepairItemDraft]
+
+
 class RevisionVerdictDraft(DraftModel):
     pair_id: Text
     meaning_preserved: bool

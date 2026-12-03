@@ -465,6 +465,30 @@ NOVELTY_GAP_SOURCES = 3
 NOVELTY_ABSTRACT_CHARS = 2000
 NOVELTY_MAX_CLOSEST = 3
 
+# --------------------------------------------------------------------------- plan, draft, verify (step 07)
+# Word budget (min, max) of every section (SPEC §8). The draft stage asks for a rewrite once when a section is
+# more than WORD_BUDGET_TOLERANCE outside its budget: fewer than min x (1 - tolerance) or more than
+# max x (1 + tolerance) words (step 07: "超出 15% 以上则重写一次").
+SECTION_WORD_BUDGETS: dict[str, tuple[int, int]] = {
+    "abstract": (150, 200),
+    "introduction": (350, 450),
+    "related_work": (350, 450),
+    "methodology": (350, 450),
+    "experiments": (300, 400),
+    "conclusion": (120, 180),
+}
+WORD_BUDGET_TOLERANCE = 0.15
+# plan: claims per body section asked for (PROMPTS_V1 §8: 4 to 8). A count outside the range is re-asked once
+# and then only reported.
+PLAN_MIN_CLAIMS = 4
+PLAN_MAX_CLAIMS = 8
+# draft: body sections written at the same time (SPEC §8: at most 3).
+DRAFT_MAX_WORKERS = 3
+# verify: cited sentences per support_audit call (SPEC §8 / PROMPTS_V1 §11: at most 8) and audit or repair
+# calls in flight at the same time.
+SUPPORT_AUDIT_BATCH = 8
+VERIFY_MAX_WORKERS = 3
+
 
 def s2_api_key() -> str | None:
     """The Semantic Scholar key from the environment, or None when it is not set."""

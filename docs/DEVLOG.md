@@ -994,3 +994,169 @@ agent 版（运行 6 = 验收运行 8，S2 部分可用），8 篇：S01 2018 ar
 - 给模型定"最多几个词"，要由代码去数；还要想到它会为了凑数把两个词连写（'walkforward'）。比卡死规则更稳的，是让检索本身容得下一个多余或罕见的词（逐个去词再查）。
 - judge 输出的几个字段之间要做一致性检查（状态与分数）。自相矛盾的结论会直接左右 `--auto` 的选择。
 - 修了一类问题，要在另一个任务上再看一遍：DEV-01 修好的检索词长度，在 DEV-02 上暴露出罕见词的问题。
+
+## [2026-12-04 05:30] 步骤 07：提纲、写初稿、事实核查，冻结 v0（夜间无人值守构建）
+
+**做了什么**
+- `plan` 阶段（`src/papertrail/nodes/plan.py`）：一次 writer 调用得到 `PaperPlan`。提示词里有选中想法的查新结论、理由和最接近的工作（带年份和标题），Related Work 据此定位。代码检查后带着具体问题重问一次（`check_retry`），仍不合规的论断丢弃并记录，缺节则失败。`plan.json` 用 contract context（brief 与证据）写盘（D-060）。
+- `draft` 阶段（`nodes/draft.py`）：五节并发写（最多 3 路），每节只给它的论断引用的证据，五次调用的共享部分放在提示词前部且逐字相同；摘要最后由五节写成。起草时代码检查格式、字数（预算 ±15%）、引用标记、计划性章节里的结果性表述，发现问题就经网关 `call_text` 新增的 `followup=` 重写一次（新提示词 `text_retry`）；格式问题重写后仍在则阶段失败，绝不用字符串替换删除。每节切成段落块 `<节>-p<n>`，核查前的初稿存为 `draft.json`、`draft.md`（D-054、D-059）。
+- `verify_citations`（`src/papertrail/tools/citations.py`，确定性，逐句）：标记格式与位置、正文里不出现来源键或证据编号、键属于本次运行且有证据、带引用句子里的数字出现在被引证据的引句里（与守卫相同的数字规范化）、计划性章节里没有结果性表述、新颖性表述；无引用却在说已有工作的句子为警告（D-055）。
+- `verify` 阶段（`nodes/verify.py`）：确定性检查 → 支持度审计（全部带引用句子，每批至多 8 句，judge，附每个被引来源的全部证据）→ 最多一轮修复。修复按句返回改写或删除，由代码拼回原文，所以其余句子逐字不变（D-056）。改写再过确定性检查和审计，不过就删句并记录，绝不改成无引用的断言；`partial` 保留并在 `audit/support_v0.json` 里标记供抽查。最后冻结 v0：`versions/v0.json`、`v0.md`（只写一次）。v0 存在以后三个阶段不再以新的输入运行（`V0FrozenError`）（D-054、D-058）。
+- `uv run papertrail draft --run-id <id>`（`src/papertrail/draft_command.py`，`cli.py` 注册，先读 `.env`）：依次跑或复用三个阶段，打印提纲、各节字数与预算、核查摘要（带引用句子数、各结论数量、修复几句、删除几句）、v0 路径、成本与耗时。v0 已冻结时只报告存档，不调用模型。
+- 两个 DEV 运行都得到了六节齐全的 v0（见下）。测试新增 69 条，全部离线：`tests/test_citations.py` 31 条、`tests/test_draft.py` 31 条、`test_llm.py` 1 条（`call_text` 的 follow-up）、`test_schemas.py` 4 条与 `test_store.py` 2 条（新 Draft 模型的参数化用例）。全套由 450 条变为 519 条，全部通过。
+
+**怎么做的**
+- 读了 `nodes/ideate.py`、`read.py`、`run_data.py` 的阶段写法（输入哈希、`check_reuse`、`stage_started`/`stage_done`、英文事件），新阶段照同一模式写。来源与证据一律经 `run_data.run_sources` / `run_evidence` 读（含查新新加的 S12、S13 等不连续的键）。
+- ideate 的"带着问题重问一次"提成共享模块 `nodes/checked.py`（`ask_checked`、新增的 `ask_text_checked`、`prompt_fingerprints`），ideate 改为调用它，事件与报告格式不变，原有测试照常通过。
+- 网关 `call_text` 增加 `followup=`（与 `call_structured` 相同，不带时缓存键不变）。`schemas.py` 新增 `RepairDraft`、`RepairItemDraft`；`tools/quality.py` 新增公开的 `plain_numbers`（守卫原有的数字规范化，供 `verify_citations` 共用）；`run_data.py` 新增 `read_v0`、`v0_exists`、`V0FrozenError`、`literature_sha256`；`config.py` 新增 `SECTION_WORD_BUDGETS`、`WORD_BUDGET_TOLERANCE`、`PLAN_MIN/MAX_CLAIMS`、`DRAFT_MAX_WORKERS`、`SUPPORT_AUDIT_BATCH`、`VERIFY_MAX_WORKERS`。
+- v0 的每个句子带一个来历标签（`draft/<句 id>` 或 `repair/<句 id>`），等于它那条 `AuditRecord` 的 `target`，按位置追踪；最后再对 v0 跑一遍确定性检查，有错误或找不到审计记录的带引用句子也删除（两次真实运行都没有发生）。写了 v0、还没标记阶段完成时进程中断，重跑会全部命中缓存、核对文本哈希相同后才标记完成，不会重写 v0（`test_verify_resumes_after_a_crash_between_writing_v0_and_marking_the_stage_done`）。
+- 测试里的替身只在 `tests/`：FakeLLM 按提示词 id 作答，审计按句子里的标记词给结论，修复按句子内容给改写；运行由测试直接在存档里搭好（来源、证据、已选想法）。
+
+**提示词（每一个，及每次改动）**
+
+| 提示词 | 版本 | 相对 PROMPTS_V1 改了什么 | 为什么 |
+|---|---|---|---|
+| `plan` | v1 | 想法以 JSON 给出并附查新结论、理由、最接近的工作（年份、标题）、`novelty_claim_forbidden` 与警告；来源列表；用户已有结果（`observed_system_result` 只在有时可用）；Related Work 按"它做了什么（literature_fact）+ 我们的差别（proposal）"定位最接近的工作；不许称新颖 | 任务要求提纲能对照查新结果定位；DEVLOG 步骤 06 的"以后再说"。在真实运行之前加入 |
+| `plan` | v2 | 论断文字里不写来源键和证据编号 | 第一次真实运行：章节作者照抄了提纲里的 "S01 predicts ..." |
+| `section_write` | v1 | 共享部分在前、本节部分在后（提示词缓存）；显示受保护术语和查新结论；"不要称本工作新颖或首创" | 任务要求共享内容在前；查新不等于证明新颖（D-051）。在真实运行之前加入。仍是中性的学术写作要求，没有任何去 AI 味规则（D-007） |
+| `section_write` | v2 | 标记里写来源键、绝不写证据编号；每句一个标记；正文里不写来源键；带引用的句子只陈述被引工作做了或发现了什么，我们的计划另起一句、不带标记 | 第一次真实运行（运行 1）：Experiments 用了 `[@E06-2]`；Related Work 写 "S01 predicts ..."；"Compared with S01, our study will ... [@S01]" 这类句子被按计划部分判为不支持并删除 |
+| `section_specific` | v1 | 新增的提示词文件（YAML 映射），各节的 `section_specific` 一行；related_work 多一句"说清我们与查新找到的最接近工作的区别" | 提示词文字放在 `prompts/` 下并有版本（D-059） |
+| `abstract_write` | v1 | 加查新结论与"不要称新颖或首创" | 与 section_write 一致。在真实运行之前加入 |
+| `support_audit` | v1 | 每个条目带编号并要求原样回答、每条恰好一次；"句子同时描述本文计划时，只判断它关于被引来源的部分" | 代码要逐条对应；定位句否则总被判不支持。在真实运行之前加入 |
+| `repair` | v1 | 不再返回整节全文，而是逐个问题句返回 rewrite（新句子）或 delete（D-056）；问题也可以来自确定性检查 | 让"其余句子逐字不变"由代码保证。在真实运行之前改 |
+| `repair` | v2 | 改写以大写字母开头；标记写来源键、不写证据编号；用文字指代被引工作、不照抄引句（本文里 "this paper"、"we" 指我们自己）；带引用的句子只说被引工作；原句没有引用则改写也不带 | 运行 1：改写照抄引句 "This paper proposes ..."，读起来像在说本文 |
+| `text_retry` | v1 | 新增（不在 PROMPTS_V1 里） | 纯文本回复的"带着问题重问一次"，与 `check_retry` 对应 |
+
+**真实运行**（花费以账本为准）
+
+| # | 命令 | 运行 | 提示词 | 结果 | 花费 | 用时 |
+|---|---|---|---|---|---|---|
+| 1 | `draft --run-id …b224` | DEV-01（I2） | plan v1、section_write v1、repair v1 | 初稿 2055 词；确定性错误 25 处（bare_key 8、malformed_marker 8、multiple_markers 1、number_not_in_evidence 8），审计 supported 15 / partial 9 / unsupported 8 / contradicted 1；23 个问题句：修复 11、删除 12；v0 只有 1585 词，Experiments 110 词（预算 300–400）、Related Work 318 词。缺陷见问题表 | $0.071331 | 51.5 s |
+| 2 | 修复缺陷后，把运行 1 的输出移到 `debug/v0-attempt-1/`（D-057），再跑 `draft --run-id …b224` | DEV-01 | plan v2、section_write v2、repair v2 | 见下文 DEV-01 | $0.046835 | 38.5 s |
+| 3 | `draft --run-id …d0eb` | DEV-02（I1） | 同上 | 见下文 DEV-02 | $0.047615 | 33.1 s |
+| 4 | 两个运行各跑一次（验收） | 两个 | – | "v0 is frozen: reporting the archived plan, draft and verification; nothing is run again."，0 次模型调用 | $0 | 各 0.0 s |
+
+**DEV-01（`runs/20261203-195706-dev-01-b224`，想法 I2 "Which public feature set adds directional signal?"）**
+- 提纲：26 条论断（introduction 5、related_work 6、methodology 5、experiments 6、conclusion 4），没有重问，没有丢弃。
+- 初稿：1907 词。Introduction 因一句有两个标记重写一次，其余一次写成。
+- 核查摘要：67 句，其中 24 句带引用；确定性错误 0，警告 1（uncited_prior_work）；审计 supported 11 / partial 10 / unsupported 3 / contradicted 0；3 个问题句全部修复（两节各一次 repair 调用），修复后再审计 supported 1 / partial 2；删除 0 句。
+- v0：`D:\Dev\papertrail\runs\20261203-195706-dev-01-b224\versions\v0.md`，strategy `repair`，1883 词，24 句带引用（supported 12 / partial 12，12 句标记待抽查）。
+
+| 节 | 词数 | 预算 | 与预算 |
+|---|---|---|---|
+| abstract | 177 | 150–200 | 在内 |
+| introduction | 340 | 350–450 | 低于下限 2.9% |
+| related_work | 409 | 350–450 | 在内 |
+| methodology | 431 | 350–450 | 在内 |
+| experiments | 387 | 300–400 | 在内 |
+| conclusion | 139 | 120–180 | 在内 |
+
+- 成本 $0.046836（plan $0.008476、draft $0.026594、verify $0.011766），14 次调用，38.5 s。
+- v0 只引用了 8 个有证据来源中的 5 个（S01、S03、S04、S06、S08），而且五节都重复引用这五个来源。
+
+**DEV-02（`runs/20261203-200557-dev-02-d0eb`，用户自带想法的重述 I1 "Leakage audit for Bitcoin direction models"）**
+- 提纲：28 条论断（4/8/6/6/4），没有重问，没有丢弃。
+- 初稿：1992 词，没有重写。
+- 核查摘要：65 句，其中 28 句带引用；确定性错误 0，警告 0；审计 supported 20 / partial 8 / unsupported 0 / contradicted 0；修复 0，删除 0。
+- v0：`D:\Dev\papertrail\runs\20261203-200557-dev-02-d0eb\versions\v0.md`，strategy `draft`（与初稿相同），1992 词，8 句 partial 标记待抽查。
+
+| 节 | 词数 | 预算 | 与预算 |
+|---|---|---|---|
+| abstract | 182 | 150–200 | 在内 |
+| introduction | 443 | 350–450 | 在内 |
+| related_work | 388 | 350–450 | 在内 |
+| methodology | 457 | 350–450 | 高于上限 1.6% |
+| experiments | 391 | 300–400 | 在内 |
+| conclusion | 131 | 120–180 | 在内 |
+
+- 成本 $0.047615（plan $0.013040、draft $0.028088、verify $0.006487），11 次调用，33.1 s。
+- Related Work 用查新找到的 S08、S12（比特币欺诈检测里的防泄漏评估）和 S16（walk-forward）定位本文，说明了它们是"相邻领域"的工作。
+- 目标"单篇 v0 小于 $0.15、3 分钟以内"：两次都达到（$0.047、30–40 秒）。
+
+**编码代理对 DEV-01 v0 的抽查**（不是人工验收；5 句用固定种子 20261204 从 24 句带引用的句子里随机抽取，对照证据引句）
+
+| 句子 | 审计结论 | 编码代理的判断 | 是否一致 |
+|---|---|---|---|
+| introduction-p1-s2 "One study extends Bitcoin return-direction prediction with exogenous macroeconomic and financial variables and also uses Google Trends as a proxy for investor interest [@S01]." | supported | 支持：E01-2 原文两点都有 | 一致 |
+| introduction-p1-s4 "A further study combines the Fear&Greedy Index, technical indicators, and machine learning to predict Bitcoin price movements [@S04]." | supported | 支持：E04-3 | 一致 |
+| methodology-p1-s1 "Prior Bitcoin direction studies show that technical-indicator-based machine learning can be evaluated with time-series split cross-validation and tuned with Optuna, which makes the comparison procedure appropriate for ordered financial data [@S06]." | partial | 部分支持：E06-2 只说用了 Optuna 和 Time Series Split；"studies"（复数）是从一篇推出来的，"appropriate" 是推论 | 一致 |
+| methodology-p2-s4 "A separate study has combined sentiment, technical indicators, and machine learning to predict Bitcoin price movements [@S04]." | supported | 支持：E04-3（内容与 introduction-p1-s4 重复） | 一致 |
+| conclusion-p1-s5 "The trading backtest will complement classification metrics by comparing Bitcoin trading performance across models and strategies [@S08]."（修复后的句子） | partial | 更接近不支持：句子说的是我们计划的回测，S08 只能说明"有研究比较过模型与策略的交易表现"，引用挂在了我们的计划上 | 不一致（审计偏宽），已记 failures |
+
+**Experiments 有没有读起来像已有结果的地方**（编码代理的判断）
+- DEV-01：没有。全部是 "we will…"、"if … should …"。有一句对已有工作说过头："Prior work has already shown that time-series split cross-validation and hyperparameter optimization are suitable for Bitcoin direction models built from technical indicators [@S06]."（E06-2 只说用了，没说"合适"）。这句说的是已有工作，不是我们的结果。
+- DEV-02：没有。"Support for the paper's hypothesis would come from large score drops …"、"If rankings are stable … that would argue for …" 都是条件句。
+
+**编码代理觉得"像 AI 写的"句子**（DEV-01 v0，原文照录，供步骤 08 使用）
+1. "This pattern motivates a more controlled question: which public feature set actually adds directional signal for short-horizon Bitcoin forecasting, once the forecast model and validation design are held fixed?"（设问；linter 也标了 rhetorical_question）
+2. "This setup is intended to make the incremental-signal question interpretable in a way that separate studies do not fully allow."
+3. "By evaluating all feature sets under the same time-series cross-validation scheme, the study will focus on whether public sentiment-like and blockchain-derived variables add usable short-horizon directional signal, not on whether a different learner can be tuned more effectively for a particular source."
+4. "This is important because it shows that time-series split validation and hyperparameter optimization are appropriate for the task, yet it leaves open whether additional public feature sets such as Google Trends or on-chain variables would improve performance when the model setup is held fixed [@S06]."
+5. "This paper will adopt the same general modeling discipline, but the purpose is not to maximize a single model's score; instead, we will use a compact classifier so that differences in performance are driven primarily by the feature source rather than by model complexity."
+6. "This trading check will complement the statistical metrics by showing whether any directional lift would matter in an implementable setting."
+7. "This design isolates whether public sentiment-like and blockchain-derived variables contribute usable directional information beyond technical indicators."（摘要的收尾句）
+- 全文层面："rather than" 出现 10 次（DEV-02 6 次）；"Prior work / prior studies" 10 次；以 "This …" 开头的总结句很多；同五个来源在五节里各引一遍。`papertrail lint` 的密度：DEV-01 6.9、DEV-02 7.03（每千词，初值配置，未校准）。
+
+**遇到的问题与纠正**
+
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 运行 1：8 句被判 number_not_in_evidence，而句子里并没有数字（"the number(s) 1 appear in no evidence quote of S01"） | `verify_citations` 直接用守卫的 `NUMBER_RE` 取数字，它只排除紧跟字母后的数字，"S01" 的 1 被当成数字 | 我们的 bug | 取数字之前先去掉我们自己的编号（S01、E03-2） | `test_digits_of_our_own_ids_are_not_numbers` |
+| 运行 1：Experiments 从 373 词删到 110 词，8 句带引用的句子全部被删 | 作者在标记里写了证据编号（`[@E06-2]`）；起草阶段不检查标记；`verify_citations` 没把 E06-2 对应到 S06，修复提示里写着"没有证据"，模型于是全部删除 | 提示词 + 我们的 bug | `section_write` v2；起草时用 `marker_problems` 检查标记并重写一次；标记里的证据编号算作提到了它的来源，错误信息给出 `[@S06]` | `test_evidence_ids_as_markers_are_re_asked_at_draft_time`、`test_a_marker_with_evidence_ids_is_repaired_with_the_source_key`、`test_evidence_ids_in_a_marker_point_to_their_source` |
+| 运行 1：Related Work 正文里写 "S01 predicts ..."（8 处）；3 个定位句 "Compared with S01, our study will ... [@S01]" 被判不支持后删除，Related Work 从 457 词变成 318 词 | 提纲的论断和查新那一行都带键，作者照抄；`section_write` v1 没禁止正文写键，也没禁止把我们的计划和引用写进同一句；审计判断的是计划部分 | 提示词 | `section_write` v2、`plan` v2；起草时的标记检查也查正文里的键 | `test_marker_problems_list_every_sentence_with_a_marker_error` |
+| 运行 1：修复后的句子以 "This paper proposes ..." 开头（照抄引句），在本文里读起来像在说本文 | `repair` v1 没要求用文字指代被引工作 | 提示词 | `repair` v2 | 无（提示词） |
+| 运行 1 的 v0 已冻结，代码不能覆盖 | 设计如此（只写一次） | – | D-057：编码代理手工把运行 1 的 9 个输出文件移到 `runs/…b224/debug/v0-attempt-1/`（附 README 与原阶段记录），从 manifest 删掉三个阶段的记录，记一条 `maintenance` 事件，再重跑 | 冻结本身有测试：`test_v0_is_written_once_and_never_changed_afterwards` |
+| 真实运行之前，测试发现：v0 句子的审计记录按文本查找，修复后的句子与别节一句相同时拿到了别节的记录（来历记成 draft） | 按文本而不是按位置对应 | 我们的 bug | 每个句子带来历标签，按位置对应（D-058） | `test_a_repaired_sentence_replaces_only_itself`（修复后的句子恰好与 Introduction 的一句相同） |
+| 测试：项目符号测试的后半段拿到了前半段写进磁盘缓存的答案 | 同一个测试里两次相同的请求共用缓存 | 测试的 bug | 拆成两个测试 | – |
+| 我写的一次性脚本用 `Path.write_text` 改文件，16 个文件在 Windows 上变成了 CRLF（仓库是 LF），`eval/failures.jsonl` 变成混合换行 | Windows 文本模式写入时换行转换 | 环境 | 按字节转回 LF，逐个核对没有 CR | – |
+| 两次运行里，并发的前 5 次章节调用 `cached_input_tokens` 都是 0；只有重写那次命中 2,304 个缓存 token | 原因未核实（OpenAI 的输入缓存是尽力而为；5 次请求几乎同时发出） | 外部服务（未核实） | 未修，记入"以后再说" | – |
+| DEV-02：引句 E08-2 只有 "We identify future information leakage in Elliptic++."，模型写的转述却加上了"因为位置切分没有按时间顺序"；作者据此写句、审计据此判为支持 | `evidence_extract` 的转述没有代码检查；审计按 PROMPTS_V1 §11 同时看引句和转述 | 我们的设计 | 未修（这句按摘要原文是对的），记入 failures 与"以后再说" | – |
+
+**写进 `eval/failures.jsonl` 的 29 条**（现共 50 条）
+- 运行 1 自动记录的 23 条（verify 阶段：修复 11 条 severity 1，删除 12 条 severity 2）：`evidence_path` 改指 `debug/v0-attempt-1/verify_report.json`，补了 `root_cause` 和 `fix`。其中 13 条是我们自己的缺陷造成的（5 条数字误报，8 条证据编号标记导致的删除），标为 `fixed`；其余 10 条（定位句、计划与引用混写、超出摘要的推论）是作者的行为，仍为 `open`。
+- 运行 2 自动记录的 3 条：DEV-01 被修复的 3 句（`claim_unsupported`，`detected_by=audit`）。DEV-02 没有问题句，没有自动记录。
+- 编码代理记录的 3 条（`detected_by=build_agent`）：数字检查的误报（`guard_false_positive`，`fixed`）；抽查与审计不一致的 conclusion-p1-s5（`claim_unsupported`，`open`）；DEV-02 的转述超出引句（`other`，`open`）。
+
+**证据**
+- 验收命令与关键输出（2026-12-04 05:2x，按顺序）：
+  1. `uv run pytest -q` → `519 passed in 32.52s`（最后补了一条崩溃续跑的测试后重跑；之前一次是 `518 passed in 30.50s`）。
+  2. `uv run papertrail draft --run-id 20261203-195706-dev-01-b224` → 退出码 0；`v0 is frozen: reporting the archived plan, draft and verification; nothing is run again.`；`Audit verdicts (draft): supported 11, partial 10, unsupported 3, contradicted 0`；`Repair round: 3 problem sentence(s): 3 repaired, 0 deleted`；`v0: 24 cited sentences; verdicts supported 12, partial 12, unsupported 0, contradicted 0; 12 partial sentence(s) flagged for spot checks in audit/support_v0.json`；`v0 (frozen, strategy repair): …\versions\v0.md - 1883 words (draft: 1907)`；`Cost of this command: $0.000000 (0 model call(s), 0 from the cache); the three stages cost $0.046836 when they last ran (plan $0.008476, draft $0.026594, verify $0.011766)`。
+  3. `uv run papertrail draft --run-id 20261203-200557-dev-02-d0eb` → 退出码 0；`Audit verdicts (draft): supported 20, partial 8, unsupported 0, contradicted 0`；`Repair round: 0 problem sentence(s): 0 repaired, 0 deleted`；`v0 (frozen, strategy draft): …\versions\v0.md - 1992 words (draft: 1992)`；`the three stages cost $0.047615 when they last ran (plan $0.013040, draft $0.028088, verify $0.006487)`。
+  4. `uv run papertrail budget` → `Total spent: $0.302231 of the $10.00 total cap (3.02%)`；按节点 `draft 19 calls … 0.082263`、`verify 22 … 0.049331`、`plan 3 … 0.034187`（含运行 1）。
+  5. `uv run ruff check .` → `All checks passed!`。
+  6. `uv run ruff format --check .` → `93 files already formatted`。
+- 首次生成时（运行 2、3）打印的核查摘要与上面相同，另有 `Cost of this command: $0.046835 (14 model call(s), 0 from the cache)`、`Time: 38.5 s` 与 `$0.047615 (11 model call(s), 0 from the cache)`、`Time: 33.1 s`。
+- 花费核对：开始前 `budget` 为 $0.136450；运行 1 之后 $0.207781；运行 2 之后 $0.254616；运行 3 之后 $0.302231；验收重跑没有再花钱。
+- `uv run papertrail lint --file …\versions\v0.md` 能按 `## Abstract` 等标题逐节打分（DEV-01 密度 6.9，DEV-02 7.03）。
+- 提交号：见本条所在的提交（"Add plan, draft, verification and frozen v0"）。
+- 编排者复核（2026-12-04 05:35）：`uv run pytest -q` → `519 passed`；`draft --run-id 20261203-195706-dev-01-b224` 与 `draft --run-id 20261203-200557-dev-02-d0eb` 都是退出码 0，报告"v0 is frozen … nothing is run again"，0 次模型调用、$0，打印的核查摘要与子代理报告一致（DEV-01：24 句带引用，supported 12、partial 12，修复 3 句、删除 0 句，1883 词；DEV-02：28 句，supported 20、partial 8，修复 0、删除 0，1992 词）；`budget` → `Total spent: $0.302231`；`ruff check .` 通过；`ruff format --check .` → `93 files already formatted`。
+- 编排者通读了 DEV-01 的 `v0.md`：六节齐全，像一份规范的初稿；所有引用键都是本次运行的来源；Experiments 一节全部是将来时与"如果……则……"式假设，没有读起来像结果的句子。明显的毛病是重复：同一组来源（S01、S03、S04、S06、S08）几乎在每一节都被逐篇复述一遍，"Prior work has …"句式反复出现。这是编排者的阅读印象，不代替人工验收。
+- 需要开发者确认（D-057）：子代理把第一次有缺陷的 DEV-01 v0 及同次产物手工移到 `runs/20261203-195706-dev-01-b224/debug/v0-attempt-1/`（附 README，记了 `maintenance` 事件），然后重新生成 v0。当时还没有任何后续步骤用过那份 v0；代码里"v0 只写一次"的规则没有改，仍有测试。
+- 相关运行：`runs/20261203-195706-dev-01-b224`（运行 1 的输出在 `debug/v0-attempt-1/`）、`runs/20261203-200557-dev-02-d0eb`。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤文件的四项人工验收：
+  1. 通读一篇 `v0.md`：像不像一篇论文的初稿？各节之间的方法名、数据集名是否一致？（编码代理读了两篇：术语一致；但 DEV-01 五节重复引用同五个来源，见上。）
+  2. 随机抽 5 个带引用的句子，打开证据原文逐一核对，把"你的判断"和"审计的结论"并排记下来（编码代理的抽查见上表，仅供参考，有 1 处与审计不一致）。
+  3. 看 Experiments 一节：有没有任何地方读起来像是已经得到了结果？（编码代理的判断：没有。）
+  4. 记下读的时候觉得"像 AI 写的"的具体句子，至少 5 句（编码代理的 7 句候选见上）。
+
+**花费**：本步骤 OpenAI 花费 $0.165781（`budget` 前后之差；运行 1 $0.071331、运行 2 $0.046835、运行 3 $0.047615），累计 $0.302231。没有超过本步骤 $0.60 的上限。
+
+**与规范不一致之处 / 以后再说**
+- 与规范不一致之处（都已写进 DECISIONS，SPEC §4–§8 已同步）：D-054（v0 的存档、strategy 标签、parent_id、冻结规则）、D-055（`verify_citations` 细则）、D-056（修复改为逐句的结构化输出，偏离 PROMPTS_V1 §12）、D-057（作废 DEV-01 运行 1 的 v0）、D-058（支持度审计细则）、D-059（draft 阶段）、D-060（plan 阶段）。提示词相对 PROMPTS_V1 的改动见上表，PROMPTS_V1 本身没改。
+- 以后再说：
+  - 审计看到的转述可能超出引句（DEV-02 的 E08-2）。可以只给审计看引句，或在抽证据时检查转述有没有超出引句。
+  - "带引用的句子只说被引工作"目前只写在提示词里，没有代码检查。可以把以 "We will"、"Our" 开头的带引用句子列为警告；抽查的不一致就是这种句子。修复也无法把一句拆成"带引用的事实 + 不带引用的计划"（改写的每一句都必须带引用）。
+  - 五个章节的首次调用没有命中提示词缓存。可以先单独发一次再并发其余四次（每篇约省 $0.005，未验证）。
+  - DEV-01 的 v0 在五节里重复引用同五个来源，且没有用上 S02、S12、S13；提纲阶段可以把文献论断分到各节，避免重复。
+  - 无引用句子里出现证据中的数字（多半是没标引用的已有工作数字）可以列为警告；摘要里的数字目前不检查。
+  - DEV-02 的术语表把概念写成整句描述（"evaluation protocol that trains on earlier data …: walk-forward backtest"），可以要求 concept 用短标签。
+  - `partial` 很多（DEV-01 24 句中 12 句）：这是摘要级阅读的局限（D-009），评估报告的局限里要写。
+  - `schemas.section_from_text` 本身仍会静默去掉标题行；draft 阶段遇到格式问题直接失败，所以走不到那里，但这个函数被别处调用时要注意。
+- 已知局限：运行 1 的处理是一次性的人工操作（D-057）；v0 一旦被步骤 09 使用，再遇到同类情况必须先问开发者。
+
+**教训**
+- 第一次真实运行暴露了三个离线测试看不到的问题（证据编号当标记、正文写键、键里的数字）。FakeLLM 的答案太"规矩"，测试应该加入模型真实会犯的错误形式。
+- v0 只写一次，所以调试性质的第一次真实运行最好在运行的副本上做，再跑验收用的 run id；这次只能靠 D-057 的人工移出补救。
+- 在 Windows 上写文件要用 `write_bytes` 或显式 `newline="\n"`；`Path.write_text` 会把换行改成 CRLF。

@@ -100,6 +100,13 @@ def _plain_numbers(text: str) -> set[str]:
     return {n.rstrip("%") for n in _numbers(text)}
 
 
+def plain_numbers(text: str) -> set[str]:
+    """The numbers of ``text`` as the guard compares them with a source: citation markers are removed first,
+    thousands separators are dropped (``1,000`` -> ``1000``) and so is a trailing percent sign (``54.3%`` ->
+    ``54.3``). Public for ``verify_citations`` (step 07), so that both checks normalise numbers alike."""
+    return _plain_numbers(text)
+
+
 def _sentences(text: str) -> list[str]:
     return [s for p in split_paragraphs(text) for s in split_sentences(p)]
 

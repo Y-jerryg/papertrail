@@ -320,6 +320,7 @@ def draft_samples() -> list[BaseModel]:
     )
     section_plan = s.SectionPlanDraft(section="related_work", goal="Place the audit.", claims=[claim])
     verdict = s.SupportVerdictDraft(item_id="1", verdict="supported", reason="The quote gives 54.3%.")
+    rewrite = s.RepairItemDraft(item_id="P1", action="rewrite", text="An LSTM reached 54.3% accuracy [@S01].")
     pair = s.RevisionVerdictDraft(
         pair_id="1",
         meaning_preserved=True,
@@ -348,6 +349,8 @@ def draft_samples() -> list[BaseModel]:
         ),
         verdict,
         s.SupportAuditDraft(items=[verdict]),
+        rewrite,
+        s.RepairDraft(items=[rewrite, s.RepairItemDraft(item_id="P2", action="delete", text=None)]),
         pair,
         s.RevisionAuditDraft(pairs=[pair]),
     ]

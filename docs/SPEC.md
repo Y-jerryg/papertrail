@@ -170,9 +170,10 @@ class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category:
 | `NoveltyQueriesDraft` | 7 `novelty_queries` | 节点直接使用 |
 | `NoveltyJudgeDraft` | 7 `novelty_judge` | `novelty_from_draft`（`closest_prior` 只能是给 judge 看过的来源） |
 | `PlanDraft`（`SectionPlanDraft`、`ClaimDraft`、`TermDraft`） | 8 `plan` | `plan_from_draft` |
-| `SupportAuditDraft`（`SupportVerdictDraft`） | 11 `support_audit` | `support_audit_records` |
+| `SupportAuditDraft`（`SupportVerdictDraft`） | 11 `support_audit` | `support_audit_records`（编号先规范化，D-058） |
+| `RepairDraft`（`RepairItemDraft`：每个问题句 `rewrite` 带新句子或 `delete`） | 12 `repair`（D-056） | verify 节点逐句拼回原文，其余句子不动 |
 | `RevisionAuditDraft`（`RevisionVerdictDraft`） | 16 `revision_audit` | `revision_audit_records` |
-| 纯文本输出 | 9、10、12、13–15 | `section_from_text` 切段落块；`new_draft_version` 由代码填哈希与时间 |
+| 纯文本输出 | 9、10、13–15 | `section_from_text` 切段落块；`new_draft_version` 由代码填哈希与时间 |
 
 校验规则（**必须**写成 Pydantic validator 并有测试）：
 
@@ -198,7 +199,11 @@ search_log.json  sources.json  evidence.json  ideas.json  idea.json  plan.json
 candidates.json  scout_agent_messages.json  evidence_report.json      # 步骤 05 补充（D-047、D-048）
 ideation_report.json  novelty.json  novelty_sources.json  novelty_evidence.json  novelty_evidence_report.json   # 步骤 06 补充（D-050、D-053）
                                               # 之后的阶段经 nodes/run_data.py 读来源与证据的并集，不只读 sources.json/evidence.json
-versions/v0.json v0.md v1.json v1.md ...      # 被拒绝的版本也保留，accepted=false
+plan_report.json  draft.json  draft.md  draft_report.json  verify_report.json   # 步骤 07 补充（D-054、D-059、D-060）：
+                                              # draft.json 是核查前的初稿（version_id "draft"，不在 versions/ 里，v0 冻结前可重写）
+debug/                                        # 开发期间作废的尝试，人工移入并附 README（D-057），代码不读不写
+versions/v0.json v0.md v1.json v1.md ...      # 被拒绝的版本也保留，accepted=false；v0 由 verify 写，parent_id 为 None，
+                                              # strategy 为 draft（核查没改动）或 repair（D-054）；读 v0 用 run_data.read_v0
 audit/support_v0.json  audit/revision_r1.json ...
 scores/style_v0.json ...  scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
 scans/plan.json  scans/units/<unit_id>.txt
@@ -217,7 +222,7 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 
 **模型由使用者选择（D-017）。** 三个角色各读一个环境变量：`PAPERTRAIL_WRITER_MODEL`、`PAPERTRAIL_AGENT_MODEL`、`PAPERTRAIL_JUDGE_MODEL`，值的格式是 `提供方:模型名`，上表是缺省值。实现上用 LangChain 的 `init_chat_model` 创建模型对象（以安装版本的文档为准），并为所选提供方 `uv add` 对应的集成包。价格放在 `config/prices.yaml`：每个模型三项（输入、缓存输入、输出，美元每百万 token）加核对日期。所选模型没有价格条目时，`doctor` 报 FAIL 并说明怎么补，因为没有价格就无法执行预算上限。
 
-- 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。另有关键字 `node=`（账本里记到哪个节点）和 `max_output_tokens=`（覆盖该角色的输出上限）；`call_structured` 还有 `followup=`：在提示词之后追加 (assistant, 上一次回复)、(user, 问题说明) 消息，供节点用自己的检查结果重问一次，只在提供时进入缓存键（D-053）。网关实例用 `LLMGateway(store=<RunStore>, node=...)` 绑定运行和节点，`bind(node=...)` 换节点。用 `init_chat_model` 建的 `ChatOpenAI` 的 `with_structured_output(<严格 JSON schema>, method="json_schema", include_raw=True)`，从原始消息的 `usage_metadata` 取用量。传给它的是由 Pydantic 类生成的严格 JSON schema，不是类本身；JSON 解析和 Pydantic 校验由网关自己做，这样校验失败的那次调用也能记上用量（D-027）。
+- 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。另有关键字 `node=`（账本里记到哪个节点）和 `max_output_tokens=`（覆盖该角色的输出上限）；`call_structured` 与 `call_text`（步骤 07 起，D-059）还有 `followup=`：在提示词之后追加 (assistant, 上一次回复)、(user, 问题说明) 消息，供节点用自己的检查结果重问一次，只在提供时进入缓存键（D-053）。网关实例用 `LLMGateway(store=<RunStore>, node=...)` 绑定运行和节点，`bind(node=...)` 换节点。用 `init_chat_model` 建的 `ChatOpenAI` 的 `with_structured_output(<严格 JSON schema>, method="json_schema", include_raw=True)`，从原始消息的 `usage_metadata` 取用量。传给它的是由 Pydantic 类生成的严格 JSON schema，不是类本身；JSON 解析和 Pydantic 校验由网关自己做，这样校验失败的那次调用也能记上用量（D-027）。
 - **能力探测**（`doctor --probe-llm`，花费应小于 $0.01）：两个模型是否可用、是否接受 `temperature`、是否接受 `reasoning` 参数、用量里是否有缓存命中数和推理 token 数。结果写 `capabilities.json`（不进 Git），网关据此组参数；文件不存在时用保守默认（不传 `temperature`，不传推理参数）并提示先运行探测。`nano` 不可用时 `judge` 回退到 `mini` 并记 DECISIONS。探测调用同样走缓存，被拒绝的参数组合（HTTP 400）也缓存，所以第二次探测不发请求（D-032）。
   - 已核实（2026-12-04 探测，花费 $0.000734）：`gpt-5.4-mini` 和 `gpt-5.4-nano` 都可用；Chat Completions 接受 `reasoning_effort="low"`；在该推理强度下 `temperature` 只接受默认值 1（传 0.0 返回 400）；Responses API 也可用；用量里有缓存命中数和推理 token 数；输出 token 已包含推理 token。网关采用 Chat Completions（D-029），所有角色的推理强度为 `low`（D-028）。例外：带函数工具的调用在 Chat Completions 上不能同时传推理强度（2026-12-04 第一次 scout agent 真实调用返回 HTTP 400），所以 agent 角色传 `reasoning_effort="none"`（D-049）。agent 的每一轮模型调用经 `LLMGateway.call_external` 记账、受上限约束并缓存（D-043）。
 - **磁盘缓存**：键 = sha256(模型, 参数, prompt_id+版本, 提示词正文的哈希, 变量的规范 JSON, schema 哈希, nonce)（加入正文哈希见 D-030）。缓存命中不花钱、不计入预算，但在账本里记 `cache_hit=true`。想要"重新生成"时传新的 `nonce`。
@@ -236,7 +241,7 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 | `search_papers` | query, year_from, venue, limit≤20 | 论文列表（id、标题、年份、venue、引用数、摘要前 200 字符；不知道的值写 unknown） | 在 Semantic Scholar 按相关性检索 | 不下载全文；不判断论文质量；不保证 venue 名称能匹配 | 429/5xx/超时 → 退避重试最多 4 次（有 `Retry-After` 就等它，超过 120 秒不等、直接报错）；仍失败 → 返回明确错误文本，本会话不再请求 S2，agent 改用 `search_arxiv`（D-036）；无摘要 → `read_level="metadata"` |
 | `search_arxiv` | query, category, date_from, limit≤20 | 同上（`ARXIV:` id；venue 写 "none (arXiv preprint)"，引用数 unknown） | 在 arXiv 检索预印本；关键词写成 `abs:词 AND abs:词 …`（D-038） | 没有"会议"概念，只能按分类/日期筛 | 请求间隔不足 → 自动等到 3 秒；XML 解析失败或 arXiv 返回错误条目 → 返回错误文本并记失败案例，该响应不进缓存 |
 | `get_paper` | paper_id（S2 id / `ARXIV:` / `DOI:`） | 单篇完整元数据与摘要 | 补全摘要、核对元数据 | 不返回正文 | 候选库里已有摘要 → 直接返回，不联网；否则先问 S2，S2 没有摘要而有 arXiv 号 → 从 arXiv 补摘要；S2 不可用时 `ARXIV:` id 改问 arXiv；查无（404）→ 返回"NOT FOUND"，不进候选库，该来源不得入选 |
-| `verify_citations` | 草稿文本、sources、evidence | 每个引用标记与每句带引用句子的检查结果 | 确定性检查：引用键存在、数字能在被引证据里找到、禁用的结果性表述 | 不判断语义支持（那是支持度审计的事） | 发现问题 → 交给修复环节；修复一次仍不过 → 删句并记录 |
+| `verify_citations` | 草稿文本、sources、evidence | 每个引用标记与每句带引用句子的检查结果 | 确定性检查：标记格式与位置（每句一个，紧挨句末标点）、正文里不出现来源键或证据编号、引用键存在且有证据、数字能在被引证据的引句里找到（与守卫相同的规范化）、计划性章节里禁用的结果性表述、禁止时的新颖性表述；无引用却在说已有工作的句子为警告（细则见 D-055） | 不判断语义支持（那是支持度审计的事） | 发现问题 → 交给修复环节；修复一次仍不过 → 删句并记录 |
 | `lint_style` | 一节或一段文本、阈值配置 | `StyleReport`（逐句发现 + 每千词密度） | 循环里的"打分器"，定位六类症状 | **不是 AI 检测器**，不输出"AI 概率" | 分句出错会导致误报 → 用 golden 用例回归 |
 | `check_quality` | 修改前后文本、节名、受保护术语、可读性带 | `GuardReport`（硬失败 / 软标记 / 指标）；传入来源原文时为增量模式（策略 H 用） | 防止靠改差文字降分；保护数字、引用、术语、计划/结果状态 | 不判断语义是否保持（软标记交给修改审计） | 硬失败 → 该块回滚 |
 | `search_evidence`、`list_evidence` | 关键词，或来源键 | 本次运行已核对过引句的证据条目（编号、来源键、引句、转述） | 策略 H 的重写 agent 查找可以引用的具体细节 | 不联网；不返回未经核对的内容 | 没有匹配 → 返回空并说明，agent 不得因此编造 |
@@ -265,13 +270,13 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 | `read` | 每篇来源抽 2–5 条证据 | 引文必须是逐字子串（规范化空白后比较），不合格的丢弃并计数；没有摘要的来源不产生证据（只有通过的条目编号，丢弃项及原因记在 `evidence_report.json`，D-047） |
 | `ideate` | 给 3 个候选想法并逐个查新 | 每个想法必须写明：针对的空白（带证据 id）、方法草图、计划的评估、风险；查新 = 1–2 个定向检索 + judge 对比最接近的已有工作；查新时新发现的近邻论文并入 sources 并补抽证据；brief 带 `given_idea` 时改为"打磨该想法 + 查新"。实现（D-050、D-053）：证据 id 必须存在且已核对，否则带着问题重问一次，仍不合格的想法丢弃并记录（用户自己的想法不能落地则失败）；每个想法 2 个 2–4 词的检索词，S2 优先、不可用时 arXiv，不加 venue 与年份过滤，arXiv 结果少于 3 篇时逐个去掉一个关键词重查；judge 对比至多 8 篇（"空白"引用的来源至多 3 篇 + 检索结果按相关性交错），新论文在给 judge 看之前编号；`closest_prior` 中的新论文写进 `novelty_sources.json` 并补抽证据，`sources.json` 不改 |
 | `pick_idea` | 等人选择 | 只做 `interrupt` 和记录；`--auto`：排除 `likely_already_done`，其余取 judge 评分最高者。补充（D-051、D-052）：缺分视为最低，平分取靠前者，全部被排除则不选并提示换方向；人可以坚持选 `likely_already_done`，`idea.json` 记 `novelty_claim_forbidden` 与警告；`decide` 之前不写任何东西（`interrupt()` 恢复时节点从头重跑） |
-| `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis` |
-| `draft` | 按提纲逐节写（可并发，≤3 路），摘要最后写 | 写作提示词是**中性的学术写作提示词，不含"去 AI 味"规则**（风格在循环里处理并被测量）；只能引用提纲给定的证据对应的来源 |
-| `verify` | `verify_citations` 确定性检查 + 支持度审计（judge）→ 最多修复 1 轮 → 冻结 v0 | 修复后仍不被支持的句子**删除并记录**，不许改成无引用的断言；v0 一旦冻结不可变 |
+| `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis`。实现（D-060）：提示词带查新结论、理由与最接近的工作，供 Related Work 定位；代码检查后重问一次，仍不合规的论断丢弃并记录，缺节则失败；`plan.json` 带 contract context 写盘 |
+| `draft` | 按提纲逐节写（可并发，≤3 路），摘要最后写 | 写作提示词是**中性的学术写作提示词，不含"去 AI 味"规则**（风格在循环里处理并被测量）；只能引用提纲给定的证据对应的来源。实现（D-059）：共享内容在提示词前部；起草时检查格式、字数（预算 ±15%）、引用标记与结果性表述，不合格经 `text_retry` 重写一次；格式仍不合格则失败，不硬删 |
+| `verify` | `verify_citations` 确定性检查 + 支持度审计（judge）→ 最多修复 1 轮 → 冻结 v0 | 修复后仍不被支持的句子**删除并记录**，不许改成无引用的断言；v0 一旦冻结不可变。实现（D-054、D-056、D-058）：修复逐句返回、由代码拼接；改写再检查、再审计；`partial` 保留并标记供抽查；v0 存在后三个阶段不再以新输入运行 |
 | `style_loop` | §9 | |
 | `finalize` | 取最后一个被接受的版本，按引用顺序编号，生成参考文献表、`final.md`、`report.json` | 参考文献条目由代码从 `Source` 元数据生成，LLM 不参与；按配置决定是否附 AI 使用说明（默认不附） |
 
-字数预算（可配置）：Abstract 150–200；Introduction 350–450；Related Work 350–450；Methodology 350–450；Experiments 300–400；Conclusion 120–180。
+字数预算（可配置，`config.SECTION_WORD_BUDGETS`）：Abstract 150–200；Introduction 350–450；Related Work 350–450；Methodology 350–450；Experiments 300–400；Conclusion 120–180。超出预算 15% 以上（`config.WORD_BUDGET_TOLERANCE`）重写一次（D-059）。
 
 ## 9. 风格循环（写 → 打分 → 改）
 
