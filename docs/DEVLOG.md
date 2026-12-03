@@ -422,3 +422,56 @@
 **教训**
 - 先用离线模拟把库的真实行为跑一遍再写代码：本步骤四个库用法上的坑，都是在花第一分钱之前发现的。
 - 判断"输出是否包含推理 token"这类事，要给框架 token 留余量：16 个字符的回复，"输出 − 推理"实际是 16–19 个 token。
+
+## [2026-12-04 02:25] 步骤 08（MVP 部分）与步骤 09 第 1 项：风格诊断器与质量守卫的移植（提前、与步骤 03 并行完成）
+
+> 这两个模块是确定性的、不依赖模型网关，所以由一个子代理在步骤 03 进行的同时移植。步骤 08 的正式验收（对一份 v0 运行 `lint`）要等步骤 07 产出 v0，届时在步骤 08 的条目里补记。
+
+**做了什么**
+- `src/papertrail/tools/style_lint.py`：从 `reference/style_lint.py` 移植，名称、规则、权重、阈值都不变。参考的 10 个 golden 用例原样搬进 `tests/test_style_lint.py`，全部通过。
+- 配置（步骤 08 第 3 项）：`load_config` / `resolve_config` 从 JSON 读取权重、阈值、逐词权重 `word_weights` 和 `target_density`，使用前先校验；MVP 阶段 `target_density` 为空（D-034）。
+- `uv run papertrail lint --file <path> [--config <json>]`（第 4 项）：按 `#` / `##` 标题分节打分，打印全文密度（Σ权重 / Σ词数，SPEC §9）、八类分项、各节结果、逐条发现和修改提示；输出里写明它不是 AI 检测器，密度也不是 "AI probability"。
+- `src/papertrail/tools/quality.py`：从 `reference/quality_guard.py` 移植，含严格和增量两种模式。15 个 golden 用例（严格 9、增量 6）原样搬进 `tests/test_quality.py`，全部通过。SPEC §7 的 `check_quality` 在代码里就是 `check_revision`。
+- FK 年级保留参考实现，没有改用 textstat（D-035）。
+- 测试从 185 条增加到 250 条（style_lint 41 条，quality 24 条）；加上同时完成的步骤 03，全套为 315 条。
+
+**怎么做的**
+- 先原样复制，超过 110 字符的正则拆成隐式拼接。`cli.py` 只改三处：删掉 `lint` 占位、加 `_cmd_lint`、注册子命令；输出逻辑放在 `style_lint.run_lint`，与 `doctor.run_doctor` 做法相同。
+- 差分核对（临时脚本在已忽略的 `build/` 下，用完删除）：所有正则的 pattern 与 flags、所有常量与参考相同；随机输入 10,000 次 `lint` / `sentence_stats` 调用、5,000 次守卫调用（严格/增量、节名、受保护术语、可读性带、长度比例都随机），逐字段比较 0 处不同；仓库里 29 个 Markdown 文件 0 处不同。
+- 含 CRLF 和全角字符的输入：lint 6,000 次中 548 次不同，守卫 3,000 次中 223 次不同；把文本函数换回参考的 `text_utils` 后同一批输入 0 处不同。所以差异全部来自 `text.py` 的 D-025 改动，不是移植引入的；golden 用例不含这类字符。
+- 用语法树（AST）核对"原样搬移"：29 个测试函数、3 个辅助函数以及 `BEFORE`、`SOURCES` 与参考文件完全相同。
+- 不可见字符：`ZERO_WIDTH` 和测试里的零宽字符、西里尔字母一律写成 `\N{名称}` 转义，避开步骤 02 遇到的"`\u` 转义被工具解码成真实字符"。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 新写的分节密度测试期望 Methodology 有 12 词，实际 13 | `lint` 对整节原文计词（参考行为），节内 `### Data` 标题里的 "Data" 也算一词 | 我们的 bug（测试手算错） | 不改参考行为；测试改用不含三级标题的样例，三级标题单独测 | `test_document_density_is_total_weight_over_total_words`、`test_split_sections_at_level_one_and_two_headings` |
+| 搬来的 golden 字符串超过 110 字符，ruff 报 E501 | `reference/` 不受 ruff 检查（D-020），原样复制就超长 | 工程取舍 | 拆成隐式拼接，用 AST 比较证明内容没变 | AST 核对 |
+| 守卫 JSON 测试起初期望软标记是 negation 加 direction | 手推错了："does not improve" 改成 "improves"，两边都含上升词 `improv\w*`，方向没变 | 我们的 bug（测试期望） | 期望改为只有 negation | `test_guard_report_serialises_to_strict_json` |
+| `lint` 输出里没有发现的节加权分显示为 `0`，有发现的显示 `2.0` | 无发现时 `weighted_total` 是整数 0（参考行为） | 我们的 bug（显示） | 只在打印时转成 float，报告对象保持参考行为 | `test_load_config_reads_a_partial_json_file` |
+| textstat 的英文 FK 不能离线运行 | 依赖 NLTK `cmudict`，首次使用时联网下载，还会写到仓库外 | 库的用法 | 保留参考实现（D-035） | 无 |
+| PowerShell 里 `... \| Select-Object -First 28` 显示退出码 -1 | `Select-Object -First` 提前结束管道，上游进程被终止 | 环境 | 不截断重跑，退出码 0 | 无 |
+
+**证据**
+- 子代理运行：`uv run pytest -q tests/test_style_lint.py tests/test_quality.py tests/test_text.py` → `78 passed`；全套 → `250 passed`（当时步骤 03 尚未完成）；`reference/test_reference.py` → `29/29 passed`，`reference/` 无改动。
+- `uv run papertrail lint --file docs/build/STEP_08_style_linter.md` → 退出码 0，全文密度 13.57（258 词里加权 3.5，共 9 节；中文不计词），5 条发现。
+- 两个手写样例：一段 LLM 风格段落密度 250.0（62 词、19 条发现），一段平实段落 0.0（68 词、0 条发现）。只是两个样例，不说明规则在真实数据上的区分能力。
+- 编排者复核（2026-12-04 02:25，两个子代理都结束后）：`uv run pytest -q` → `315 passed`；`uv run ruff check .` → `All checks passed!`；`uv run ruff format --check .` → `42 files already formatted`。
+- 提交号：见本条所在的提交（"Port style linter and quality guard"）。
+- 相关运行：无。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤 08 MVP 阶段的人工项：对一份 v0 运行 `uv run papertrail lint --file runs/<DEV-01 的 run_id>/versions/v0.md`（等步骤 07 产出 v0）；挑 10 条发现逐条判断"确实是问题 / 误报"，误报超过 3 条就调整规则，判断记进 DEVLOG。读 `eval/calibration/REPORT.md` 这一项随校准一起推迟。
+
+**花费**：$0（没有任何 API 调用、没有联网），累计 $0.000734（来自步骤 03 的探测）。
+
+**与规范不一致之处 / 以后再说**
+- SPEC §11 可把 `lint --file <path.md>` 补成 `lint --file <path.md> [--config <json>]`。
+- 校准产出 `eval/calibration/style_thresholds.json` 后，`lint` 和修改循环应默认读取它；现在要显式写 `--config`。
+- 同一处文字会被两条规则同时计分（例如 "plays a crucial role" 既算 scaffolding 又因 "crucial" 算 promo_weak），这是参考行为，校准时再看是否合理。
+- 权重为 0 的发现仍然列出（校准要统计它）；步骤 09 选工作项时只看权重大于 0 的发现。
+- `pyproject.toml` 里的 `textstat` 目前没有代码使用，是否删除由开发者决定。
+
+**教训**
+- 搬移 golden 用例后比较语法树，能机械地证明内容没变，比肉眼对照可靠。
+- 差分有差异时，把被依赖的模块换回参考版本再跑一次，就能确定差异出在哪一层。

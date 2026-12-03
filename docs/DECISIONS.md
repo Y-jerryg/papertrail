@@ -347,3 +347,26 @@
 - 影响：
   - `config.failures_file()` 跟随 `PAPERTRAIL_HOME`，测试不会写到仓库里的文件。
   - 步骤 13 的 `failures add` 和 `eval report` 要接受这个 `id` 格式。PROTOCOL 的类型表以后可以加一个 `structured_output_invalid`。
+
+## D-034 风格诊断器的配置文件、逐词权重与 `lint` 命令（2026-12-04，生效）
+- 背景：步骤 08 第 3、4 项要求"从 JSON 读取配置（权重、阈值、逐词覆盖、目标密度）"和 `lint --file` 命令，但没有规定文件格式、逐词覆盖怎么表示、配置写错时怎么办、多节文件怎么算分。参考实现的 `lint(text, config)` 只做浅合并：未知键直接忽略，也不能按词覆盖权重。
+- 选项：
+  1. 文件格式：A 另起嵌套结构（`thresholds: {...}`）；B 与 `DEFAULT_CONFIG` 同形（阈值在顶层，权重在 `weights` 子对象里），再加 `word_weights` 和 `target_density` 两个键。
+  2. 逐词覆盖的键：A 发现的规则名（`scaffold_phrase`、`llm_vocabulary` 等）；B `weights` 里的键（`scaffolding`、`promo_strong`、`promo_weak`、`transition`、`lexical`）。
+  3. 配置有误：A 像参考一样忽略；B 报错。
+  4. 多节文件：A 整个文件当一块打分；B 按 `#` / `##` 标题分节打分再合并。
+- 决定：四项都选 B。文件可以只写一部分键，缺的取 `DEFAULT_CONFIG`（参考初值）；`target_density` 缺省为 `null`，MVP 阶段不设。`word_weights[权重键][词或短语]` 覆盖该词的权重，比较时不分大小写，只允许上面 5 个词表类权重键。权重为 0 的发现照样列出但不计分。未知键或未知权重、布尔/非有限/负数值、阈值越界、`word_weights` 用了非词表规则、拼错的词（规则永远匹配不到）、同一个词写两次，都抛 `StyleConfigError`；`lint()` 本身也先校验配置。`lint` 命令用 `--config` 显式指定配置，不给就用内置初值并注明 "not calibrated"；分节打分后合并，全文 D = 1000 × Σ权重 / Σ词数（SPEC §9），不是各节密度的平均。
+- 理由：1B 让 `load_config` 的结果可以直接传给 `lint()`，校准脚本写出的文件和代码里的缺省值同形；2B 让 `word_weights` 成为 `weights` 的逐词细化；3B 符合红线 3（不静默兜底：键名拼错时校准实际上没生效却不会有提示）；4B 让 `lint --file v0.md` 打印的数与循环逐节打分的 D_k 一致。
+- 与参考实现的行为差异：只有"配置有误时报错"一处。缺省配置下与参考逐字段相同（差分脚本 10,000 次调用 0 处不同，10 个 golden 用例原样通过）。
+- 影响：推迟的校准步骤按这个格式写出 `eval/calibration/style_thresholds.json`，届时把路径常量加进 `config.py` 作为默认配置。步骤 09 计算 D_k 用 `combine_reports`，选工作项时忽略权重为 0 的发现。
+
+## D-035 FK 年级保留参考实现，不改用 textstat（2026-12-04，生效）
+- 背景：步骤 09 第 1 项允许 FK 年级改用 `textstat`，前提是两种实现在测试样例上结论一致。`textstat` 0.7.13 在步骤 01 已加进依赖。
+- 核实到的事实：
+  1. 已安装源码（`textstat/backend/utils/_get_cmudict.py`）的英文音节数取自 NLTK 的 `cmudict` 语料，语料不存在时调用 `nltk.download('cmudict')`；本机没有这个语料。在禁止下载的脚本里调用 `textstat.flesch_kincaid_grade`，确实走到了这次下载。
+  2. 不需要语料的部分也不同：textstat 会在 "54.3%" 的小数点处断句，不认 `e.g.`、`et al.`，把 `[@S01]` 算一个词。守卫 golden 样例 `BEFORE` 上，我们算 2 句 23 词，textstat 是 3 句 25 词。
+  3. 近似比较（把 CMU 词典换成空表，只用 pyphen 计音节，这不是 textstat 真实的英文行为）：8 对 golden 样例上"年级变化是否超过 3"的结论 8 对相同，但绝对值差很多（`BEFORE` 我们 6.34，近似版 3.71）。
+- 选项：A 改用 textstat；B 保留参考实现。
+- 决定：B。`tools/quality.py` 继续用 `papertrail.text.fk_grade`。
+- 理由：A 的前提无法满足（真实的英文 FK 不下载语料就跑不起来）；`uv run pytest` 禁止联网，CI 每次都得下载，下载还会写到仓库外的用户目录；可读性带以后要在人类参考段落上校准，两种实现的绝对值不同，必须始终用同一个实现。
+- 影响：`pyproject.toml` 里的 `textstat` 依赖目前没有代码使用，`doctor` 只报告它的版本。是否删除由开发者决定（删时同步更新 lock 文件）。

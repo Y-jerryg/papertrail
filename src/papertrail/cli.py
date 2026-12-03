@@ -16,7 +16,6 @@ PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
     "scout": ("05", "run literature search and evidence extraction for a brief"),
     "ideate": ("06", "generate, novelty-check and pick an idea for a run"),
     "draft": ("07", "write the outline and the draft up to the frozen v0"),
-    "lint": ("08", "style diagnostics for a Markdown or text file"),
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
     "revise": ("09", "run a revision chain (strategy O/G/H) from a run's v0"),
     "scan": ("10", "GPTZero scan units: plan, export, import, api, report"),
@@ -66,6 +65,12 @@ def _cmd_budget(_: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_lint(args: argparse.Namespace) -> int:
+    from papertrail.tools.style_lint import run_lint
+
+    return run_lint(args.file, config_path=args.config)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="papertrail",
@@ -87,6 +92,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     budget = sub.add_parser("budget", help="spending so far, share of the cap, by node and model, cache hits")
     budget.set_defaults(func=_cmd_budget)
+
+    lint = sub.add_parser("lint", help="style diagnostics for a Markdown or text file (not an AI detector)")
+    lint.add_argument("--file", required=True, help="Markdown or text file; # and ## headings split sections")
+    lint.add_argument("--config", help="JSON file with weights, thresholds, word_weights, target_density")
+    lint.set_defaults(func=_cmd_lint)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")
