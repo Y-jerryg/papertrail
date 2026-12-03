@@ -244,3 +244,106 @@
   - 后续节点的标准写法：先 `h = input_hash(...)`，再 `store.check_reuse(stage, input_hash=h)`。不能复用就 `stage_started`，写产物，然后 `stage_done(stage, input_hash=h, outputs=[...])`；失败时调用 `stage_failed`。
   - 入口（CLI、界面）必须在 `RunStore.create` 之前调用 `config.load_env()`，否则 manifest 记下的是缺省模型和缺省预算。
   - 运行级的累计花费要在 `ARCHIVE_LOCK` 下用 `update_manifest` 累加。
+
+## D-027 结构化输出：把严格 JSON schema 交给 `with_structured_output`，由网关自己解析和校验（2026-12-04，生效）
+- 背景：SPEC §6 写的是 `with_structured_output(schema, include_raw=True)`，其中 schema 是 Pydantic 类。步骤 03 还要求两件事：schema 不合时带着错误重问一次；每次调用的用量都要入账。读本机 langchain-openai 1.6.0 和 openai 3.63.0 的源码，并用离线 HTTP 模拟（httpx 的 MockTransport，不联网）验证，发现三件事：
+  1. 传 Pydantic 类时，OpenAI SDK 在调用内部就用这个类校验回复。校验失败直接抛 `ValidationError`，`include_raw=True` 兜不住，因为它只包住后面的解析器那一步。这样，一次已经付了钱的调用，用量就丢了。我们的 Draft 模型有 JSON schema 表达不了的校验器（如必填文本不许是 "N/A"），这类失败正是"重问"要处理的情况。
+  2. `finish_reason="length"`（输出被截断）时，SDK 抛 `LengthFinishReasonError`，用量在异常的 `completion` 属性里。
+  3. LangChain 的 `JsonOutputParser` 会把截断的 JSON 部分解析成功，不报错：`'{"product": "abc"'` 解析成 `{'product': 'abc'}`。
+- 选项：
+  - A：传 Pydantic 类，校验失败时尽量从异常里找回用量。
+  - B：传由 Pydantic 类生成的严格 JSON schema，形如 `{"name", "schema", "strict": true}`。schema 用 OpenAI SDK 自己的 `to_strict_json_schema` 生成，所以发出的请求和传类时一样。网关对回复原文做严格的 `json.loads`，再用 Pydantic 校验。
+- 决定：B。截断按 `finish_reason` 判断：Chat Completions 的 `LengthFinishReasonError` 转成 `finish_reason="length"`，并带上异常里的用量。截断和拒答都先记账，再抛专门的错误，不重问。
+- 理由：
+  - B 下每次调用的原始回复和用量都在手里，账本完整。
+  - 重问时能给出确切的校验错误。
+  - 不依赖 LangChain 宽松的部分解析。
+  - 请求内容与 A 相同（同一个 `to_strict_json_schema`）。
+  - 代价：`to_strict_json_schema` 在 SDK 的私有模块 `openai.lib._pydantic` 里。它的版本由 `uv.lock` 固定；升级 openai 后，`tests/test_llm.py` 的离线端到端测试会发现变化。
+- 影响：节点拿到的是已校验的 Pydantic 对象。重问用的固定文本是提示词文件 `src/papertrail/prompts/schema_retry.md`，有版本号。
+
+## D-028 各角色的请求参数：推理强度一律 low，输出上限与超时按角色设（2026-12-04，生效）
+- 背景：步骤 03 要求每个角色的最大输出 token、超时、推理强度放在 `config.py`，推理强度默认设低以控制成本。
+- 选项（推理强度）：A 不传，用模型默认值（可能是 medium）；B 全部 low；C 按角色分，例如 judge 用 low、writer 用 medium。
+- 决定：B。
+  - `writer`：最多 6000 个输出 token，超时 180 秒。
+  - `agent`：4000 个，120 秒。
+  - `judge`：4000 个，120 秒。
+  - `judge` 另配 `temperature=0.0`，只在探测显示模型接受时才发送。2026-12-04 的探测显示，两个模型在 low 推理强度下都只接受默认值 1，所以实际不发送。
+- 理由：
+  - 推理 token 按输出计费，探测也证实了输出 token 已包含推理 token。low 是控制成本最直接的手段。质量不够时再按角色调高，以账本实测为准。
+  - 输出上限要给推理 token 留余量，否则会被截断，而截断的调用照样计费。
+  - 输出上限同时是调用前预算上界的依据：定得越大，接近上限时越早被拒绝。6000 对一节 350–450 词（约 600 个可见 token，粗估）留了很大余量。
+- 影响：
+  - writer 每次调用的预算上界约为 6000 × $4.50/M ≈ $0.027，再加输入。单次运行上限为 $0.60 时，最后约 $0.03 用不上。
+  - B0 基线这类长输出调用，可以用 `max_output_tokens=` 单独放宽。
+  - 可复现性靠缓存与存档，不靠采样参数（SPEC §6）。
+
+## D-029 调用方式：Chat Completions，不用 Responses API（2026-12-04，生效）
+- 背景：课程示例两种写法都有：`ChatOpenAI(model=..., temperature=0.1)` 和 `ChatOpenAI(model=..., use_responses_api=True, reasoning={...})`。步骤 03 要求由探测结果决定。
+- 探测结果（2026-12-04）：两个模型两种方式都能用。Chat Completions 接受 `reasoning_effort="low"`；它的用量里输入、缓存输入、输出、推理 token 四项都有，和 Responses API 一样。
+- 选项：A Chat Completions；B Responses API。
+- 决定：A。`config.USE_RESPONSES_API = False`；网关建模型时显式传 `use_responses_api=False`，防止 LangChain 因为某个参数自动切换到 B。
+- 理由：
+  - B 没有带来我们需要的东西。
+  - 在 B 路径上，langchain-openai 1.6.0 对 gpt-5 系列会悄悄删掉 `temperature`。
+  - B 默认 `store=true`，回复会保存在 OpenAI 那边。如果以后改用 B，网关会传 `store=False`。
+  - A 的请求更简单，出错时的异常类型也清楚。已用离线模拟验证：400、404、401、429、5xx、超时、连接错误分别对应 LangChain 的哪个异常，以及哪些可以重试。
+- 影响：步骤 05、09B 的 `create_agent` 用同一个模型对象（`LangChainBackend.chat_model(...)`），也走 Chat Completions。以后若换成只支持 Responses API 的模型（如 `*-pro`），把开关改成 True 并重跑探测。
+
+## D-030 账本与缓存的格式：新增 `CallRecord.cache_key`，`prompt_id` 带版本，缓存键加入提示词正文的哈希（2026-12-04，生效）
+- 背景：步骤 03 的人工验收要求账本"只存哈希和 id"，但 SPEC §4 的 `CallRecord` 没有哈希字段。SPEC §6 的缓存键含 `prompt_id+版本`，不含提示词正文。
+- 选项：
+  - 账本：A 不改 `CallRecord`；B 新增可选字段 `cache_key`（请求的 SHA-256，也就是磁盘缓存的文件名），并把 `prompt_id` 写成 `<id>@<版本>`（步骤 02 的测试样例已经是这个格式）。
+  - 缓存键：C 按 SPEC；D 在 SPEC 的基础上加入提示词正文的 SHA-256。
+- 决定：B 和 D。另外，探测专用的 `cache_rejections=True` 会把参数被拒（HTTP 400）的结果也缓存起来（`cache/llm/xx/<key>.rejected.json`），再次请求时直接重放这个拒绝，不发请求。普通调用不缓存失败。
+- 理由：
+  - 有了 `cache_key`，账本每一行都能对应到缓存条目。"第二次全部命中缓存"可以逐行核对；同一请求的多次尝试也能串起来。字段是可选的，不影响已有数据。
+  - D：改了提示词正文却忘了改版本号时，旧答案不会被当成新提示词的答案。
+- 影响：
+  - SPEC §4 已同步。
+  - 缓存条目只存输出、产生它的那次调用的用量和花费、回复长度，不存提示词正文和变量。
+  - 缓存命中的账本行，token 数为 None（这次没有发送任何 token），花费为 0。
+
+## D-031 预算记账的细则（2026-12-04，生效）
+- 背景：SPEC §6 只写了"调用前估上界、调用后按实际入账、超限抛 `BudgetExceeded`"。没有说节点最多 3 路并发时怎么算、失败的尝试怎么算、读不到用量怎么办。
+- 决定：
+  1. 上界 = 估算的输入 token × 输入单价 + 该角色最大输出 × 输出单价。输入 token 按"字符数 ÷ 3"估算，另加 schema 长度和每条消息 16 个 token。英文平均约 4 个字符一个 token，按 3 算是往高估。
+  2. 预留：检查上限时，把正在进行的调用的上界也算进去（进程内一把锁）；调用结束后释放预留，按实际花费入账。这样 3 路并发不会一起越过上限。
+  3. 每次尝试记一行账本：
+     - 限流、5xx、超时、连接错误、参数被拒：`cost_usd=0`，token 为 None。这些请求没有返回用量，所以记 0；OpenAI 是否对它们计费，我们没有核对账单。超时的请求在服务端可能已经计费，这一点我们看不到，记为已知局限。
+     - schema 不合、截断、拒答：按实际用量计费，因为内容已经生成了。
+  4. 读不到用量时（没有 `usage_metadata`），按调用前的上界计费，状态记 `usage_missing`，token 数仍记 None，不估算。
+  5. 缓存命中不计费，也不检查上限，所以超限后仍能读缓存。
+  6. 累计花费从全局账本增量读取：只读新增的完整行，所以别的进程追加的行也能读到。运行的花费从该运行的 `calls.jsonl` 读，并写回 `manifest.cost_usd`。
+  7. 50%/75%/90% 的警告，每个进程每个级别只打印一次，打印到 stderr，同时留在 `gateway.warnings` 里。
+  8. 因为超限被拒绝的调用不写账本：它没有发生。
+- 理由：正确 > 简单。并发和失败的尝试都要算清；宁可高估，不可低估。
+- 影响：`papertrail budget` 显示的数字就是账本的和；失败的尝试在"By status"一行里能看到。
+
+## D-032 能力探测的做法与 `capabilities.json`（2026-12-04，生效）
+- 背景：SPEC §6 列了要探测的能力，但没有规定：怎么探；怎么判断"输出 token 是否包含推理 token"；第二次探测怎么做到不花钱。
+- 决定：
+  1. 每个不同的模型（writer、agent、judge 的配置去重后）先用 Chat Completions 做一次最小的结构化调用，同时传该角色的推理强度和 `temperature=0.0`。如果被拒，按错误里的 `param` 判断是哪个参数，再单独测另一个。两个都被拒时，才不带任何可选参数调用一次。最后用 Responses API 调一次。
+  2. 判断"输出 token 是否包含推理 token"：可见文本每个字符至多一个 token，另外给 16 个 token 的余量（消息框架）。
+     - 输出数大于"可见字符数 + 16"，而"输出数 − 推理数"不超过它：包含。
+     - 输出数小于推理数：不包含。
+     - 其余：未知。
+     - 实测说明余量是需要的：16 个字符的回复，"输出 − 推理"是 16–19。
+  3. 所有探测调用都走网关：记账、受预算约束、写缓存。参数被拒（HTTP 400）也缓存（D-030），所以第二次探测一个请求也不发。
+  4. `capabilities.json` 记录每个模型每项能力的 yes/no/unknown，以及每一步的请求参数、结果和用量。如果 judge 的模型不可用、writer 的模型可用，就写 `fallbacks: {"judge": <writer 的模型>}`，网关据此回退。
+  5. `config.OUTPUT_TOKENS_INCLUDE_REASONING` 和探测结论矛盾时，`doctor` 报 FAIL（成本会被低估）或 WARN（成本会被高估）。
+- 理由：先合并测试、被拒再拆开，正常情况下每个模型只有 2 次计费调用；被拒的请求不返回用量。
+- 影响：2026-12-04 的第一次探测实际花费 $0.000734（4 次计费调用，2 次被拒），第二次 $0。
+
+## D-033 两次都不合 schema 的调用自动记入 `eval/failures.jsonl`（2026-12-04，生效）
+- 背景：步骤 03 的常见问题表写的是"仍失败就抛错并写入 `eval/failures.jsonl`"。字段由 `eval/PROTOCOL.md` 第 7 节规定；`failures add` 工具在步骤 13 才做。
+- 选项：A 由调用方（节点）记录；B 网关绑定了运行时自动记录。
+- 决定：B。
+  - 最后一次回复和错误存到 `runs/<id>/llm_failures/<提示词>-<键的前 12 位>-<时间>.json`。
+  - `eval/failures.jsonl` 追加一行：`id` 形如 `F-YYYYMMDD-HHMMSS-xxxx`；`type` 为 `other`，因为 PROTOCOL 的类型表里没有"结构化输出失败"；`detected_by` 为 `runtime`；`status` 为 `open`；`root_cause` 和 `fix` 留空，等人工分析。
+  - 没有绑定运行时（如 `doctor`）不记。
+- 理由：失败案例要从第一天开始攒（CLAUDE.md）。靠每个节点记得去写，容易漏。
+- 影响：
+  - `config.failures_file()` 跟随 `PAPERTRAIL_HOME`，测试不会写到仓库里的文件。
+  - 步骤 13 的 `failures add` 和 `eval report` 要接受这个 `id` 格式。PROTOCOL 的类型表以后可以加一个 `structured_output_invalid`。

@@ -111,6 +111,59 @@ def check_models() -> list[Check]:
     return checks
 
 
+def check_prices() -> list[Check]:
+    """Every configured model needs a price: without one the gateway cannot enforce the budget caps."""
+    checks: list[Check] = []
+    seen: set[str] = set()
+    for role in config.ROLES:
+        spec = config.model_for(role)
+        if spec in seen or _provider_of(role)[1] is not None:
+            continue
+        seen.add(spec)
+        try:
+            problems = config.price_problems(spec)
+        except (OSError, ValueError) as exc:
+            checks.append(Check(FAIL, f"price {spec}", f"cannot read {config.PRICES_FILE.name}: {exc}"))
+            continue
+        if problems:
+            message = f"{'; '.join(problems)}. To fix: {config.price_fix_hint(spec)}"
+            checks.append(Check(FAIL, f"price {spec}", message))
+            continue
+        price = config.price_for(spec) or {}
+        checks.append(
+            Check(
+                PASS,
+                f"price {spec}",
+                f"USD per 1M tokens: input {price['input']}, cached input {price['cached_input']}, "
+                f"output {price['output']} (checked {price['checked_on']})",
+            )
+        )
+    return checks
+
+
+def check_capabilities(probe: bool) -> list[Check]:
+    """With ``probe``: call the models (tiny, cached) and write capabilities.json. Always: summarise it."""
+    from papertrail import llm, llm_probe
+
+    checks: list[Check] = []
+    data = None
+    if probe:
+        try:
+            data = llm_probe.run_probe()
+        except (llm.LLMError, ValueError, OSError) as exc:
+            checks.append(Check(FAIL, "probe", f"capability probe stopped: {llm.redact(str(exc))}"))
+        else:
+            checks += [Check(*line) for line in llm_probe.probe_summary_lines(data)]
+            checks.append(Check(INFO, "capabilities", f"written to {config.capabilities_file()}"))
+    if data is None:
+        try:
+            data = llm_probe.load_capabilities()
+        except llm.LLMConfigError as exc:
+            return [*checks, Check(FAIL, "capabilities", str(exc))]
+    checks += [Check(*line) for line in llm_probe.capability_lines(data)]
+    return checks
+
+
 def check_keys(env_found: bool) -> list[Check]:
     checks: list[Check] = []
     if env_found:
@@ -210,7 +263,8 @@ def check_online() -> list[Check]:
 
 
 # --------------------------------------------------------------------------- entry point
-def run_doctor(online: bool = False, out=None) -> int:
+def run_doctor(online: bool = False, out=None, *, probe_llm: bool = False) -> int:
+    """Print every check; ``probe_llm`` also runs the (cached, budgeted) model capability probe."""
     out = out or sys.stdout
     env_found = config.load_env()
     checks: list[Check] = [check_python()]
@@ -218,9 +272,11 @@ def run_doctor(online: bool = False, out=None) -> int:
     checks.append(check_location())
     checks += check_writable()
     checks += check_models()
+    checks += check_prices()
     checks += check_keys(env_found)
     if online:
         checks += check_online()
+    checks += check_capabilities(probe=probe_llm)
 
     width = max(len(c.name) for c in checks)
     print(f"PaperTrail doctor (project root: {Path(config.project_root())})", file=out)

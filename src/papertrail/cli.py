@@ -12,7 +12,6 @@ from collections.abc import Callable, Sequence
 
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
-    "budget": ("03", "spending so far, remaining budget, breakdown by node and model"),
     "search": ("04", "search one literature source and print a table"),
     "scout": ("05", "run literature search and evidence extraction for a brief"),
     "ideate": ("06", "generate, novelty-check and pick an idea for a run"),
@@ -55,7 +54,16 @@ def _not_implemented(name: str, step: str) -> Callable[[argparse.Namespace], int
 def _cmd_doctor(args: argparse.Namespace) -> int:
     from papertrail.doctor import run_doctor
 
-    return run_doctor(online=args.online)
+    return run_doctor(online=args.online, probe_llm=args.probe_llm)
+
+
+def _cmd_budget(_: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.llm import format_budget_report, ledger_report
+
+    config.load_env()  # the caps come from .env
+    print(format_budget_report(ledger_report()))
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -69,7 +77,16 @@ def build_parser() -> argparse.ArgumentParser:
         "doctor", help="check Python, packages, folders, keys (and services with --online)"
     )
     doctor.add_argument("--online", action="store_true", help="also check that OpenAI, S2 and arXiv answer")
+    doctor.add_argument(
+        "--probe-llm",
+        action="store_true",
+        help="probe what the configured models accept (tiny cached calls, well under $0.01) and write "
+        "capabilities.json",
+    )
     doctor.set_defaults(func=_cmd_doctor)
+
+    budget = sub.add_parser("budget", help="spending so far, share of the cap, by node and model, cache hits")
+    budget.set_defaults(func=_cmd_budget)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

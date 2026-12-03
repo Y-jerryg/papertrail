@@ -582,7 +582,12 @@ class AuditRecord(ArchiveModel):
 
 
 class CallRecord(ArchiveModel):
-    """One model call in the cost ledger. Token counts the provider did not report are None."""
+    """One model call in the cost ledger. Token counts the provider did not report are None.
+
+    ``prompt_id`` is ``<id>@<version>`` (e.g. ``evidence_extract@v1``). ``cache_key`` is the SHA-256 of the
+    request (model, parameters, prompt id, version and text hash, variables, schema, nonce) and names its
+    disk-cache entry; the prompt text itself is never stored in the ledger (D-030).
+    """
 
     ts: UtcDatetime
     run_id: RunId | None = None  # None for calls outside a run (e.g. doctor --probe-llm)
@@ -590,6 +595,7 @@ class CallRecord(ArchiveModel):
     role: Role
     model: Text
     prompt_id: Text
+    cache_key: Sha256 | None = None
     input_tokens: NonNegativeInt | None
     cached_input_tokens: NonNegativeInt | None
     output_tokens: NonNegativeInt | None

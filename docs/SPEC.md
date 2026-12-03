@@ -131,7 +131,9 @@ class AuditRecord:      auditor: Literal["support","revision"]; target: str
                         checks: dict[str,bool]        # 修改审计的逐项判断，全部为真才是 pass（D-023）
                         model: str; prompt_id: str
 class CallRecord:       ts; run_id: str|None          # 运行之外的调用（如 doctor --probe-llm）为 None
-                        node; role: Literal["writer","agent","judge"]; model; prompt_id
+                        node; role: Literal["writer","agent","judge"]; model
+                        prompt_id                     # "<id>@<版本>"，如 "evidence_extract@v1"（D-030）
+                        cache_key: str|None           # 请求的 SHA-256，即磁盘缓存键；账本只存 id 和哈希，不存提示词正文（D-030）
                         input_tokens: int|None; cached_input_tokens: int|None; output_tokens: int|None   # 读不到就是 None
                         reasoning_tokens: int|None; cost_usd: float; latency_s: float; cache_hit: bool; status: str; error: str|None
 class Event:            ts; run_id; node; type: Literal["start","progress","end","error","interrupt"]; message: str; data: dict
@@ -207,12 +209,13 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 
 **模型由使用者选择（D-017）。** 三个角色各读一个环境变量：`PAPERTRAIL_WRITER_MODEL`、`PAPERTRAIL_AGENT_MODEL`、`PAPERTRAIL_JUDGE_MODEL`，值的格式是 `提供方:模型名`，上表是缺省值。实现上用 LangChain 的 `init_chat_model` 创建模型对象（以安装版本的文档为准），并为所选提供方 `uv add` 对应的集成包。价格放在 `config/prices.yaml`：每个模型三项（输入、缓存输入、输出，美元每百万 token）加核对日期。所选模型没有价格条目时，`doctor` 报 FAIL 并说明怎么补，因为没有价格就无法执行预算上限。
 
-- 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。用 `ChatOpenAI(...).with_structured_output(schema, include_raw=True)`，从原始消息的 `usage_metadata` 取用量。
-- **能力探测**（`doctor --probe-llm`，花费应小于 $0.01）：两个模型是否可用、是否接受 `temperature`、是否接受 `reasoning` 参数、用量里是否有缓存命中数和推理 token 数。结果写 `capabilities.json`（不进 Git），网关据此组参数；文件不存在时用保守默认（不传 `temperature`，不传推理参数）并提示先运行探测。`nano` 不可用时 `judge` 回退到 `mini` 并记 DECISIONS。
-- **磁盘缓存**：键 = sha256(模型, 参数, prompt_id+版本, 变量的规范 JSON, schema 哈希, nonce)。缓存命中不花钱、不计入预算，但在账本里记 `cache_hit=true`。想要"重新生成"时传新的 `nonce`。
+- 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。另有关键字 `node=`（账本里记到哪个节点）和 `max_output_tokens=`（覆盖该角色的输出上限）。网关实例用 `LLMGateway(store=<RunStore>, node=...)` 绑定运行和节点，`bind(node=...)` 换节点。用 `init_chat_model` 建的 `ChatOpenAI` 的 `with_structured_output(<严格 JSON schema>, method="json_schema", include_raw=True)`，从原始消息的 `usage_metadata` 取用量。传给它的是由 Pydantic 类生成的严格 JSON schema，不是类本身；JSON 解析和 Pydantic 校验由网关自己做，这样校验失败的那次调用也能记上用量（D-027）。
+- **能力探测**（`doctor --probe-llm`，花费应小于 $0.01）：两个模型是否可用、是否接受 `temperature`、是否接受 `reasoning` 参数、用量里是否有缓存命中数和推理 token 数。结果写 `capabilities.json`（不进 Git），网关据此组参数；文件不存在时用保守默认（不传 `temperature`，不传推理参数）并提示先运行探测。`nano` 不可用时 `judge` 回退到 `mini` 并记 DECISIONS。探测调用同样走缓存，被拒绝的参数组合（HTTP 400）也缓存，所以第二次探测不发请求（D-032）。
+  - 已核实（2026-12-04 探测，花费 $0.000734）：`gpt-5.4-mini` 和 `gpt-5.4-nano` 都可用；Chat Completions 接受 `reasoning_effort="low"`；在该推理强度下 `temperature` 只接受默认值 1（传 0.0 返回 400）；Responses API 也可用；用量里有缓存命中数和推理 token 数；输出 token 已包含推理 token。网关采用 Chat Completions（D-029），所有角色的推理强度为 `low`（D-028）。
+- **磁盘缓存**：键 = sha256(模型, 参数, prompt_id+版本, 提示词正文的哈希, 变量的规范 JSON, schema 哈希, nonce)（加入正文哈希见 D-030）。缓存命中不花钱、不计入预算，但在账本里记 `cache_hit=true`。想要"重新生成"时传新的 `nonce`。
 - **可复现的含义**：推理模型不保证同输入同输出。本项目的可复现 = 缓存 + 存档；报告里的数字一律来自存档的运行，不承诺重跑得到相同文字。
-- **账本与预算**：每次调用追加一行到 `runs/<id>/calls.jsonl` 和全局 `ledger/calls.jsonl`（写入要加锁，节点内会并发调用）。价格表在 `config.py`，带核对日期。单次运行和累计都有上限，超过抛 `BudgetExceeded`，流水线保存状态后优雅停止。累计花费到上限的 50%/75%/90% 时打印警告。
-- **重试**：SDK 自带重试关掉（`max_retries=0`），自己做：限流/5xx/超时最多 3 次指数退避；schema 校验失败带着错误信息重问 1 次；仍失败则抛出，**不许返回编造的默认值**。
+- **账本与预算**：每次调用追加一行到 `runs/<id>/calls.jsonl` 和全局 `ledger/calls.jsonl`（写入要加锁，节点内会并发调用）。价格表在 `config.py`，带核对日期。单次运行和累计都有上限，超过抛 `BudgetExceeded`，流水线保存状态后优雅停止。累计花费到上限的 50%/75%/90% 时打印警告。记账细则见 D-031：每次尝试（含限流、被拒、schema 不合）各记一行；调用前按"估算输入 + 该角色最大输出"预留上界，并发调用的预留一起算；读不到用量时按该上界计费。
+- **重试**：SDK 自带重试关掉（`max_retries=0`），自己做：限流/5xx/超时最多 3 次指数退避；schema 校验失败带着错误信息重问 1 次；仍失败则抛出，**不许返回编造的默认值**。绑定运行时，两次都不合 schema 的那次调用另记一条到 `eval/failures.jsonl`（D-033）。
 - **提示词缓存友好**：同一批调用共享的大段内容（证据包、提纲）放在消息前部，变化的部分放后面，以便命中 OpenAI 的输入缓存价。
 - **FakeLLM**：按 `prompt_id` 返回预置结构化输出；全部单元测试用它。
 

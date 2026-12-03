@@ -11,7 +11,9 @@ test suite uses this to stay away from the real archives and keys.
 
 from __future__ import annotations
 
+import math
 import os
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,8 @@ REPO_ROOT = PACKAGE_DIR.parents[1]
 PRICES_FILE = REPO_ROOT / "config" / "prices.yaml"
 # Task files are part of the repository (not run-time data), so they do not follow PAPERTRAIL_HOME.
 TASKS_DIR = REPO_ROOT / "eval" / "tasks"
+# Prompt files are code (versioned with the repository), so they do not follow PAPERTRAIL_HOME either.
+PROMPTS_DIR = PACKAGE_DIR / "prompts"
 
 APP_NAME = "PaperTrail"
 APP_VERSION = "0.1.0"
@@ -53,6 +57,19 @@ def ledger_dir() -> Path:
 
 def capabilities_file() -> Path:
     return project_root() / "capabilities.json"
+
+
+def llm_cache_dir() -> Path:
+    """Disk cache of model answers (one JSON file per request hash)."""
+    return cache_dir() / "llm"
+
+
+def failures_file() -> Path:
+    """``eval/failures.jsonl``: failures seen in real runs (eval/PROTOCOL.md section 7).
+
+    Follows PAPERTRAIL_HOME so that tests never append to the repository's file.
+    """
+    return project_root() / "eval" / "failures.jsonl"
 
 
 RUNTIME_DIRS = ("runs", "cache", "ledger")
@@ -105,6 +122,9 @@ OPTIONAL_KEY_VARS: dict[str, str] = {
     "S2_API_KEY": "Semantic Scholar key; without it requests share a public pool and are often rate-limited",
     "GPTZERO_API_KEY": "GPTZero API key; without it GPTZero scores are imported from manual scans",
 }
+# Every variable whose value is a secret. Their values are scrubbed from error texts before anything
+# is written to a ledger, cache or log.
+SECRET_ENV_VARS: tuple[str, ...] = (*PROVIDER_KEY_VARS.values(), *OPTIONAL_KEY_VARS, "APP_PASSCODE")
 
 
 def model_for(role: str) -> str:
@@ -141,6 +161,103 @@ def load_prices() -> dict[str, Any]:
 def price_for(model_spec: str) -> dict[str, Any] | None:
     """Price entry for ``provider:model`` or None when the table has no entry."""
     return load_prices()["models"].get(model_spec)
+
+
+PRICE_FIELDS = ("input", "cached_input", "output")
+
+
+def price_problems(model_spec: str) -> list[str]:
+    """What is wrong with the price entry of ``provider:model`` (empty list: usable for budgeting)."""
+    entry = price_for(model_spec)
+    if entry is None:
+        return [f"no entry for {model_spec!r} in {PRICES_FILE.name}"]
+    if not isinstance(entry, dict):
+        return [f"the entry for {model_spec!r} in {PRICES_FILE.name} is not a mapping"]
+    problems = []
+    for field in PRICE_FIELDS:
+        value = entry.get(field)
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int | float)
+            or value < 0
+            or not math.isfinite(value)
+        ):
+            problems.append(f"{model_spec}: '{field}' must be a non-negative number of USD per 1M tokens")
+    if not entry.get("checked_on"):
+        problems.append(f"{model_spec}: 'checked_on' (the date the price was read) is missing")
+    return problems
+
+
+def price_fix_hint(model_spec: str) -> str:
+    """One sentence telling the user how to add a missing price."""
+    return (
+        f"add to {PRICES_FILE.relative_to(REPO_ROOT).as_posix()} under 'models:' an entry "
+        f'"{model_spec}": {{input: <USD per 1M input tokens>, cached_input: <USD per 1M cached input '
+        "tokens>, output: <USD per 1M output tokens>, checked_on: <YYYY-MM-DD>}, copied from the "
+        "provider's official pricing page"
+    )
+
+
+# --------------------------------------------------------------------------- model call parameters
+@dataclass(frozen=True)
+class RoleParams:
+    """Request settings of one model role, used by the LLM gateway (``papertrail.llm``).
+
+    ``max_output_tokens`` caps visible plus reasoning tokens (``max_completion_tokens``) and is also the
+    basis of the pre-call cost upper bound. ``reasoning_effort`` and ``temperature`` are sent only when
+    ``capabilities.json`` (written by ``papertrail doctor --online --probe-llm``) says the model accepts
+    them; without a probe result the gateway sends neither (SPEC section 6, conservative default).
+    ``None`` means "do not send; use the provider's default".
+    """
+
+    max_output_tokens: int
+    timeout_s: float
+    reasoning_effort: str | None
+    temperature: float | None
+
+
+# Reasoning effort is "low" for every role to keep reasoning tokens (billed as output) small
+# (DECISIONS D-028). The judge asks for temperature 0 for steadier verdicts, but only where the probe
+# found that the model accepts a temperature at that reasoning effort. Probe of 2026-12-04: neither
+# gpt-5.4-mini nor gpt-5.4-nano does ("Unsupported value: 'temperature' does not support 0.0 with this
+# model. Only the default (1) value is supported."), so no temperature is sent to them.
+ROLE_PARAMS: dict[str, RoleParams] = {
+    "writer": RoleParams(max_output_tokens=6000, timeout_s=180.0, reasoning_effort="low", temperature=None),
+    "agent": RoleParams(max_output_tokens=4000, timeout_s=120.0, reasoning_effort="low", temperature=None),
+    "judge": RoleParams(max_output_tokens=4000, timeout_s=120.0, reasoning_effort="low", temperature=0.0),
+}
+
+# Call style: Chat Completions, not the Responses API (DECISIONS D-029). Probe of 2026-12-04: on Chat
+# Completions both gpt-5.4-mini and gpt-5.4-nano accept reasoning_effort="low" and report input,
+# cached-input, output and reasoning tokens. The Responses API works too but adds nothing we need, and
+# on that path langchain-openai 1.6.0 silently drops `temperature` for gpt-5 models.
+USE_RESPONSES_API = False
+
+# The output token count already includes the reasoning tokens, so cost = output x output price and
+# reasoning is never added on top. Probe of 2026-12-04 (both models, both APIs): a 16-character JSON
+# reply was billed as output_tokens=54 with reasoning_tokens=35 (gpt-5.4-mini, Chat Completions); 54
+# cannot be the visible text alone, while 54 - 35 = 19 fits it. `doctor` fails if a later probe finds
+# the opposite.
+OUTPUT_TOKENS_INCLUDE_REASONING = True
+
+# Retries (SPEC section 6). The SDK's own retries are switched off (max_retries=0); the gateway retries
+# rate limits, 5xx errors, timeouts and connection errors itself, at most this many times, waiting the
+# given number of seconds before each retry. A reply that fails the schema is re-asked once.
+MAX_TRANSIENT_RETRIES = 3
+RETRY_BACKOFF_S: tuple[float, ...] = (2.0, 4.0, 8.0)
+MAX_SCHEMA_REASKS = 1
+
+# Pre-call cost upper bound: input tokens are estimated from the prompt length at this many characters
+# per token. English text averages about 4; 3 keeps the input part of the bound on the high side.
+ESTIMATE_CHARS_PER_TOKEN = 3.0
+
+# Print a warning when cumulative spending crosses these shares of the total cap (SPEC section 6).
+BUDGET_WARNING_LEVELS: tuple[float, ...] = (0.50, 0.75, 0.90)
+
+# Capability probe (`papertrail doctor --online --probe-llm`): one tiny structured call per setting.
+PROBE_MAX_OUTPUT_TOKENS = 2048
+PROBE_TIMEOUT_S = 60.0
+PROBE_TEMPERATURE = 0.0  # a non-default value: reasoning models that refuse temperature refuse it
 
 
 # --------------------------------------------------------------------------- budgets
