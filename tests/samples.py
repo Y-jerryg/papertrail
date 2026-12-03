@@ -1,0 +1,326 @@
+"""Sample objects for the tests: one valid instance of every model in papertrail.schemas.
+
+Test data only. The texts are made up for the tests and are not real retrieved papers.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Any
+
+from pydantic import BaseModel
+
+from papertrail import schemas as s
+
+T0 = datetime(2026, 12, 4, 1, 2, 3, tzinfo=UTC)
+RUN_ID = "20261204-010203-dev-01-ab12"
+SHA = "0123456789abcdef" * 4
+ABSTRACT = (
+    "We train an LSTM on daily Bitcoin prices from 2015 to 2019 and reach an accuracy of 54.3% "
+    "on 1,000 test days. For weekly horizons no model improves on a random-walk baseline."
+)
+
+
+def make_brief(**overrides: Any) -> s.Brief:
+    data: dict[str, Any] = {
+        "task_id": "DEV-01",
+        "area": "Short-horizon Bitcoin return forecasting with machine learning",
+        "target_venue": "ICAIF",
+        "constraints": ["Public data only"],
+    }
+    return s.Brief(**{**data, **overrides})
+
+
+def make_source(n: int = 1, **overrides: Any) -> s.Source:
+    data: dict[str, Any] = {
+        "key": s.make_source_key(n),
+        "source_db": "semantic_scholar",
+        "external_id": f"paper-{n}",
+        "doi": f"10.1000/example.{n}",
+        "title": f"Sample paper {n} on Bitcoin forecasting",
+        "authors": ["A. Author", "B. Author"],
+        "year": 2021,
+        "venue": "ICAIF",
+        "url": f"https://example.org/paper-{n}",
+        "abstract": ABSTRACT,
+        "citation_count": 0,
+        "read_level": "abstract",
+        "access_mode": "live",
+        "retrieved_at": T0,
+        "selected_reason": "States a concrete method and dataset.",
+    }
+    return s.Source(**{**data, **overrides})
+
+
+def make_evidence(
+    source_key: str = "S01", n: int = 1, *, verbatim_ok: bool = True, **overrides: Any
+) -> s.Evidence:
+    data: dict[str, Any] = {
+        "id": s.make_evidence_id(source_key, n),
+        "source_key": source_key,
+        "kind": "finding",
+        "quote": "reach an accuracy of 54.3% on 1,000 test days",
+        "paraphrase": "The LSTM was right on 54.3% of 1,000 test days.",
+        "location": "abstract",
+        "verbatim_ok": verbatim_ok,
+    }
+    return s.Evidence(**{**data, **overrides})
+
+
+def claim_data(**overrides: Any) -> dict[str, Any]:
+    data: dict[str, Any] = {
+        "id": "related_work-c1",
+        "section": "related_work",
+        "text": "An LSTM on daily prices was right on 54.3% of test days.",
+        "kind": "literature_fact",
+        "evidence_ids": ["E01-1"],
+        "support_status": "unverified",
+    }
+    return {**data, **overrides}
+
+
+def make_claim(**overrides: Any) -> s.Claim:
+    return s.Claim(**claim_data(**overrides))
+
+
+def make_plan() -> s.PaperPlan:
+    return s.PaperPlan(
+        title="A leakage audit of Bitcoin direction forecasts",
+        terminology={"method": "walk-forward evaluation", "metric": "directional accuracy"},
+        protected_terms=["walk-forward evaluation", "LSTM"],
+        sections={
+            "related_work": s.SectionPlan(
+                goal="Place the audit in prior work.", claims=[make_claim()], word_budget=(350, 450)
+            ),
+            "experiments": s.SectionPlan(
+                goal="Describe the planned evaluation.",
+                claims=[
+                    make_claim(
+                        id="experiments-c1",
+                        section="experiments",
+                        text="We will compare five model families under walk-forward evaluation.",
+                        kind="planned_experiment",
+                        evidence_ids=[],
+                        support_status="not_applicable",
+                    )
+                ],
+                word_budget=(300, 400),
+            ),
+        },
+    )
+
+
+def make_section(name: str = "introduction", *texts: str) -> s.Section:
+    texts = texts or (f"First paragraph of {name} [@S01].", f"Second paragraph of {name}.")
+    blocks = [s.Block(id=s.make_block_id(name, i), text=text) for i, text in enumerate(texts, start=1)]
+    return s.Section(name=name, blocks=blocks)
+
+
+def make_sections() -> list[s.Section]:
+    return [make_section(name) for name in s.SECTION_NAMES]
+
+
+def make_version(**overrides: Any) -> s.DraftVersion:
+    data: dict[str, Any] = {
+        "version_id": "v0",
+        "parent_id": None,
+        "round": 0,
+        "strategy": "draft",
+        "sections": make_sections(),
+        "accepted": True,
+        "created_at": T0,
+    }
+    return s.new_draft_version(**{**data, **overrides})
+
+
+def make_block_decision(**overrides: Any) -> s.BlockDecision:
+    data: dict[str, Any] = {
+        "target": "introduction-p2",
+        "accepted": False,
+        "reasons": ["no_gain"],
+        "guard": {"passed": True, "hard": [], "soft": []},
+        "style_before": 12.5,
+        "style_after": 12.5,
+    }
+    return s.BlockDecision(**{**data, **overrides})
+
+
+def make_score(**overrides: Any) -> s.ScoreRecord:
+    data: dict[str, Any] = {
+        "unit_id": f"{RUN_ID}/v0/full",
+        "detector": "gptzero",
+        "text_sha256": SHA,
+        "words": 1800,
+        "values": {"ai": 0.91, "human": 0.05, "mixed": 0.04, "predicted_class": "ai"},
+        "source_mode": "manual",
+        "screenshot_path": "eval/gptzero/sample/full.png",
+        "scanned_at": T0,
+    }
+    return s.ScoreRecord(**{**data, **overrides})
+
+
+def make_event(**overrides: Any) -> s.Event:
+    data: dict[str, Any] = {
+        "ts": T0,
+        "run_id": RUN_ID,
+        "node": "scout",
+        "type": "progress",
+        "message": "Searching Semantic Scholar for 'bitcoin return forecasting'.",
+        "data": {"results": 3, "venue": "ICAIF"},
+    }
+    return s.Event(**{**data, **overrides})
+
+
+def make_manifest(**overrides: Any) -> s.RunManifest:
+    data: dict[str, Any] = {
+        "run_id": RUN_ID,
+        "created_at": T0,
+        "brief": make_brief(),
+        "mode": "quick",
+        "git_commit": "515daadac73dbb018e2b353006d6316386dbcb40",
+        "package_versions": {"python": "3.12.13", "pydantic": "2.13.5", "missing-package": None},
+        "config_snapshot": {"run_budget_usd": 0.6, "total_budget_usd": 10.0},
+        "models": {
+            "writer": "openai:gpt-5.4-mini",
+            "agent": "openai:gpt-5.4-mini",
+            "judge": "openai:gpt-5.4-nano",
+        },
+        "status": "running",
+        "stage_status": {
+            "scout": s.StageRecord(
+                status="done",
+                input_hash=SHA,
+                outputs={"sources.json": SHA},
+                started_at=T0,
+                finished_at=T0,
+            )
+        },
+        "cost_usd": 0.0123,
+        "duration_s": None,
+    }
+    return s.RunManifest(**{**data, **overrides})
+
+
+def archive_samples() -> list[BaseModel]:
+    """One valid instance of every archive model."""
+    return [
+        make_brief(),
+        make_source(),
+        make_evidence(),
+        s.NoveltyCheck(
+            queries=["bitcoin forecasting leakage", "walk forward evaluation crypto"],
+            closest_prior=["S01"],
+            status="related_work_exists",
+            rationale="S01 evaluates direction forecasts but does not audit leakage.",
+            score=4,
+        ),
+        s.Idea(
+            id="I1",
+            title="Auditing look-ahead leakage in Bitcoin direction forecasts",
+            one_line="Reported accuracy gains shrink under walk-forward evaluation with an embargo.",
+            gap="Prior work reports accuracy without an embargo between training and test data.",
+            gap_evidence_ids=["E01-1"],
+            method_sketch="Re-evaluate five model families under walk-forward splits with an embargo.",
+            planned_evaluation="Directional accuracy against a random walk on public daily data.",
+            risks=["The effect may be small.", "A similar audit may exist."],
+            origin="generated",
+        ),
+        make_claim(),
+        s.SectionPlan(goal="Place the audit in prior work.", claims=[make_claim()], word_budget=(350, 450)),
+        make_plan(),
+        s.Block(id="introduction-p1", text="One paragraph [@S01]."),
+        make_section(),
+        make_block_decision(),
+        make_version(block_decisions=[make_block_decision()]),
+        make_score(),
+        s.AuditRecord(
+            auditor="support",
+            target="v0/related_work-p1/s2",
+            verdict="partial",
+            reason="The evidence gives 54.3% but not the daily frequency.",
+            model="openai:gpt-5.4-nano",
+            prompt_id="support_audit@v1",
+        ),
+        s.CallRecord(
+            ts=T0,
+            run_id=RUN_ID,
+            node="read",
+            role="judge",
+            model="openai:gpt-5.4-nano",
+            prompt_id="evidence_extract@v1",
+            input_tokens=1200,
+            cached_input_tokens=None,
+            output_tokens=300,
+            reasoning_tokens=None,
+            cost_usd=0.000615,
+            latency_s=2.5,
+            cache_hit=False,
+            status="ok",
+        ),
+        make_event(),
+        s.StageRecord(status="running", input_hash=SHA, started_at=T0),
+        make_manifest(),
+        s.TaskCategory(brief_type="area_only", domain="bitcoin"),
+        s.TaskMeta(
+            task_id="DEV-01",
+            split="dev",
+            category=s.TaskCategory(brief_type="area_only", domain="bitcoin"),
+            author="TT",
+            written_on="2026-12-03",
+        ),
+    ]
+
+
+def draft_samples() -> list[BaseModel]:
+    """One valid instance of every LLM-facing draft model."""
+    query = s.SearchQueryDraft(query="bitcoin return forecasting", source="s2")
+    choice = s.PaperChoiceDraft(paper_id="649def34f8be52c8b66281af98ae884c09aef38b", reason="A method paper.")
+    item = s.EvidenceDraft(
+        quote="reach an accuracy of 54.3%", kind="finding", paraphrase="Accuracy was 54.3%."
+    )
+    idea = s.IdeaDraft(
+        title="Auditing look-ahead leakage",
+        one_line="Accuracy gains shrink under an embargo.",
+        gap="No embargo in prior evaluations.",
+        gap_evidence_ids=["E01-1"],
+        method_sketch="Re-evaluate model families with an embargo.",
+        planned_evaluation="Directional accuracy against a random walk.",
+        risks=["Small effect."],
+    )
+    term = s.TermDraft(concept="metric", name="directional accuracy")
+    claim = s.ClaimDraft(
+        text="An LSTM reached 54.3% accuracy.", kind="literature_fact", evidence_ids=["E01-1"]
+    )
+    section_plan = s.SectionPlanDraft(section="related_work", goal="Place the audit.", claims=[claim])
+    verdict = s.SupportVerdictDraft(item_id="1", verdict="supported", reason="The quote gives 54.3%.")
+    pair = s.RevisionVerdictDraft(
+        pair_id="1",
+        meaning_preserved=True,
+        citation_attachment_ok=True,
+        fluency_ok=False,
+        issues=["Awkward."],
+    )
+    return [
+        query,
+        s.ScoutQueriesDraft(queries=[query]),
+        choice,
+        s.PaperSelectionDraft(selections=[choice], note=None),
+        item,
+        s.EvidenceExtractionDraft(items=[item]),
+        idea,
+        s.IdeationDraft(ideas=[idea], note=None),
+        s.NoveltyQueriesDraft(queries=["bitcoin forecasting leakage audit"]),
+        s.NoveltyJudgeDraft(
+            status="related_work_exists", closest_prior=["S01"], rationale="Overlap.", score=3
+        ),
+        term,
+        claim,
+        section_plan,
+        s.PlanDraft(
+            title="A leakage audit", terminology=[term], protected_terms=["LSTM"], sections=[section_plan]
+        ),
+        verdict,
+        s.SupportAuditDraft(items=[verdict]),
+        pair,
+        s.RevisionAuditDraft(pairs=[pair]),
+    ]

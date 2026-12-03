@@ -27,8 +27,9 @@ PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
     "eval": ("13", "evaluation runs and reports"),
     "study": ("13", "human study material and scoring"),
     "failures": ("13", "append an entry to eval/failures.jsonl"),
-    "demo-run-dir": ("02", "create a demo run directory from fake data"),
 }
+# SPEC §11 also lists an optional `demo-run-dir` (a demo run folder built from fake data). It was not
+# built in step 02: fake data in src/ would break the "no fake data outside tests" rule (DEVLOG step 02).
 
 
 def _configure_stdio() -> None:

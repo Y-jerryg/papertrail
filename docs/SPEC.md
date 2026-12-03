@@ -74,8 +74,8 @@ papertrail/
 
 通用规则（**必须**）：
 
-1. 未知就是 `None`，不许用 `0`、`""`、`"N/A"` 冒充。
-2. ID、哈希、时间戳、成本一律由代码生成；**给 LLM 的输出 schema 是另一套更小的模型**（不含这些字段），由代码转换成下面的存档模型。
+1. 未知就是 `None`，不许用 `0`、`""`、`"N/A"` 冒充。可选文本字段里的 `""`、纯空白、`"N/A"`、`"none"`、`"null"` 由校验器统一变成 `None`；必填文本字段遇到它们直接报错（D-023）。
+2. ID、哈希、时间戳、成本一律由代码生成；**给 LLM 的输出 schema 是另一套更小的模型**（不含这些字段，见下文"面向 LLM 的输出模型"），由代码转换成下面的存档模型。
 3. 时间用带时区的 UTC；JSON 写盘 `ensure_ascii=False`、`encoding="utf-8"`。
 4. 版本对象不可变：修改产生新版本，旧版本永不覆盖。
 
@@ -96,10 +96,14 @@ class Evidence:         id: str                       # "E03-2" = S03 的第 2 �
                         paraphrase: str; location: Literal["abstract","tldr","fulltext"]; verbatim_ok: bool  # 由代码判定
 class NoveltyCheck:     queries: list[str]; closest_prior: list[str]   # Source.key
                         status: Literal["no_close_match_found","related_work_exists","likely_already_done"]; rationale: str
-class Idea:             id: str; title: str; one_line: str; gap: str; gap_evidence_ids: list[str]
+                        score: int|None               # 1–5，judge 给的"可辩护程度"，pick_idea --auto 用（D-023）
+class Idea:             id: str                       # "I1" 起，代码编号
+                        title: str; one_line: str; gap: str
+                        gap_evidence_ids: list[str]   # 非空，且只能引用存在、verbatim_ok 的证据（D-023）
                         method_sketch: str; planned_evaluation: str; risks: list[str]
                         novelty: NoveltyCheck|None; origin: Literal["generated","user_given","user_refined"]
-class Claim:            id: str; section: SectionName; text: str
+class Claim:            id: str                       # "<节名>-c<n>"，如 "related_work-c3"
+                        section: SectionName; text: str
                         kind: Literal["literature_fact","proposal","hypothesis","planned_experiment",
                                       "observed_external_result","observed_system_result"]
                         evidence_ids: list[str] = []
@@ -110,23 +114,58 @@ class Block:            id: str; text: str            # 一个段落，id 如 "i
 class Section:          name: SectionName; blocks: list[Block]
 class BlockDecision:    target: str                   # block id 或 "section:<name>"
                         accepted: bool; reasons: list[str]; guard: dict|None; style_before: float; style_after: float|None
-class DraftVersion:     version_id: str; parent_id: str|None; round: int
+class DraftVersion:     version_id: str               # 单个路径分量（字母、数字、_ . -），不含斜杠
+                        parent_id: str|None; round: int
                         strategy: Literal["draft","repair","G","H","O","S3","S4","human_edit"]
-                        sections: list[Section]; text_sha256: str; accepted: bool
-                        block_decisions: list[BlockDecision]; created_at: datetime
+                        sections: list[Section]
+                        text_sha256: str              # = 各节规范 Markdown（"## 标题" + 段落）的哈希，读回时核对（D-023）
+                        accepted: bool; block_decisions: list[BlockDecision]; created_at: datetime
 class ScoreRecord:      unit_id: str                  # "<run_id>/<version_id>/<scope>"，scope = "full" 或节名
                         detector: Literal["gptzero","style_lint","llm_judge","mock"]; text_sha256: str; words: int
                         values: dict; source_mode: Literal["api","manual","mock"]
                         raw_path: str|None; screenshot_path: str|None; detector_version: str|None; scanned_at: datetime
-class AuditRecord:      auditor: Literal["support","revision"]; target: str; verdict: str; issues: list[str]; model: str; prompt_id: str
-class CallRecord:       ts; run_id; node; role; model; prompt_id; input_tokens; cached_input_tokens; output_tokens
+class AuditRecord:      auditor: Literal["support","revision"]; target: str
+                        verdict: str                  # support: supported|partial|unsupported|contradicted；revision: pass|fail
+                        issues: list[str]
+                        reason: str|None              # 支持度审计的一句理由（D-023）
+                        checks: dict[str,bool]        # 修改审计的逐项判断，全部为真才是 pass（D-023）
+                        model: str; prompt_id: str
+class CallRecord:       ts; run_id: str|None          # 运行之外的调用（如 doctor --probe-llm）为 None
+                        node; role: Literal["writer","agent","judge"]; model; prompt_id
+                        input_tokens: int|None; cached_input_tokens: int|None; output_tokens: int|None   # 读不到就是 None
                         reasoning_tokens: int|None; cost_usd: float; latency_s: float; cache_hit: bool; status: str; error: str|None
 class Event:            ts; run_id; node; type: Literal["start","progress","end","error","interrupt"]; message: str; data: dict
-class RunManifest:      run_id; created_at; brief; mode; git_commit: str|None; package_versions: dict; config_snapshot: dict
-                        models: dict; status; stage_status: dict[str,str]; cost_usd: float; duration_s: float|None
+class StageRecord:      status: Literal["running","done","failed"]; input_hash: str|None
+                        outputs: dict[str,str]        # 该阶段写的文件（相对运行目录）→ 文件字节的 SHA-256
+                        started_at: datetime|None; finished_at: datetime|None; error: str|None
+class RunManifest:      run_id; created_at; brief; mode: Literal["quick","full"]; git_commit: str|None
+                        package_versions: dict[str,str|None]   # 含 python 版本；未安装为 None
+                        config_snapshot: dict         # 只含非机密配置：应用版本、预算上限、所选模型的价格
+                        models: dict[角色,"提供方:模型名"]
+                        status: Literal["created","running","interrupted","failed","completed"]
+                        stage_status: dict[str,StageRecord]    # 原为 dict[str,str]（D-023）
+                        cost_usd: float; duration_s: float|None
+class TaskCategory:     brief_type: Literal["area_only","idea_given"]; domain: Literal["bitcoin","other"]
+class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category: TaskCategory
+                        author: str|None; written_on: date|None
 ```
 
-任务文件（`eval/tasks/**/*.yaml`）是 `Brief` 的超集，另有 `task_id`、`split`（`dev` 或 `heldout`）、`category{brief_type, domain}`、可选的 `author` 与 `written_on`；加载器把它拆成 `Brief` 和任务元数据。
+任务文件（`eval/tasks/**/*.yaml`）是 `Brief` 的超集，另有 `task_id`、`split`（`dev` 或 `heldout`）、`category{brief_type, domain}`、可选的 `author` 与 `written_on`；加载器 `load_task` 把它拆成 `Brief` 和 `TaskMeta`。未知键报错；文件名必须等于 `task_id`；放在 `dev/` 或 `heldout/` 目录里的文件必须声明同名的 `split`；`brief_type: idea_given` 与非空的 `given_idea` 成对出现。
+
+面向 LLM 的输出模型（Draft，`schemas.py`）。不含 ID、哈希、时间戳、成本；全部字段必填（可能没有值的用 `X|None` 且不设默认值）；不用默认值、自由形式的 dict、tuple 以及长度、正则、数值范围这类 JSON schema 关键字（范围检查写成 validator，不出现在 schema 里），以适配 OpenAI 严格结构化输出。测试逐个检查它们的 JSON schema。
+
+| Draft 模型 | 对应提示词（`docs/PROMPTS_V1.md`） | 转成存档模型 |
+|---|---|---|
+| `ScoutQueriesDraft`（`SearchQueryDraft`） | 2 `scout_queries` | 节点直接使用 |
+| `PaperSelectionDraft`（`PaperChoiceDraft`） | 3 `scout_rank`；也是 scout agent 的 `select_papers` 工具参数 | 步骤 05 按候选库映射成 `Source` |
+| `EvidenceExtractionDraft`（`EvidenceDraft`） | 4 `evidence_extract` | `evidence_from_draft`：编号，并由代码判定 `verbatim_ok` |
+| `IdeationDraft`（`IdeaDraft`） | 5 `ideate`、6 `idea_refine` | `ideas_from_draft` |
+| `NoveltyQueriesDraft` | 7 `novelty_queries` | 节点直接使用 |
+| `NoveltyJudgeDraft` | 7 `novelty_judge` | `novelty_from_draft`（`closest_prior` 只能是给 judge 看过的来源） |
+| `PlanDraft`（`SectionPlanDraft`、`ClaimDraft`、`TermDraft`） | 8 `plan` | `plan_from_draft` |
+| `SupportAuditDraft`（`SupportVerdictDraft`） | 11 `support_audit` | `support_audit_records` |
+| `RevisionAuditDraft`（`RevisionVerdictDraft`） | 16 `revision_audit` | `revision_audit_records` |
+| 纯文本输出 | 9、10、12、13–15 | `section_from_text` 切段落块；`new_draft_version` 由代码填哈希与时间 |
 
 校验规则（**必须**写成 Pydantic validator 并有测试）：
 
@@ -136,9 +175,15 @@ class RunManifest:      run_id; created_at; brief; mode; git_commit: str|None; p
 - `ScoreRecord.detector == "mock"` 的记录不得进入任何报告或图表。
 - 正文里的引用标记格式固定为 `[@S01]` 或 `[@S01; @S04]`，放在句末标点之前。
 
+跨对象规则的实现方式（D-024）：只涉及单个对象的规则写在该模型的 validator 里；需要别的对象（本次运行的 brief、证据集）的规则读取 `ContractContext`。从原始数据校验时传 `Model.model_validate(data, context=contract_context(brief=..., evidence=...))`，嵌套的模型同样生效；对代码里直接构造的对象调用 `check_claims` / `check_plan` / `check_ideas`；任何报告或图表取分数之前必须经过 `reportable_scores`，遇到 mock 记录就抛错。`observed_system_result` 规则默认拒绝：上下文里没有带 `user_results` 的 brief，就一律不通过。同一套检查也用于 `Idea.gap_evidence_ids`（引用的证据必须存在且 `verbatim_ok`）。
+
+另外的形状规则（D-023）：`Source.read_level="abstract"` 时必须有摘要；`source_db="upload"` 与 `access_mode="upload"` 成对出现；证据编号与来源键一致（`E03-*` 属于 `S03`）；`Block` 是单个段落（不含空行和标题行）；`DraftVersion.text_sha256` 必须等于各节规范 Markdown 的哈希；`ScoreRecord.detector="mock"` 与 `source_mode="mock"` 成对出现；时间必须带时区，存为 UTC。
+
 ## 5. 运行存档 `runs/<run_id>/`
 
 `run_id = YYYYMMDD-HHMMSS-<slug>-<4位hex>`。每个节点结束时原子写入（先写临时文件再替换）自己的产物，并在 `manifest.stage_status` 标记完成；节点开始时若发现自己的产物已存在且输入哈希一致，直接复用（这就是跨进程续跑）。
+
+实现（`store.py`，D-026）：`run_id` 里的时间是 UTC；`manifest.stage_status[阶段]` 是 `StageRecord`，记录状态、输入哈希和每个输出文件的 SHA-256，"可复用"= 状态为 `done`、输入哈希相同、输出文件都在且内容未变；任何 `versions/` 目录（包括修改链子目录如 `revisions/O/versions/`）下的文件只写一次，再写报错；Windows 上替换被占用的文件时短暂重试 3 次，仍失败就报错，不退回非原子写。
 
 ```
 manifest.json  events.jsonl  calls.jsonl  brief.json

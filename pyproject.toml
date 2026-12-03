@@ -37,7 +37,8 @@ select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not live'"
+# --basetemp keeps pytest temp folders inside the repo (git-ignored build/), see D-022 #11.
+addopts = "-m 'not live' --basetemp=build/pytest-tmp"
 markers = [
     "live: needs network access or real API keys; skipped by default (run with -m live)",
 ]

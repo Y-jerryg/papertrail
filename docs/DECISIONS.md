@@ -140,3 +140,107 @@
   10. 各步骤的"人工验收"全部跳过，逐条记入 `docs/OVERNIGHT_REPORT.md` 的"待人工验收"。
   11. 不在仓库目录之外增删改文件。因此步骤 01 的干净检出测试改在仓库内已被忽略的 `build/clean_checkout/` 里做，测完删除，而不是步骤文件写的 `$env:TEMP`。界面只用自动化冒烟测试验证，不启动不会自己结束的前台进程（如 `streamlit run`）。
 - 影响：所有被跳过的人工验收、没跑的 CI、真实 GPTZero 扫描都在夜间报告里列为待办。
+
+## D-023 数据契约在 SPEC §4 之上的补充（2026-12-04，生效）
+- 背景：步骤 02 按 SPEC §4 写 `schemas.py` 时发现，`docs/PROMPTS_V1.md` 和后续步骤要用的几项信息在 §4 里没有字段：第 7 节 `novelty_judge` 输出 1–5 的 `score`，SPEC §8 的 `pick_idea --auto` 按它选想法；第 11 节 `support_audit` 每条结论带一句 `reason`；第 16 节 `revision_audit` 有 `meaning_preserved`、`citation_attachment_ok`、`fluency_ok` 三项判断。另外几处类型没写全：`stage_status: dict[str,str]` 存不下输入哈希；`mode`、`status`、`models` 没有取值范围；`CallRecord` 的 token 数读不到时怎么办没说。编号格式只有例子，没有规则。
+- 选项：A 严格按 §4 的字段表实现，多出来的信息塞进现有字段（分数写进 `rationale`，理由塞进 `issues`，阶段输入哈希另存文件）；B 补字段与约束，同时修改 SPEC §4。
+- 决定：B。具体改动如下，SPEC §4 已同步：
+  1. 新增 `NoveltyCheck.score: int|None`（1–5）。
+  2. 新增 `AuditRecord.reason: str|None` 和 `checks: dict[str,bool]`。`verdict` 的取值按审计类型区分：support 取 supported/partial/unsupported/contradicted，revision 取 pass/fail。revision 的 `verdict` 必须与"`checks` 全部为真"一致。
+  3. `RunManifest.stage_status` 的值从字符串改为新模型 `StageRecord`，记录状态、输入哈希、输出文件指纹、起止时间和错误（理由见 D-026）。`mode`、`status` 以及 `models` 的键（角色）改用枚举限定。
+  4. `CallRecord.run_id` 允许为 `None`，用于运行之外的调用，如 `doctor --probe-llm`。三个 token 计数读不到时记 `None`，不写 0（§4 规则 1）。
+  5. 新增 `TaskCategory` 和 `TaskMeta`，承载任务文件里 brief 以外的部分，由 `load_task` 拆出。
+  6. 编号格式写成规则并校验：
+     - 来源 `S01`；
+     - 证据 `E03-2`，编号必须与来源键一致；
+     - 想法 `I1`；
+     - 段落块 `<节名>-p<n>`；
+     - 论断 `<节名>-c<n>`，前缀必须是所在的节；
+     - 修改目标是块 id 或 `section:<节名>`；
+     - `DraftVersion.version_id` 只能是单个路径分量，因为它会成为文件名。
+  7. 其他形状规则：
+     - `Idea.gap_evidence_ids` 非空，只能引用存在且 `verbatim_ok` 的证据；
+     - `read_level="abstract"` 时必须有摘要；
+     - `source_db="upload"` 与 `access_mode="upload"` 成对出现；
+     - `Block` 是单个段落，不含空行和标题行；
+     - `DraftVersion.text_sha256` 必须等于各节规范 Markdown 的哈希；
+     - `ScoreRecord` 的 mock 检测器与 mock 来源成对出现；
+     - 时间必须带时区，统一转成 UTC；
+     - `SectionPlan.word_budget` 满足 0 < 下限 ≤ 上限。
+  8. 占位文本：可选文本字段里的空串、纯空白、`N/A`、`none`、`null`（不分大小写）统一变成 `None`；必填文本字段遇到它们直接报错。
+- 理由：A 把结构化信息埋进自由文本，后续步骤还得再解析一遍，也违背"未知就是 None"。B 的每一项都对应提示词或存档的实际需要，不是新功能。SPEC 是权威，所以代码和 SPEC 一起改，避免两边不一致。
+- 影响：
+  - 步骤 06 用 `NoveltyCheck.score` 实现 `--auto`。
+  - 步骤 07、09 的审计用 `support_audit_records` 和 `revision_audit_records` 生成 `AuditRecord`。
+  - 给 LLM 的 Draft 模型（SPEC §4 新增的表）不含这些存档字段。
+
+## D-024 跨对象校验规则的实现方式（2026-12-04，生效）
+- 背景：SPEC §4 的四条校验规则里，有三条要看别的对象：
+  - `observed_system_result` 要看本次运行的 brief；
+  - "不得引用 `verbatim_ok=False` 的证据"要看证据集；
+  - "mock 分数不进报告"要看数据的用途。
+
+  单个 Pydantic validator 只看得到自己的字段。
+- 选项：
+  - A：只写显式检查函数（如 `check_plan(plan, brief, evidence)`），模型本身不管。
+  - B：只用 Pydantic 的校验上下文（`model_validate(data, context=...)`）。
+  - C：两条路都有，共用同一套规则函数。
+- 决定：C。
+  - 只涉及单个对象的规则写在模型 validator 里，任何时候都生效。例如 `literature_fact` 和 `observed_external_result` 必须有 `evidence_ids`。
+  - 需要别的对象的规则写成 `claim_problems`、`idea_problems`、`score_problems`，输入是 `ContractContext(brief, evidence, for_report)`。
+  - 从原始数据校验时，传入 `context=contract_context(brief=..., evidence=...)`。原始数据指 LLM 输出和读回的 JSON。嵌套模型同样生效，报错带出问题的位置，如 `sections.related_work.claims.0`。`RunStore.write_json` 和 `read_json` 都接受 `context=`。
+  - 代码里直接构造的对象，用 `check_claims`、`check_plan`、`check_ideas` 检查，一次列出全部问题（`ContractViolation.problems`）。原因是 Pydantic 不会对已构造的实例按上下文重新校验。
+  - `observed_system_result` 默认拒绝：上下文里没有 brief，或 brief 没有 `user_results`，一律不通过。其余跨对象规则在缺少输入时跳过，例如没传证据集就不查证据引用。
+  - 报告和图表取分数之前，必须经过 `reportable_scores(records)`。遇到 mock 记录就抛 `ContractViolation`。
+- 理由：
+  - A 依赖每个调用者都记得调用，漏一次，伪造的论断就进了存档。
+  - B 管不到代码里直接构造的对象。
+  - C 的两条路共用一套规则函数，不会出现两份规则不一致。
+  - 默认拒绝，是因为"我们的方法取得了某结果"一旦被放过就是伪造，宁可报错。
+- 影响：
+  - 步骤 07 的 `plan` 节点写 `plan.json` 时，应传入带 brief 和证据集的 context，让证据规则在写盘前生效。
+  - 读回含 `observed_system_result` 的计划时，必须传 `context=contract_context(brief=...)`，否则读回失败。这是有意的。
+  - 步骤 10（`scan report`）和步骤 13（`eval report`）的报告代码必须经过 `reportable_scores`。
+
+## D-025 `text.py` 移植时的三处行为变化（2026-12-04，生效）
+- 背景：步骤 02 要求移植 `reference/text_utils.py` 并保持行为不变，同时新增全角引号、弯引号等用例。新增用例暴露了参考实现的两个问题，SPEC 另有一项需要：
+  1. 全角引号与括号不被当作引号和括号，包括 U+FF02 ＂、U+FF07 ＇、U+FF08 （、U+FF09 ）、U+FF3B ［、U+FF3D ］。因此 `He wrote ＂prices drift.＂ Then he stopped.` 不会在中间断句。
+  2. `normalize_text` 不处理 CRLF，同一段文字以 CRLF（如 Windows 剪贴板）和 LF 保存时哈希不同。
+  3. SPEC §8 `read` 的"引文必须是原文的逐字子串（空白规范化后比较）"需要一个函数来判定。
+- 选项：A 完全保持参考行为，新用例照参考的现状写，等于把问题当成"预期"写进测试；B 修复这两处、新增判定函数，其余行为不变，用差分测试证明。
+- 决定：B。
+  1. `normalize_text` 先把 CRLF 和 CR 换成 LF，之后的 NFC 与 U+00A0 处理不变。
+  2. 句子边界的闭合引号/括号集合和开引号集合加入上述全角字符。`et al.` 等缩写后的"句子没完"判断加入全角的 （［，；：，避免全角字符加入边界后把 `Smith et al. （2019）` 误断。
+  3. 新增 `is_verbatim_quote(quote, text)`：两边做 NFC，把连续空白压成一个空格后比较子串；空引文返回 False。
+
+  函数名、常量名和其余逻辑不变，`reference/` 不改。
+- 理由：A 等于把已知错误写成测试。这两处改动只影响含 CR 或全角字符的输入。验证结果如下：
+  - 参考的 4 个 golden 用例原样通过。
+  - 临时差分脚本用 20,000 个随机的 ASCII/弯引号字符串，比较参考版和移植版的 9 个公开函数，0 处不同。脚本放在已忽略的 `build/scratch/`，用完删除，没有入库。
+  - `uv run python reference/test_reference.py` 29/29 通过。
+- 影响：
+  - 含 CRLF 的文本，哈希与参考版不同，这正是目的。此前没有任何运行存档，所以没有旧哈希需要迁移。
+  - 全角句末标点（．！？。）仍然不算句子结束，记入 DEVLOG 的"以后再说"。
+
+## D-026 运行存档（`store.py`）的实现选择（2026-12-04，生效）
+- 背景：SPEC §5 规定了 run_id 格式、原子写入、`stage_status` 标记，以及"输入哈希一致就复用"。步骤 02 还要求：Windows 上的重试、线程安全的追加、版本不可变、跨进程复用检查。其中几处细节 SPEC 没有定。
+- 选项与决定：
+  1. `stage_status` 存什么。A：保持 `dict[str,str]`，只存状态字，输入哈希另存；B：每个阶段一个标记文件；C：值改为 `StageRecord`，记录状态、输入哈希、各输出文件的 SHA-256、起止时间和错误。选 C：读一处就能判断能否复用，manifest 本身就是人能看懂的进度表。
+  2. 复用条件。A：只比输入哈希；B：输入哈希相同，且输出文件都在、内容未变（指纹一致）。选 B，因为 A 会复用被人手改过或写坏的产物。为此 `stage_done` 必须列出至少一个已存在的输出文件。
+  3. run_id 里的时间用 UTC，与存档里所有时间一致。代价是文件夹名不是本地时间：本机 UTC+8 的 00:42 创建的运行，名字是 `20261203-164216-…`。slug 取自 `task_id`，没有就取 `area`：小写 ASCII，最长 24 个字符，取不出时用 `run`。
+  4. 版本不可变：路径里含 `versions` 目录的文件只写一次，再写抛 `ArtifactExistsError`。这也适用于修改链子目录，如 `revisions/O/versions/`。`write_version` 的目标文件夹必须以 `versions` 结尾。
+  5. Windows 替换被占用的文件：`os.replace` 遇到 `PermissionError` 时，依次等 0.05、0.2、0.5 秒重试，共 3 次。仍失败就抛 `ArchiveError`：临时文件删除，旧文件保持原样，不退回非原子写。
+  6. 并发：用一个进程级的 `threading.RLock`（`ARCHIVE_LOCK`），同时保护 JSONL 追加和 manifest 的"读-改-写"。不支持两个进程同时写同一个运行；跨进程只支持先后续跑。
+  7. 写之前先按 schema 校验，不合格的数据不写盘，错误信息以 `refusing to write` 开头。读回时也校验，不合格就抛 `ArchiveError` 并指出是哪个文件。
+  8. JSON 格式：UTF-8 无 BOM，`ensure_ascii=False`，缩进 2，LF 换行，`allow_nan=False`（NaN/Infinity 不是合法 JSON）。读取时容忍 BOM，因为 Windows 记事本保存会加 BOM。
+  9. 输入哈希：`input_hash(**components)` 对规范 JSON 做 SHA-256。规范化方式：键排序；Pydantic 模型先转成普通数据；带时区的时间转 ISO 字符串；集合转成排序后的列表；拒绝无时区的时间和未知类型。
+  10. manifest 的配置快照只含应用版本、预算上限和所选模型的价格，不含密钥。测试先设置假的密钥环境变量，再检查运行目录里所有文件都不含这些值。
+- 理由：按 正确 > 简单 选择。每一项都有测试：
+  - 模拟 Windows 文件锁；
+  - 8 线程各写 100 条事件，6 线程各写 50 条账本；
+  - 8 线程并发更新阶段状态；
+  - 用一个真的子进程打开运行并检查复用。
+- 影响：
+  - 后续节点的标准写法：先 `h = input_hash(...)`，再 `store.check_reuse(stage, input_hash=h)`。不能复用就 `stage_started`，写产物，然后 `stage_done(stage, input_hash=h, outputs=[...])`；失败时调用 `stage_failed`。
+  - 入口（CLI、界面）必须在 `RunStore.create` 之前调用 `config.load_env()`，否则 manifest 记下的是缺省模型和缺省预算。
+  - 运行级的累计花费要在 `ARCHIVE_LOCK` 下用 `update_manifest` 累加。

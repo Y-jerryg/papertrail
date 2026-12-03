@@ -21,6 +21,8 @@ import yaml
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_DIR.parents[1]
 PRICES_FILE = REPO_ROOT / "config" / "prices.yaml"
+# Task files are part of the repository (not run-time data), so they do not follow PAPERTRAIL_HOME.
+TASKS_DIR = REPO_ROOT / "eval" / "tasks"
 
 APP_NAME = "PaperTrail"
 APP_VERSION = "0.1.0"
@@ -120,6 +122,11 @@ def split_model(spec: str) -> tuple[str, str]:
     return provider.strip().lower(), name.strip()
 
 
+def configured_models() -> dict[str, str]:
+    """``provider:model`` of every role, as configured right now."""
+    return {role: model_for(role) for role in ROLES}
+
+
 # --------------------------------------------------------------------------- prices
 @lru_cache(maxsize=1)
 def load_prices() -> dict[str, Any]:
@@ -157,6 +164,21 @@ def run_budget_usd() -> float:
 
 def total_budget_usd() -> float:
     return _float_env("PAPERTRAIL_TOTAL_BUDGET_USD", DEFAULT_TOTAL_BUDGET_USD)
+
+
+# --------------------------------------------------------------------------- run manifest
+def snapshot() -> dict[str, Any]:
+    """Non-secret settings recorded in every run manifest (``config_snapshot``).
+
+    Only budgets, prices and the app version: key values must never be added here.
+    """
+    specs = sorted(set(configured_models().values()))
+    return {
+        "app_version": APP_VERSION,
+        "run_budget_usd": run_budget_usd(),
+        "total_budget_usd": total_budget_usd(),
+        "prices_usd_per_million_tokens": {spec: price_for(spec) for spec in specs},
+    }
 
 
 # --------------------------------------------------------------------------- HTTP
