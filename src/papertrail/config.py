@@ -489,6 +489,29 @@ DRAFT_MAX_WORKERS = 3
 SUPPORT_AUDIT_BATCH = 8
 VERIFY_MAX_WORKERS = 3
 
+# --------------------------------------------------------------------------- revision loop (step 09)
+# Acceptance rule of a round (SPEC §9 step 6): the new version is accepted when its draft density D falls
+# to at most D_previous x (1 - REVISION_MIN_GAIN); otherwise it is archived with accepted=false and the
+# chain stops at a plateau (D-062).
+REVISION_MIN_GAIN = 0.03
+# Quality guard (check_quality / tools.quality.check_revision, strict mode) parameters for strategies O and
+# G (D-063): the reference implementation's defaults. The length ratio bounds the words of a candidate
+# relative to the text it replaces; the prompts ask for 20 %, the guard's hard limit is wider (it catches
+# silent deletion and padding; whether content was dropped is the revision audit's question). No
+# readability band yet: it is measured on human reference paragraphs, and that calibration is deferred
+# (D-018, D-022); the grade shift limit applies.
+REVISION_LENGTH_RATIO: tuple[float, float] = (0.75, 1.30)
+REVISION_MAX_GRADE_SHIFT = 3.0
+REVISION_GRADE_BAND: tuple[float, float] | None = None
+# Strategy O, paragraph work items: at least this share of the paragraph's sentences that the linter did not
+# flag must come back word for word (step 09 FAQ: "the model rewrote the whole paragraph"; D-063).
+REVISION_MIN_UNFLAGGED_KEPT = 0.5
+# Writer calls in flight at the same time (step 09: at most 3).
+REVISION_MAX_WORKERS = 3
+# `papertrail revise --rounds N`: at most this many rounds (SPEC §9: the main flow uses 2, experiments up
+# to 5).
+REVISION_MAX_ROUNDS_LIMIT = 5
+
 
 def s2_api_key() -> str | None:
     """The Semantic Scholar key from the environment, or None when it is not set."""

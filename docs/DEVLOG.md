@@ -1206,3 +1206,135 @@ agent 版（运行 6 = 验收运行 8，S2 部分可用），8 篇：S01 2018 ar
 
 **教训**
 - 先在真实初稿上跑一遍诊断器，再设计循环：规则命中的分布决定了循环能改什么。
+
+## [2026-12-04 06:10] 步骤 09：修改循环与"不作弊"守卫（夜间无人值守构建）
+
+> 第 1 项（守卫移植与 golden 用例）已在 02:25 的条目里完成（`tools/quality.py`、`tests/test_quality.py`），本步骤没有改动守卫本身。这里是第 2–9 项。
+
+**做了什么**
+- 一轮的流水（`src/papertrail/nodes/revision.py`，各策略共用）：逐节打分（D = 1000 × Σ权重 / Σ词数，与 `lint --file` 相同）；选工作项（权重大于 0；有节级发现的节整节一个节工作项并带上句级发现，其余有句级发现的段落各一个段落工作项，不重叠；G 每节一个）；候选生成（O：`revise_targeted_block` / `revise_targeted_section`，提示词里逐个列出数字、每个引用标记及其所在句子的开头、文中出现的受保护术语和缩写、每条节级发现背后的测量值；G：`revise_generic`；最多 3 路并发）；确定性检查（格式、原文未变、质量守卫严格模式、`verify_citations` 逐句复查、O 段落工作项未被点名的句子至少一半原样保留、O 的 `no_gain`）；每轮一次批量的 `revision_audit`；组装与整版引用复查。
+- 修改链（`src/papertrail/nodes/style_loop.py`）：轮次、接受（D 至少降 3%）、平台期（版本照写，`accepted=false`）、五种停止原因、记录、复用/续跑/冲突；公开接口 `run_revision_chain(store, gateway, strategy, rounds, *, chain=None, options=None) -> ChainResult`、`read_loop_report`、`chain_final_version`、`read_chain_version`、`list_chains` 等（D-061）。
+- `uv run papertrail revise --run-id <id> --strategy O|G --rounds N [--chain <名字>]`（`src/papertrail/revise_command.py`，`cli.py` 注册，先读 `.env`）：逐轮打印 D、八类分项、每个工作项的处理结果、通过数、拒绝数及原因分布、成本；最后打印停止原因、最终版本、记录位置、本次命令的花费与耗时。
+- 存档布局按编排者给定的约定：`runs/<id>/chains/<chain>/` 下的 `versions/<chain>-v<k>`、`audit/revision_r<k>.json`、`rejected/r<k>-<目标>.json`、`scores/style_<版本>.json`、`loop_report.json`（D-061；SPEC §4、§5、§9、§11 已同步）。
+- `schemas.py` 新增 `SectionStyle`、`StyleScore`、`RevisionRound`、`LoopReport`（带一致性校验）；`config.py` 新增 `REVISION_*` 参数；新提示词 `revise_targeted_section`、`revise_generic`、`revision_audit`。
+- DEV-01 上的结果：O 链两轮 D 6.90 → 5.30 → 3.96（−23.2%、−25.2%，都被接受）；G 链第一轮 D 6.90 → 8.43（+22.0%），版本未被接受，以 `plateau` 停止，最终版仍是 v0。测试由 519 条增至 564 条（`tests/test_revise.py` 37 条，新模型的往返样例等 8 条），全部离线。
+
+**怎么做的**
+- 先读了 `tools/quality.py`、`style_lint.py`、`citations.py`、`nodes/verify.py`（`audit_support`、`answered_problems`）、`nodes/checked.py`（`ask_checked` 的重问）、`draft_command.py`（命令写法），新代码沿用同样的阶段写法：输入哈希、`stage_started` / `stage_done` / `stage_failed`、英文事件。
+- 测试在存档里直接搭一个小运行：来源、证据、选定的想法（复用 `tests/test_draft.py` 的 `chosen_store`），再写 `plan.json` 和一份 lint 结果已知的 v0（Introduction 一条句级发现 "In recent years"，Related Work 三条节级发现，其余没有；先用临时脚本确认了 lint 结果）。FakeLLM 按提示词 id 作答，审计按候选里的标记词给出各项判断。
+- 覆盖步骤文件要求的全部场景：改了数字 → 拒绝且原文保留；丢了引用 → 拒绝；审计判定意思改变 → 拒绝；全部被拒 → `no_accepted_changes` 且不写版本；降幅不足 3% → 版本 `accepted=false`、`plateau`（另有边界值单测：10 → 9.7 接受，10 → 9.71 不接受）；达到目标密度 → `target_reached`（含起点就已达到、一轮也不跑）；每个被拒候选都有 `rejected/` 文件和一行失败记录。另有：工作项不重叠、权重为 0 的发现被忽略、提示词内容、引用标记挪到句中被引用复查拒绝、未点名句子被改写、段落工作项变成两段、审计漏答重问一次后拒绝、并发不超过 3、同输入复用不调用模型、加轮数只跑新的一轮、改了参数报冲突、调用失败后链标为 failed 且再跑从缓存续上、命令的打印与退出码。
+- 真实调用先跑在两条试运行链上（`--chain O-trial1`、`--chain G-trial1`），确认无误后再跑验收用的 `O`、`G` 链：同一个 run、同样的请求，验收链从磁盘缓存重放，几乎不再花钱（D-061 第 8 点之后的说明）。这样修了代码以后，验收链的名字没有被占用；`versions/` 只写一次，链一旦写下就不能重来。
+
+**提示词（每一个，及每次改动）**
+
+| 提示词 | 版本 | 相对 PROMPTS_V1 改了什么 | 为什么 |
+|---|---|---|---|
+| `revise_targeted_block` | v1 | 无（步骤 04 已原文照搬 §14） | – |
+| `revise_targeted_section` | v1 | 加一句 "An abstract stays a single paragraph." | 摘要按设计只有一段；分了段的摘要会被格式检查拒绝，白花一次调用。真实运行之前加入 |
+| `revise_generic` | v1 | 无（§13 原文照搬，保持朴素） | 对照臂，不优化 |
+| `revision_audit` | v1 | 每一对带编号，回答原样给出编号、每对恰好一次；说明附在某一对后面的"自动标记"（守卫的软标记）只是提示，不是结论 | 代码要逐对对应（与 `support_audit` v1 同理）；守卫按设计把软标记交给审计。真实运行之前加入 |
+
+真实运行之后没有改过提示词。各变量由代码填写：数字照原文写法列出（`54.3%, 1,000`）；每个引用标记附它所在句子的前 7 个词；受保护术语只列文中出现的，加上文中的缩写；节级发现附测量值和阈值（例如每句的词数和变异系数 "flags values below 0.30"）。
+
+**真实运行**（花费以账本为准；同一个 run `20261203-195706-dev-01-b224`）
+
+| # | 命令 | 链 | 结果 | 花费 | 用时 |
+|---|---|---|---|---|---|
+| 1 | `revise --strategy O --rounds 2 --chain O-trial1`（阶段版本 1） | `chains/O-trial1` | 第 1 轮 D 6.90 → 5.30，通过 2/6；第 2 轮 D 5.30 → 3.43，通过 2/5，其中 Introduction 是被第 1 轮审计否决过的同一个候选（缓存给出同样的文字），这次被审计放过（见问题表第 2 行） | $0.021444（13 次调用，4 次命中缓存） | 23.1 s |
+| 2 | `revise --strategy O --rounds 2`（阶段版本 2，加了"拒绝一次就一直拒绝"） | `chains/O` | 见下表 | $0.000406（13 次，12 次命中缓存） | 2.8 s |
+| 3 | `revise --strategy G --rounds 2 --chain G-trial1` | `chains/G-trial1` | 第 1 轮 D 6.90 → 8.43，平台期 | $0.014805（7 次，0 次命中） | 11.2 s |
+| 4 | `revise --strategy G --rounds 2` | `chains/G` | 与 #3 相同（全部命中缓存） | $0（7 次，7 次命中） | 0.5 s |
+| 5 | 验收时再跑 #2、#4 两条命令 | `O`、`G` | "already run with the same inputs"，0 次调用 | $0 | 0.0 s |
+
+**O 链（`chains/O`）逐轮数据**
+
+| 轮 | 起点 | D | 加权问题数 | 词数 | 分项（之后；其余类为 0） | 工作项 | 通过 | 拒绝（原因） | 结果 | 成本（调用 / 缓存） |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | v0 | 6.90 | 13.0 | 1883 | triad 1.5，symmetry 11，construction 0.5 | – | – | – | – | – |
+| 1 | v0 | 6.90 → 5.30（−23.2%） | 13.0 → 10.0 | 1883 → 1886 | triad 1.5，symmetry 8，construction 0.5 | 6（5 节 + 1 段） | 2（experiments、conclusion） | 4（audit:meaning 3、audit:fluency 1、no_gain 1；Introduction 同时有前两项） | 接受 `O-v1` | $0（7 / 7；真实花费在试运行 #1 的第 1 轮，$0.015914） |
+| 2 | O-v1 | 5.30 → 3.96（−25.2%） | 10.0 → 7.5 | 1886 → 1892 | triad 1，symmetry 6，construction 0.5 | 5（4 节 + 1 段） | 1（experiments） | 4（previously_rejected 3、no_gain 1） | 接受 `O-v2` | $0.000406（6 / 5） |
+
+- 停止原因 `max_rounds`；最终版 `chains/O/versions/O-v2.md`（D 3.96，`papertrail lint --file` 独立算出的也是 3.96：7.5 / 1892 词）。
+- **O 的第一轮确实让密度下降了**（−23.2%），第二轮又降了 25.2%。但两轮只改动了 6 节中的 2 节（Experiments 两次、Conclusion 一次），见下面的审读。
+
+**G 链（`chains/G`）逐轮数据**
+
+| 轮 | 起点 | D | 加权问题数 | 词数 | 分项（之后） | 工作项 | 通过 | 拒绝（原因） | 结果 | 成本 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | v0 | 6.90 → 8.43（+22.0%） | 13.0 → 16.0 | 1883 → 1899 | triad 2.5，symmetry 13，construction 0.5 | 6（每节一个） | 3（introduction、methodology、conclusion） | 3（guard:terms 1、guard:readability 1 + citation_check 1（同一个候选）、audit:meaning 1） | `G-v1` 未被接受（`accepted=false`），`plateau` | $0（真实花费在 #3，$0.014805） |
+
+- 停止原因 `plateau`，最终版仍是 v0。G 被接受的三处改写都让本节的分数上升（introduction 1.5 → 2、methodology 0.5 → 2.5、conclusion 2 → 2.5：新的三项并列、更均匀的句长）；G 没有逐项的 `no_gain`，整版规则把它挡住了。
+- **拒绝率**：G 3/6 = 50%。O 第 1 轮 4/6 = 67%，两轮合计 8/11（去掉第 2 轮 3 个"重复的旧候选"是 5/8 = 62.5%）。**这次 G 的拒绝率并不比 O 高**：O 的拒绝主要来自审计（3 次判为改变意思，其中 2 次是 linter 把事实性的三项并列误报为套话、模型照提示删掉了一项）和 O 独有的 `no_gain`；G 的拒绝主要来自确定性守卫（术语、可读性）。只有一个任务、一轮，不能推广。
+
+**编码代理的审读**（不是人工验收；O 链两轮一共只接受了 3 处修改，不足步骤文件说的 5 处，全部审读；另加试运行链里被错放的 1 处）
+
+| 修改 | 意思变了吗 | 读起来 | 判断 |
+|---|---|---|---|
+| O 第 1 轮 Experiments（接受）：首句 "...beyond technical indicators by holding the model family, preprocessing, and validation protocol fixed across all feature sets." 拆成两句；"We will use the same ... splits" 改成被动 "The same ... splits will be used ..., so each model ..." | 没变 | 差不多，被动句略显生硬 | 可以接受；降分来自句长变化，不是文字变好 |
+| O 第 1 轮 Conclusion（接受）：第 2、3 句改成 "..., and it will do so with a consistent time-series cross-validation design and a compact model class. This setup should make differences in performance interpretable as ..." | 基本没变；"so that ... can be interpreted"（目的）变成 "should make ... interpretable"（预期），确定程度有细微差别（存疑） | 变差："and it will do so with" 拗口 | 勉强接受；审计放过了 |
+| O 第 2 轮 Experiments（接受）："We will hold the model family and preprocessing fixed across all feature sets, while keeping the validation protocol fixed as well."；"... identical ordered folds. The resulting scores will be directly comparable." | 没变 | 首句变差：为了拆开被标记的三项并列而绕的弯 | 漏放（fluency）；记入 failures |
+| 试运行第 2 轮 Introduction（被错放，已修）："We will isolate ..." → "The present study isolates ..."，"will therefore be" → "is therefore"，"We will also include" → "The study also includes" | 变了：计划中的工作写成了现在时，读起来像已经做了 | 段落重排本身尚可 | 第 1 轮拒绝是对的，第 2 轮放过是错的 |
+| O 第 1 轮 Abstract（拒绝，audit:meaning）：删掉了 "both separately and in combination"，并把两句并成 "..., while the study will compare ..." | 变了（丢了实验设计的一部分） | – | 拒绝正确；起因是 triad 误报 + 提示词"只保留用得上的项" |
+| O 第 1 轮 Introduction（拒绝，audit:meaning + fluency）：同上一行试运行的候选 | 变了（计划 → 现在时） | – | 拒绝正确；守卫的 `status_upgrade` 只查 "we found / results show" 这类说法，查不出时态变化，全靠审计 |
+| O 第 1 轮 methodology-p2（拒绝，audit:meaning）："combined sentiment, technical indicators, and machine learning" → "combined sentiment and technical indicators" | 变了（改了对 S04 的描述） | – | 拒绝正确；起因同样是 triad 误报（步骤 08 的第 6 条） |
+| O 第 1 轮 Related Work（拒绝，no_gain）：拆了两个长句、移动了段落边界，但句长变异系数仍低于 0.30 | 没变 | 新出现 "This establishes that ..." 这类总结句开头 | 按规则拒绝正确 |
+
+- **守卫的误杀与漏放**（编码代理的判断）：O 链误杀 0 处；漏放 2 处（试运行第 2 轮 Introduction 的时态变化，已修；O 第 2 轮 Experiments 的拗口句）。G 链误杀 1 处（Experiments：审计把 "better ... log loss" → "lower log loss" 判为方向改变，而它自己的说明写着新写法是对的），另有 1 处引用复查的误报（Related Work：原本就没有引用的总论句换了措辞，命中了 `uncited_prior_work` 的词面规则；可读性变化 −3.14 也拒绝了它，所以不影响结果）。G 的术语拒绝（Abstract 去掉了术语名 "performance metrics"）和可读性拒绝是按设计的。
+- **O 的最终版与 v0 的整体印象**：几乎是同一篇。6 节里只有 Experiments、Conclusion 有改动，改动都是拆句、并句，服务于"句长均匀""段落形状均匀"这两个指标；D 降了 43%，但读起来没有变好，有两句变得更拗口。v0 真正"像 AI"的地方（同五个来源在每节逐篇复述、反复出现的 "Prior work has ..."、约 10 处 "rather than"、"This ..." 开头的总结句）linter 没有标记，循环也就看不见。所以这一步的结果更接近"换了一种味道的同一篇"，而不是"更像人写的"。这只是编码代理的印象，要等人工验收。
+
+**遇到的问题与纠正**
+
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 测试：把三段合成两段的 Related Work 候选被判为 "unchanged" | "原文未变"的比较把所有空白压成一个空格，段落边界也被抹掉了 | 我们的 bug | 按段落比较（段内空白不计，段落边界计） | `test_an_accepted_round_writes_the_chain_layout_and_the_loop_report` |
+| 试运行 #1 第 2 轮：Introduction 未改动，再次请求得到缓存里的同一个候选；第 1 轮审计判它改变意思和不通顺，第 2 轮换了一批就判通过，结果进了 `O-trial1-v2` | 审计的结论依赖同批的其他内容（nano，每轮一次批量调用，模型不接受 temperature）；循环把已经否决过的同一对又送了一次 | 我们的设计 | 同一条链里拒绝过的同一处修改直接拒绝（`previously_rejected`），不再送审计，也不再记一次失败；阶段版本升到 2，所以试运行链保留为"版本 1 做的"记录（D-063 第 7 条） | `test_an_edit_rejected_once_stays_rejected_and_is_not_audited_again` |
+| G 的平台期在 `eval/failures.jsonl` 里记了两行（`G-trial1` 一行，`G` 重放一行） | 平台期摘要里写了带链名的版本号，`append_failure_once` 认不出是同一件事 | 我们的 bug | 摘要不写链名和版本号；已有的重复行保留，`root_cause` 写明是重复 | `test_a_drop_below_the_minimum_gain_is_a_plateau_and_the_version_is_kept_as_not_accepted`（另起一条链重放，不新增记录） |
+| 试运行 #1 第 2 轮的 3 个旧候选又各记了一行失败 | 同上一行的设计问题（当时还没有"拒绝一次就一直拒绝"） | 我们的设计 | 已由第 2 行的修改避免；这 3 行保留，`root_cause` 写明是第 1 轮哪一条的重复，状态 `fixed` | 同第 2 行 |
+| 测试：两个写作调用并发，`FakeLLM.requests` 的顺序不固定；改了数字的候选同时被守卫的数字检查和引用复查（数字不在证据里）拒绝 | 测试写法的问题 | 测试的 bug | 按提示词 id 取请求；期望里两项原因都列上 | – |
+| 用 bash heredoc 里的 Python 写 `"\n\n"`，写进文件的是真的换行，文件无法解析 | 工具链的转义问题 | 环境 | 改用编辑工具修正，以后不在 heredoc 里写含反斜杠转义的源码 | – |
+| 真实运行之后自查代码发现两处续跑的边界情况：① 已存档的轮数多于这次的 `--rounds` 时，续跑写出的 `loop_report` 会违反它自己的校验（`max_rounds` 停止要求轮数等于上限）；② 进程恰好停在"报告写成 done"与"阶段标为 done"之间时，再跑会被当成冲突 | 续跑逻辑没考虑这两种状态 | 我们的 bug（没有在真实运行中发生） | ① 续跑时上限取 max(这次的 `--rounds`, 已存档的轮数)；② 报告已完成而阶段未标记完成时按续跑处理（没有轮次可跑，直接重新标记完成） | `test_resuming_with_a_lower_round_limit_keeps_the_archived_rounds`、`test_a_chain_stopped_between_its_report_and_its_stage_record_is_finished_without_any_call` |
+
+**写进 `eval/failures.jsonl` 的 17 条**（现共 67 条）
+- 循环自动记录 12 条：`O-trial1` 7 条（第 1 轮 4 条：Abstract、Introduction、methodology-p2 被审计拒绝，Related Work `no_gain`；第 2 轮 3 条是第 1 轮的重复，已注明）；`G-trial1` 4 条（`guard:terms`、`guard:readability` + `citation_check`、审计拒绝、平台期 `score_regression`）；`G` 1 条（平台期的重复，已注明）。验收链 `O` 从缓存重放，没有新增（按内容去重生效）。每条都补了 `root_cause`。
+- 编码代理记录 5 条（`detected_by=build_agent`）：审计在第 2 轮放过第 1 轮否决的同一对（`guard_false_negative`，已修）；O 第 2 轮 Experiments 的拗口句被放过（`guard_false_negative`）；G Experiments 的审计误杀（`guard_false_positive`）；G Related Work 的引用复查误报（`guard_false_positive`）；triad 误报导致 O 的两个工作项删掉事实性的列举项（`other`）。
+
+**证据**
+- 验收命令与关键输出（2026-12-04 05:5x–06:0x，按顺序）：
+  1. `uv run pytest -q` → `564 passed in 39.13s`（加了上表最后一行的两个测试之后的最终一次；之前一次 `562 passed` 曾因机器负载跑了 73.20 s，带 `--durations=8` 重跑为 39.51 s，最慢的单个测试 1.04 s）。下面 2–6 是加测试之后重跑的结果，与之前一次相同。
+  2. `uv run papertrail revise --run-id 20261203-195706-dev-01-b224 --strategy O --rounds 2` → 退出码 0；`This chain was already run with the same inputs: reporting the archived chain; nothing is run again.`；`Start (v0): density 6.90 per 1,000 words (13 weighted issue(s) in 1883 words)`；`Round 1 (from v0, D 6.90): 6 work item(s) (1 paragraph, 5 section)`、`Candidates 6: accepted 2, rejected 4 (reasons: audit:fluency 1, audit:meaning 3, no_gain 1)`、`O-v1: D 6.90 -> 5.30 (-23.2%); accepted`；`Round 2 (from O-v1, D 5.30): 5 work item(s) (1 paragraph, 4 section)`、`Candidates 5: accepted 1, rejected 4 (reasons: no_gain 1, previously_rejected 3)`、`O-v2: D 5.30 -> 3.96 (-25.2%); accepted`、`Cost $0.000406 (6 model call(s), 5 from the cache), 2.2 s`；`Stop: max_rounds - ran the maximum of 2 round(s)`；`Final version: O-v2`；`Cost of this command: $0.000000 (0 model call(s), 0 from the cache)`。
+  3. `uv run papertrail revise --run-id 20261203-195706-dev-01-b224 --strategy G --rounds 2` → 退出码 0；同样是 "already run"；`Round 1 (from v0, D 6.90): 6 work item(s) (6 section)`、`Candidates 6: accepted 3, rejected 3 (reasons: audit:meaning 1, citation_check 1, guard:readability 1, guard:terms 1)`、`G-v1: D 6.90 -> 8.43 (+22.0%); NOT accepted (plateau: below the minimum gain)`；`Stop: plateau - round 1 changed the density by +22.0% (6.90 -> 8.43), short of the required -3%; G-v1 is archived with accepted=false`；`Final version: v0`。
+  4. `uv run papertrail budget` → `Total spent: $0.338886 of the $10.00 total cap (3.39%)`；按节点 `style_loop/O-trial1 13 calls … 0.021444`、`style_loop/G-trial1 7 … 0.014805`、`style_loop/O 13 … 0.000406`、`style_loop/G 7 … 0.000000`。
+  5. `uv run ruff check .` → `All checks passed!`。
+  6. `uv run ruff format --check .` → `100 files already formatted`。
+- 首次真实运行时的打印见上面"真实运行"表（#1 的第 2 轮：`O-trial1-v2: D 5.30 -> 3.43 (-35.2%); accepted`，`Candidates 5: accepted 2, rejected 3 (reasons: audit:meaning 2, no_gain 1)`）。
+- 核对：v0 的文本哈希与 `verify_report.json` 的 `v0_sha256` 相同（没有被改动）；manifest 里 `style_loop/O-trial1`、`style_loop/O`、`style_loop/G-trial1`、`style_loop/G` 四个阶段都是 `done`；`O-v2.md` 与 `G-v1.md` 用 `papertrail lint --file` 独立打分，分别是 3.96 与 8.43，与链的记录相同。
+- 花费核对：开始前 `budget` 为 $0.302231；#1 之后 $0.323676；#2 之后 $0.324081；#3 之后 $0.338886；#4 和验收重跑没有再花钱。
+- 提交号：见本条所在的提交（"Add revision loop with strategies O and G"）。
+- 编排者复核（2026-12-04 06:35）：`uv run pytest -q` → `564 passed`；`revise --run-id 20261203-195706-dev-01-b224 --strategy O --rounds 2` → 退出码 0，"already run with the same inputs … nothing is run again"，O-v1 D 6.90 → 5.30（−23.2%，接受），O-v2 5.30 → 3.96（−25.2%，接受），停止原因 `max_rounds`，最终 O-v2；`--strategy G --rounds 2` → 退出码 0，G-v1 6.90 → 8.43（+22.0%，未接受），停止原因 `plateau`，最终 v0；两条命令都是 0 次模型调用、$0；`budget` → `Total spent: $0.338886`；`ruff check .` 通过；`ruff format --check .` → `100 files already formatted`。
+- 编排者备注：`reference/README.md` 说"步骤 09 验收后删除 `reference/`"（D-020 也这样写）。本步骤的人工验收还没做，所以暂不删除，等开发者确认后再删（同时去掉 `pyproject.toml` 里 ruff 的 `extend-exclude`）。
+- 相关运行：`runs/20261203-195706-dev-01-b224/chains/{O,G,O-trial1,G-trial1}/`。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤文件的三项人工验收：
+  1. 打开 O 链第一轮的修改记录（`chains/O/versions/O-v1.json` 的 `block_decisions`、`chains/O/audit/revision_r1.json`），逐一看被接受的修改：意思变了吗？读起来更好还是更别扭？（O 链两轮只接受了 3 处；编码代理的判断见上表，仅供参考。）
+  2. 看 3 个被拒绝的修改（`chains/O/rejected/`）：拒绝得对吗？守卫误杀了好的修改就记下来。（编码代理的判断：O 的 4 个拒绝都对；G 有 1 处审计误杀。）
+  3. 通读 O 链的最终版 `chains/O/versions/O-v2.md` 和 `versions/v0.md`：整体上是变好了、没区别，还是变成了另一种"味道"的套话？把直观感受写进 DEVLOG。（编码代理的印象见上：几乎没区别，个别句子更拗口。）
+
+**花费**：本步骤 OpenAI 花费 $0.036655（`budget` 前后之差：试运行 O $0.021444、试运行 G $0.014805、验收链 O $0.000406、G $0），累计 $0.338886。没有超过本步骤 $0.60 的上限。
+
+**与规范不一致之处 / 以后再说**
+- 与规范不一致之处（都已写进 DECISIONS，SPEC 已同步）：D-061（`chains/<chain>/` 布局与 `--chain`，取代 SPEC §5 的 `revisions/` 示例）；D-062（新增停止原因 `no_work_items`，局部分数取节的加权问题数）；D-063（引用复查把新警告也算作问题；O 段落工作项的未点名句子规则；拒绝一次就一直拒绝）；D-064（失败记录的类型与去重）。提示词相对 PROMPTS_V1 的两处改动见上表，PROMPTS_V1 本身没改。
+- 以后再说：
+  - linter 的 triad 规则把事实性的三项并列当成套话（步骤 08 的第 1、6 条），提示词又要求"只保留用得上的项"，于是 O 的这类工作项只会删内容、被审计拒绝。要等校准（或让节提示词明确"事实性的列举保留"）。
+  - "计划写成现在时"目前只有审计能查出来。可以加一条确定性检查：计划性章节里 "will"、"plan to" 这类将来时标记的数量不得减少。
+  - 审计的结论依赖同批内容。逐对单独调用，或两次独立判断都通过才算通过，会更稳，但花费更高。
+  - 新出现的 `uncited_prior_work` 警告目前会直接拒绝（G 有一处词面误报）；可以改成交给审计的软标记。现在没有改，因为不能为了通过而放宽守卫。
+  - 第 2 轮只对"文字改过、或之前没被拒绝过"的工作项有用（其余命中缓存后被直接拒绝）。若想给被拒的工作项第二次真正的机会，可以每轮换一个 nonce 重新采样（每个工作项每轮多一次写作调用）。
+  - O 降分主要靠拆句、并句改变句长与段落形状，可读性没有提高；v0 里同五个来源逐节复述、"Prior work has ..."、"rather than" 等重复，linter 不标记，循环看不见（步骤 08 已记）。
+  - 只有破折号密度这一条节级发现的节也会用节提示词，而节提示词第一句说的是"形状太均匀"。本次没有遇到。
+  - O 与 G 的比较只有一个任务、一轮（G 在第一轮就到了平台期），不能推广；评估阶段要在更多任务上比。
+- 已知局限：G 第一轮就以平台期结束，"2 轮"的 G 实际只跑了 1 轮；O 链第 1 轮的真实花费记在试运行链上（验收链从缓存重放）。
+
+**教训**
+- 在同一个 run 上先跑试运行链、再跑验收链：真实调用只付一次，验收链从缓存重放；修了代码也不会占掉验收链的名字。
+- 大模型评审的结论会随同批内容变化：同一个问题问第二次得到"是"，不能当作通过。凡是"拒绝过"的东西，要在代码里记住它。

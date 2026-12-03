@@ -159,6 +159,77 @@ def make_score(**overrides: Any) -> s.ScoreRecord:
     return s.ScoreRecord(**{**data, **overrides})
 
 
+def make_style_score(version_id: str = "v0", **overrides: Any) -> s.StyleScore:
+    data: dict[str, Any] = {
+        "version_id": version_id,
+        "text_sha256": SHA,
+        "words": 1883,
+        "weighted_total": 13.0,
+        "density": 6.903877,
+        "by_category": {"scaffolding": 0.0, "triad": 1.5, "symmetry": 11.0, "construction": 0.5},
+        "by_section": {"abstract": s.SectionStyle(words=177, weighted_total=2.5, density=14.124294)},
+    }
+    return s.StyleScore(**{**data, **overrides})
+
+
+def make_round(**overrides: Any) -> s.RevisionRound:
+    data: dict[str, Any] = {
+        "round": 1,
+        "parent_id": "v0",
+        "outcome": "accepted",
+        "score_before": make_style_score(),
+        "score_after": make_style_score("O-v1", weighted_total=9.0, density=4.8),
+        "relative_drop": 0.304724,
+        "work_items": [
+            {"target": "section:abstract", "kind": "section", "section": "abstract", "findings": []},
+        ],
+        "candidates": 2,
+        "accepted": 1,
+        "rejected": 1,
+        "rejection_reasons": {"no_gain": 1},
+        "decisions": [
+            make_block_decision(),
+            make_block_decision(
+                target="section:abstract", accepted=True, reasons=["passed"], style_after=0.5
+            ),
+        ],
+        "version_id": "O-v1",
+        "version_accepted": True,
+        "audit_file": "chains/O/audit/revision_r1.json",
+        "rejected_files": ["chains/O/rejected/r1-introduction-p2.json"],
+        "cost_usd": 0.0123,
+        "model_calls": 3,
+        "cache_hits": 0,
+        "elapsed_s": 12.5,
+    }
+    return s.RevisionRound(**{**data, **overrides})
+
+
+def make_loop_report(**overrides: Any) -> s.LoopReport:
+    data: dict[str, Any] = {
+        "run_id": RUN_ID,
+        "chain": "O",
+        "strategy": "O",
+        "stage": "style_loop/O",
+        "stage_version": 1,
+        "input_hash": SHA,
+        "status": "done",
+        "max_rounds": 1,
+        "min_gain": 0.03,
+        "target_density": None,
+        "settings": {"guard": {"mode": "strict", "length_ratio": [0.75, 1.3]}},
+        "start_version_id": "v0",
+        "start": make_style_score(),
+        "rounds": [make_round()],
+        "stop_reason": "max_rounds",
+        "final_version_id": "O-v1",
+        "final": make_style_score("O-v1", weighted_total=9.0, density=4.8),
+        "totals": {"cost_usd": 0.0123, "model_calls": 3},
+        "updated_at": T0,
+    }
+    return s.LoopReport(**{**data, **overrides})
+
+
 def make_event(**overrides: Any) -> s.Event:
     data: dict[str, Any] = {
         "ts": T0,
@@ -258,6 +329,10 @@ def archive_samples() -> list[BaseModel]:
         make_block_decision(),
         make_version(block_decisions=[make_block_decision()]),
         make_score(),
+        s.SectionStyle(words=177, weighted_total=2.5, density=14.124294),
+        make_style_score(),
+        make_round(),
+        make_loop_report(),
         s.AuditRecord(
             auditor="support",
             target="v0/related_work-p1/s2",

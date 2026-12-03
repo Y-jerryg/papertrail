@@ -15,7 +15,7 @@
 
 Files under any ``versions/`` folder are write-once: a version is never replaced (SPEC §4 rule 4). Paths
 are relative to the run folder; ``path(*parts)`` lets later steps keep separate revision chains in
-sub-folders (for example ``revisions/O/versions/v1.json``). JSON is written as UTF-8 with
+sub-folders (for example ``chains/O/versions/O-v1.json``, D-061). JSON is written as UTF-8 with
 ``ensure_ascii=False`` and LF line endings; reading also accepts a UTF-8 byte-order mark.
 """
 
@@ -550,7 +550,7 @@ class RunStore:
     def write_version(self, version: DraftVersion, *, folder: str = VERSIONS_DIR) -> tuple[Path, Path]:
         """Write ``<folder>/<version_id>.json`` and ``.md`` exactly once.
 
-        ``folder`` must end in ``versions`` (``versions`` for the main chain; e.g. ``revisions/O/versions``
+        ``folder`` must end in ``versions`` (``versions`` for v0; e.g. ``chains/O/versions``
         for a separate revision chain) so the write-once rule applies. Raises :class:`ArtifactExistsError`
         if the version was written before.
         """

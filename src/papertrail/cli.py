@@ -13,7 +13,6 @@ from collections.abc import Callable, Sequence
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
-    "revise": ("09", "run a revision chain (strategy O/G/H) from a run's v0"),
     "scan": ("10", "GPTZero scan units: plan, export, import, api, report"),
     "run": ("11", "full pipeline from a brief to the final draft"),
     "resume": ("11", "continue an interrupted run from its archive"),
@@ -99,6 +98,14 @@ def _cmd_draft(args: argparse.Namespace) -> int:
     return run_draft_command(args.run_id)
 
 
+def _cmd_revise(args: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.revise_command import run_revise_command
+
+    config.load_env()  # keys, models and caps come from .env
+    return run_revise_command(args.run_id, strategy=args.strategy, rounds=args.rounds, chain=args.chain)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="papertrail",
@@ -173,6 +180,32 @@ def build_parser() -> argparse.ArgumentParser:
     )
     draft.add_argument("--run-id", required=True, help="a run whose idea was picked with `papertrail ideate`")
     draft.set_defaults(func=_cmd_draft)
+
+    revise = sub.add_parser(
+        "revise",
+        help="run a revision chain (write -> score -> revise) from a run's frozen v0 and print every round",
+    )
+    revise.add_argument("--run-id", required=True, help="a run whose v0 is frozen (`papertrail draft`)")
+    revise.add_argument(
+        "--strategy",
+        choices=("O", "G"),
+        required=True,
+        help="O: targeted edits of the linter's findings; G: generic 'write like a human' rewrite (control "
+        "arm). Strategy H comes with build step 09B",
+    )
+    revise.add_argument(
+        "--rounds",
+        type=int,
+        default=None,
+        help="at most this many rounds (1-5; default: the run mode's limit, 2 in full mode, 1 in quick mode)",
+    )
+    revise.add_argument(
+        "--chain",
+        default=None,
+        help="name of the chain folder runs/<id>/chains/<name>/ (default: the strategy letter); a chain made "
+        "with other inputs is never replaced, so a changed loop runs as another chain",
+    )
+    revise.set_defaults(func=_cmd_revise)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

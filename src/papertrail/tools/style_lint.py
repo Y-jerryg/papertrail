@@ -8,7 +8,7 @@ reference golden cases pass unchanged (``tests/test_style_lint.py``). The weight
 reference's INITIAL values; the calibration on human reference paragraphs (step 08, deferred until the
 paper direction is fixed) replaces them through a JSON file read with ``load_config``.
 
-Added in step 08 (D-0XX). With the default configuration ``lint`` gives exactly the reference results.
+Added in step 08 (D-034). With the default configuration ``lint`` gives exactly the reference results.
 
 - ``word_weights``: per-word weights for the word-list rules (``WORD_WEIGHT_KEYS``) that refine ``weights``.
 - ``target_density``: the revision loop's stopping target (SPEC §9); ``None`` until calibrated.

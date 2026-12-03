@@ -135,6 +135,13 @@ class AuditRecord:      auditor: Literal["support","revision"]; target: str
                         reason: str|None              # 支持度审计的一句理由（D-023）
                         checks: dict[str,bool]        # 修改审计的逐项判断，全部为真才是 pass（D-023）
                         model: str; prompt_id: str
+class StyleScore:       version_id; text_sha256; words; weighted_total; density   # 步骤 09 补充（D-061、D-062）：一个版本的
+                        by_category: dict; by_section: dict[SectionName, SectionStyle]   # 风格分数，density 未四舍五入
+class RevisionRound:    round; parent_id; outcome: Literal["accepted","plateau","no_accepted_changes","no_work_items"]
+                        score_before; score_after|None; work_items; candidates; accepted; rejected; rejection_reasons
+                        decisions: list[BlockDecision]; version_id|None; version_accepted|None; 成本、调用数、耗时
+class LoopReport:       chains/<chain>/loop_report.json：run_id; chain; strategy; status; input_hash; max_rounds; min_gain
+                        target_density; settings; start; rounds: list[RevisionRound]; stop_reason; final_version_id; final
 class CallRecord:       ts; run_id: str|None          # 运行之外的调用（如 doctor --probe-llm）为 None
                         node; role: Literal["writer","agent","judge"]; model
                         prompt_id                     # "<id>@<版本>"，如 "evidence_extract@v1"（D-030）
@@ -191,7 +198,7 @@ class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category:
 
 `run_id = YYYYMMDD-HHMMSS-<slug>-<4位hex>`。每个节点结束时原子写入（先写临时文件再替换）自己的产物，并在 `manifest.stage_status` 标记完成；节点开始时若发现自己的产物已存在且输入哈希一致，直接复用（这就是跨进程续跑）。
 
-实现（`store.py`，D-026）：`run_id` 里的时间是 UTC；`manifest.stage_status[阶段]` 是 `StageRecord`，记录状态、输入哈希和每个输出文件的 SHA-256，"可复用"= 状态为 `done`、输入哈希相同、输出文件都在且内容未变；任何 `versions/` 目录（包括修改链子目录如 `revisions/O/versions/`）下的文件只写一次，再写报错；Windows 上替换被占用的文件时短暂重试 3 次，仍失败就报错，不退回非原子写。
+实现（`store.py`，D-026）：`run_id` 里的时间是 UTC；`manifest.stage_status[阶段]` 是 `StageRecord`，记录状态、输入哈希和每个输出文件的 SHA-256，"可复用"= 状态为 `done`、输入哈希相同、输出文件都在且内容未变；任何 `versions/` 目录（包括修改链子目录如 `chains/O/versions/`）下的文件只写一次，再写报错；Windows 上替换被占用的文件时短暂重试 3 次，仍失败就报错，不退回非原子写。
 
 ```
 manifest.json  events.jsonl  calls.jsonl  brief.json
@@ -202,12 +209,20 @@ ideation_report.json  novelty.json  novelty_sources.json  novelty_evidence.json 
 plan_report.json  draft.json  draft.md  draft_report.json  verify_report.json   # 步骤 07 补充（D-054、D-059、D-060）：
                                               # draft.json 是核查前的初稿（version_id "draft"，不在 versions/ 里，v0 冻结前可重写）
 debug/                                        # 开发期间作废的尝试，人工移入并附 README（D-057），代码不读不写
-versions/v0.json v0.md v1.json v1.md ...      # 被拒绝的版本也保留，accepted=false；v0 由 verify 写，parent_id 为 None，
-                                              # strategy 为 draft（核查没改动）或 repair（D-054）；读 v0 用 run_data.read_v0
-audit/support_v0.json  audit/revision_r1.json ...
-scores/style_v0.json ...  scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
+versions/v0.json v0.md                        # v0 由 verify 写，parent_id 为 None，strategy 为 draft（核查没改动）
+                                              # 或 repair（D-054）；读 v0 用 run_data.read_v0
+audit/support_v0.json
+chains/<chain>/                               # 步骤 09 起（D-061）：每条修改链一个目录；chain 默认是策略字母 O、G（09B 起 H），
+                                              # 阶段名与账本节点名为 style_loop/<chain>
+    versions/<chain>-v1.json .md ...          # 第 k 轮的版本，只写一次；平台期的版本也保留，accepted=false
+    audit/revision_r1.json ...                # 每轮一次的修改审计
+    rejected/r1-<目标>.json ...               # 每个被拒候选：原文、候选、原因；另各记一行 eval/failures.jsonl（D-064）
+    scores/style_v0.json  style_<chain>-v1.json ...
+    loop_report.json                          # schemas.LoopReport：strategy、rounds、stop_reason、final_version_id
+                                              # （最后一个被接受的版本，没有则为 v0）等；读最终版用 style_loop.chain_final_version
+scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
 scans/plan.json  scans/units/<unit_id>.txt
-loop_report.json  final.md  final_numbered.md  references.json  report.json
+final.md  final_numbered.md  references.json  report.json
 ```
 
 ## 6. LLM 网关（`llm.py`）
@@ -294,6 +309,14 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 
 每轮写入 `loop_report.json`：`D`、分项、工作项数、通过/拒绝数及原因、成本、耗时。**被拒绝的候选和版本都存档**（它们是评估报告里失败案例的来源）。
 
+实现（步骤 09；`nodes/revision.py` 与 `nodes/style_loop.py`，D-061–D-064）：
+
+- 工作项只看权重大于 0 的发现。有节级发现（段落号 -1：句长、段长、段落形状、连接词密度、破折号密度）的节整节作为一个节工作项并带上该节的句级发现；其余节里有句级发现的段落各是一个段落工作项（D-062）。
+- "本地加权分"是工作项所在节的加权问题数（候选放回原处后计算），必须严格下降；D 用未四舍五入的值判定（D-062）。
+- 第 4 步之前另有确定性检查：格式（段落工作项与摘要仍是一段，无列表、标题、段内换行）、原文未变、`verify_citations` 的逐句复查（比原文多出错误或警告即拒绝）、策略 O 段落工作项中未被点名的句子至少一半原样保留；守卫参数见 D-063。同一条链里拒绝过的同一处修改再出现时直接拒绝，不再送审计（D-063 第 7 条）。
+- 停止原因另有 `no_work_items`（linter 已经没有可改的发现）；平台期包括 D 上升（D-062）。
+- 命令：`revise --run-id <id> --strategy O|G --rounds N [--chain <名字>]`；同一条链输入相同时复用或续跑，输入不同时拒绝并提示另起一条链（D-061）。
+
 **策略阶梯**（同一份 v0 出发，便于对比）：
 
 | 代号 | 做法 | 优先级 |
@@ -343,7 +366,9 @@ run --brief <file> --mode quick|full [--strategy O|H] [--auto] [--run-id <id>] [
 resume --run-id <id>
 lint --file <path.md>
 calibrate-style                          用人类参考段落和开发集 v0 校准风格规则
-revise --run-id <id> --strategy G|H|O|S3|S4 --rounds N     从该运行的 v0 另起一条修改链（实验用）
+revise --run-id <id> --strategy G|H|O|S3|S4 --rounds N [--chain <名字>]
+                                                         从该运行的 v0 跑一条修改链，存于 chains/<名字>/（缺省名字为策略字母）；
+                                                         步骤 09 实现了 O 与 G（D-061），H 在 09B，S3/S4 为 P2
 scan plan|export|import|api|report --run-id <id> [--versions v0,final] [--tier full|lite]
 baseline --brief <file>                  B0：同一模型、只给 brief、一次调用
 eval run --split dev|heldout [--only <task_id>]

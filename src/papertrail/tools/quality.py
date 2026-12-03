@@ -14,7 +14,7 @@ Two modes:
 Ported from ``reference/quality_guard.py`` without behaviour changes: names, checks and defaults are the
 same, and the reference golden cases of both modes pass unchanged (``tests/test_quality.py``). The
 Flesch-Kincaid grade is still the reference implementation (``papertrail.text.fk_grade``): ``textstat``
-was evaluated in step 09 and not adopted (D-0XX), because its English syllable counter needs the NLTK
+was evaluated in step 09 and not adopted (D-035), because its English syllable counter needs the NLTK
 ``cmudict`` corpus and downloads it on first use, which offline tests and CI cannot do.
 """
 

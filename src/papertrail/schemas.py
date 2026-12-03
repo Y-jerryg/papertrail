@@ -85,6 +85,12 @@ ScoreSourceMode = Literal["api", "manual", "mock"]
 Auditor = Literal["support", "revision"]
 Role = Literal["writer", "agent", "judge"]
 EventType = Literal["start", "progress", "end", "error", "interrupt"]
+RevisionStrategy = Literal["O", "G", "H"]
+#: Why a revision chain stopped (SPEC §9; ``no_work_items``: the linter found nothing to revise, D-062).
+StopReason = Literal["target_reached", "no_work_items", "no_accepted_changes", "plateau", "max_rounds"]
+#: How one round of a revision chain ended (D-062).
+RoundOutcome = Literal["accepted", "plateau", "no_accepted_changes", "no_work_items"]
+ChainStatus = Literal["running", "done", "failed"]
 RunMode = Literal["quick", "full"]
 RunStatus = Literal["created", "running", "interrupted", "failed", "completed"]
 StageState = Literal["running", "done", "failed"]
@@ -621,6 +627,133 @@ class AuditRecord(ArchiveModel):
             expected = "pass" if all(self.checks.values()) else "fail"
             if self.verdict != expected:
                 raise ValueError(f"verdict {self.verdict!r} contradicts the checks {self.checks}")
+        return self
+
+
+# --------------------------------------------------------------------------- revision chains (step 09)
+class SectionStyle(ArchiveModel):
+    """Style-lint score of one section: weighted issues and words (density = 1000 x weighted / words)."""
+
+    words: NonNegativeInt
+    weighted_total: NonNegativeFloat
+    density: NonNegativeFloat
+
+
+class StyleScore(ArchiveModel):
+    """Style-lint score of one draft version (SPEC §9): every section linted on its own, combined as
+    D = 1000 x total weight / total words (``density``, not rounded; ``lint --file`` prints it to 2
+    decimals). ``text_sha256`` ties the score to the version's exact text."""
+
+    version_id: SafeId
+    text_sha256: Sha256
+    words: NonNegativeInt
+    weighted_total: NonNegativeFloat
+    density: NonNegativeFloat
+    by_category: dict[Text, float]
+    by_section: dict[SectionName, SectionStyle]
+
+
+class RevisionRound(ArchiveModel):
+    """One round of a revision chain as recorded in ``loop_report.json`` (SPEC §9; D-061, D-062).
+
+    ``parent_id`` is the accepted version the round started from; ``version_id`` the version it wrote (None
+    when no candidate was accepted or there was nothing to revise), archived with ``version_accepted``.
+    ``decisions`` holds one ``BlockDecision`` per work item; ``rejection_reasons`` counts the reason codes of
+    the rejected candidates (a candidate with two reasons counts under both)."""
+
+    round: Annotated[int, Field(ge=1)]
+    parent_id: SafeId
+    outcome: RoundOutcome
+    score_before: StyleScore
+    score_after: StyleScore | None = None
+    relative_drop: float | None = None  # 1 - D_after / D_before
+    work_items: list[dict[str, Any]] = Field(default_factory=list)
+    candidates: NonNegativeInt
+    accepted: NonNegativeInt
+    rejected: NonNegativeInt
+    rejection_reasons: dict[Text, int] = Field(default_factory=dict)
+    decisions: list[BlockDecision] = Field(default_factory=list)
+    version_id: SafeId | None = None
+    version_accepted: bool | None = None
+    audit_file: OptionalText = None
+    rejected_files: list[Text] = Field(default_factory=list)
+    cost_usd: NonNegativeFloat
+    model_calls: NonNegativeInt
+    cache_hits: NonNegativeInt
+    elapsed_s: NonNegativeFloat
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.accepted + self.rejected != self.candidates:
+            raise ValueError("accepted + rejected must equal the number of candidates")
+        if (self.version_id is None) != (self.version_accepted is None):
+            raise ValueError("version_id and version_accepted are set together")
+        wrote = self.outcome in ("accepted", "plateau")
+        if wrote != (self.version_id is not None) or wrote != (self.score_after is not None):
+            raise ValueError(
+                f"a round with outcome {self.outcome!r} writes a version and scores it if and only if "
+                "it accepted or reached a plateau"
+            )
+        if self.version_accepted is not None and self.version_accepted != (self.outcome == "accepted"):
+            raise ValueError("version_accepted must be true exactly when the outcome is 'accepted'")
+        return self
+
+
+class LoopReport(ArchiveModel):
+    """``runs/<run_id>/chains/<chain>/loop_report.json``: one revision chain from v0 (SPEC §9; D-061).
+
+    ``rounds`` lists the rounds in order; ``stop_reason`` is set once the chain finished (``status`` done);
+    ``final_version_id`` is the last accepted version, or ``start_version_id`` ("v0") when no round was
+    accepted. ``max_rounds`` is the round limit of the latest invocation; ``input_hash`` fingerprints what the
+    chain depends on except that limit (asking for more rounds later extends the same chain)."""
+
+    run_id: RunId
+    chain: SafeId
+    strategy: RevisionStrategy
+    stage: Text
+    stage_version: Annotated[int, Field(ge=1)]
+    input_hash: Sha256
+    status: ChainStatus
+    error: OptionalText = None
+    max_rounds: Annotated[int, Field(ge=1)]
+    min_gain: Annotated[float, Field(ge=0, lt=1)]
+    target_density: NonNegativeFloat | None = None
+    settings: dict[Text, Any] = Field(default_factory=dict)
+    start_version_id: SafeId
+    start: StyleScore
+    rounds: list[RevisionRound] = Field(default_factory=list)
+    stop_reason: StopReason | None = None
+    final_version_id: SafeId
+    final: StyleScore
+    totals: dict[Text, Any] = Field(default_factory=dict)
+    updated_at: UtcDatetime
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (self.status == "done") != (self.stop_reason is not None):
+            raise ValueError("a finished chain (status done) records its stop_reason, and only then")
+        numbers = [item.round for item in self.rounds]
+        if numbers != list(range(1, len(numbers) + 1)):
+            raise ValueError(f"rounds must be numbered 1, 2, ... in order, got {numbers}")
+        accepted = [item.version_id for item in self.rounds if item.outcome == "accepted"]
+        expected = accepted[-1] if accepted else self.start_version_id
+        if self.final_version_id != expected:
+            raise ValueError(
+                f"final_version_id {self.final_version_id!r} must be the last accepted version ({expected!r})"
+            )
+        if self.final.version_id != self.final_version_id:
+            raise ValueError("final must be the score of final_version_id")
+        for item in self.rounds[:-1]:
+            if item.outcome != "accepted":
+                raise ValueError(f"round {item.round} ended with {item.outcome!r}, yet a later round follows")
+        last = self.rounds[-1].outcome if self.rounds else None
+        stop = self.stop_reason
+        if stop in ("plateau", "no_accepted_changes", "no_work_items") and last != stop:
+            raise ValueError(f"stop_reason {stop!r} must be the outcome of the last round ({last!r})")
+        if stop == "max_rounds" and (len(self.rounds) != self.max_rounds or last != "accepted"):
+            raise ValueError("stop_reason 'max_rounds' needs max_rounds rounds, the last one accepted")
+        if stop == "target_reached" and last not in (None, "accepted"):
+            raise ValueError("stop_reason 'target_reached' follows an accepted round or no round at all")
         return self
 
 

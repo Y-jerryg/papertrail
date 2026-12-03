@@ -692,3 +692,54 @@
   3. `plan.json` 由 `plan_from_draft` 生成，按节的规范顺序，并用 `contract_context(brief, evidence)` 写盘，读回时同样校验。
 - 理由：丢弃单条论断而不是整个提纲，与 D-053 处理想法的方式一致；结构问题无法靠丢弃修复，只能失败。
 - 影响：受保护术语由 `nodes/plan.protected_terms(store)` 读取，供步骤 09 的守卫使用。
+
+## D-061 修改链的存档布局、公开接口与重跑行为（2026-12-04，生效；修改 SPEC §5、§11）
+- 背景：步骤 09 要求同一个 v0 可以分别跑 O 和 G，产物"放在各自的子目录里互不覆盖"；SPEC §5 只有运行根目录下的 `versions/v1.json ...` 和一个示例路径 `revisions/O/versions/`。步骤 09B（策略 H）、10（GPTZero 取"最终版"）、11（流水线）都要按同一个约定找修改链的产物。还要决定：同一策略再跑一次 `revise` 会怎样。
+- 选项：
+  - 布局：A 都放运行根目录的 `versions/`（两条链的 `v1` 互相冲突）；B `revisions/<chain>/`（SPEC §5 的示例）；C `chains/<chain>/`（编排者给定的约定）。
+  - 再跑一次：A 一律拒绝；B 重新生成并覆盖（不可能：`versions/` 只写一次）；C 输入相同就复用存档，只在因 `max_rounds` 停下且要求更多轮时接着跑，中断的链从最后一个完成的轮次续跑；输入不同就拒绝，不覆盖任何东西。
+- 决定：布局 C，再跑 C。具体：
+  1. 每条修改链一个目录 `runs/<id>/chains/<chain>/`，chain 默认是策略字母（`O`、`G`，09B 起 `H`）；`revise --chain <名字>` 可以另起一条链（名字是单个路径分量，不能是 `v0`）。
+  2. 目录内容：`versions/<chain>-v<k>.json|.md`（第 k 轮的版本，只写一次；平台期的版本也保留，`accepted=false`；`parent_id` 是 `v0` 或上一个被接受的版本；`strategy` 为 O/G；每个工作项一个 `BlockDecision`）；`audit/revision_r<k>.json`（修改审计的每一对、记录、重问）；`rejected/r<k>-<目标>.json`（每个被拒候选：原文、候选、原因代码与说明、各项检查、审计记录；目标里的 `:` 换成 `-`，Windows 文件名不许有冒号）；`scores/style_<版本>.json`（v0 和链上每个版本的风格分数与全部发现）；`loop_report.json`（`schemas.LoopReport`）。v0 仍在 `versions/v0.json`。
+  3. 版本号带链名前缀（`O-v1`、`G-v1`），所以 `ScoreRecord.unit_id = <run_id>/<version_id>/<scope>` 在一个运行里不会重复。
+  4. `loop_report.json` 至少含 `strategy`、`rounds`（每轮的 D、八类分项、工作项、通过/拒绝数及原因分布、每个工作项的决定、成本、调用数、耗时）、`stop_reason`、`final_version_id`（最后一个被接受的版本；一个都没有就是 `v0`）；另有 `status`（running/done/failed）、`input_hash`、`max_rounds`、`min_gain`、`target_density`、守卫与 linter 设置、提示词与模型、起止分数、合计。模型的校验器保证这些字段互相一致（例如 `final_version_id` 必须是最后一个被接受的版本，`stop_reason` 必须与最后一轮的结果一致）。
+  5. manifest 里的阶段名与账本里的节点名都是 `style_loop/<chain>`（`budget` 因此能按链看花费）；阶段完成时记录链目录里每个文件的指纹，复用前核对。
+  6. 输入哈希包括：阶段版本、链名、策略、v0/plan/idea/文献文件的哈希、所用提示词的指纹、模型、循环与守卫参数、linter 配置；**不包括**轮数上限。
+  7. 再跑：输入相同且已完成 → 只报告存档，不调用模型（除非因 `max_rounds` 停下且这次要求更多轮，此时从最后一个被接受的版本接着跑）；状态为 running/failed，或报告已完成而阶段还没标记完成（进程恰好停在两者之间）→ 从最后一个完成的轮次续跑（已成功的调用命中缓存；轮数上限不低于已存档的轮数）；续跑的轮次发现自己的版本文件已存在时，文本哈希、接受与否、parent 都相同才沿用，否则报 `ChainConflict`；输入不同 → 报 `ChainConflict`（退出码 2），提示用 `--chain` 另起一条链。
+  8. 公开接口（`papertrail.nodes.style_loop`）：`run_revision_chain(store, gateway, strategy, rounds, *, chain=None, options=None) -> ChainResult`；`read_loop_report`、`chain_final_version`（链未完成时报错）、`read_chain_version`、`list_chains`、`chain_dir`、`chain_versions_folder`、`version_id_for`、`round_accepted`。
+- 理由：C 是编排者给后续步骤定下的约定；每条链自成一个目录，互不覆盖，也方便整条链拷走或对比。再跑的规则同时满足"版本只写一次"和"跨进程续跑"（SPEC §5）：相同输入复用，扩展轮数不重做已有的轮次，改了提示词或参数绝不悄悄覆盖旧结果。
+- 影响：SPEC §5、§11 已同步。步骤 09B 的策略 H 用 `chains/H/`，复用 `nodes/revision.py` 的打分、组装与审计（守卫用增量模式）；步骤 10 的"最终版"用 `chain_final_version`；步骤 11 的 finalize 取同一个函数的结果。夜间构建先用 `O-trial1`、`G-trial1` 两条试运行链跑真实调用，再跑验收用的 `O`、`G` 链（命中缓存），试运行链作为实验记录保留在运行目录里（DEVLOG 步骤 09）。
+
+## D-062 修改循环的规则：工作项、局部分数、接受与停止（2026-12-04，生效；补充 SPEC §9）
+- 背景：SPEC §9 写了算法的七步，但没有规定：节级发现有哪些、节工作项与段落工作项怎样不重叠；"本地加权分"是段落的还是节的；D 用不用四舍五入后的值；linter 一条有权重的发现都没有时怎么停；某次调用失败时这一轮怎么办。
+- 决定：
+  1. 只看权重大于 0 的发现（D-034）。一节只要有一条节级发现（段落号为 -1：句长均匀、段长均匀、段落形状均匀、连接词密度、破折号密度），就整节作为一个节工作项（`section:<节名>`），该节的句级发现一并交给它；没有节级发现的节，每个有句级发现的段落是一个段落工作项（块 id）。所以两类工作项不会重叠。策略 G 每节一个工作项，有没有发现都一样，也不把发现告诉模型。
+  2. 局部分数是该工作项所在**节**的加权问题数（权重之和，不是密度）：节工作项比较整节，段落工作项把候选段落放回原节再比较。这样段落修改让整节变得更均匀时也算进去。候选必须严格低于原值才算有改进（`no_gain` 仅用于策略 O）。
+  3. D = 1000 × Σ权重 / Σ词数，逐节 lint 后合并，与 `papertrail lint --file <版本>.md` 打印的数相同（有测试核对），判定用未四舍五入的值；D_{k+1} ≤ D_k × (1 − 0.03) 才接受（判定带 1e-9 的浮点容差）。`min_gain = 0.03` 是 SPEC 的缺省值，DEV-01 上 O 两轮的降幅是 23.2% 和 25.2%，G 是上升 22.0%，都远离这个边界，没有理由改。
+  4. 停止原因：`target_reached`（每轮开始前、以及每个被接受的版本之后检查；MVP 不设目标，D-034）；`no_work_items`（新增：linter 已经没有可改的东西）；`no_accepted_changes`（不写版本）；`plateau`（版本照写，`accepted=false`；D 上升也归为平台期）；`max_rounds`。
+  5. 任何一次模型调用最终失败（网关已重试过）就让整条链失败，不留下缺了候选的半轮；再跑时从最后完成的轮次续跑。
+- 理由：节级问题（句长、段长的均匀）只能在整节范围内改，把它拆给段落会让 `no_gain` 永远判不出改进；局部分数取节的加权问题数，与最终 D 的口径一致，也避免"文字变长、密度下降"的假改进（D-042 的教训）。
+- 影响：SPEC §9 已补充。
+
+## D-063 守卫流水的参数与细则（2026-12-04，生效）
+- 背景：步骤 09 要求在 DECISIONS 里记下长度比例、可读性带等参数的最终取值；守卫之外的几项检查（格式、引用复查、未点名句子、审计缺答）SPEC 没有写细。
+- 决定（数值都在 `config.py`）：
+  1. 质量守卫用严格模式，参数取参考实现的缺省值：长度比例 0.75–1.30（提示词要求 ±20%，守卫的硬限更宽：它防的是悄悄删内容和注水，内容有没有少由修改审计判断；短段落删掉一句套话就可能少 20% 以上）；不设可读性带（要用人类参考段落校准，已推迟，D-018、D-022），只限制 FK 年级变化不超过 3（两个方向都限制，防止靠简化文字降分；G 的 Related Work 因 −3.14 被拒）。
+  2. 受保护术语 = `plan.json` 的 `protected_terms` + `terminology` 的值，守卫自己再加上原文里的大写缩写。
+  3. 格式：段落工作项与摘要必须仍是一段；列表、标题行、三引号或代码块、段内换行一律拒绝（`format`），不做任何删改（与 D-059 一致）。
+  4. 引用复查（`citation_check`）：对候选逐句跑 `verify_citations` 的检查，按代码计数，比原文多出任何错误**或警告**都拒绝；组装出的整版再查一次，若出现候选检查没发现的问题就报内部错误（逐句检查保证两者一致）。
+  5. 策略 O 的段落工作项：没被点名的句子至少一半要原样保留（`unflagged_changed`，步骤文件常见问题表的做法；节工作项本来就要改句子形状，不做这项）。
+  6. 修改审计：每轮一次调用，只送通过全部确定性检查的候选；每一对编号，答漏、答重、答了没问的就用 `check_retry` 重问一次，仍然没有答案的那一对拒绝（`audit:missing`），绝不当作通过；守卫的软标记（否定词、方向词、全部去掉含糊语）附在那一对后面交给审计。
+  7. 拒绝一次就一直拒绝（阶段版本 2）：同一条链里，前面某轮拒绝过的同一处修改（原文与候选在空白之外完全相同）再出现时直接拒绝（`previously_rejected`），不再送审计，也不再记一次失败。
+  8. 策略 G 不做逐项的 `no_gain` 与未点名句子检查，其余相同。
+- 理由：第 7 条来自第一次真实试运行：第 2 轮再次请求未改动的 Introduction，缓存给出同一个候选，审计在另一批里通过了第 1 轮判为改变意思的同一对（把计划写成了现在时）。审计的结论依赖于同批的其他内容，重复送审等于"问到它同意为止"，与"拿不准就拒绝"相违背。第 4 条把警告也算作问题是从严的选择，代价是词面上的误报（G 的一例，见 DEVLOG），记入"以后再说"，没有放宽。
+- 影响：`tools/quality.py` 未改动。被拒绝的原因代码：`format`、`unchanged`、`guard:<检查名>`、`citation_check`、`unflagged_changed`、`no_gain`、`audit:meaning`、`audit:citation_attachment`、`audit:fluency`、`audit:missing`、`previously_rejected`。
+
+## D-064 修改循环写入 `eval/failures.jsonl` 的方式（2026-12-04，生效）
+- 背景：步骤 09 要求每个被拒候选都追加一行失败记录，平台期也要记；同一份 v0 的试运行链和验收链会从缓存得到完全相同的候选，不能把同一个案例记两遍。
+- 决定：
+  1. 每个被拒候选一行（`stage` 为 `style_loop`，severity 1：原文保留，输出没有受损），`evidence_path` 指向 `rejected/` 里的文件。类型：只被审计拒绝 → `revision_rejected_audit`（`detected_by=audit`）；只有 `no_gain` → `no_gain`；只有可读性（可附带 `no_gain`）→ `readability_out_of_band`；其余 → `revision_rejected_hard`（`detected_by=guard`）。
+  2. 平台期一行：D 上升为 `score_regression`，否则 `no_gain`；`detected_by=runtime`。
+  3. 用 `append_failure_once` 去重：摘要写策略、轮次、目标、原因与原文和候选的开头，**不写链名和版本号**，所以从缓存重放的另一条链不会再记一遍；`previously_rejected` 不再记。
+- 理由：评估报告要逐个分析失败案例，同一个模型输出被记两次会虚增数量。
+- 影响：试运行链 `O-trial1` 在加入第 7 条规则之前跑的第 2 轮记了 3 条重复，G 的平台期因第一版摘要含版本号记了 2 条；这些行没有删除，`root_cause` 里写明是哪一条的重复（DEVLOG 步骤 09）。
