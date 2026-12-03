@@ -1,0 +1,337 @@
+# PaperTrail 技术规范（SPEC v1.1，2026-12-03 晚，MVP 版）
+
+> 这是"做成什么样"的唯一权威。`docs/build/STEP_xx` 讲"按什么顺序做"，`CLAUDE.md` 讲"干活的规矩"。
+> 三者冲突时：课程原文（`docs/COURSE_FACTS.md`）> 本文件 > 步骤文件。要改本文件，先在 `docs/DECISIONS.md` 记一条。
+> 用词：**必须** = 不满足就不算完成；**应该** = 默认要做，不做要在 DECISIONS 里说明；**可以** = 可选。
+
+## 0. 这份规范里哪些是事实、哪些是设计
+
+| 类型 | 例子 | 怎么对待 |
+|---|---|---|
+| 已核实事实 | 课程要求、模型价格、arXiv 接口参数（见 COURSE_FACTS、本文件 §7 的"来源"列） | 直接用 |
+| 设计决定 | 架构、数据契约、循环规则、阈值初值 | 可以改，但要记 DECISIONS |
+| 待构建时验证 | LangChain/LangGraph 具体 API、GPTZero 返回字段、S2 的 `tldr` 字段、模型是否支持 `temperature` | **不要相信本文件的写法，以本机安装的版本和真实返回为准**；课程代码 `Session2_Tutorial` 是这些库的用法参考 |
+
+## 1. 产品定义
+
+- **用户**：要写机器学习/数据科学方向论文初稿的研究生。
+- **输入**：一份 brief（研究领域；可选的已有想法、目标会议/期刊、年份下限、约束）。
+- **输出**：一份 1,500–2,200 词的英文论文初稿（Markdown），含 Abstract、Introduction、Related Work、Methodology、Experiments、Conclusion 六节；引用全部来自真实检索到的论文；附修改前后各版本、每轮打分、证据链、成本记录。
+- **两个半场**（对应 Track 5）：
+  - 上半场——想法必须真实：检索真实文献 → 抽取可核对的证据 → 生成并查新想法 → 写出有依据的初稿 v0。
+  - 下半场——读起来不像 LLM：写 → 打分 → 改的循环，分数逐轮改善，且不能靠把文字改差来降分。
+- **明确不做**：不跑论文里的实验（Experiments 一节写成"计划做的实验"，不出现自己方法的结果数字）；不自动化操作 gptzero.me 网页；不保证"GPTZero 判为人类"。
+- **AI 使用说明**：导出稿末尾的 AI 使用说明是配置项 `PAPERTRAIL_AI_STATEMENT`，MVP 阶段默认关闭（D-015）。
+
+## 2. 架构总览
+
+```
+brief ─► intake ─► scout ─► read ─► ideate ─► pick_idea ─► plan ─► draft ─► verify ─► [v0]
+                    (agent)                     (人来选)                              │
+                                                                                      ▼
+                         finalize ◄── style_loop:  score ─► select ─► revise ─► guard ─► accept?
+                            │                         ▲                                    │
+                            ▼                         └────────────── 下一轮 ◄──────────────┘
+                 final.md + report.json
+```
+
+- **固定流程用 LangGraph `StateGraph`**（课程笔记原则："必须发生的事用图的边"）。节点是普通函数 `(state) -> dict`，单元测试直接调函数，不经过图。
+- **上半场的 `scout` 是工具调用型 agent**（LangChain `create_agent`）：查什么词、查几次、何时停，事先定不死，适合让模型决定。它有步数上限、工具调用预算和确定性的兜底（脚本式检索）。
+- **下半场保留两条流程，运行时用 `--strategy` 二选一**：策略 O 是图里的固定循环（打分 → 定向修改 → 守卫 → 审计）；策略 H 是另一个工具调用型 agent（humanizer 重写 agent），可以从本次运行的证据里取有出处的细节。两者产出同样格式的版本和报告，之后都进入 `finalize`。
+- **人在环**：`pick_idea` 节点用 `interrupt()` 暂停，等人选想法；`--auto` 时按规则自动选。`interrupt()` 所在节点在恢复时会从头重跑，所以**生成想法（花钱）和等人选择必须是两个节点**。
+- **两套"记忆"分工**：LangGraph checkpointer（`InMemorySaver`）只负责一次会话内的暂停/恢复；`runs/<run_id>/` 下的人类可读存档负责审计、回放、跨进程续跑、评估取数。
+- **应急**：如果 LangGraph 接线在步骤 11 卡住超过约 45 分钟，写一个顺序执行节点的 30 行 runner 顶上，并在 DECISIONS 记录。平时只维护图这一条路径。
+
+## 3. 目录结构（目标形态，可在不改变职责的前提下合并小文件）
+
+```
+papertrail/
+├─ CLAUDE.md  README.md  pyproject.toml  uv.lock  .python-version  .env.example  .gitignore
+├─ app.py                      # Streamlit 入口：uv run streamlit run app.py
+├─ src/papertrail/
+│  ├─ config.py                # 所有常量：模型名、价格、上限、路径（模型名只出现在这里）
+│  ├─ schemas.py               # 数据契约（§4）
+│  ├─ text.py                  # 由 reference/text_utils.py 移植
+│  ├─ store.py                 # 运行存档读写（§5）
+│  ├─ llm.py                   # LLM 网关：结构化调用、缓存、账本、预算、重试、Fake（§6）
+│  ├─ tools/                   # scholar.py arxiv.py citations.py style_lint.py quality.py detector.py ask_user.py
+│  ├─ agents/scout.py          # agent 版 + 脚本版 scout
+│  ├─ nodes/                   # intake scout read ideate pick_idea plan draft verify style_loop finalize
+│  ├─ graph.py                 # StateGraph 接线
+│  ├─ prompts/                 # 每个提示词一个 .md 文件，文件头含 id 与 version
+│  ├─ export.py                # Markdown 导出、参考文献表
+│  ├─ evalkit/                 # 基线、对照臂、指标、人类研究、报告
+│  ├─ ui/                      # Streamlit 页面与组件
+│  └─ cli.py                   # 命令行入口（§11）
+├─ tests/                      # 默认不联网、不需要任何密钥
+├─ eval/                       # 评估数据与结果：tasks/ human_refs/ calibration/ study/ results/ gptzero/ failures.jsonl
+├─ examples/runs/              # 提交进仓库的示例运行（供无密钥回放）
+├─ runs/ cache/ ledger/        # 运行产物，全部 .gitignore
+└─ docs/
+```
+
+## 4. 数据契约（`schemas.py`，Pydantic v2）
+
+通用规则（**必须**）：
+
+1. 未知就是 `None`，不许用 `0`、`""`、`"N/A"` 冒充。
+2. ID、哈希、时间戳、成本一律由代码生成；**给 LLM 的输出 schema 是另一套更小的模型**（不含这些字段），由代码转换成下面的存档模型。
+3. 时间用带时区的 UTC；JSON 写盘 `ensure_ascii=False`、`encoding="utf-8"`。
+4. 版本对象不可变：修改产生新版本，旧版本永不覆盖。
+
+```python
+SectionName = Literal["abstract","introduction","related_work","methodology","experiments","conclusion"]
+
+class Brief:            task_id: str|None; area: str; given_idea: str|None; target_venue: str|None
+                        year_from: int|None = 2018; constraints: list[str] = []; user_results: str|None; notes: str|None
+class Source:           key: str                      # "S01" 起，代码按入选顺序编号
+                        source_db: Literal["semantic_scholar","arxiv","upload"]; external_id: str
+                        doi: str|None; arxiv_id: str|None; title: str; authors: list[str]; year: int|None; venue: str|None
+                        url: str; pdf_url: str|None; abstract: str|None; tldr: str|None; citation_count: int|None
+                        read_level: Literal["metadata","abstract","fulltext"]; access_mode: Literal["live","cache","upload"]
+                        retrieved_at: datetime; selected_reason: str|None
+class Evidence:         id: str                       # "E03-2" = S03 的第 2 条
+                        source_key: str; kind: Literal["finding","method","dataset","limitation","definition","background"]
+                        quote: str                    # 必须是我们手里原文的逐字子串
+                        paraphrase: str; location: Literal["abstract","tldr","fulltext"]; verbatim_ok: bool  # 由代码判定
+class NoveltyCheck:     queries: list[str]; closest_prior: list[str]   # Source.key
+                        status: Literal["no_close_match_found","related_work_exists","likely_already_done"]; rationale: str
+class Idea:             id: str; title: str; one_line: str; gap: str; gap_evidence_ids: list[str]
+                        method_sketch: str; planned_evaluation: str; risks: list[str]
+                        novelty: NoveltyCheck|None; origin: Literal["generated","user_given","user_refined"]
+class Claim:            id: str; section: SectionName; text: str
+                        kind: Literal["literature_fact","proposal","hypothesis","planned_experiment",
+                                      "observed_external_result","observed_system_result"]
+                        evidence_ids: list[str] = []
+                        support_status: Literal["supported","partial","unsupported","contradicted","unverified","not_applicable"]
+class SectionPlan:      goal: str; claims: list[Claim]; word_budget: tuple[int,int]
+class PaperPlan:        title: str; terminology: dict[str,str]; protected_terms: list[str]; sections: dict[SectionName, SectionPlan]
+class Block:            id: str; text: str            # 一个段落，id 如 "introduction-p2"
+class Section:          name: SectionName; blocks: list[Block]
+class BlockDecision:    target: str                   # block id 或 "section:<name>"
+                        accepted: bool; reasons: list[str]; guard: dict|None; style_before: float; style_after: float|None
+class DraftVersion:     version_id: str; parent_id: str|None; round: int
+                        strategy: Literal["draft","repair","G","H","O","S3","S4","human_edit"]
+                        sections: list[Section]; text_sha256: str; accepted: bool
+                        block_decisions: list[BlockDecision]; created_at: datetime
+class ScoreRecord:      unit_id: str                  # "<run_id>/<version_id>/<scope>"，scope = "full" 或节名
+                        detector: Literal["gptzero","style_lint","llm_judge","mock"]; text_sha256: str; words: int
+                        values: dict; source_mode: Literal["api","manual","mock"]
+                        raw_path: str|None; screenshot_path: str|None; detector_version: str|None; scanned_at: datetime
+class AuditRecord:      auditor: Literal["support","revision"]; target: str; verdict: str; issues: list[str]; model: str; prompt_id: str
+class CallRecord:       ts; run_id; node; role; model; prompt_id; input_tokens; cached_input_tokens; output_tokens
+                        reasoning_tokens: int|None; cost_usd: float; latency_s: float; cache_hit: bool; status: str; error: str|None
+class Event:            ts; run_id; node; type: Literal["start","progress","end","error","interrupt"]; message: str; data: dict
+class RunManifest:      run_id; created_at; brief; mode; git_commit: str|None; package_versions: dict; config_snapshot: dict
+                        models: dict; status; stage_status: dict[str,str]; cost_usd: float; duration_s: float|None
+```
+
+任务文件（`eval/tasks/**/*.yaml`）是 `Brief` 的超集，另有 `task_id`、`split`（`dev` 或 `heldout`）、`category{brief_type, domain}`、可选的 `author` 与 `written_on`；加载器把它拆成 `Brief` 和任务元数据。
+
+校验规则（**必须**写成 Pydantic validator 并有测试）：
+
+- `Claim.kind in {"literature_fact","observed_external_result"}` ⇒ `evidence_ids` 非空。
+- `Claim.kind == "observed_system_result"` 只有在 `Brief.user_results` 非空时才允许出现；否则任何"我们的方法取得了某结果"都是伪造。
+- `Evidence.verbatim_ok == False` 的证据不得被任何 Claim 引用。
+- `ScoreRecord.detector == "mock"` 的记录不得进入任何报告或图表。
+- 正文里的引用标记格式固定为 `[@S01]` 或 `[@S01; @S04]`，放在句末标点之前。
+
+## 5. 运行存档 `runs/<run_id>/`
+
+`run_id = YYYYMMDD-HHMMSS-<slug>-<4位hex>`。每个节点结束时原子写入（先写临时文件再替换）自己的产物，并在 `manifest.stage_status` 标记完成；节点开始时若发现自己的产物已存在且输入哈希一致，直接复用（这就是跨进程续跑）。
+
+```
+manifest.json  events.jsonl  calls.jsonl  brief.json
+search_log.json  sources.json  evidence.json  ideas.json  idea.json  plan.json
+versions/v0.json v0.md v1.json v1.md ...      # 被拒绝的版本也保留，accepted=false
+audit/support_v0.json  audit/revision_r1.json ...
+scores/style_v0.json ...  scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
+scans/plan.json  scans/units/<unit_id>.txt
+loop_report.json  final.md  final_numbered.md  references.json  report.json
+```
+
+## 6. LLM 网关（`llm.py`）
+
+所有模型调用**必须**经过网关，节点里不许直接 new 模型对象。
+
+| 角色 | 默认模型 | 用途 |
+|---|---|---|
+| `writer` | `openai:gpt-5.4-mini` | 写想法、提纲、章节、策略 O 与 G 的修改 |
+| `agent` | `openai:gpt-5.4-mini` | scout agent、策略 H 的重写 agent |
+| `judge` | `openai:gpt-5.4-nano` | 证据抽取、查新判断、支持度审计、修改审计 |
+
+**模型由使用者选择（D-017）。** 三个角色各读一个环境变量：`PAPERTRAIL_WRITER_MODEL`、`PAPERTRAIL_AGENT_MODEL`、`PAPERTRAIL_JUDGE_MODEL`，值的格式是 `提供方:模型名`，上表是缺省值。实现上用 LangChain 的 `init_chat_model` 创建模型对象（以安装版本的文档为准），并为所选提供方 `uv add` 对应的集成包。价格放在 `config/prices.yaml`：每个模型三项（输入、缓存输入、输出，美元每百万 token）加核对日期。所选模型没有价格条目时，`doctor` 报 FAIL 并说明怎么补，因为没有价格就无法执行预算上限。
+
+- 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。用 `ChatOpenAI(...).with_structured_output(schema, include_raw=True)`，从原始消息的 `usage_metadata` 取用量。
+- **能力探测**（`doctor --probe-llm`，花费应小于 $0.01）：两个模型是否可用、是否接受 `temperature`、是否接受 `reasoning` 参数、用量里是否有缓存命中数和推理 token 数。结果写 `capabilities.json`（不进 Git），网关据此组参数；文件不存在时用保守默认（不传 `temperature`，不传推理参数）并提示先运行探测。`nano` 不可用时 `judge` 回退到 `mini` 并记 DECISIONS。
+- **磁盘缓存**：键 = sha256(模型, 参数, prompt_id+版本, 变量的规范 JSON, schema 哈希, nonce)。缓存命中不花钱、不计入预算，但在账本里记 `cache_hit=true`。想要"重新生成"时传新的 `nonce`。
+- **可复现的含义**：推理模型不保证同输入同输出。本项目的可复现 = 缓存 + 存档；报告里的数字一律来自存档的运行，不承诺重跑得到相同文字。
+- **账本与预算**：每次调用追加一行到 `runs/<id>/calls.jsonl` 和全局 `ledger/calls.jsonl`（写入要加锁，节点内会并发调用）。价格表在 `config.py`，带核对日期。单次运行和累计都有上限，超过抛 `BudgetExceeded`，流水线保存状态后优雅停止。累计花费到上限的 50%/75%/90% 时打印警告。
+- **重试**：SDK 自带重试关掉（`max_retries=0`），自己做：限流/5xx/超时最多 3 次指数退避；schema 校验失败带着错误信息重问 1 次；仍失败则抛出，**不许返回编造的默认值**。
+- **提示词缓存友好**：同一批调用共享的大段内容（证据包、提纲）放在消息前部，变化的部分放后面，以便命中 OpenAI 的输入缓存价。
+- **FakeLLM**：按 `prompt_id` 返回预置结构化输出；全部单元测试用它。
+
+价格表初值（OpenAI 官方定价页，2026-12-03 核对，每百万 token，美元）：`gpt-5.4-mini` 输入 0.75 / 缓存输入 0.075 / 输出 4.50；`gpt-5.4-nano` 输入 0.20 / 缓存输入 0.02 / 输出 1.25。推理 token 按输出计费。
+
+## 7. 工具规范（Documentation.pdf 的工具表从这里生成）
+
+| 工具 | 输入 | 输出 | 用途 | 不做什么 | 失败模式与处理 |
+|---|---|---|---|---|---|
+| `search_papers` | query, year_from, venue, limit≤20 | 论文列表（id、标题、年份、venue、引用数、摘要前 200 字符） | 在 Semantic Scholar 按相关性检索 | 不下载全文；不判断论文质量；不保证 venue 名称能匹配 | 429 → 退避重试 4 次；仍失败 → 返回明确错误文本，agent 改用 `search_arxiv`；无摘要 → `read_level="metadata"` |
+| `search_arxiv` | query, category, date_from, limit≤20 | 同上（arXiv id） | 在 arXiv 检索预印本 | 没有"会议"概念，只能按分类/日期筛 | 请求间隔不足 → 自动等到 3 秒；XML 解析失败 → 报错并记失败案例 |
+| `get_paper` | paper_id（S2 id / `ARXIV:` / `DOI:`） | 单篇完整元数据与摘要 | 补全摘要、核对元数据 | 不返回正文 | 404 → 返回"not found"，该来源不得入选 |
+| `verify_citations` | 草稿文本、sources、evidence | 每个引用标记与每句带引用句子的检查结果 | 确定性检查：引用键存在、数字能在被引证据里找到、禁用的结果性表述 | 不判断语义支持（那是支持度审计的事） | 发现问题 → 交给修复环节；修复一次仍不过 → 删句并记录 |
+| `lint_style` | 一节或一段文本、阈值配置 | `StyleReport`（逐句发现 + 每千词密度） | 循环里的"打分器"，定位六类症状 | **不是 AI 检测器**，不输出"AI 概率" | 分句出错会导致误报 → 用 golden 用例回归 |
+| `check_quality` | 修改前后文本、节名、受保护术语、可读性带 | `GuardReport`（硬失败 / 软标记 / 指标）；传入来源原文时为增量模式（策略 H 用） | 防止靠改差文字降分；保护数字、引用、术语、计划/结果状态 | 不判断语义是否保持（软标记交给修改审计） | 硬失败 → 该块回滚 |
+| `search_evidence`、`list_evidence` | 关键词，或来源键 | 本次运行已核对过引句的证据条目（编号、来源键、引句、转述） | 策略 H 的重写 agent 查找可以引用的具体细节 | 不联网；不返回未经核对的内容 | 没有匹配 → 返回空并说明，agent 不得因此编造 |
+| `get_source_text` | 来源键 | 该来源我们手里的原文（目前是摘要） | 让重写 agent 核对细节的原话 | 不下载全文 | 来源没有摘要 → 返回说明文本 |
+| `score_ai_likelihood` | 文本、unit_id、模式（api/manual） | `ScoreRecord` | GPTZero 打分（检查点用，不进每轮循环） | 不操作 gptzero.me 网页；不在文本变化后沿用旧分数 | 无密钥 → 生成待扫描单元供人工扫描后导入；字段解析失败 → 保留原始 JSON 并报错 |
+| `ask_user` | 问题与选项 | 用户的选择 | 让人选想法（`interrupt`） | 不替用户做决定（除非 `--auto`） | 用户不在 → `--auto` 规则 |
+
+接口事实与来源：
+
+- **Semantic Scholar**（来源：其 OpenAPI 规范的一份公开副本，2026-12-03 阅读；**构建时必须用真实请求再确认**）：`GET https://api.semanticscholar.org/graph/v1/paper/search`；`query` 为纯文本，不支持特殊语法，**连字符词会导致无结果，要换成空格**；`fields` 逗号分隔；`year` 形如 `2019-2023`、`2019-`；`venue` 逗号分隔，接受名称或 ISO4 缩写；`openAccessPdf` 是无值开关；`minCitationCount`；`limit` 默认和上限都是 100；相关性检索最多返回 1,000 条；返回 `total / offset / next / data`。`GET /paper/{paper_id}` 支持 `CorpusId:`、`DOI:`、`ARXIV:`、`ACL:`、`URL:` 等前缀。`POST /paper/batch` 一次最多 500 个 id。密钥放请求头 `x-api-key`（有密钥时入门限速为每秒 1 次；无密钥走共享池，可能被限流）。`tldr` 字段是否可在检索接口请求**未核实**。
+- **arXiv**（来源：官方 API 手册，2026-12-03 阅读）：`https://export.arxiv.org/api/query`；参数 `search_query, id_list, start, max_results, sortBy(relevance|lastUpdatedDate|submittedDate), sortOrder`；字段前缀 `ti au abs co jr cat rn all`；布尔 `AND OR ANDNOT`；日期 `submittedDate:[YYYYMMDDTTTT+TO+YYYYMMDDTTTT]`；返回 Atom XML；连续请求之间等 3 秒；同一查询一天内不必重复请求（要缓存）。
+- 两个客户端都**必须**：磁盘缓存（按 URL+参数）、限速、带 `User-Agent`、把真实返回裁剪后存成 `tests/fixtures/` 供离线测试。
+
+## 8. 节点规范
+
+| 节点 | 做什么 | 关键规则 |
+|---|---|---|
+| `intake` | 校验 brief，建运行目录与 manifest | brief 不合法直接报错，不猜 |
+| `scout` | 选出 6–12 篇（quick 模式 ≤5）来源，写 `sources.json` 与 `search_log.json` | 只能选工具结果里出现过的 id；先带 venue 检索，结果少于 5 篇再放宽并**如实记录**；组合要求：至少 1 篇综述或评测类、至少 3 篇方法类、尽量含近 3 年；agent 超步数/超预算 → 脚本版兜底 |
+| `read` | 每篇来源抽 2–5 条证据 | 引文必须是逐字子串（规范化空白后比较），不合格的丢弃并计数；没有摘要的来源不产生证据 |
+| `ideate` | 给 3 个候选想法并逐个查新 | 每个想法必须写明：针对的空白（带证据 id）、方法草图、计划的评估、风险；查新 = 1–2 个定向检索 + judge 对比最接近的已有工作；查新时新发现的近邻论文并入 sources 并补抽证据；brief 带 `given_idea` 时改为"打磨该想法 + 查新" |
+| `pick_idea` | 等人选择 | 只做 `interrupt` 和记录；`--auto`：排除 `likely_already_done`，其余取 judge 评分最高者 |
+| `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis` |
+| `draft` | 按提纲逐节写（可并发，≤3 路），摘要最后写 | 写作提示词是**中性的学术写作提示词，不含"去 AI 味"规则**（风格在循环里处理并被测量）；只能引用提纲给定的证据对应的来源 |
+| `verify` | `verify_citations` 确定性检查 + 支持度审计（judge）→ 最多修复 1 轮 → 冻结 v0 | 修复后仍不被支持的句子**删除并记录**，不许改成无引用的断言；v0 一旦冻结不可变 |
+| `style_loop` | §9 | |
+| `finalize` | 取最后一个被接受的版本，按引用顺序编号，生成参考文献表、`final.md`、`report.json` | 参考文献条目由代码从 `Source` 元数据生成，LLM 不参与；按配置决定是否附 AI 使用说明（默认不附） |
+
+字数预算（可配置）：Abstract 150–200；Introduction 350–450；Related Work 350–450；Methodology 350–450；Experiments 300–400；Conclusion 120–180。
+
+## 9. 风格循环（写 → 打分 → 改）
+
+**打分器**：`lint_style`（`reference/style_lint.py` 的移植版）。全文分数 `D = 1000 × Σ权重 / Σ词数`，越低越好。六类症状各有分项。阈值和权重在步骤 8 用人类参考段落校准后存 `eval/calibration/style_thresholds.json`。
+
+**一轮的算法**（策略 O = 定向修改）：
+
+1. 对当前已接受版本逐节打分，得 `D_k`。若 `D_k ≤ target_density`（校准得到）→ 停，原因 `target_reached`。
+2. 选工作项：有句级发现的段落 → 段落工作项；有节级发现（对称性、连接词密度）的节 → 节工作项（包含其段落）。
+3. 每个工作项一次 `writer` 调用：给原文、发现列表（规则、命中文本、修改提示）、受保护元素（数字、引用键、术语）、"只改被点名的地方、其余逐字保留"的要求。
+4. 守卫：`check_quality` 硬失败 → 拒绝；候选的本地加权分没有低于原文 → 拒绝（`no_gain`）；其余全部交给**修改审计**（`judge`，每轮一次批量调用）逐项判断语义是否保持、引用是否仍挂在原来的论断上、语法是否变差，不通过 → 拒绝。
+5. 用通过的候选拼出新版本；一个都没通过 → 停，原因 `no_accepted_changes`。
+6. 重新打分得 `D_{k+1}`。若 `D_{k+1} ≤ D_k × (1 − min_gain)`（默认 `min_gain = 0.03`）→ 接受并进入下一轮；否则该版本标记为未接受，停，原因 `plateau`。
+7. 到 `max_rounds`（主流程默认 2，实验可到 5）→ 停，原因 `max_rounds`。
+
+每轮写入 `loop_report.json`：`D`、分项、工作项数、通过/拒绝数及原因、成本、耗时。**被拒绝的候选和版本都存档**（它们是评估报告里失败案例的来源）。
+
+**策略阶梯**（同一份 v0 出发，便于对比）：
+
+| 代号 | 做法 | 优先级 |
+|---|---|---|
+| S0 | 不改（v0 本身） | P0 |
+| G | 通用提示词"改得更像人写的"，整节重写，无定位信息 | P1（评估对照臂，课程原话里"提示写得像人"的那种做法） |
+| H | humanizer 重写 agent：每节一个工具调用型 agent，系统提示词是我们的包装说明加上开源 humanizer 技能的原文；它可以从本次运行的证据里取有出处的细节；提交后走增量守卫、支持度审计、修改审计。详见下面的"策略 H" | P0（下半场的第二条流程） |
+| O | 上面的定向修改循环 | P0（下半场的第一条流程） |
+| S3 | 检测器反馈：只改 GPTZero 标出的句子 | P2 |
+| S4 | 范例引导：给 2 段人类参考段落作风格范例，并检查与范例无 6 词以上重合 | P2 |
+| human_edit | 界面里人工改某一段，走同一套守卫 | P1 |
+
+G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本身就是要报告的发现）。
+
+### 策略 H：humanizer 重写 agent
+
+1. **粒度**：除 Abstract 外每节一个 agent 会话，并发不超过 3。Abstract 不允许新增事实，用策略 O 的段落修改或保持原文。
+2. **提示词**：系统提示词 = 包装说明（`docs/PROMPTS_V1.md` 13b）+ 上游 `SKILL.md` 原文（固定提交、不改动、保留许可）。
+3. **工具**：`lint_style`、`search_evidence`、`list_evidence`、`get_source_text`、`check_draft`（即增量模式的 `check_quality`）、`submit_section`。每节工具调用上限 10 次。
+4. **提交后由代码执行的检查**，顺序固定：增量守卫 `check_quality(..., source_texts=…, length_ratio=(0.75, 1.5))` → 对新增的带引用句子做支持度审计 → 修改审计（原有论断不得改变或消失；没有引用的新事实性句子不通过）。任一步不过：先删掉出问题的新增句子重试一次，仍不过则整节回滚。
+5. **"有出处"的定义**，四条都满足才算：句子带引用标记；引用键属于本次运行；句中新出现的数字能在被引来源的原文里找到；支持度审计判为支持或部分支持。前三条由代码检查，第四条由独立审计检查，模型自称"确知为真"不作数。
+6. **轮数与记录**：默认 1 轮，最多 2 轮；每轮结束给全文打分；`loop_report.json` 与策略 O 同格式，另存 agent 轨迹（每次工具调用及其返回的分数）和新增句子清单。
+7. **失败处理**：超步数、超预算、未提交 → 该节保持原文并记失败案例。
+8. **与"同一内容修改前后并排"的关系**：H 会新增内容，并排展示时新增句子要单独标出；严格意义上"同一内容、两种写法"的例子从策略 O 的结果里取。
+
+## 10. GPTZero
+
+- **只在检查点打分**：v0 与最终版；每个版本的扫描单元 = 全文 1 个 + 六节各 1 个 = 7 个，一篇论文前后共 14 个。循环内默认不调用。
+- **分数与文本绑定**：`ScoreRecord.text_sha256` 必须等于被扫描文本的哈希；文本一变，旧分数自动失效，不许沿用。
+- **三种模式**：`api`（有密钥：`POST https://api.gptzero.me/v2/predict/text`，请求头 `x-api-key`，请求体含 `document`；原始 JSON 全量保存）；`manual`（无密钥：`scan export` 导出每个单元的 txt → 人把文本粘到 GPTZero 网页 → `scan import` 录入数值并登记截图路径）；`mock`（仅测试）。
+- **预先约定的主指标**：全文的 `class_probabilities.ai`；同时报告 `human`、`mixed`、`predicted_class`。各节分数旁边标词数（官方 FAQ：文本越长越准，短节的分数不稳）。
+- **返回字段以首次真实返回为准**：已从官方文档确认的字段有 `documents[].predicted_class`、`class_probabilities{human,ai,mixed}`、`confidence_category`、`document_classification`、`highlight_sentence_for_ai`、`version`；其余一律先存原始 JSON 再决定怎么解析，解析不了要报错而不是填默认值。
+- **扫描预算分级**：`scan plan` 先打印单元数和总词数。额度够 → 全部留出集论文 14 单元；额度紧 → 演示论文 14 单元 + 其余论文只扫 v0 与最终版全文；另留 3–5 段人类参考文本做校准扫描（检验检测器在同题材人类文本上的误报）。
+- **合规**：GPTZero 服务条款禁止用脚本/机器人访问网站、禁止自动化或虚假注册账号。人工扫描只能真人手动操作真实账号。
+
+## 11. 命令行（`uv run papertrail ...`）
+
+```
+doctor [--online] [--probe-llm]          环境、依赖版本、密钥是否存在（不打印值）、联网、模型能力
+budget                                   已花费、剩余、按节点分布
+search "<query>" --source s2|arxiv       工具自测
+scout --brief <file> --scout agent|scripted              只跑检索与证据抽取
+ideate --run-id <id> [--auto]                            在已有检索结果的运行上生成想法、查新、选择
+draft --run-id <id>                                      在已选定想法的运行上写到 v0
+run --brief <file> --mode quick|full [--strategy O|H] [--auto] [--run-id <id>] [--max-rounds N]    完整流水线
+resume --run-id <id>
+lint --file <path.md>
+calibrate-style                          用人类参考段落和开发集 v0 校准风格规则
+revise --run-id <id> --strategy G|H|O|S3|S4 --rounds N     从该运行的 v0 另起一条修改链（实验用）
+scan plan|export|import|api|report --run-id <id> [--versions v0,final] [--tier full|lite]
+baseline --brief <file>                  B0：同一模型、只给 brief、一次调用
+eval run --split dev|heldout [--only <task_id>]
+eval audit-sample | eval audit-import | eval report --split dev|heldout
+study build [--dry-run] | study score
+failures add                             往 eval/failures.jsonl 追加一条
+demo-run-dir                             （可选）用假数据生成一个演示用运行目录
+```
+
+退出码非 0 表示失败；任何失败都要打印"哪一步、为什么、怎么续跑"。
+
+## 12. 界面（Streamlit，英文界面）
+
+| 页面 | 必须有 |
+|---|---|
+| Research | brief 表单（含示例一键填入）；实时进度（每个节点开始/结束、检索了什么词、放宽了什么条件）；来源表；候选想法卡片与查新结论；选想法 |
+| Draft & Revise | 六节正文；点击任一带引用的句子看到它依据的证据原文与来源链接；版本切换；修改前后并排对比（标出被接受/被拒绝的改动及原因）；每轮分数折线与六类症状分项；人工编辑一段并过守卫；选择下半场流程（O 或 H）；策略 H 的新增句子高亮并显示出处，可展开 agent 的工具调用轨迹 |
+| Evaluation | GPTZero 前后对比（全文 + 各节，标词数与来源模式）；待扫描单元与手动录入表单；基线对比表 |
+| Runs & Export | 历史运行列表；导出 Markdown；成本与耗时；**回放模式**（无密钥也能逐步重放一份已存档运行） |
+
+硬要求：长任务期间页面不能像卡死；刷新页面后能凭 `run_id` 恢复显示；所有错误给出人能看懂的原因和下一步；如果部署到公网，必须有访问口令。
+
+## 13. 配置与环境变量
+
+`.env`（不进 Git）：`OPENAI_API_KEY`（必需）、`S2_API_KEY`（可选）、`GPTZERO_API_KEY`（可选）、`PAPERTRAIL_RUN_BUDGET_USD`（默认 0.60）、`PAPERTRAIL_TOTAL_BUDGET_USD`（默认 10.00）、`PAPERTRAIL_CONTACT`（可选，用于 User-Agent）、`APP_PASSCODE`（可选）。
+
+模型与流程相关的变量：`PAPERTRAIL_WRITER_MODEL`、`PAPERTRAIL_AGENT_MODEL`、`PAPERTRAIL_JUDGE_MODEL`（格式 `提供方:模型名`）；所选提供方自己的密钥变量（例如 `OPENAI_API_KEY` 或 `ANTHROPIC_API_KEY`）；`PAPERTRAIL_STYLE_STRATEGY`（`O` 或 `H`，默认 `O`）；`PAPERTRAIL_AI_STATEMENT`（`0` 或 `1`，默认 `0`）。MVP 阶段用的是开发者个人的 API 密钥与余额，两个预算上限的数值由开发者自己设定。
+
+模式参数：
+
+| | quick | full |
+|---|---|---|
+| 来源数上限 | 5 | 12 |
+| 阅读层级 | 摘要 | 摘要（全文为 P2） |
+| 修改轮数上限 | 1 | 2 |
+| 目标耗时 / 成本 | ≤4 分钟 / ≤$0.35 | ≤10 分钟 / ≤$0.60 |
+
+耗时和成本是**目标**，要在步骤 11 实测并把实测值写进 DEVLOG；达不到就调整参数或如实修改目标。
+
+## 14. 测试与质量门槛
+
+- `uv run pytest -q`：不联网、不需要密钥、1 分钟内跑完。联网测试打 `@pytest.mark.live` 标记，默认跳过。
+- `uv run ruff check .` 与 `uv run ruff format --check .` 无报错。
+- 每个步骤的验收命令见对应步骤文件；确定性逻辑（文本工具、linter、守卫、校验器、采样、统计）出过的每个 bug 都要补一条回归测试。
+- GitHub Actions：`ubuntu-latest` 与 `windows-latest` 上 `uv sync --locked` → ruff → pytest。
+
+## 15. 安全与合规
+
+- 密钥只在 `.env`；日志、存档、报错信息里不得出现密钥；公开仓库前扫描完整 Git 历史。
+- 人类参考文本只收录许可允许再分发的（如 CC BY），逐段记录出处与许可；不确定许可的文本只在本地使用、不进仓库。
+- AI 使用说明是配置项，默认关闭（D-015，MVP 阶段的决定）。向课程提交或对外分享稿件之前，由团队决定是否打开；评估报告和系统文档本身会写明文本由系统生成。
+- 所有 HTTP 客户端遵守对方的限速与条款。
+
+## 16. 优先级与砍需求顺序
+
+- **P0（MVP）**：§8 全流程、策略 O、策略 H、`lint_style`（先用初值，论文方向确定后再校准）、`check_quality`（严格与增量两种模式）、GPTZero 手动导入、CLI、界面四页的必须项、存档与回放、DEVLOG。
+- **P1（MVP 之后，与小组商量评估安排后启用）**：评估工具链、G 臂、基线、风格规则校准、人类研究工具、平台期实验、GPTZero API 模式、`human_edit`。
+- **P2（有余力才做）**：S3、S4、全文 PDF 阅读（用 `pypdf`）、`SqliteSaver`、自建检测器对比、公网部署。
+- 进度落后时按 P2 → P1 中的 `human_edit` → G 臂的轮数 → full 模式的顺序砍，**不砍**：证据核对、守卫、存档、诚实的评估记录。

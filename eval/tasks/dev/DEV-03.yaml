@@ -1,0 +1,13 @@
+# Development task: a different Bitcoin sub-area with a different literature.
+task_id: DEV-03
+split: dev
+category:
+  brief_type: area_only
+  domain: bitcoin
+area: "Detecting illicit transactions in the Bitcoin transaction graph with graph learning"
+given_idea: null
+target_venue: "KDD"
+year_from: 2019
+constraints:
+  - "Public datasets only"
+notes: "Checks that nothing is hard-wired to price forecasting."

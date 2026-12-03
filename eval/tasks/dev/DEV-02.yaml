@@ -1,0 +1,17 @@
+# Development task (hard case): the user brings an idea that existing work already touches on.
+task_id: DEV-02
+split: dev
+category:
+  brief_type: idea_given
+  domain: bitcoin
+area: "Evaluation methodology for Bitcoin price-direction forecasting"
+given_idea: >-
+  Many reported gains in Bitcoin direction forecasting may come from look-ahead leakage and from
+  tuning on the test period. Propose a leakage audit: re-evaluate representative model families
+  under walk-forward splits with an embargo between training and test data, and compare them with
+  naive baselines such as a random walk.
+target_venue: null
+year_from: 2018
+constraints:
+  - "Public data only"
+notes: "The novelty check is expected to find closely related critiques of evaluation practice."

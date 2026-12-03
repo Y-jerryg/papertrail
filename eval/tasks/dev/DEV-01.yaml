@@ -1,0 +1,14 @@
+# Written 2026-12-03, before any system code existed.
+task_id: DEV-01
+split: dev
+category:
+  brief_type: area_only
+  domain: bitcoin
+area: "Short-horizon Bitcoin return and price-direction forecasting with machine learning"
+given_idea: null
+target_venue: "ICAIF"
+year_from: 2018
+constraints:
+  - "Public data only"
+  - "Feasible for one graduate student"
+notes: "Default demo task. The venue is a preference; the system must relax it and say so if it yields too few papers."

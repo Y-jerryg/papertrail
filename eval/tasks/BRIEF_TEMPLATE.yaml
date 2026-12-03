@@ -1,0 +1,18 @@
+# Held-out task template. One file per task, named HO-01.yaml ... HO-05.yaml.
+# Rules for the teammate who writes it:
+#   1. Do not discuss the content with the builder and do not look at any system output first.
+#   2. Write the kind of request you would really give to a paper-drafting assistant.
+#   3. Hand the file over only after the builder announces the freeze tag.
+task_id: HO-0X
+split: heldout
+author: "your initials"
+written_on: "2026-12-0X"
+category:
+  brief_type: area_only        # or: idea_given
+  domain: bitcoin              # or: other
+area: "One sentence describing the research area"
+given_idea: null               # or two to four sentences describing your own idea
+target_venue: null             # optional, e.g. "NeurIPS", "KDD", "ICAIF"
+year_from: 2018
+constraints: []                # optional, e.g. ["Public data only"]
+notes: null
