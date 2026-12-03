@@ -370,3 +370,72 @@
 - 决定：B。`tools/quality.py` 继续用 `papertrail.text.fk_grade`。
 - 理由：A 的前提无法满足（真实的英文 FK 不下载语料就跑不起来）；`uv run pytest` 禁止联网，CI 每次都得下载，下载还会写到仓库外的用户目录；可读性带以后要在人类参考段落上校准，两种实现的绝对值不同，必须始终用同一个实现。
 - 影响：`pyproject.toml` 里的 `textstat` 依赖目前没有代码使用，`doctor` 只报告它的版本。是否删除由开发者决定（删时同步更新 lock 文件）。
+
+## D-036 Semantic Scholar 无密钥时不可用：当晚以 arXiv 为单一来源；S2 一次不可用后本会话不再请求；`tldr` 暂不请求（2026-12-04，生效）
+- 背景：步骤 04 第一次真实调用 S2（B-001：没有密钥）。探测脚本对 S2 发了 5 个请求，每个最多重试 4 次（3、6、12、24 秒退避）：25 次尝试有 24 次 HTTP 429，没有 `Retry-After` 头；只有 `GET /paper/ARXIV:1812.09452` 在第 5 次尝试拿到 200。验收里的 `search --source s2` 结果见 DEVLOG。
+- 选项：
+  - A：继续以 S2 为主，靠更长的退避硬等；
+  - B：按开发者当晚的默认决定（D-022 第 4 条），退避重试后改用 arXiv 单一来源，记 BLOCKERS；S2 客户端照样建好、照样测试，等有密钥再用。
+- 决定：B。具体做法：
+  1. S2 客户端照 SPEC §7 的文档写法实现；只有真实捕获过的部分（`/paper/{id}` 的返回、429 的返回体）有基于夹具的测试，检索接口的解析测试标为待定（夹具出现后自动启用），不造 S2 夹具。
+  2. `LiteratureSession` 遇到一次 S2 的 `SourceUnavailable`（429/5xx/网络错误在重试后仍失败）就记下原因，本会话后续的 `search_papers` 直接返回"S2 earlier unavailable, use search_arxiv"，`get_paper` 跳过 S2。否则 agent 每次调用都要白等约 45 秒的退避。
+  3. `fields` 里先不请求 `tldr`（`config.S2_REQUEST_TLDR = False`）：SPEC 标为未核实，探测也没能核实；如果 S2 对它返回 400，每一次检索都会失败。有密钥后重跑探测：检索接口返回 200 且带 `tldr` 就把开关改成 True。
+  4. 薄切片只用 arXiv。
+- 理由：没有密钥时 S2 实测接近完全不可用；B 不花钱、不造数据，S2 部分等密钥到了即可启用。
+- 影响：步骤 05 的 scout 在没有 S2 密钥时应以 arXiv 单源完成（步骤 05 文件的常见问题表也这样要求），并在查询日志里写明"本次仅用 arXiv"。拿到密钥后：设置 `S2_API_KEY`，重跑 `uv run python scripts/probe_literature_apis.py`，把新捕获的检索返回复制到 `tests/fixtures/literature/`，核对 SPEC §7 里仍未核实的几项。
+
+## D-037 去重与合并规则（2026-12-04，生效）
+- 背景：步骤 04 要求"按 arXiv 号 / DOI / 规范化标题去重"。这个领域有大量通用标题（例如 "Bitcoin Price Prediction Using Machine Learning"），不同作者的不同论文可能同名；同一篇论文在 arXiv 与 S2（预印本和正式版）上标题的大小写、连字符也不同（探测实例：arXiv "The Price of BitCoin: GARCH Evidence from High Frequency Data"，S2 "The price of Bitcoin: GARCH evidence from high-frequency data"；作者 "Pavel Ciaian" 与 "P. Ciaian"）。
+- 选项：A 只按标题；B 标题相同就合并；C 共享任一 id（arXiv 号、DOI、S2 id）即合并；标题相同时还要年份相差不超过 1 年、第一作者姓氏不矛盾（缺失视为不矛盾）。
+- 决定：C。规范化标题：去重音、小写、标点换成空格、压缩空格。合并时"正式版"优先：带非 arXiv venue 的 S2 记录 > 其他 S2 记录 > arXiv 记录；同级取先见到的。主记录保留自己的 id、来源和已有字段，缺的字段（`None`、空作者表）由另一条补上；另一条的所有 id 进 `aliases`，以后用任何一个 id（任何写法：`arXiv:2001.03099v2`、arxiv.org 链接、`doi:` 小写等，见 `canonical_id`）都能查到同一条。一条新记录同时连上两条已有记录时，三条合成一条。
+- 理由：把两篇不同的论文错并成一篇，会把一篇的摘要挂到另一篇上，等于伪造证据；漏并只是多一个候选。所以宁可漏并，也不错并。
+- 影响：步骤 05 选中的 id 用 `CandidateStore.get` 映射回记录，任何别名都可以；合并后的记录 `source_db` 与 `external_id` 是主记录的。
+
+## D-038 文献工具的形态（2026-12-04，生效）
+- 背景：步骤 04 要求用 `@tool` 包装三个工具、docstring 写清用法、返回紧凑文本、完整元数据留在内存候选库；步骤 05 还要在这之上加 `ScoutSession`（候选库 + 查询日志 + 工具调用预算），由工具内部扣减预算。
+- 决定：
+  1. 工具由工厂函数 `make_search_papers_tool(session)`、`make_search_arxiv_tool(session)`、`make_get_paper_tool(session)`（或 `make_literature_tools(session)`）生成，绑定一个 `LiteratureSession`：持有两个客户端、`CandidateStore`、每次调用的 `ToolOutcome` 列表。每次工具调用先调 `session.before_tool(name, args)`：返回文本就直接用这段文本回答，不执行；执行后调 `session.after_tool(outcome)`。基类不限预算。步骤 05 的 `ScoutSession` 继承它、覆盖这两个方法即可，不用改工具。
+  2. 失败不抛给 agent，而是返回 `ERROR: ...` / `NOT FOUND: ...` 文本，并写明下一步怎么做（例如改用 `search_arxiv`）。
+  3. 模型看到的说明：docstring 里 `Args:` 之前的几段（When to use / What you get back / What it does not do）各自拼成一行、段间空行，作为工具描述；`Args:` 段变成每个参数的 schema 描述。不直接用 `parse_docstring=True` 生成描述，因为它会把各段连成一段。
+  4. arXiv 关键词检索：每个词一个 `abs:词`，用 AND 连接；去掉英文停用词和布尔词；分类加 `cat:`，日期下限加 `submittedDate:[YYYYMMDD0000 TO 209912312359]`。步骤文件提示 `all:` 太宽。实测 `abs:bitcoin AND abs:price AND abs:prediction` 返回 133 条，前几条都相关。
+  5. `get_paper`：候选库里已有摘要就直接返回，不联网；否则先问 S2，S2 没有摘要而有 arXiv 号时从 arXiv 补摘要；S2 不可用或不认识的 `ARXIV:` id 改问 arXiv；都查不到就返回 NOT FOUND，不进候选库。
+  6. 工具返回里每篇的格式：`id | year | venue | citations`、标题、摘要前 200 字符；未知值写 `unknown`，arXiv 的 venue 写 `none (arXiv preprint)`。`limit` 超过 20 时降到 20。
+- 理由：工厂加钩子不需要在步骤 04 实现步骤 05 的预算和日志，也不会挡住它；文本形式的错误让 agent 能自己改道，而不是让整张图失败。
+- 影响：步骤 05 的 agent 用 `make_literature_tools(session)` 再加自己的 `select_papers`；脚本版 scout 可以直接用客户端（`ArxivClient.search`、`ScholarClient.search`）。
+
+## D-039 文献 HTTP 层的细则（2026-12-04，生效）
+- 背景：步骤 04 只写了"429/5xx 退避（有 Retry-After 就遵守，最多 4 次）、磁盘缓存 7 天、限速"。没有规定：超时和连接错误怎么办；Retry-After 很长（比如 1 小时）怎么办；哪些响应进缓存；User-Agent 里的联系方式有中文怎么办。
+- 决定：
+  1. 重试对象：HTTP 429、5xx、超时、连接/协议错误；最多 4 次；等待时间优先用 `Retry-After`（秒数或 HTTP 日期），没有就按 3、6、12、24 秒。`Retry-After` 超过 120 秒时不重试，立刻报 `SourceUnavailable` 并写明要等多久，不让一次检索卡住一小时。404 → `PaperNotFound`；其余 4xx → `LiteratureRequestError`，都不重试。
+  2. 限速：每个服务一个进程级的限速器（S2 有密钥 1.1 秒、无密钥 3 秒；arXiv 3 秒），同一进程里的多个客户端共用。
+  3. 缓存：`cache/literature/<服务>/`，键 = URL + 参数的规范 JSON（不含请求头，所以密钥不会进键或文件）；只缓存 HTTP 200；解析失败或 arXiv 返回错误条目时删除该条缓存再报错；读到坏文件打印警告后当作未命中。缓存命中的记录 `access_mode="cache"`，`retrieved_at` 是服务当初返回的时间。
+  4. `User-Agent` 用 `config.user_agent()`，去掉非 ASCII 字符（httpx 发 HTTP 头只接受 ASCII，`PAPERTRAIL_CONTACT` 里有中文名会让每个请求都报错）。
+- 理由：正确 > 简单。超时与 429 一样是暂时的；长时间睡眠对 agent 和界面都不可接受；不可读的响应如果进了缓存，7 天内会一直重放同一个错误。
+- 影响：所有常量在 `config.py`（`LITERATURE_*`、`S2_*`、`ARXIV_*`）；测试用注入的时钟和 `sleep`，不真的等。
+
+## D-040 测试夹具分两处：`tests/fixtures/raw/`（探测脚本的最新原始返回）与 `tests/fixtures/literature/`（测试用的冻结副本）（2026-12-04，生效）
+- 背景：SPEC §7 要求"把真实返回裁剪后存成 tests/fixtures/"；步骤文件要求探测脚本把原始返回存到 `tests/fixtures/raw/`。验收命令先跑探测脚本、再跑测试；arXiv 的总数和排序、S2 的引用数都会随时间变化，探测一重跑，固定了具体数值的测试就会失败。
+- 选项：A 测试直接读 `raw/`，只断言不随时间变的性质；B 探测脚本不覆盖已有文件；C 测试读一份冻结副本，探测脚本照常覆盖 `raw/`。
+- 决定：C。`tests/fixtures/literature/` 存 2026-12-04 捕获的原样副本（文件都在 12 KB 以下，没有裁剪）；只有"S2 检索返回的解析"这个待定测试读 `raw/`，一旦探测捕获到真实的检索返回，测试就会自动启用。
+- 理由：A 会让测试变得很弱，B 会让重跑探测看不到新的结果，C 两头都顾到。
+- 影响：要更新夹具时，把 `raw/` 里的新文件复制到 `literature/`，并改测试里的期望值。
+
+## D-041 失败日志的统一写入函数与新的 `detected_by` 取值 `build_agent`（2026-12-04，生效）
+- 背景：D-033 把"两次都不合 schema"写进 `eval/failures.jsonl` 的代码放在网关的私有方法里。步骤 04 的工具和薄切片也要写失败案例。另外，夜间无人值守构建中，有些问题是编码代理审读输出时发现的：既不是系统自己发现的（`runtime`/`guard`/`audit`），也不是人发现的（`human`）。
+- 决定：
+  1. 新增 `papertrail.store.append_failure(...)`：字段按 PROTOCOL §7，`type`、`detected_by`、`status`、`severity` 不在允许范围内就报错。网关的 D-033 记录改为调用它，格式不变（原有测试照常通过）。
+  2. `detected_by` 新增 `build_agent`：构建用的编码代理（Claude Code）审读真实输出时发现、人还没核实的问题。人核实后可以改成 `human`。PROTOCOL §7 已同步。
+  3. 薄切片按（stage, type, summary）去重：重跑时，从缓存回放出相同的文字，不会把同一条发现再写一遍。
+- 理由：写成 `human` 是不实的记录；评估报告要区分"系统自己发现了没有"。
+- 影响：步骤 13 的 `failures add` 应调用 `append_failure`，并接受 `build_agent`。
+
+## D-042 端到端薄切片的做法（2026-12-04，生效）
+- 背景：步骤文件写"用 reference/style_lint.py 打分、用 reference/quality_guard.py 检查"；而步骤 08/09 已把它们移植进 `src/papertrail/tools/`，并证明默认配置下结果相同。
+- 决定：
+  1. 打分和守卫用移植版（`papertrail.tools.style_lint.lint`、`papertrail.tools.quality.check_revision`，严格模式）。不用参考版，因为参考模块要改 `sys.path` 才能导入。
+  2. 只用 arXiv（D-036）：`search_arxiv` 工具检索 "bitcoin price prediction machine learning"（`date_from` 取 DEV-01 的 `year_from` 2018），取前 5 篇带摘要的论文，代码按顺序编为 S01–S05。
+  3. 写作用一个小提示词 `thin_slice_related_work`：中性的学术写作要求，不含风格规则（D-007），与 `thin_slice.py` 一起在步骤 11 后删除。修改用 PROMPTS_V1 §14 的 `revise_targeted_block`（原文照搬，步骤 09 复用），只把句子级的发现发给它；段落级发现（对称、连接词密度）留给步骤 09 的 `revise_targeted_section`。
+  4. "有没有改善"看加权问题数，不只看密度：密度在文字变长时也会下降。第一次运行时脚本只看密度，把"9.88 → 9.80"当成了改善，实际问题数没变（DEVLOG 有记录），已改正。
+  5. 所有产物写进一个运行目录（`runs/<run_id>/sources.json`、`thin_slice/*`），两次 writer 调用都经过网关，并绑定到该运行。
+- 理由：薄切片要暴露接口之间的问题，所以它用的必须是系统真正会用的那些模块。
+- 影响：步骤 11 完成后删除 `scripts/thin_slice.py` 和 `src/papertrail/prompts/thin_slice_related_work.md`。

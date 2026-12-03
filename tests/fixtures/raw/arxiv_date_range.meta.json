@@ -1,0 +1,31 @@
+{
+  "name": "arxiv_date_range",
+  "request": {
+    "method": "GET",
+    "url": "https://export.arxiv.org/api/query",
+    "params": {
+      "search_query": "all:bitcoin AND submittedDate:[202301010000 TO 202412312359]",
+      "start": 0,
+      "max_results": 5
+    }
+  },
+  "status": 200,
+  "final_url": "https://export.arxiv.org/api/query",
+  "redirects": 0,
+  "response_headers": {
+    "content-type": "application/atom+xml; charset=utf-8"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": 200,
+      "retry_after": null
+    }
+  ],
+  "elapsed_s": 2.97,
+  "error": null,
+  "body_file": "arxiv_date_range.xml",
+  "body_bytes": 9838,
+  "fetched_at": "2026-12-03T18:27:13.230933Z",
+  "note": "Saved by scripts/probe_literature_apis.py. No API key or User-Agent is recorded."
+}

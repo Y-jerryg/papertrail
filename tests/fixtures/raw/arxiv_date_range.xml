@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/LsDL0570qaTMsooQT56RnkztEJc</id>
+  <title>arXiv Query: search_query=all:bitcoin AND submittedDate:"202301010000 TO 202412312359"&amp;id_list=&amp;start=0&amp;max_results=5</title>
+  <updated>2026-12-03T17:52:20Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:bitcoin+AND+submittedDate:%22202301010000+TO+202412312359%22&amp;start=0&amp;max_results=5&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>5</opensearch:itemsPerPage>
+  <opensearch:totalResults>284</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2304.04578v3</id>
+    <title>Bitcoin's Carbon Footprint Revisited: Proof of Work Mining for Renewable Energy Expansion</title>
+    <updated>2023-07-19T13:19:09Z</updated>
+    <link href="https://arxiv.org/abs/2304.04578v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2304.04578v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Despite their potential in many respects, blockchain and distributed ledger technology (DLT) technology have been the target of criticism for the energy intensity of the proof-of-work (PoW) consensus algorithm in general and of Bitcoin mining in particular. However, mining is also believed to have the potential to drive net decarbonization and renewable penetration in the energy grid by providing ancillary and other services. In this paper, we systematize the state of the art in this regard. Although not completely absent from the literature, the extent to which flexible load response (FLR) through PoW mining may support grid decarbonization remains insufficiently studied and hence contested. We approach this research gap by systematizing both the strengths and the limitations of mining to provide FLR services for energy grids. We find that a net-decarbonizing effect led by renewable-based mining is indeed plausible.</summary>
+    <category term="cs.DC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-02-03T19:53:55Z</published>
+    <arxiv:comment>A previous version of this paper was titled "Can Bitcoin Stop Climate Change? Proof of Work, Energy Consumption and Carbon Footprint (SoK)"</arxiv:comment>
+    <arxiv:primary_category term="cs.DC"/>
+    <arxiv:journal_ref>Challenges, EISSN 2078-1547, Published by MDPI</arxiv:journal_ref>
+    <author>
+      <name>Juan Ignacio Ibañez</name>
+    </author>
+    <author>
+      <name>Alexander Freier</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2408.01896v5</id>
+    <title>Bitcoin Staking</title>
+    <updated>2026-05-18T20:59:29Z</updated>
+    <link href="https://arxiv.org/abs/2408.01896v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2408.01896v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The idea of security sharing goes back to Nakamoto's introduction of merge mining, a technique that enables Bitcoin miners to reuse their hash power to bootstrap and secure other Proof-of-Work (PoW) blockchains. However, with the rise of Proof-of-Stake (PoS) chains, there is a need for new methods of Bitcoin security sharing. We introduce Bitcoin staking, a protocol that allows Bitcoin holders to trustlessly use their idle asset to secure a PoS chain. The key challenge is to enable automatic slashing of bitcoins on the Bitcoin chain upon safety violations on the PoS chain. We achieve this using double-authentication-preventing signatures, finality gadgets and bi-directional timestamping between Bitcoin and the PoS chain. Our design is entirely modular and can be integrated with any PoS chain. A version of this protocol was deployed to secure the Babylon mainnet in April 2025 and currently has over 58,000 bitcoins staked (about 4 billion USD at current prices) while paying only 0.05% APR reward to the stakers. This is 2 orders of magnitude cheaper security cost than in PoS chains secured by their native token.</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-08-04T01:39:06Z</published>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Xinshu Dong</name>
+    </author>
+    <author>
+      <name>Orfeas Stefanos Thyfronitis Litos</name>
+    </author>
+    <author>
+      <name>Ertem Nusret Tas</name>
+    </author>
+    <author>
+      <name>David Tse</name>
+    </author>
+    <author>
+      <name>Robin Linus Woll</name>
+    </author>
+    <author>
+      <name>Lei Yang</name>
+    </author>
+    <author>
+      <name>Mingchao Yu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2301.10117v1</id>
+    <title>Bitcoin Does Not Hedge Inflation</title>
+    <updated>2023-01-24T16:34:22Z</updated>
+    <link href="https://arxiv.org/abs/2301.10117v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2301.10117v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper examines the response of major cryptocurrencies to macroeconomic news announcements (MNA). While other cryptocurrencies exhibit no reaction to major MNA, Bitcoin responds negatively to inflation surprise. Price of Bitcoin decreases by 24 bps in response to a 1 standard deviation inflationary surprise. This reaction is inconsistent with widely-held beliefs of practitioners that Bitcoin can hedge inflation. I do not find support for the hypothesis that the negative response of Bitcoin to inflation is due to its negative exposure to interest rates. Instead, I find support for the hypothesis that Bitcoin is strongly affected by the shift in consumption-savings decisions, driven by the rise in inflation. Consistent with this view, Bitcoin has negative exposure to a proxy for the consumption-savings ratio.</summary>
+    <category term="q-fin.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-01-24T16:34:22Z</published>
+    <arxiv:primary_category term="q-fin.PR"/>
+    <author>
+      <name>Mykola Pinchuk</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.17581v1</id>
+    <title>Bitcoin Inscriptions: Foundations and Beyond</title>
+    <updated>2024-01-31T03:53:35Z</updated>
+    <link href="https://arxiv.org/abs/2401.17581v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.17581v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Bitcoin inscription marks a pivotal moment in blockchain technology. This report presents a primary exploration of Bitcoin inscriptions. We dive into the technological underpinnings and offer a detailed comparative analysis between Bitcoin inscriptions and NFTs on other blockchains. Further, we explore a wide range of use cases and significant opportunities for future innovation, including inscription derivative protocols, Bitcoin Layer2 solutions, and interoperability techniques.</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.DC" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-31T03:53:35Z</published>
+    <arxiv:comment>25 pages, 6 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Ningran Li</name>
+    </author>
+    <author>
+      <name>Minfeng Qi</name>
+    </author>
+    <author>
+      <name>Qin Wang</name>
+    </author>
+    <author>
+      <name>Shiping Chen</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2309.11884v1</id>
+    <title>The Spatiotemporal Scaling Laws of Bitcoin Transactions</title>
+    <updated>2023-09-21T08:34:47Z</updated>
+    <link href="https://arxiv.org/abs/2309.11884v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2309.11884v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This study, to the best of our knowledge for the first time, delves into the spatiotemporal dynamics of Bitcoin transactions, shedding light on the scaling laws governing its geographic usage. Leveraging a dataset of IP addresses and Bitcoin addresses spanning from October 2013 to December 2013, we explore the geospatial patterns unique to Bitcoin. Motivated by the needs of cryptocurrency businesses, regulatory clarity, and network science inquiries, we make several contributions. Firstly, we empirically characterize Bitcoin transactions' spatiotemporal scaling laws, providing insights into its spending behaviours. Secondly, we introduce a Markovian model that effectively approximates Bitcoin's observed spatiotemporal patterns, revealing economic connections among user groups in the Bitcoin ecosystem. Our measurements and model shed light on the inhomogeneous structure of the network: although Bitcoin is designed to be decentralized, there are significant geographical differences in the distribution of user activity, which has consequences for all participants and possible (regulatory) control over the system.</summary>
+    <category term="cs.SI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-09-21T08:34:47Z</published>
+    <arxiv:comment>10 pages, 5 figures. Pre-print</arxiv:comment>
+    <arxiv:primary_category term="cs.SI"/>
+    <author>
+      <name>Lajos Kelemen</name>
+    </author>
+    <author>
+      <name>István András Seres</name>
+    </author>
+    <author>
+      <name>Ágnes Backhausz</name>
+    </author>
+  </entry>
+</feed>

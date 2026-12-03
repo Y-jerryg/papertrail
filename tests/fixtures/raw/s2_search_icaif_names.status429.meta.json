@@ -1,0 +1,52 @@
+{
+  "name": "s2_search_icaif_names",
+  "request": {
+    "method": "GET",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/search",
+    "params": {
+      "query": "ICAIF",
+      "fields": "title,year,venue,publicationVenue",
+      "limit": 10
+    }
+  },
+  "status": 429,
+  "final_url": "https://api.semanticscholar.org/graph/v1/paper/search",
+  "redirects": 0,
+  "response_headers": {
+    "content-type": "application/json",
+    "x-amzn-requestid": "31ec359f-0267-4b6b-ba92-9edcff397984"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 2,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 3,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 4,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 5,
+      "status": 429,
+      "retry_after": null
+    }
+  ],
+  "elapsed_s": 49.02,
+  "error": null,
+  "body_file": "s2_search_icaif_names.status429.json",
+  "body_bytes": 174,
+  "fetched_at": "2026-12-03T18:16:56.425575Z",
+  "note": "Saved by scripts/probe_literature_apis.py. No API key or User-Agent is recorded."
+}

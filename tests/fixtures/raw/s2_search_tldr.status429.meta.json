@@ -1,0 +1,53 @@
+{
+  "name": "s2_search_tldr",
+  "request": {
+    "method": "GET",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/search",
+    "params": {
+      "query": "bitcoin price prediction machine learning",
+      "year": "2018-",
+      "limit": 5,
+      "fields": "paperId,externalIds,title,abstract,year,venue,publicationVenue,authors,citationCount,url,openAccessPdf,tldr"
+    }
+  },
+  "status": 429,
+  "final_url": "https://api.semanticscholar.org/graph/v1/paper/search",
+  "redirects": 0,
+  "response_headers": {
+    "content-type": "application/json",
+    "x-amzn-requestid": "ffda85d5-0a72-4a16-88f5-1b71ddd2e91d"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 2,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 3,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 4,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 5,
+      "status": 429,
+      "retry_after": null
+    }
+  ],
+  "elapsed_s": 47.0,
+  "error": null,
+  "body_file": "s2_search_tldr.status429.json",
+  "body_bytes": 174,
+  "fetched_at": "2026-12-03T18:25:52.563220Z",
+  "note": "Saved by scripts/probe_literature_apis.py. No API key or User-Agent is recorded."
+}

@@ -475,3 +475,163 @@
 **教训**
 - 搬移 golden 用例后比较语法树，能机械地证明内容没变，比肉眼对照可靠。
 - 差分有差异时，把被依赖的模块换回参考版本再跑一次，就能确定差异出在哪一层。
+
+## [2026-12-04 02:22] 步骤 04：文献工具，加一条端到端薄切片（夜间无人值守构建）
+
+**做了什么**
+- `scripts/probe_literature_apis.py`：对 Semantic Scholar（S2）和 arXiv 发真实请求，打印每个请求的状态码和首条标题；原始返回原样存进 `tests/fixtures/raw/`，旁边的 `.meta.json` 记录 URL、参数、状态码、各次尝试的结果和耗时，不记密钥，也不记可能含联系方式的 User-Agent；最后把 SPEC §7 的接口事实逐条与真实返回对照。
+- 文献客户端，四个新模块：
+  - `src/papertrail/tools/literature.py`：论文记录 `PaperRecord`（选中后用 `to_source(key)` 变成 `Source`）、候选库 `CandidateStore`、去重与合并（D-037）、HTTP 层 `HttpFetcher`（限速、429/5xx/超时退避、`Retry-After`、7 天磁盘缓存，D-039）。
+  - `src/papertrail/tools/scholar.py`：S2 客户端 `ScholarClient`。
+  - `src/papertrail/tools/arxiv.py`：arXiv 客户端 `ArxivClient`。
+  - `src/papertrail/tools/paper_tools.py`：三个 LangChain 工具 `search_papers`、`search_arxiv`、`get_paper`，由工厂函数绑定 `LiteratureSession` 生成（D-038），以及 `run_search`。
+- `uv run papertrail search "<query>" --source s2|arxiv [--limit N]`：打印结果表、耗时，以及是否来自磁盘缓存。
+- 端到端薄切片 `scripts/thin_slice.py`（注明"步骤 11 完成后删除"），流程：`search_arxiv` 取 5 篇 → 一次 writer 写 Related Work → 打分 → 一次 writer 按 `revise_targeted_block` 修改 → 守卫。
+  - 提示词：`src/papertrail/prompts/revise_targeted_block.md` 与 PROMPTS_V1 §14 逐字相同（已用代码比对），步骤 09 复用；薄切片自用的写作提示词 `thin_slice_related_work.md` 随脚本一起删除。
+- 失败日志：
+  - 统一写入函数 `papertrail.store.append_failure`，网关 D-033 的记录改为调用它，格式不变；
+  - `detected_by` 新增 `build_agent`，PROTOCOL §7 已同步（D-041）；
+  - `eval/failures.jsonl` 现有 5 条。
+- 测试：新增 53 条，全部离线：`tests/test_literature.py` 47 条（其中 1 条待定，跳过），`tests/test_failure_log.py` 6 条。全套由 `315 passed` 变为 `367 passed, 1 skipped`。
+
+**怎么做的**
+- 先读本机安装版本的源码再写：
+  - httpx 0.29.0：`Client(transport=...)`、`MockTransport`、异常层次；HTTP 头只接受 ASCII，`_normalize_header_value` 用 ASCII 编码，非 ASCII 会抛错。
+  - langchain-core 1.6.1：`tool()` → `StructuredTool.from_function`。用 `parse_docstring=True` 时，描述只取 `Args:` 之前的段落，并把它们连成一段；以 `Returns:` 开头的段会被丢掉；参数说明进 schema。所以加了 `as_tool`：描述由 docstring 各段拼成、段间保留空行，参数说明仍来自 `Args:`（D-038）。
+- 顺序：先写探测脚本，单独用 httpx 跑真实接口；再按探测结果写客户端。解析器直接用捕获的真实返回调试，没有造任何 S2 返回体。
+- 夹具：测试读 `tests/fixtures/literature/` 里的冻结副本；探测脚本每次都会覆盖 `tests/fixtures/raw/`（D-040）。原因是验收命令先跑探测、再跑测试，而 arXiv 的总数、排序和 S2 的引用数会变，固定了数值的测试会随之失败。
+- 测试里的网络全部换成 `httpx.MockTransport`，返回真实捕获的内容或单纯的 HTTP 状态码；限速和退避用注入的假时钟，不真的等待。`conftest.py` 仍然阻断外网。
+- 工具与 S2 的一个关键做法：会话里 S2 一次不可用后，后续调用不再请求 S2，直接返回说明文字（D-036）。否则 agent 每次调用都要白等约 45 秒的退避。
+- 写审读用的失败记录时直接调用 `append_failure`，不另写格式。
+
+**接口事实与 SPEC §7 的对照**（第一次探测 01:49–01:53，验收时又跑一次，02:15–02:19，两次结果一致；SPEC §7 已按此修改）
+
+| 事实 | 真实返回 | 结论 |
+|---|---|---|
+| S2 `/paper/search`：`total/offset/next/data`、`year=2018-`、`fields` | 每次尝试都是 429 | **未核实**；代码按文档写法实现 |
+| S2 能否在检索接口请求 `tldr` | 429，无法检查 | **未核实**；在确认之前不请求（`config.S2_REQUEST_TLDR=False`，D-036） |
+| S2 "连字符导致无结果" | 429 | **未核实**；照样把连字符换成空格（测试 `test_s2_request_carries_the_query_without_hyphens`） |
+| S2 `venue=ICAIF`；ICAIF 论文在 S2 里的 venue 写法 | 429 | **未核实**；工具说明里提醒"带 venue 0 条可能只是写法不同" |
+| S2 `/paper/{id}` 支持 `ARXIV:` | 200（两次都在第 5 次尝试） | 一致 |
+| S2 返回体的形状 | 只含所请求的字段加 `paperId`；`externalIds` 有 `ArXiv`、`DOI`、`MAG`、`CorpusId`（整数）；`openAccessPdf` 是 `{"url": "", ...}`；作者名是缩写（"P. Ciaian"） | SPEC 没写，已补；空字符串归一化成 `None`（测试覆盖） |
+| S2 无密钥"可能被限流" | 实际几乎完全不可用，返回 429 时**不带** `Retry-After` | 比 SPEC 原来的写法严重，已改 |
+| arXiv `https://export.arxiv.org/api/query` | 200，无重定向，`application/atom+xml; charset=utf-8` | 一致 |
+| Atom / OpenSearch / arXiv 三个命名空间 | 都有；arXiv 命名空间里见到 `doi`、`journal_ref`、`comment`、`primary_category` | 一致 |
+| `all:bitcoin AND cat:q-fin.ST` | 186 条；前 5 条都带 q-fin.ST | 一致 |
+| `submittedDate:[202301010000 TO 202412312359]` | 284 条；前 5 条的发布日期都在区间内 | 一致 |
+| 开放上界 `TO 209912312359` | 被接受（arXiv 把它解析成 `submittedDate:"… TO …"`） | 新增事实 |
+| `id_list=1812.09452` | 返回该论文 | 一致 |
+| 客户端的关键词写法 `abs:bitcoin AND abs:price AND abs:prediction`，日期下限 2018 | 133 条，前 5 条都在讲比特币价格 | 新增（D-038） |
+
+**S2 无密钥时的实际可用性**
+- 两次探测共 50 次 S2 尝试，48 次 HTTP 429。返回体是 `{"message": "Too Many Requests. Please wait and try again or apply for a key for higher rate limits. https://www.semanticscholar.org/product/api#api-key-form", "code": "429"}`，没有 `Retry-After` 头，所以按 3、6、12、24 秒退避。每个请求最多 5 次尝试，用时约 46–50 秒。
+- `/paper/search` 0/40 成功。`/paper/ARXIV:1812.09452` 两次都在第 5 次尝试拿到 200。
+- 验收命令 `papertrail search ... --source s2`：5 次尝试全是 429，48 秒后退出码 1，并提示设置 `S2_API_KEY` 或改用 `--source arxiv`。
+- 处理：按开发者当晚的默认决定（D-022 第 4 条）与 D-036，以 arXiv 为单一来源；B-001 已更新。S2 检索返回的解析测试标为待定：一旦 `tests/fixtures/raw/` 里出现真实的检索返回，测试自动启用。没有伪造任何 S2 夹具。
+
+**薄切片的输出摘要**（付费的一次是运行 `runs/20261203-180959-dev-01-7971`；之后两次 `20261203-181248-dev-01-ae83`、`20261203-182031-dev-01-54f0` 都由缓存回放，$0）
+- 检索：`search_arxiv("bitcoin price prediction machine learning", date_from="2018")`，取前 5 篇：
+  - S01 2006.14473 Real-Time Prediction of BITCOIN Price using ML and Public Sentiment Analysis (2020)
+  - S02 2106.12961 Next-Day Bitcoin Price Forecast Based on AI Methods (2021)
+  - S03 1909.01268 Are Bitcoins price predictable? (2019)
+  - S04 1912.11166 A Gated Recurrent Unit Approach to Bitcoin Price Prediction (2019)
+  - S05 1802.04065 Bitcoin Volatility Forecasting with a Glimpse into Buy and Sell Orders (2018)
+- 写作：253 词，一段，7 句，S01–S05 都被引用，没有编造的引用键。句中提到的数字（S03 的日期 01/01/2012–16/08/2019）都能在所引摘要里找到。
+- 打分（规则式风格诊断，不是 AI 检测器）：密度 9.88/千词，加权问题 2.5，共两条发现：
+  - 第 7 句 `triad_weak` 0.5；
+  - 段落级 `sentence_length_uniform` 2.0，句长变异系数 0.29。段落级发现不发给 `revise_targeted_block`，留给步骤 09 的 `revise_targeted_section`。
+- 修改：只改了第 7 句，把 "decomposition methods" 换成 "ensemble empirical mode decomposition"（这个说法取自本段第 3 句）。改完后同一条 triad 规则在同一句里又命中，加权问题仍是 2.5；密度 9.88 → 9.80，只是因为词数从 253 变成 255。
+- 守卫（严格模式）：通过，没有硬失败，没有软标记；长度比 1.008；FK 年级 23.60 → 23.79。
+- 成本：写作 $0.002593（输入 1196、输出 377，其中推理 13）；修改 $0.003760（输入 706、输出 718，其中推理 352）。合计 $0.006354，用时约 28 秒。
+
+**对薄切片的观察**（编码代理的客观观察，不是人工验收；人工验收今晚跳过）
+- 修改有没有只动被点名的地方？有：7 句中没有被点名的 6 句逐字未变（代码比对）。
+- 数字和引用还在不在？都在：数字 `['01','01','2012','16','08','2019']` 与引用键（每个键 2 次）前后完全相同，守卫也没报。
+- 分数前后：密度 9.88 → 9.80，加权问题 2.5 → 2.5，**没有真实改善**（已记 `no_gain`）。原因有两层：
+  - 被点名的 "triad" 是诊断器的误报：那是一个四项列表，正则从两词项 "decomposition methods" 的第二个词开始匹配，绕过了防止匹配长列表的 `(?<!, )`；四个单词项的列表不会被标（已验证）。
+  - 于是修改调用花在了一个不存在的问题上：模型按提示词换了一个更具体的名称，规则照样命中。
+- 我逐句对照了 5 篇摘要：第 2–7 句的说法都能在所引摘要里找到依据。第 1 句是关于已有工作的概括（"many studies emphasizing that Bitcoin's price dynamics are difficult to forecast accurately"），**没有引用标记**。S01、S02、S03 的摘要支持一个更窄的说法。原因：薄切片的提示词没要求"每个关于已有工作的说法都要带标记"，而 PROMPTS_V1 §9 有这一条。
+- 检索相关性：5 篇都在讲用机器学习或统计方法预测比特币价格；S05 讲的是波动率，与 DEV-01 的"收益与方向预测"相关，但不是同一个问题。
+
+**两张检索结果表**（编码代理的观察）
+- S2 表：没有，S2 返回 429（见上）。
+- arXiv 表 "bitcoin price prediction"：138 条匹配，前 10 条中：
+  - 7 条确实在讲比特币价格预测（#1、#3、#4、#5、#7、#8、#10）；
+  - 2 条擦边：#2 2204.13102 讲挖矿成本与价格的计量关系；#9 1809.07856 讲波动率预警指标；
+  - 1 条不相关：#6 2310.09622 讲比特币期权估值，已记 `retrieval_irrelevant`。
+  - 年份与 arXiv 编号一致（例如 2001.* → 2020，1809.* → 2018），没有错位；arXiv 没有 venue，表里显示 "arXiv preprint"，引用数 n/a。
+- 第二次相同检索：`0.00 s (served from the disk cache, no request sent)`；第一次是 `0.44 s (live request)`。
+
+**写进 `eval/failures.jsonl` 的 5 条**
+- `no_gain`：`detected_by=runtime`，薄切片脚本自己发现。
+- `infra`：S2 限流，`runtime`。
+- `claim_unsupported`：第 1 句没有引用标记，`build_agent`。
+- `other`：诊断器把四项列表当成三项（triad 误报），`build_agent`。
+- `retrieval_irrelevant`：检索表第 6 条，`build_agent`。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| S2 所有检索请求都是 429 | 没有密钥，共享池被限流 | 外部服务 | 退避重试（最多 4 次）后报错；当晚以 arXiv 单源；会话内 S2 一次不可用就不再请求；记 B-001、D-036 | `test_real_s2_429_gives_up_after_four_retries`、`test_search_papers_reports_the_rate_limit_and_the_session_stops_asking` |
+| 薄切片第一次运行把密度 9.88 → 9.80 判为"改善"，还打印"被点名的文字修改后都不在了: none" | 脚本只比密度，而密度会因为文字变长而下降；"还在不在"按原匹配文字查，而规则在同一句换了个位置再次命中 | 我们的 bug（脚本） | 改为比较加权问题数，并检查同一规则是否仍在同一句命中；改后缓存回放（$0）给出 `no_gain` 并记录 | 无（一次性脚本）；DECISIONS D-042 第 4 条 |
+| 薄切片的输出重定向到文件后，`Bitcoin’s` 变成乱码 | 中文 Windows 控制台默认 GBK，脚本没有像 CLI 那样把标准输出改成 UTF-8 | 环境 | 两个脚本开头都把 stdout/stderr 设为 UTF-8 | 无 |
+| `HttpFetcher` 在解析之前就把 200 响应写进缓存，坏响应会被重放 7 天 | 设计疏漏：缓存层不知道响应能不能用 | 我们的 bug | 客户端改用 `http.parsed(...)`：解析失败就删除该缓存条目再报错 | `test_an_unreadable_answer_is_not_cached` |
+| 同一批记录里，后来的记录把前面某条所在的槽位并掉，`CandidateStore.add` 抛 `KeyError` | `add` 按批内记下的槽位取结果，没考虑合并 | 我们的 bug | 全部加完后再通过 id 索引取结果；另外每次检索的结果按存储记录去重 | `test_candidate_store_resolves_every_id_and_merges_transitively`（批量部分；已确认旧代码在这里抛 `KeyError 1`）、`test_two_results_that_are_one_stored_paper_are_listed_once` |
+| `PAPERTRAIL_CONTACT` 含中文时请求会失败（读源码发现，未真实发生） | httpx 的 HTTP 头只接受 ASCII | 库的用法 | `ascii_header` 去掉非 ASCII 字符 | `test_user_agent_is_sent_as_ascii` |
+| 验收先重跑探测、再跑测试，固定数值的测试可能随之失败 | arXiv 总数、排序和 S2 引用数会变 | 规范有误（SPEC 只说"存成 fixtures"） | 测试读冻结副本，探测写 `raw/`（D-040）；SPEC §7 已改 | 全部解析测试 |
+| 工具 docstring 超过 110 列，ruff 报 E501；`parse_docstring` 会把各段连成一段 | ruff 行长限制；LangChain 解析 docstring 的方式 | 库的用法 | docstring 换行书写，描述由 `as_tool` 拼成，各段之间保留空行 | `test_tools_have_a_manual_and_described_parameters` |
+
+**证据**
+- 验收命令与关键输出（按步骤文件的顺序；构建时的临时输出文件已删除；薄切片的完整产物在下面列出的运行目录里，探测的原始返回在 `tests/fixtures/raw/`）：
+  1. `uv run python scripts/probe_literature_apis.py`，退出码 0：
+     - S2 四个检索请求都是 `HTTP 429 in 46–50 s (attempts: 429, 429, 429, 429, 429)`，`first title: (no title: request failed)`；
+     - arXiv：`[arxiv_category] HTTP 200 … first title: The Price of BitCoin: GARCH Evidence from High Frequency Data`、`[arxiv_date_range] HTTP 200 … Bitcoin's Carbon Footprint Revisited…`、`[arxiv_keywords] HTTP 200 … Using Networks and Partial Differential Equations to Predict Bitcoin Price`、`[arxiv_id_list] HTTP 200`；
+     - `[s2_paper_arxiv] HTTP 200 in 46.34 s (attempts: 429, 429, 429, 429, 200)`；
+     - 事实核对 7 项 OK、1 项 INFO、2 项 NOT CHECKED（都是 S2 检索）；最后一行 `Semantic Scholar final statuses: [429, 429, 429, 429, 429, 200]; arXiv final statuses: [200, 200, 200, 200]`。
+  2. `uv run papertrail search "bitcoin return forecasting machine learning" --source s2` → 48 秒后退出码 1：`error: search: Semantic Scholar is unavailable: HTTP 429: {"message": "Too Many Requests. …", "code": "429"} (gave up after 5 attempts with 4 retries). Without a key … set S2_API_KEY in .env, or use --source arxiv.`
+  3. `uv run papertrail search "bitcoin price prediction" --source arxiv` → `10 result(s) of 138 matches in 0.44 s (live request)`，表见上。
+  4. 同一命令再跑一次 → `10 result(s) of 138 matches in 0.00 s (served from the disk cache, no request sent)`。
+  5. `uv run pytest -q` → `367 passed, 1 skipped`。跳过的是待定的 `test_s2_search_capture_parses`。
+  6. `uv run python scripts/thin_slice.py` → 退出码 0。验收时这次全部由缓存回放：`total cost of this run: $0.000000`，`already in the failure log, not appended again: [no_gain] …`，`0 finding(s) appended`。付费的第一次见上。
+  7. `uv run papertrail budget` → `Total spent: $0.007088 of the $10.00 total cap (0.07%)`；`thin_slice 6 calls, 4 cached, 0.006354`。
+  8. `uv run ruff check .` → `All checks passed!`。
+  9. `uv run ruff format --check .` → `52 files already formatted`。
+- 花费核对：第一次薄切片之前 `budget` 为 $0.000734，之后为 $0.007088；之后的回放和验收都没有再花钱。
+- 提交号：见本条所在的提交（"Add literature tools and thin slice"）。
+- 编排者复核（2026-12-04 02:35）：
+  - `uv run python scripts/probe_literature_apis.py` → 退出码 0，用时 184 秒。这次 Semantic Scholar 的最终状态是 `[429, 429, 200, 200, 429, 429]`：带 `venue=ICAIF` 的检索和查 "ICAIF" 名称的检索拿到了 200，其余仍是 429；arXiv 4 个请求全部 200。
+  - 用这次真实拿到的检索返回，把原来"待定"的 S2 检索解析测试改成真实测试：冻结副本 `tests/fixtures/literature/s2_search_venue.json`，测试 `test_s2_search_capture_parses` 断言 total=5、5 篇都有摘要、`venue` 全是 "International Conference on AI in Finance"、第 1 篇 DOI 与第 3–5 篇 arXiv 号解析正确。SPEC §7 的"仍未核实"相应改小，只剩"连字符导致无结果"和 `tldr`。
+  - `uv run papertrail search "bitcoin return forecasting machine learning" --source s2` → 48 秒后退出码 1，报 `Semantic Scholar is unavailable: HTTP 429 … (gave up after 5 attempts with 4 retries)`，并提示设置 `S2_API_KEY` 或改用 `--source arxiv`。这是今晚 arXiv 单源的依据（D-022 第 4 条、BLOCKERS B-001）。
+  - `uv run papertrail search "bitcoin price prediction" --source arxiv` 两次 → 都是 `10 result(s) of 138 matches in 0.00 s (served from the disk cache, no request sent)`（子代理运行时已缓存）。
+  - `uv run pytest -q` → `368 passed`（子代理时是 `367 passed, 1 skipped`，被跳过的就是上面这条 S2 测试）。
+  - `uv run python scripts/thin_slice.py` → 退出码 0，两次调用都命中缓存，`total cost of this run: $0.000000`，`no_gain` 已在失败日志里，没有重复追加。
+  - `uv run papertrail budget` → `Total spent: $0.007088`；`ruff check .` 通过；`ruff format --check .` → `52 files already formatted`。
+  - 提醒开发者：子代理在 `eval/PROTOCOL.md` §7 的 `detected_by` 取值里加了 `build_agent`（D-041）。BUILD_GUIDE 第 6 节说改 PROTOCOL 要由你判断，这一处改动请你确认。
+- 相关运行：`runs/20261203-180959-dev-01-7971`（付费的一次），`runs/20261203-181248-dev-01-ae83` 与 `runs/20261203-182031-dev-01-54f0`（缓存回放）。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤文件的人工验收项：
+  1. 看两张检索结果表：标题是不是确实在讲比特币预测？年份、venue 有没有明显错位？（S2 表因 429 没有产出；arXiv 表我的观察见上。）
+  2. 读薄切片的输出（`runs/20261203-180959-dev-01-7971/thin_slice/before.md`、`after.md`、`summary.json`）：修改后的段落是不是只动了被点名的地方？数字和引用还在不在？把你的观察写进 DEVLOG。
+  3. 分数没有下降或守卫拒绝了修改，都不算失败，如实记录即可。这次是"分数没有真实下降"。
+
+**花费**：本步骤 OpenAI 花费 $0.006354（两次 writer 调用；验收重跑全部命中缓存，$0）；累计 $0.007088。S2 和 arXiv 都是免费接口。
+
+**与规范不一致之处 / 以后再说**
+- 与规范不一致之处（都已写进 SPEC 和 DECISIONS）：
+  - D-036 S2 以外改用 arXiv 单源，`tldr` 暂不请求；
+  - D-040 夹具分 `raw/` 与 `literature/` 两处；
+  - D-041 `detected_by` 新增 `build_agent`；
+  - D-042 薄切片用移植版的诊断器与守卫，而不是 `reference/` 下的原件。
+- 以后再说：
+  - 有 S2 密钥后：重跑探测，冻结 S2 检索返回，核对 SPEC §7 未核实的四项（`total/offset/next/data`、`year`/`venue` 过滤、连字符、`tldr`），以及 ICAIF 在 S2 里的 venue 写法（步骤 05 先带 venue 检索要用到）。
+  - arXiv 的 `journal_ref` 可以用来认出"已正式发表"的预印本，现在没有用上。
+  - `search` 命令只有 `--limit`；工具支持的 `year_from`、`venue`、`category`、`date_from` 没有暴露成命令行参数（步骤文件没要求）。
+  - arXiv 返回错误条目（`/api/errors`）这条路径没有真实样本，没有测试。
+  - 诊断器的 triad 误报留给步骤 08 处理（已记失败案例）。
+  - `doctor --online` 自己另发请求，没有复用新的 HTTP 层；User-Agent 含非 ASCII 字符时它会报错（读源码推断，没有实际验证）。
+  - 跨进程没有共享限速：两个进程同时检索 arXiv，可能短于 3 秒一次。
+
+**教训**
+- 判断"有没有改善"要看问题数，不能只看密度：文字变长，密度也会下降。
+- 先让探测脚本独立于客户端跑一遍真实接口，再写解析器：S2 的 `openAccessPdf.url` 是空串、作者名是缩写这类细节，凭文档写不出来。

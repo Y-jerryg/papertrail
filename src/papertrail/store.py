@@ -215,6 +215,84 @@ def ledger_path() -> Path:
     return config.ledger_dir() / CALLS_FILE
 
 
+# --------------------------------------------------------------------------- failure log
+# eval/PROTOCOL.md section 7: the values allowed in eval/failures.jsonl.
+FAILURE_TYPES: tuple[str, ...] = (
+    "retrieval_irrelevant",
+    "retrieval_empty",
+    "evidence_not_verbatim",
+    "idea_generic",
+    "novelty_miss",
+    "claim_unsupported",
+    "number_mismatch",
+    "status_upgrade",
+    "revision_rejected_hard",
+    "revision_rejected_audit",
+    "no_gain",
+    "score_regression",
+    "detector_no_change",
+    "readability_out_of_band",
+    "guard_false_positive",
+    "guard_false_negative",
+    "agent_fallback",
+    "infra",
+    "ui",
+    "other",
+)
+# "build_agent": found by the coding agent (Claude Code) while reviewing real outputs during an unattended
+# build, not yet confirmed by a person (DECISIONS D-041). A person who confirms it may change it to "human".
+FAILURE_DETECTORS: tuple[str, ...] = ("guard", "audit", "human", "test", "runtime", "build_agent")
+FAILURE_STATUSES: tuple[str, ...] = ("open", "fixed", "accepted_limitation")
+
+
+def append_failure(
+    *,
+    stage: str,
+    type: str,
+    summary: str,
+    detected_by: str,
+    severity: int = 2,
+    run_id: str | None = None,
+    task_id: str | None = None,
+    evidence_path: str | None = None,
+    root_cause: str | None = None,
+    fix: str | None = None,
+    status: str = "open",
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Append one failure case to ``eval/failures.jsonl`` (fields of eval/PROTOCOL.md section 7) and
+    return it. ``id`` is ``F-YYYYMMDD-HHMMSS-xxxx`` (UTC). Unknown ``type`` / ``detected_by`` / ``status``
+    values and a severity outside 1-3 raise ``ValueError``, so a typo never enters the log."""
+    if type not in FAILURE_TYPES:
+        raise ValueError(f"failure type {type!r} is not one of {FAILURE_TYPES}")
+    if detected_by not in FAILURE_DETECTORS:
+        raise ValueError(f"detected_by {detected_by!r} is not one of {FAILURE_DETECTORS}")
+    if status not in FAILURE_STATUSES:
+        raise ValueError(f"status {status!r} is not one of {FAILURE_STATUSES}")
+    if isinstance(severity, bool) or severity not in (1, 2, 3):
+        raise ValueError(f"severity must be 1, 2 or 3, got {severity!r}")
+    if not summary.strip() or not stage.strip():
+        raise ValueError("a failure needs a stage and a summary")
+    stamp = (now or utc_now()).astimezone(UTC)
+    record: dict[str, Any] = {
+        "id": f"F-{stamp:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}",
+        "ts": stamp,
+        "run_id": run_id,
+        "task_id": task_id,
+        "stage": stage,
+        "type": type,
+        "severity": severity,
+        "summary": summary,
+        "evidence_path": evidence_path,
+        "detected_by": detected_by,
+        "root_cause": root_cause,
+        "fix": fix,
+        "status": status,
+    }
+    append_jsonl(config.failures_file(), record)
+    return record
+
+
 # --------------------------------------------------------------------------- run metadata
 def git_commit() -> str | None:
     """Commit of the code that is running, or None when git or the repository is not available."""

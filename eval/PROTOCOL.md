@@ -110,8 +110,10 @@
 
 ```
 id, ts, run_id, task_id, stage, type, severity(1-3), summary, evidence_path,
-detected_by(guard|audit|human|test|runtime), root_cause, fix, status(open|fixed|accepted_limitation)
+detected_by(guard|audit|human|test|runtime|build_agent), root_cause, fix, status(open|fixed|accepted_limitation)
 ```
+
+`detected_by=build_agent`：由构建用的编码代理（Claude Code）在无人值守构建中审读真实输出时发现，系统自己没有发现，人也还没有核实（D-041）。人核实后可以改成 `human`。写入统一走 `papertrail.store.append_failure`，取值不在上面列表里的直接报错。
 
 `type` 取值：`retrieval_irrelevant`、`retrieval_empty`、`evidence_not_verbatim`、`idea_generic`、`novelty_miss`、`claim_unsupported`、`number_mismatch`、`status_upgrade`、`revision_rejected_hard`、`revision_rejected_audit`、`no_gain`、`score_regression`、`detector_no_change`、`readability_out_of_band`、`guard_false_positive`、`guard_false_negative`、`agent_fallback`、`infra`、`ui`、`other`。
 

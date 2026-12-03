@@ -304,3 +304,61 @@ def user_agent() -> str:
     contact = os.environ.get("PAPERTRAIL_CONTACT", "").strip()
     base = f"{APP_NAME}/{APP_VERSION} (research-paper drafting assistant; course project)"
     return f"{base} contact: {contact}" if contact else base
+
+
+# --------------------------------------------------------------------------- literature APIs (step 04)
+# Endpoints and interface facts: SPEC section 7, checked against real responses by
+# scripts/probe_literature_apis.py (raw responses in tests/fixtures/raw/).
+S2_API_URL = "https://api.semanticscholar.org/graph/v1"
+ARXIV_API_URL = "https://export.arxiv.org/api/query"
+S2_KEY_VAR = "S2_API_KEY"  # sent as the x-api-key header; never printed, cached or logged
+# Paper fields requested from Semantic Scholar (accepted by GET /paper/ARXIV:<id> in the probe of
+# 2026-12-04). "tldr" is left out until a probe shows S2 accepts it: SPEC section 7 marks it unverified
+# and the probe could not check it (every /paper/search attempt got HTTP 429 without a key).
+S2_FIELDS: tuple[str, ...] = (
+    "paperId",
+    "externalIds",
+    "title",
+    "abstract",
+    "year",
+    "venue",
+    "publicationVenue",
+    "authors",
+    "citationCount",
+    "url",
+    "openAccessPdf",
+)
+S2_REQUEST_TLDR = False
+
+# Minimum pause between two requests to the same service, in seconds. Semantic Scholar: 1.1 with a key
+# (the introductory key allows 1 request per second), 3 without one (shared, often rate-limited pool).
+# arXiv's API terms ask for 3 seconds between consecutive calls.
+S2_MIN_INTERVAL_WITH_KEY_S = 1.1
+S2_MIN_INTERVAL_NO_KEY_S = 3.0
+ARXIV_MIN_INTERVAL_S = 3.0
+
+# HTTP 429, 5xx, timeouts and connection errors are retried at most this many times. The wait before a
+# retry is the server's Retry-After when it sends one, otherwise the next backoff value. A Retry-After
+# longer than the maximum is not slept through: the request fails at once and says how long to wait.
+LITERATURE_MAX_RETRIES = 4
+LITERATURE_BACKOFF_S: tuple[float, ...] = (3.0, 6.0, 12.0, 24.0)
+LITERATURE_MAX_RETRY_AFTER_S = 120.0
+LITERATURE_TIMEOUT_S = 30.0
+# Successful responses are cached on disk (keyed by URL and parameters) for this long.
+LITERATURE_CACHE_TTL_S = 7 * 24 * 3600
+
+# The LangChain tools (search_papers, search_arxiv): default and largest number of results per call,
+# and how much of each abstract the compact result text shows.
+TOOL_DEFAULT_LIMIT = 10
+TOOL_MAX_LIMIT = 20
+ABSTRACT_PREVIEW_CHARS = 200
+
+
+def literature_cache_dir() -> Path:
+    """Disk cache of literature API responses (``cache/literature/<service>/``)."""
+    return cache_dir() / "literature"
+
+
+def s2_api_key() -> str | None:
+    """The Semantic Scholar key from the environment, or None when it is not set."""
+    return os.environ.get(S2_KEY_VAR, "").strip() or None

@@ -1,0 +1,102 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/mnHgir5fhNPISX7+HnqE9LniHOs</id>
+  <title>arXiv Query: search_query=abs:bitcoin AND abs:price AND abs:prediction AND submittedDate:"201801010000 TO 209912312359"&amp;id_list=&amp;start=0&amp;max_results=5</title>
+  <updated>2026-12-03T17:52:23Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:bitcoin+AND+(abs:price+AND+(abs:prediction+AND+submittedDate:%22201801010000+TO+209912312359%22))&amp;start=0&amp;max_results=5&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>5</opensearch:itemsPerPage>
+  <opensearch:totalResults>133</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2001.03099v1</id>
+    <title>Using Networks and Partial Differential Equations to Predict Bitcoin Price</title>
+    <updated>2020-01-08T17:31:37Z</updated>
+    <link href="https://arxiv.org/abs/2001.03099v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2001.03099v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Over the past decade, the blockchain technology and its Bitcoin cryptocurrency have received considerable attention. Bitcoin has experienced significant price swings in daily and long-term valuations. In this paper, we propose a partial differential equation (PDE) model on the bitcoin transaction network for predicting bitcoin price. Through analysis of bitcoin subgraphs or chainlets, the PDE model captures the influence of transaction patterns on bitcoin price over time and combines the effect of all chainlet clusters. In addition, Google Trends Index is incorporated to the PDE model to reflect the effect of bitcoin market sentiment. The experiment shows that the average accuracy of daily bitcoin price prediction is 0.82 for 362 consecutive days in 2017. The results demonstrate the PDE model is capable of predicting bitcoin price. The paper is the first attempt to apply a PDE model to the bitcoin transaction network for predicting bitcoin price.</summary>
+    <category term="q-fin.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-01-08T17:31:37Z</published>
+    <arxiv:primary_category term="q-fin.PR"/>
+    <author>
+      <name>Yufang Wang</name>
+    </author>
+    <author>
+      <name>Haiyan Wang</name>
+    </author>
+    <arxiv:doi>10.1063/5.0002759</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1063/5.0002759" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2204.13102v1</id>
+    <title>The Price and Cost of Bitcoin</title>
+    <updated>2022-04-27T17:57:55Z</updated>
+    <link href="https://arxiv.org/abs/2204.13102v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2204.13102v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Explaining changes in bitcoin's price and predicting its future have been the foci of many research studies. In contrast, far less attention has been paid to the relationship between bitcoin's mining costs and its price. One popular notion is the cost of bitcoin creation provides a support level below which this cryptocurrency's price should never fall because if it did, mining would become unprofitable and threaten the maintenance of bitcoin's public ledger. Other research has used mining costs to explain or forecast bitcoin's price movements. Competing econometric analyses have debunked this idea, showing that changes in mining costs follow changes in bitcoin's price rather than preceding them, but the reason for this behavior remains unexplained in these analyses. This research aims to employ economic theory to explain why econometric studies have failed to predict bitcoin prices and why mining costs follow movements in bitcoin prices rather than precede them. We do so by explaining the chain of causality connecting a bitcoin's price to its mining costs.</summary>
+    <category term="econ.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-04-27T17:57:55Z</published>
+    <arxiv:comment>18 pages, 3 tables, 5 figures Accepted by the Quarterly Review of Economics and Finance</arxiv:comment>
+    <arxiv:primary_category term="econ.GN"/>
+    <author>
+      <name>John E. Marthinsen</name>
+    </author>
+    <author>
+      <name>Steven R. Gordon</name>
+    </author>
+    <arxiv:doi>10.1016/j.qref.2022.04.003</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.qref.2022.04.003" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2412.02148v1</id>
+    <title>Mining Tweets to Predict Future Bitcoin Price</title>
+    <updated>2024-12-03T04:09:19Z</updated>
+    <link href="https://arxiv.org/abs/2412.02148v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2412.02148v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Bitcoin has increased investment interests in people during the last decade. We have seen an increase in the number of posts on social media platforms about cryptocurrency, especially Bitcoin. This project focuses on analyzing user tweet data in combination with Bitcoin price data to see the relevance between price fluctuations and the conversation between millions of people on Twitter. This study also exploits this relationship between user tweets and bitcoin prices to predict the future bitcoin price. We are utilizing novel techniques and methods to analyze the data and make price predictions.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-12-03T04:09:19Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Ashutosh Hathidara</name>
+    </author>
+    <author>
+      <name>Gaurav Atavale</name>
+    </author>
+    <author>
+      <name>Suyash Chaudhary</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1909.01268v1</id>
+    <title>Are Bitcoins price predictable? Evidence from machine learning techniques using technical indicators</title>
+    <updated>2019-09-03T16:03:13Z</updated>
+    <link href="https://arxiv.org/abs/1909.01268v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1909.01268v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The uncertainties in future Bitcoin price make it difficult to accurately predict the price of Bitcoin. Accurately predicting the price for Bitcoin is therefore important for decision-making process of investors and market players in the cryptocurrency market. Using historical data from 01/01/2012 to 16/08/2019, machine learning techniques (Generalized linear model via penalized maximum likelihood, random forest, support vector regression with linear kernel, and stacking ensemble) were used to forecast the price of Bitcoin. The prediction models employed key and high dimensional technical indicators as the predictors. The performance of these techniques were evaluated using mean absolute percentage error (MAPE), root mean square error (RMSE), mean absolute error (MAE), and coefficient of determination (R-squared). The performance metrics revealed that the stacking ensemble model with two base learner (random forest and generalized linear model via penalized maximum likelihood) and support vector regression with linear kernel as meta-learner was the optimal model for forecasting Bitcoin price. The MAPE, RMSE, MAE, and R-squared values for the stacking ensemble model were 0.0191%, 15.5331 USD, 124.5508 USD, and 0.9967 respectively. These values show a high degree of reliability in predicting the price of Bitcoin using the stacking ensemble model. Accurately predicting the future price of Bitcoin will yield significant returns for investors and market players in the cryptocurrency market.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="econ.EM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-09-03T16:03:13Z</published>
+    <arxiv:comment>29 pages, 9 figures</arxiv:comment>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <author>
+      <name>Samuel Asante Gyamerah</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2405.08089v1</id>
+    <title>Comparative Study of Bitcoin Price Prediction</title>
+    <updated>2024-05-13T18:10:34Z</updated>
+    <link href="https://arxiv.org/abs/2405.08089v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2405.08089v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Prediction of stock prices has been a crucial and challenging task, especially in the case of highly volatile digital currencies such as Bitcoin. This research examineS the potential of using neural network models, namely LSTMs and GRUs, to forecast Bitcoin's price movements. We employ five-fold cross-validation to enhance generalization and utilize L2 regularization to reduce overfitting and noise. Our study demonstrates that the GRUs models offer better accuracy than LSTMs model for predicting Bitcoin's price. Specifically, the GRU model has an MSE of 4.67, while the LSTM model has an MSE of 6.25 when compared to the actual prices in the test set data. This finding indicates that GRU models are better equipped to process sequential data with long-term dependencies, a characteristic of financial time series data such as Bitcoin prices. In summary, our results provide valuable insights into the potential of neural network models for accurate Bitcoin price prediction and emphasize the importance of employing appropriate regularization techniques to enhance model performance.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-05-13T18:10:34Z</published>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <author>
+      <name>Ali Mohammadjafari</name>
+    </author>
+  </entry>
+</feed>

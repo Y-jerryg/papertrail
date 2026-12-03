@@ -54,7 +54,7 @@ papertrail/
 │  ├─ text.py                  # 由 reference/text_utils.py 移植
 │  ├─ store.py                 # 运行存档读写（§5）
 │  ├─ llm.py                   # LLM 网关：结构化调用、缓存、账本、预算、重试、Fake（§6）
-│  ├─ tools/                   # scholar.py arxiv.py citations.py style_lint.py quality.py detector.py ask_user.py
+│  ├─ tools/                   # literature.py（论文记录、候选库、去重、HTTP 层）scholar.py arxiv.py paper_tools.py（LangChain 文献工具与 search 命令）citations.py style_lint.py quality.py detector.py ask_user.py
 │  ├─ agents/scout.py          # agent 版 + 脚本版 scout
 │  ├─ nodes/                   # intake scout read ideate pick_idea plan draft verify style_loop finalize
 │  ├─ graph.py                 # StateGraph 接线
@@ -225,9 +225,9 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 
 | 工具 | 输入 | 输出 | 用途 | 不做什么 | 失败模式与处理 |
 |---|---|---|---|---|---|
-| `search_papers` | query, year_from, venue, limit≤20 | 论文列表（id、标题、年份、venue、引用数、摘要前 200 字符） | 在 Semantic Scholar 按相关性检索 | 不下载全文；不判断论文质量；不保证 venue 名称能匹配 | 429 → 退避重试 4 次；仍失败 → 返回明确错误文本，agent 改用 `search_arxiv`；无摘要 → `read_level="metadata"` |
-| `search_arxiv` | query, category, date_from, limit≤20 | 同上（arXiv id） | 在 arXiv 检索预印本 | 没有"会议"概念，只能按分类/日期筛 | 请求间隔不足 → 自动等到 3 秒；XML 解析失败 → 报错并记失败案例 |
-| `get_paper` | paper_id（S2 id / `ARXIV:` / `DOI:`） | 单篇完整元数据与摘要 | 补全摘要、核对元数据 | 不返回正文 | 404 → 返回"not found"，该来源不得入选 |
+| `search_papers` | query, year_from, venue, limit≤20 | 论文列表（id、标题、年份、venue、引用数、摘要前 200 字符；不知道的值写 unknown） | 在 Semantic Scholar 按相关性检索 | 不下载全文；不判断论文质量；不保证 venue 名称能匹配 | 429/5xx/超时 → 退避重试最多 4 次（有 `Retry-After` 就等它，超过 120 秒不等、直接报错）；仍失败 → 返回明确错误文本，本会话不再请求 S2，agent 改用 `search_arxiv`（D-036）；无摘要 → `read_level="metadata"` |
+| `search_arxiv` | query, category, date_from, limit≤20 | 同上（`ARXIV:` id；venue 写 "none (arXiv preprint)"，引用数 unknown） | 在 arXiv 检索预印本；关键词写成 `abs:词 AND abs:词 …`（D-038） | 没有"会议"概念，只能按分类/日期筛 | 请求间隔不足 → 自动等到 3 秒；XML 解析失败或 arXiv 返回错误条目 → 返回错误文本并记失败案例，该响应不进缓存 |
+| `get_paper` | paper_id（S2 id / `ARXIV:` / `DOI:`） | 单篇完整元数据与摘要 | 补全摘要、核对元数据 | 不返回正文 | 候选库里已有摘要 → 直接返回，不联网；否则先问 S2，S2 没有摘要而有 arXiv 号 → 从 arXiv 补摘要；S2 不可用时 `ARXIV:` id 改问 arXiv；查无（404）→ 返回"NOT FOUND"，不进候选库，该来源不得入选 |
 | `verify_citations` | 草稿文本、sources、evidence | 每个引用标记与每句带引用句子的检查结果 | 确定性检查：引用键存在、数字能在被引证据里找到、禁用的结果性表述 | 不判断语义支持（那是支持度审计的事） | 发现问题 → 交给修复环节；修复一次仍不过 → 删句并记录 |
 | `lint_style` | 一节或一段文本、阈值配置 | `StyleReport`（逐句发现 + 每千词密度） | 循环里的"打分器"，定位六类症状 | **不是 AI 检测器**，不输出"AI 概率" | 分句出错会导致误报 → 用 golden 用例回归 |
 | `check_quality` | 修改前后文本、节名、受保护术语、可读性带 | `GuardReport`（硬失败 / 软标记 / 指标）；传入来源原文时为增量模式（策略 H 用） | 防止靠改差文字降分；保护数字、引用、术语、计划/结果状态 | 不判断语义是否保持（软标记交给修改审计） | 硬失败 → 该块回滚 |
@@ -239,8 +239,14 @@ loop_report.json  final.md  final_numbered.md  references.json  report.json
 接口事实与来源：
 
 - **Semantic Scholar**（来源：其 OpenAPI 规范的一份公开副本，2026-12-03 阅读；**构建时必须用真实请求再确认**）：`GET https://api.semanticscholar.org/graph/v1/paper/search`；`query` 为纯文本，不支持特殊语法，**连字符词会导致无结果，要换成空格**；`fields` 逗号分隔；`year` 形如 `2019-2023`、`2019-`；`venue` 逗号分隔，接受名称或 ISO4 缩写；`openAccessPdf` 是无值开关；`minCitationCount`；`limit` 默认和上限都是 100；相关性检索最多返回 1,000 条；返回 `total / offset / next / data`。`GET /paper/{paper_id}` 支持 `CorpusId:`、`DOI:`、`ARXIV:`、`ACL:`、`URL:` 等前缀。`POST /paper/batch` 一次最多 500 个 id。密钥放请求头 `x-api-key`（有密钥时入门限速为每秒 1 次；无密钥走共享池，可能被限流）。`tldr` 字段是否可在检索接口请求**未核实**。
+  - **2026-12-04 真实探测**（`scripts/probe_literature_apis.py`，原始返回在 `tests/fixtures/raw/`，DEVLOG 步骤 04）：
+    - 无密钥时共享池基本不可用：25 次尝试有 24 次 HTTP 429，返回体 `{"message": "Too Many Requests. Please wait and try again or apply for a key for higher rate limits. ...", "code": "429"}`，**没有 `Retry-After` 头**。只有 `GET /paper/ARXIV:1812.09452` 在第 5 次尝试拿到 200。
+    - 已核实：`/paper/{id}` 支持 `ARXIV:` 前缀；返回体只含所请求的字段加 `paperId`；`externalIds` 含 `ArXiv`、`DOI`、`MAG`、`CorpusId`（整数）；`openAccessPdf` 即使没有 PDF 也是对象，`url` 为空字符串（代码归一化成 `None`）；作者名可能是缩写（"P. Ciaian"，同一篇在 arXiv 上是 "Pavel Ciaian"）；`publicationVenue` 有 `id, name, type, alternate_names, issn`；标题大小写、连字符可能与 arXiv 不同。
+    - 编排者复跑探测（2026-12-04 02:26）时有两次检索拿到 200，已核实：`/paper/search` 返回 `total / offset / data`（有下一页时另有 `next`）；`year=2018-` 与 `venue=ICAIF` 过滤有效：`bitcoin price prediction machine learning` 加这两个过滤返回 5 篇，`venue` 字段全是 "International Conference on AI in Finance"，`publicationVenue.alternate_names` 含 `ICAIF`；这 5 篇都有摘要，其中 3 篇另有 arXiv 号。冻结副本在 `tests/fixtures/literature/s2_search_venue.json`，解析测试已启用。
+    - 仍未核实（相应请求仍是 429）："连字符导致无结果"、`tldr` 能否请求。代码按上面的文档写法实现并照样把连字符换成空格；`tldr` 在探测确认之前不请求（`config.S2_REQUEST_TLDR = False`，D-036）。
 - **arXiv**（来源：官方 API 手册，2026-12-03 阅读）：`https://export.arxiv.org/api/query`；参数 `search_query, id_list, start, max_results, sortBy(relevance|lastUpdatedDate|submittedDate), sortOrder`；字段前缀 `ti au abs co jr cat rn all`；布尔 `AND OR ANDNOT`；日期 `submittedDate:[YYYYMMDDTTTT+TO+YYYYMMDDTTTT]`；返回 Atom XML；连续请求之间等 3 秒；同一查询一天内不必重复请求（要缓存）。
-- 两个客户端都**必须**：磁盘缓存（按 URL+参数）、限速、带 `User-Agent`、把真实返回裁剪后存成 `tests/fixtures/` 供离线测试。
+  - **2026-12-04 真实探测已核实**：HTTPS 直接 200（无重定向），`content-type: application/atom+xml; charset=utf-8`；Atom、OpenSearch（`totalResults`）、arXiv 三个命名空间；`all:bitcoin AND cat:q-fin.ST`、`submittedDate:[… TO …]`、`id_list` 都按手册工作；上界写 `209912312359` 表示"不限"，被接受；条目 id 形如 `http://arxiv.org/abs/2001.03099v1`（代码去掉版本号）；PDF 链接带 `title="pdf"`；arXiv 命名空间字段见到 `doi`、`journal_ref`、`comment`、`primary_category`；本次摘要都是一行，代码仍压缩空白。关键词检索写成每个词一个 `abs:词`、用 AND 连接（D-038）：`abs:bitcoin AND abs:price AND abs:prediction` 加日期下限返回 133 条，前 5 条都在讲比特币价格。
+- 两个客户端都**必须**：磁盘缓存（按 URL+参数；只缓存 HTTP 200，7 天过期，解析失败的响应从缓存删除；请求头和密钥不进缓存）、限速、带 `User-Agent`（非 ASCII 字符去掉，HTTP 头只能是 ASCII）、把真实返回存成夹具供离线测试：`tests/fixtures/raw/` 是探测脚本每次重写的最新原始返回，`tests/fixtures/literature/` 是测试用的冻结副本（文件都小，没有裁剪，D-040）。没有真实返回的接口不造夹具，对应测试标为待定。
 
 ## 8. 节点规范
 
@@ -315,7 +321,7 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 ```
 doctor [--online] [--probe-llm]          环境、依赖版本、密钥是否存在（不打印值）、联网、模型能力
 budget                                   已花费、剩余、按节点分布
-search "<query>" --source s2|arxiv       工具自测
+search "<query>" --source s2|arxiv [--limit N]   工具自测：结果表、耗时、是否来自磁盘缓存
 scout --brief <file> --scout agent|scripted              只跑检索与证据抽取
 ideate --run-id <id> [--auto]                            在已有检索结果的运行上生成想法、查新、选择
 draft --run-id <id>                                      在已选定想法的运行上写到 v0

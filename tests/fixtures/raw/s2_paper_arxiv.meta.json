@@ -1,0 +1,50 @@
+{
+  "name": "s2_paper_arxiv",
+  "request": {
+    "method": "GET",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:1812.09452",
+    "params": {
+      "fields": "paperId,externalIds,title,abstract,year,venue,publicationVenue,authors,citationCount,url,openAccessPdf"
+    }
+  },
+  "status": 200,
+  "final_url": "https://api.semanticscholar.org/graph/v1/paper/ARXIV:1812.09452",
+  "redirects": 0,
+  "response_headers": {
+    "content-type": "application/json",
+    "x-amzn-requestid": "9c6f458a-0a49-48b8-8800-c3d15786e91b"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 2,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 3,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 4,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 5,
+      "status": 200,
+      "retry_after": null
+    }
+  ],
+  "elapsed_s": 46.34,
+  "error": null,
+  "body_file": "s2_paper_arxiv.json",
+  "body_bytes": 1879,
+  "fetched_at": "2026-12-03T18:18:44.654587Z",
+  "note": "Saved by scripts/probe_literature_apis.py. No API key or User-Agent is recorded."
+}

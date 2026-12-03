@@ -12,7 +12,6 @@ from collections.abc import Callable, Sequence
 
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
-    "search": ("04", "search one literature source and print a table"),
     "scout": ("05", "run literature search and evidence extraction for a brief"),
     "ideate": ("06", "generate, novelty-check and pick an idea for a run"),
     "draft": ("07", "write the outline and the draft up to the frozen v0"),
@@ -71,6 +70,14 @@ def _cmd_lint(args: argparse.Namespace) -> int:
     return run_lint(args.file, config_path=args.config)
 
 
+def _cmd_search(args: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.tools.paper_tools import run_search
+
+    config.load_env()  # S2_API_KEY and PAPERTRAIL_CONTACT come from .env
+    return run_search(args.query, source=args.source, limit=args.limit)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="papertrail",
@@ -97,6 +104,14 @@ def build_parser() -> argparse.ArgumentParser:
     lint.add_argument("--file", required=True, help="Markdown or text file; # and ## headings split sections")
     lint.add_argument("--config", help="JSON file with weights, thresholds, word_weights, target_density")
     lint.set_defaults(func=_cmd_lint)
+
+    search = sub.add_parser(
+        "search", help="search Semantic Scholar or arXiv and print a table (tool self-test)"
+    )
+    search.add_argument("query", help='plain keywords, e.g. "bitcoin price prediction"')
+    search.add_argument("--source", choices=("s2", "arxiv"), required=True, help="s2 = Semantic Scholar")
+    search.add_argument("--limit", type=int, default=10, help="number of results (default 10)")
+    search.set_defaults(func=_cmd_search)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

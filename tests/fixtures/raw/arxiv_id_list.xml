@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/S/4mfqbzkJranrCIEY8BND/8I0k</id>
+  <title>arXiv Query: search_query=&amp;id_list=1812.09452&amp;start=0&amp;max_results=1</title>
+  <updated>2026-12-03T17:52:26Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=1&amp;id_list=1812.09452" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>1</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1812.09452v1</id>
+    <title>The Price of BitCoin: GARCH Evidence from High Frequency Data</title>
+    <updated>2018-12-22T05:25:15Z</updated>
+    <link href="https://arxiv.org/abs/1812.09452v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1812.09452v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This is the first paper that estimates the price determinants of BitCoin in a Generalised Autoregressive Conditional Heteroscedasticity framework using high frequency data. Derived from a theoretical model, we estimate BitCoin transaction demand and speculative demand equations in a GARCH framework using hourly data for the period 2013-2018. In line with the theoretical model, our empirical results confirm that both the BitCoin transaction demand and speculative demand have a statistically significant impact on the BitCoin price formation. The BitCoin price responds negatively to the BitCoin velocity, whereas positive shocks to the BitCoin stock, interest rate and the size of the BitCoin economy exercise an upward pressure on the BitCoin price.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="econ.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-12-22T05:25:15Z</published>
+    <arxiv:comment>Pavel Ciaian and d'Artis Kancs and Miroslava Rajcaniova The Price of BitCoin: GARCH Evidence from High Frequency Data</arxiv:comment>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <author>
+      <name>Pavel Ciaian</name>
+    </author>
+    <author>
+      <name>d'Artis Kancs</name>
+    </author>
+    <author>
+      <name>Miroslava Rajcaniova</name>
+    </author>
+  </entry>
+</feed>

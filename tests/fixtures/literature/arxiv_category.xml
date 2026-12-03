@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/IlpBx6y8xbMm9/s7IvW7Uac4YMc</id>
+  <title>arXiv Query: search_query=all:bitcoin AND cat:q-fin.ST&amp;id_list=&amp;start=0&amp;max_results=5</title>
+  <updated>2026-12-03T17:52:17Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:bitcoin+AND+cat:q-fin.ST&amp;start=0&amp;max_results=5&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>5</opensearch:itemsPerPage>
+  <opensearch:totalResults>186</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1812.09452v1</id>
+    <title>The Price of BitCoin: GARCH Evidence from High Frequency Data</title>
+    <updated>2018-12-22T05:25:15Z</updated>
+    <link href="https://arxiv.org/abs/1812.09452v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1812.09452v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This is the first paper that estimates the price determinants of BitCoin in a Generalised Autoregressive Conditional Heteroscedasticity framework using high frequency data. Derived from a theoretical model, we estimate BitCoin transaction demand and speculative demand equations in a GARCH framework using hourly data for the period 2013-2018. In line with the theoretical model, our empirical results confirm that both the BitCoin transaction demand and speculative demand have a statistically significant impact on the BitCoin price formation. The BitCoin price responds negatively to the BitCoin velocity, whereas positive shocks to the BitCoin stock, interest rate and the size of the BitCoin economy exercise an upward pressure on the BitCoin price.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="econ.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-12-22T05:25:15Z</published>
+    <arxiv:comment>Pavel Ciaian and d'Artis Kancs and Miroslava Rajcaniova The Price of BitCoin: GARCH Evidence from High Frequency Data</arxiv:comment>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <author>
+      <name>Pavel Ciaian</name>
+    </author>
+    <author>
+      <name>d'Artis Kancs</name>
+    </author>
+    <author>
+      <name>Miroslava Rajcaniova</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.26188v1</id>
+    <title>Bitcoin Runs on a Clock: Why Every Price Indicator Dies and the Halving Clock Doesn't</title>
+    <updated>2026-07-28T18:49:00Z</updated>
+    <link href="https://arxiv.org/abs/2607.26188v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.26188v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Every widely followed Bitcoin cycle indicator (Pi Cycle, MVRV, Mayer, Puell) called turns precisely for a decade, then degraded in one sequence: precise, then early, then silent. This is one structural phenomenon. Across the four halving epochs (2011-2026), the per-cycle maxima of five top-calling oscillators decline monotonically while minima end higher, so any threshold calibrated on past cycles must stop firing; short-horizon indicators decay toward zero and several invert sign; yet Bitcoin's time structure stays fixed, with mature-cycle tops 525/546/534 days after their halvings and bottoms 406/364/366 days after their tops. Turns are identified retrospectively by a fixed mechanical rule, not a real-time record. Timing-free nulls put the joint clustering at 5e-6 to 1e-3 across every variant. A harder empirical null (block-bootstrapped paths under the identical rule) never reproduces the top cluster under its deterministic construction (0 of 10,000); the bottom cluster is largely intrinsic to the drawdown process (31-43% of paths), so the evidence concentrates in top phase-alignment. In block height (the exact 210,000-block unit) the top null stays 0 of 10,000 and partial bottom structure emerges; shape and volatility overlays do not improve. A causal power law in time-since-genesis (exponent near 5.6) is the only signal whose sign is stable across mature epochs, replicates on a second source and Ethereum, and whose timing edge over buy-and-hold turns positive in the current cycle (one holdout, suggestive not decisive). We rest nothing on per-epoch significance: a rotation null shows HAC inference over-rejects here (size 0.33 at nominal 0.05; p=0.21). Macro drivers (M2, yield curve) show the same instability and lose a joint horse race. We pre-register falsifiable windows: a 2026 bottom (Oct 5-Nov 16) and a next top 525-546 days after the following halving.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-28T18:49:00Z</published>
+    <arxiv:comment>32 pages, 11 figures. Code and data: https://github.com/BitcoinDaily/bitcoin-runs-on-a-clock</arxiv:comment>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <author>
+      <name>Josh Molnar</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2301.10117v1</id>
+    <title>Bitcoin Does Not Hedge Inflation</title>
+    <updated>2023-01-24T16:34:22Z</updated>
+    <link href="https://arxiv.org/abs/2301.10117v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2301.10117v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper examines the response of major cryptocurrencies to macroeconomic news announcements (MNA). While other cryptocurrencies exhibit no reaction to major MNA, Bitcoin responds negatively to inflation surprise. Price of Bitcoin decreases by 24 bps in response to a 1 standard deviation inflationary surprise. This reaction is inconsistent with widely-held beliefs of practitioners that Bitcoin can hedge inflation. I do not find support for the hypothesis that the negative response of Bitcoin to inflation is due to its negative exposure to interest rates. Instead, I find support for the hypothesis that Bitcoin is strongly affected by the shift in consumption-savings decisions, driven by the rise in inflation. Consistent with this view, Bitcoin has negative exposure to a proxy for the consumption-savings ratio.</summary>
+    <category term="q-fin.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-01-24T16:34:22Z</published>
+    <arxiv:primary_category term="q-fin.PR"/>
+    <author>
+      <name>Mykola Pinchuk</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1707.07977v1</id>
+    <title>Ether: Bitcoin's competitor or ally?</title>
+    <updated>2017-07-25T13:18:25Z</updated>
+    <link href="https://arxiv.org/abs/1707.07977v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1707.07977v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Although Bitcoin has long been dominant in the crypto scene, it is certainly not alone. Ether is another cryptocurrency related project that has attracted an intensive attention because of its additional features. This study seeks to test whether these cryptocurrencies differ in terms of their volatile and speculative behaviors, hedge, safe haven and risk diversification properties. Using different econometric techniques, we show that a) Bitcoin and Ether are volatile and relatively more responsive to bad news, but the volatility of Ether is more persistent than that of Bitcoin; b) for both cryptocurrencies, the exuberance and the collapse of bubbles were identified, but Bitcoin appears more speculative than Ether; c) there is negative and significant correlation between Bitcoin/Ether and other assets (S\&amp;P500 stocks, US bonds, oil), which would indicate that digital currencies can hedge against the price movements of these assets; d) there is negative tail independence between Bitcoin/Ether and other financial assets, implying that these cryptocurrencies exhibit the function of a weak safe haven; and e) The inclusion of Bitcoin/ Ether in a portfolio improve its efficiency in terms of higher reward-to-risk ratios. But investors who hold diversified portfolios made of stocks or bonds and Ether may face losses over bearish regime. In such situation, stock and bond investors may take a short position on Bitcoin.</summary>
+    <category term="q-fin.PM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-07-25T13:18:25Z</published>
+    <arxiv:primary_category term="q-fin.PM"/>
+    <author>
+      <name>Jamal Bouoiyour</name>
+      <arxiv:affiliation>CATT</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Refk Selmi</name>
+      <arxiv:affiliation>CATT</arxiv:affiliation>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1707.07618v3</id>
+    <title>Statistical properties and multifractality of Bitcoin</title>
+    <updated>2018-05-26T07:24:48Z</updated>
+    <link href="https://arxiv.org/abs/1707.07618v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1707.07618v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Using 1-min returns of Bitcoin prices, we investigate statistical properties and multifractality of a Bitcoin time series. We find that the 1-min return distribution is fat-tailed, and kurtosis largely deviates from the Gaussian expectation. Although for large sampling periods, kurtosis is anticipated to approach the Gaussian expectation, we find that convergence to that is very slow. Skewness is found to be negative at time scales shorter than one day and becomes consistent with zero at time scales longer than about one week. We also investigate daily volatility-asymmetry by using GARCH, GJR, and RGARCH models, and find no evidence of it. On exploring multifractality using multifractal detrended fluctuation analysis, we find that the Bitcoin time series exhibits multifractality. The sources of multifractality are investigated, confirming that both temporal correlation and the fat-tailed distribution contribute to it. The influence of "Brexit" on June 23, 2016 to GBP--USD exchange rate and Bitcoin is examined in multifractal properties. We find that, while Brexit influenced the GBP--USD exchange rate, Bitcoin was robust to Brexit.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-07-24T15:57:25Z</published>
+    <arxiv:comment>19 pages, 9 figures</arxiv:comment>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <arxiv:journal_ref>Physica A 506 (2018) 507-519</arxiv:journal_ref>
+    <author>
+      <name>Tetsuya Takaishi</name>
+    </author>
+    <arxiv:doi>10.1016/j.physa.2018.04.046</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.physa.2018.04.046" title="doi"/>
+  </entry>
+</feed>

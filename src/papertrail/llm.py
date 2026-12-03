@@ -35,7 +35,6 @@ import json
 import math
 import os
 import re
-import secrets
 import sys
 import threading
 import time
@@ -54,6 +53,7 @@ from papertrail.store import (
     CALLS_FILE,
     ArchiveError,
     RunStore,
+    append_failure,
     append_jsonl,
     atomic_write_bytes,
     input_hash,
@@ -1315,26 +1315,18 @@ class LLMGateway:
             task_id = self.store.read_manifest().brief.task_id
         except (ArchiveError, OSError):
             task_id = None
-        append_jsonl(
-            config.failures_file(),
-            {
-                "id": f"F-{stamp:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}",
-                "ts": stamp,
-                "run_id": self.store.run_id,
-                "task_id": task_id,
-                "stage": meta.node,
-                "type": "other",
-                "severity": 2,
-                "summary": _short_error(
-                    f"structured output for {meta.prompt.ref} ({meta.model}) failed its schema twice: "
-                    f"{problem}"
-                ),
-                "evidence_path": f"runs/{self.store.run_id}/{relpath}",
-                "detected_by": "runtime",
-                "root_cause": None,
-                "fix": None,
-                "status": "open",
-            },
+        append_failure(
+            run_id=self.store.run_id,
+            task_id=task_id,
+            stage=meta.node,
+            type="other",
+            severity=2,
+            summary=_short_error(
+                f"structured output for {meta.prompt.ref} ({meta.model}) failed its schema twice: {problem}"
+            ),
+            evidence_path=f"runs/{self.store.run_id}/{relpath}",
+            detected_by="runtime",
+            now=stamp,
         )
 
 

@@ -1,0 +1,53 @@
+{
+  "name": "s2_search_hyphen",
+  "request": {
+    "method": "GET",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/search",
+    "params": {
+      "query": "bitcoin price-prediction machine-learning",
+      "year": "2018-",
+      "fields": "paperId,title",
+      "limit": 5
+    }
+  },
+  "status": 429,
+  "final_url": "https://api.semanticscholar.org/graph/v1/paper/search",
+  "redirects": 0,
+  "response_headers": {
+    "content-type": "application/json",
+    "x-amzn-requestid": "9510ff1f-4e0b-4606-9277-95fce6464287"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 2,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 3,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 4,
+      "status": 429,
+      "retry_after": null
+    },
+    {
+      "attempt": 5,
+      "status": 429,
+      "retry_after": null
+    }
+  ],
+  "elapsed_s": 49.39,
+  "error": null,
+  "body_file": "s2_search_hyphen.status429.json",
+  "body_bytes": 174,
+  "fetched_at": "2026-12-03T18:27:10.209519Z",
+  "note": "Saved by scripts/probe_literature_apis.py. No API key or User-Agent is recorded."
+}

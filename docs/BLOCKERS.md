@@ -6,7 +6,7 @@
 
 | 编号 | 事项 | 卡住哪一步 | 谁来解决 | 状态 |
 |---|---|---|---|---|
-| B-001 | Semantic Scholar API 密钥（没有也能跑，但容易被限流） | 04、05 | 你去申请 | 未开始 |
+| B-001 | Semantic Scholar API 密钥（没有也能跑，但容易被限流） | 04、05 | 你去申请 | 阻塞中（2026-12-04 步骤 04 实测）：无密钥时 S2 几乎不可用，探测 25 次尝试有 24 次 HTTP 429（没有 `Retry-After` 头），检索接口一次 200 都没拿到，只有一次 `/paper/ARXIV:<id>` 成功；验收里的 `search --source s2` 同样失败，见 DEVLOG 步骤 04。按 D-022 第 4 条与 D-036，当晚以 arXiv 为单一来源。影响：S2 检索返回的解析测试标为待定，SPEC §7 有几项仍未核实，步骤 05 的 scout 只能用 arXiv。拿到密钥后：在 `.env` 设置 `S2_API_KEY`，运行 `uv run python scripts/probe_literature_apis.py`，把 `tests/fixtures/raw/` 里新捕获的 S2 返回复制到 `tests/fixtures/literature/`，再核对 SPEC §7 的未核实项（`tldr` 被接受就把 `config.S2_REQUEST_TLDR` 改为 True） |
 | B-011 | 选定模型与提供方，并把官方价格填进 `config/prices.yaml` | 03 | 你 | 部分解决（2026-12-04）：模型用 `.env` 里的缺省值（D-022 第 3 条），步骤 03 的探测确认 `gpt-5.4-mini` 和 `gpt-5.4-nano` 都可用；价格仍是 SPEC §6 的抄录值（文档作者 2026-12-03 抄自官方定价页），构建时没有重新核对。请你对照官方定价页核对，有出入就改 `config/prices.yaml` 和 `checked_on` |
 | B-012 | 下载上游 humanizer 的 `SKILL.md` 并通读 | 09B | 你和 Claude Code | 未开始 |
 | B-002 | GPTZero 网页版账号与可用额度（已定用人工扫描） | 10 | 你 | 路线已定，额度待确认 |
