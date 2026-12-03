@@ -1,0 +1,21 @@
+# Model prices in USD per 1 million tokens, one entry per "provider:model" (the value format of
+# PAPERTRAIL_WRITER_MODEL / PAPERTRAIL_AGENT_MODEL / PAPERTRAIL_JUDGE_MODEL).
+# Read only through src/papertrail/config.py. Every model you configure needs an entry here,
+# otherwise `papertrail doctor` fails: without a price the gateway cannot enforce the budget caps.
+#
+# Values below are copied from docs/SPEC.md section 6, where the kit author recorded them from the
+# OpenAI pricing page on 2026-12-03. They were not re-checked during the build.
+# Reasoning tokens are billed as output tokens.
+models:
+  "openai:gpt-5.4-mini":
+    input: 0.75
+    cached_input: 0.075
+    output: 4.50
+    checked_on: "2026-12-03"
+    source: "OpenAI pricing page via docs/SPEC.md section 6"
+  "openai:gpt-5.4-nano":
+    input: 0.20
+    cached_input: 0.02
+    output: 1.25
+    checked_on: "2026-12-03"
+    source: "OpenAI pricing page via docs/SPEC.md section 6"

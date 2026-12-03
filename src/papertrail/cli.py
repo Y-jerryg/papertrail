@@ -1,0 +1,92 @@
+"""Command-line entry point: ``uv run papertrail <command>`` (SPEC §11).
+
+Commands that later build steps implement are registered already, so ``--help`` shows the whole
+surface; running one of them before its step exits with a non-zero code and says which step adds it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable, Sequence
+
+# Commands registered as placeholders until their build step implements them.
+PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
+    "budget": ("03", "spending so far, remaining budget, breakdown by node and model"),
+    "search": ("04", "search one literature source and print a table"),
+    "scout": ("05", "run literature search and evidence extraction for a brief"),
+    "ideate": ("06", "generate, novelty-check and pick an idea for a run"),
+    "draft": ("07", "write the outline and the draft up to the frozen v0"),
+    "lint": ("08", "style diagnostics for a Markdown or text file"),
+    "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
+    "revise": ("09", "run a revision chain (strategy O/G/H) from a run's v0"),
+    "scan": ("10", "GPTZero scan units: plan, export, import, api, report"),
+    "run": ("11", "full pipeline from a brief to the final draft"),
+    "resume": ("11", "continue an interrupted run from its archive"),
+    "baseline": ("13", "B0 baseline: same model, brief only, one call"),
+    "eval": ("13", "evaluation runs and reports"),
+    "study": ("13", "human study material and scoring"),
+    "failures": ("13", "append an entry to eval/failures.jsonl"),
+    "demo-run-dir": ("02", "create a demo run directory from fake data"),
+}
+
+
+def _configure_stdio() -> None:
+    """Windows consoles may default to a legacy code page; force UTF-8 output."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
+def _not_implemented(name: str, step: str) -> Callable[[argparse.Namespace], int]:
+    def handler(_: argparse.Namespace) -> int:
+        message = f"error: `papertrail {name}` is not implemented yet (planned for build step {step})."
+        print(message, file=sys.stderr)
+        return 2
+
+    return handler
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    from papertrail.doctor import run_doctor
+
+    return run_doctor(online=args.online)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="papertrail",
+        description="PaperTrail: grounded research-paper drafting with a write -> score -> revise loop.",
+    )
+    sub = parser.add_subparsers(dest="command", metavar="<command>")
+
+    doctor = sub.add_parser(
+        "doctor", help="check Python, packages, folders, keys (and services with --online)"
+    )
+    doctor.add_argument("--online", action="store_true", help="also check that OpenAI, S2 and arXiv answer")
+    doctor.set_defaults(func=_cmd_doctor)
+
+    for name, (step, summary) in PLANNED_COMMANDS.items():
+        placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")
+        placeholder.set_defaults(func=_not_implemented(name, step), placeholder=True)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    _configure_stdio()
+    parser = build_parser()
+    args, unknown = parser.parse_known_args(list(argv) if argv is not None else None)
+    if unknown and not getattr(args, "placeholder", False):
+        parser.error(f"unrecognized arguments: {' '.join(unknown)}")
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    return int(args.func(args) or 0)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())

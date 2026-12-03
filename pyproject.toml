@@ -1,0 +1,49 @@
+[project]
+name = "papertrail"
+version = "0.1.0"
+description = "PaperTrail: an agent that drafts a research paper grounded in real retrieved papers, then revises it so it reads less like LLM output."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "langchain==1.3.18",
+    "langchain-core==1.6.1",
+    "langchain-openai==1.6.0",
+    "langgraph==1.2.11",
+    "pydantic==2.13.5",
+    "pypdf>=7.2.0",
+    "python-dotenv==1.2.3",
+    "pyyaml>=6.0.4",
+    "streamlit==1.66.1",
+    "textstat>=0.7.13",
+]
+
+[project.scripts]
+papertrail = "papertrail.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.3,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+# reference/ holds the kit's frozen, verified reference implementations; they are ported into
+# src/papertrail/ unchanged in behaviour and the folder is deleted after step 09 (see DECISIONS D-020).
+extend-exclude = ["reference"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not live'"
+markers = [
+    "live: needs network access or real API keys; skipped by default (run with -m live)",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
