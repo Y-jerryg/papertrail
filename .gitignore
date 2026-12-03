@@ -35,3 +35,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# --- local reading copy of the build docs (kept on disk, not tracked) ---
+PaperTrail_构建文档_全文阅读版.md
