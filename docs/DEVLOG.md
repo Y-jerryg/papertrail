@@ -100,3 +100,51 @@
 ---
 
 <!-- 从这里往下由构建过程追加。第一条应是"步骤 00：准备"。 -->
+
+## [2026-12-04 00:40] 步骤 01：项目骨架、自检命令、持续集成（夜间无人值守构建）
+
+> 步骤 00 由开发者本人完成，DEVLOG 里没有它的条目。本机环境事实（由命令核实）：git 2.51.1.windows.1、uv 0.11.3、Claude Code 2.1.335、uv 管理的 CPython 3.12.13、Windows 11、PowerShell 5.1。仓库没有 Git 远端。
+
+**做了什么**
+- 在现有目录里建成 uv 打包项目（`src/papertrail/`），`requires-python = ">=3.12,<3.13"`、`.python-version = 3.12`，生成 `uv.lock`。
+- 课程固定的七个版本全部按原值解析成功，无需改动：langchain 1.3.18、langchain-core 1.6.1、langchain-openai 1.6.0、langgraph 1.2.11、pydantic 2.13.5、python-dotenv 1.2.3、streamlit 1.66.1。uv 解析的其余版本：openai 3.63.0、httpx 0.29.0、langgraph-checkpoint 4.3.2、pyyaml 6.0.4、pypdf 7.2.0、textstat 0.7.13；开发依赖 pytest 9.2.0、ruff 0.17.6。
+- `config.py`（路径由仓库根推导、`PAPERTRAIL_HOME` 可覆盖、三个模型角色、价格表、预算缺省值、User-Agent）、`config/prices.yaml`（按 SPEC §6 填入两个模型的价格）。
+- `cli.py`（argparse，启动时把 stdout/stderr 设为 UTF-8；SPEC §11 的其余子命令先注册为占位，运行时以退出码 2 说明"由哪一步实现"）与 `doctor.py`（PASS/WARN/FAIL/INFO 四级，有 FAIL 退出码 1）。
+- 测试：`tests/conftest.py` 让每个测试使用临时的 `PAPERTRAIL_HOME`、删除密钥环境变量、阻断非本机的网络连接与 DNS（`live` 标记除外）；`tests/test_smoke.py` 8 条。
+- `README.md` 骨架、`.github/workflows/ci.yml`（ubuntu-latest 与 windows-latest；`uv python install` → `uv sync --locked` → ruff → pytest；checkout 与 setup-uv 按 uv 官方 GitHub 集成指南 2026-12-04 的写法固定到提交 SHA：checkout v7.0.1、setup-uv v9.0.0）。
+- 按夜间指示把 `PaperTrail_构建文档_全文阅读版.md` 移出 Git 跟踪（f1d05ea）。
+
+**怎么做的**
+- `uv init --package --name papertrail --python 3.12 --vcs none --no-readme --no-workspace`，再手写 `pyproject.toml`：脚本入口 `papertrail = "papertrail.cli:main"`、ruff 行宽 110、pytest 的 `testpaths = ["tests"]` 与默认 `-m 'not live'`。
+- `doctor` 检查：Python 3.12.x（FAIL）、七个固定版本（FAIL）、仓库是否在 OneDrive/Dropbox 等同步目录（WARN）、`runs/ cache/ ledger/` 可写（FAIL）、三个角色的模型名（INFO，模型名不是密钥）、`.env` 与所选提供方的密钥（缺失为 WARN，只显示"set/not set"）、`S2_API_KEY` 与 `GPTZERO_API_KEY`（INFO）。`--online`：OpenAI `GET /v1/models`（免费）、Semantic Scholar 检索 1 条、arXiv 检索 1 条；有 GPTZero 密钥时只对 API 主机发一个 GET（不提交文本、不扫描；当前无密钥，未执行）。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| `papertrail run --brief x.yaml` 报 argparse 用法错误，而不是"尚未实现" | `argparse.REMAINDER` 不会吞掉以 `--` 开头的参数 | 库的用法 | 改用 `parse_known_args`，只有占位命令忽略未知参数，已实现的命令仍报错 | `test_planned_command_exits_non_zero` |
+| `ruff check .` 对 `reference/` 报 25 个问题 | 冻结的参考实现不符合本项目的 lint 规则（长正则行、import 排序） | 工程取舍 | 在 ruff 配置里排除 `reference/`，不改参考文件（D-020） | 无 |
+| `uv init` 把 Git 配置里的作者邮箱写进了 `pyproject.toml` | uv 的默认行为 | 环境 | 删除 `authors` 字段：仓库以后要公开，不放个人邮箱 | 无 |
+| Git Bash 里 `python` 指向 Microsoft Store 的占位程序 | 本机没有全局 Python，uv 管理的解释器只在 `uv run` 里可用 | 环境 | 一律用 `uv run python …` | 无 |
+| 第一次 `uv run pytest -q` 用时 75 秒，之后 0.18–0.29 秒 | 新建 `.venv` 后首次导入要编译字节码（可能还有杀毒软件扫描新文件）；`--durations` 显示单个测试都在 0.06 秒以内 | 环境 | 不需要修，如实记录 | 无 |
+
+**证据**
+- `uv sync` → `Resolved 86 packages`，退出码 0。
+- `uv run papertrail doctor` → `14 pass, 0 warn, 0 fail, 6 info`，退出码 0；三个角色为 `openai:gpt-5.4-mini`、`openai:gpt-5.4-mini`、`openai:gpt-5.4-nano`（来自 `.env`）；`OPENAI_API_KEY set`，`S2_API_KEY`、`GPTZERO_API_KEY` 未设置。
+- `uv run papertrail doctor --online` → `[PASS] online OpenAI HTTP 200`、`[WARN] online Semantic Scholar HTTP 429 (rate-limited shared pool; expected without a key)`、`[PASS] online arXiv HTTP 200`；`16 pass, 1 warn, 0 fail, 7 info`，退出码 0。
+- `uv run pytest -q` → `8 passed`；`uv run ruff check .` → `All checks passed!`；`uv run ruff format --check .` → 全部已格式化。
+- `uv run python reference/test_reference.py` → `29/29 passed`（第一次在 Windows + Python 3.12.13 上运行，全部通过，无需修改）。
+- 干净检出（在仓库内被忽略的 `build/clean_checkout/`，见 D-022 第 11 条）：`git clone` → `uv sync --locked` 成功 → `doctor` 为 `12 pass, 2 warn, 0 fail`（`.env` 与 `OPENAI_API_KEY` 两个 WARN），退出码 0；同一克隆里 `ruff check .` 通过、`pytest -q` 8 passed。测完已删除该目录。
+- 提交：f1d05ea（移出全文阅读版）、dd15be4（骨架、doctor、CI）。
+
+**人工验收的结论**
+- 未做（夜间无人值守）：打开 `pyproject.toml` 确认七个固定版本；推送后看 GitHub Actions 两个系统是否为绿色（当前没有远端，CI 从未运行）。
+
+**花费**：本步骤 OpenAI 花费 $0（`doctor --online` 只调用免费的模型列表接口），累计 $0。
+
+**与规范不一致之处 / 以后再说**
+- 干净检出测试的位置改在仓库内（D-022）。
+- `doctor` 多了一个 INFO 级别（用于可选密钥、模型名、其他包版本），步骤文件只列了 PASS/WARN/FAIL。
+- 以后再说：Git 的 `core.autocrlf=true` 会在 Windows 检出时把 LF 换成 CRLF；目前测试不受影响。如果以后夹具需要逐字节一致，再考虑加 `.gitattributes`。
+
+**教训**
+- 占位命令也要用真实参数试一次，argparse 对"未知参数"的处理和直觉不同。

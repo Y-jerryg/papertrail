@@ -111,3 +111,32 @@
 
 ## D-019 仓库先放在开发者个人的 GitHub 账号下（2026-12-03 晚，生效）
 - 影响：提交前仓库必须公开并出现在幻灯片第一页；届时确认仓库归属和协作者。
+
+## D-020 ruff 不检查 `reference/`（2026-12-04，生效）
+- 背景：步骤 01 首次运行 `uv run ruff check .`，`reference/` 里三个参考模块报 25 个问题（长正则行超过 110 字符、import 排序）。
+- 选项：A 改写参考文件让它通过 lint；B 在 ruff 配置里排除 `reference/`。
+- 决定：B（`pyproject.toml` 的 `[tool.ruff] extend-exclude = ["reference"]`）。
+- 理由：`reference/README.md` 要求"移植时保持行为不变，先让 golden 用例通过"；把长正则拆行有改变行为的风险，而这个目录在步骤 09 验收后就删除。移植进 `src/papertrail/` 的代码照常受 ruff 检查，所以这不是放宽对我们自己代码的检查。
+- 影响：`reference/` 删除时一并删掉这行配置。
+
+## D-021 价格表放在 `config/prices.yaml`，只经 `config.py` 读取；测试与真实存档隔离（2026-12-04，生效）
+- 背景：`CLAUDE.md` 说"模型名、价格、上限只出现在 `config.py`"，SPEC §6 与 D-017 说价格放 `config/prices.yaml`。
+- 决定：价格数据放 `config/prices.yaml`（每个 `提供方:模型名` 一条，含输入、缓存输入、输出单价与核对日期），代码里只有 `config.py` 读它；模型缺省名与预算缺省值写在 `config.py`。初值按 SPEC §6 填入（文档作者 2026-12-03 从 OpenAI 定价页抄录，构建时没有重新核对）。
+- 另：`config.py` 支持环境变量 `PAPERTRAIL_HOME` 覆盖项目根（`.env`、`runs/`、`cache/`、`ledger/` 的位置）。`tests/conftest.py` 对每个测试把它指到临时目录、删除密钥环境变量、阻断外网连接（`live` 标记的测试除外），从结构上保证 `uv run pytest` 不联网、不花钱、不碰真实存档。
+- 影响：换模型时先在 `config/prices.yaml` 补条目；步骤 03 的 `doctor` 会对没有价格的模型报 FAIL。
+
+## D-022 2026-12-04 夜间无人值守构建的默认决定（2026-12-04，生效）
+- 背景：开发者授权当晚连续执行步骤 01–12 与 09B，不回复提问，并预先给出下列默认决定。这里逐条记录，具体执行情况写在各步骤的 DEVLOG 条目里。
+- 决定：
+  1. 多个可行方案按 正确 > 简单 > 省钱 > 快 选择。
+  2. 花费：单条命令预计不超过 1 美元可直接执行，当晚累计不超过 6 美元；每次真实运行前后看 `uv run papertrail budget`。
+  3. 模型：提供方 OpenAI，三个角色用 `.env.example` 里的缺省值；价格按 SPEC §6 填进 `config/prices.yaml`。
+  4. Semantic Scholar 限流或不可用：退避重试后改用 arXiv 单源，记入 BLOCKERS。
+  5. 步骤 08 只做文件开头说明的 MVP 部分：不收集人类参考段落，不校准。
+  6. 步骤 09B：上游 `SKILL.md` 下载失败就把 09B 记为阻塞，继续后面的步骤，只用策略 O。
+  7. 步骤 10 只做工具（扫描计划、导出、导入、报告），真实的 GPTZero 扫描留给开发者。
+  8. 没有 GitHub 远端：CI 配置照写，以本地验收为准，CI 结果记为待确认。
+  9. 根目录的 `PaperTrail_构建文档_全文阅读版.md` 移出 Git 跟踪并加进 `.gitignore`，本地文件保留（提交 f1d05ea）。
+  10. 各步骤的"人工验收"全部跳过，逐条记入 `docs/OVERNIGHT_REPORT.md` 的"待人工验收"。
+  11. 不在仓库目录之外增删改文件。因此步骤 01 的干净检出测试改在仓库内已被忽略的 `build/clean_checkout/` 里做，测完删除，而不是步骤文件写的 `$env:TEMP`。界面只用自动化冒烟测试验证，不启动不会自己结束的前台进程（如 `streamlit run`）。
+- 影响：所有被跳过的人工验收、没跑的 CI、真实 GPTZero 扫描都在夜间报告里列为待办。
