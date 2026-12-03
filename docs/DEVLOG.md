@@ -1160,3 +1160,49 @@ agent 版（运行 6 = 验收运行 8，S2 部分可用），8 篇：S01 2018 ar
 - 第一次真实运行暴露了三个离线测试看不到的问题（证据编号当标记、正文写键、键里的数字）。FakeLLM 的答案太"规矩"，测试应该加入模型真实会犯的错误形式。
 - v0 只写一次，所以调试性质的第一次真实运行最好在运行的副本上做，再跑验收用的 run id；这次只能靠 D-057 的人工移出补救。
 - 在 Windows 上写文件要用 `write_bytes` 或显式 `newline="\n"`；`Path.write_text` 会把换行改成 CRLF。
+
+## [2026-12-04 05:40] 步骤 08：风格诊断器（MVP 验收）
+
+> 代码部分已在提交 6ce5798 中提前完成（见上面"步骤 08（MVP 部分）与步骤 09 第 1 项"一条）。按步骤文件开头的 MVP 说明，本步骤不收集人类参考段落、不校准（D-022 第 5 条），`target_density` 为空。这里补记 MVP 验收：对真实的 v0 运行 `lint`。
+
+**做了什么**
+- 对步骤 07 产出的两份 v0 运行 `uv run papertrail lint`，记录分项与逐条发现。
+- 编排者对 DEV-01 的 10 条发现做了初步判断（不是人工验收，见下）。
+
+**证据**
+- `uv run pytest -q` → `519 passed`（与步骤 07 复核同一次运行）。
+- `uv run papertrail lint --file runs/20261203-195706-dev-01-b224/versions/v0.md` → 退出码 0：`Density: 6.9 per 1,000 words`，`Weighted issues: 13.0 in 1883 words, 6 section(s)`；分项 scaffolding 0、hedge_stack 0、triad 1.5、promo 0、**symmetry 11.0**、transition 0、lexical 0、construction 0.5；各节密度 Abstract 14.12、Introduction 4.41、Related Work 4.89、Methodology 1.16、Experiments 11.63、Conclusion 14.39；共 10 条发现。
+- `uv run papertrail lint --file runs/20261203-200557-dev-02-d0eb/versions/v0.md` → 退出码 0：`Density: 7.03 per 1,000 words`，`Weighted issues: 14.0 in 1992 words`；triad 2.5、promo 1.0、**symmetry 10.0**、lexical 0.5，其余为 0；共 14 条发现。
+- 步骤文件验收里的 `calibrate-style` 和"对人类参考段落运行 lint"两条，因为推迟校准、没有人类参考段落，本次没有运行。
+- 提交号：见本条所在的提交。
+
+**一个值得记下的结果**
+- 两份 v0 的问题几乎全部来自"对称性"（句长变异系数偏低、段落形状均匀），Track 列出的套话、叠加含糊语、夸饰词、空洞连接词在这两份中性提示写出的初稿里基本没有被规则命中。也就是说，用 `gpt-5.4-mini` 加中性写作提示词时，规则能定位的问题主要是"形状"，可供策略 O 逐句修改的点很少。这会直接影响步骤 09 的效果，也说明规则表可能没覆盖这个模型实际的文风毛病（例如编排者通读时看到的：同一组来源在每节被逐篇复述、"Prior work has …"句式反复、"rather than"出现约 10 次）。这些都要等校准和人工判断。
+
+**编排者对 DEV-01 的 10 条发现的初步判断**（编码代理的判断，不代替人工验收）
+| # | 发现 | 初步判断 |
+|---|---|---|
+| 1 | Abstract p1.s3 triad_weak "on-chain variables, both separately and in combination" | 误报：这不是三项并列，规则把 "X, both separately and in combination" 误当成第三项 |
+| 2 | Abstract sentence_length_uniform（CV=0.22） | 确实是问题（轻微）：摘要 7 句长度相近 |
+| 3 | Introduction p2.s1 rhetorical_question | 存疑：用冒号引出研究问题是正常的学术写法 |
+| 4 | Introduction paragraph_length_uniform（CV=0.08） | 确实是问题（轻微）：三段长度几乎相同 |
+| 5 | Related Work sentence_length_uniform（CV=0.21） | 确实是问题：长句一个接一个 |
+| 6 | Methodology p2.s4 triad_weak "combined sentiment, technical indicators, and machine learning" | 误报：这是转述来源摘要的事实性列举 |
+| 7 | Experiments p1.s1 triad_weak "model family, preprocessing, and validation protocol" | 存疑：单看是事实性列举，但同一个三项公式在全文反复出现 |
+| 8 | Experiments uniform_paragraph_shape（3/4 段都是 4 句） | 确实是问题：正是 Track 原文举的"每段都是四句" |
+| 9 | Experiments sentence_length_uniform（CV=0.27） | 确实是问题（轻微） |
+| 10 | Conclusion sentence_length_uniform（CV=0.24） | 确实是问题（轻微） |
+- 合计：明确误报 2 条（#1、#6），存疑 2 条（#3、#7）。按步骤文件"误报超过 3 条就要调整规则"的标准，暂不调整；这个结论要等开发者自己判断后才算数。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。待做：对一份 v0 运行 `lint`，挑 10 条发现逐条判断"确实是问题 / 误报"（上表可作参考），误报超过 3 条就调整规则，结论记进 DEVLOG。
+
+**花费**：$0。累计 $0.302231。
+
+**与规范不一致之处 / 以后再说**
+- 校准（A 部分与 B 第 5 项）推迟到论文方向确定之后（D-018、D-022）。
+- triad 规则对 "X, both separately and in combination" 这类结构误报，校准时一并看（步骤 04 的薄切片里也见过 triad 误报）。
+- 规则表没有覆盖"同一组来源逐节复述""固定句式反复"这类重复，属于以后要讨论的新规则（不在 MVP 范围）。
+
+**教训**
+- 先在真实初稿上跑一遍诊断器，再设计循环：规则命中的分布决定了循环能改什么。
