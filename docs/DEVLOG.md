@@ -282,3 +282,143 @@
 - 不要往工具输入里直接写"反斜杠 u"转义，它会被解码成真实字符：看不见，测试也照样过。写完含特殊字符的文件，用脚本列一遍非 ASCII 字符。
 - 切分文本这类规则代码，要拿真实会出现的边界输入（全角标点、Windows 换行）去试。golden 用例全过，不代表没有问题。
 - 用 Pydantic 的校验上下文做跨对象规则时要记住：代码里已经构造好的实例不会按上下文重新校验，所以还需要显式的 `check_*` 函数。
+
+---
+
+## [2026-12-04 01:35] 步骤 03：LLM 网关、缓存与预算账本（夜间无人值守构建）
+
+**做了什么**
+- `src/papertrail/llm.py`：LLM 网关 `LLMGateway`。所有模型调用都经过它，依次是：
+  - 读提示词文件，查磁盘缓存；
+  - 调用前检查预算上限；
+  - 通过后端调用模型，限流等错误退避重试，结构化输出不合 schema 时重问一次；
+  - 每次尝试写一行账本。
+
+  真实后端 `LangChainBackend` 用 `init_chat_model` 建模型；测试用 `tests/fake_llm.py` 的 FakeLLM 替换它。
+- `src/papertrail/llm_probe.py` 和 `doctor --probe-llm`：对配置的两个模型做真实的能力探测，结果写进 `capabilities.json`，网关据此决定发哪些参数。第一次探测花了 $0.000734；第二次全部命中缓存，花费 $0。
+- `doctor` 新增三项：
+  - 配置的模型在 `config/prices.yaml` 里没有价格时报 FAIL，并说明怎么补；
+  - 显示每个模型的能力，以及用量里各字段能否读到；
+  - 显示每个角色实际会发送的参数。
+- `papertrail budget`：累计花费、占上限的比例、剩余金额，以及按状态、按节点、按模型的分布和缓存命中率。
+- 提示词文件：`src/papertrail/prompts/<id>.md`，文件头有 `id`、`version`，可选 `role`、`output`、`description`。本步骤只有两个：`probe_capabilities`（探测用）和 `schema_retry`（重问用）。业务提示词从步骤 05 起按 PROMPTS_V1 添加。
+- 测试新增 65 条，全部离线：`tests/test_llm.py` 50 条，`tests/test_llm_probe.py` 15 条。全套 315 条通过，其中包括另一个代理同时在做的风格诊断和守卫测试。
+
+**怎么做的**
+- 先读本机安装版本的源码（langchain 1.3.18、langchain-core 1.6.1、langchain-openai 1.6.0、openai 3.63.0），再写离线脚本，用 httpx 的 MockTransport 模拟 OpenAI 的回复，验证实际行为，最后才写网关。脚本放在已忽略的 `build/scratch-03/`，用完已删除。验证出的事实：
+  - `init_chat_model("openai:gpt-5.4-mini", ...)` 得到 `ChatOpenAI`。设了 `max_retries=0` 后，每次尝试正好发一个 HTTP 请求。
+  - 构造函数里传的 `temperature`，对 gpt-5 系列（推理强度不是 none 时）会被 langchain-openai 悄悄删掉；调用时传的 `temperature` 会原样发出。所以网关在调用时传。
+  - 错误类型：400 → `OpenAIInvalidRequestError`（带 `param` 和 `code`），401 → `OpenAIAuthenticationError`，404 → `OpenAIModelNotFoundError`，429 → `OpenAIRateLimitError`，500/503 → `OpenAIAPIError`，超时 → `OpenAITimeoutError`，连接失败 → `OpenAIConnectionError`。它们同时继承 langchain-core 的 `ModelError` 子类，带 `is_retryable` 标记；网关据此分类、决定是否重试。
+  - 结构化输出有三个坑（D-027）：传 Pydantic 类时，SDK 在调用内部校验，失败就丢掉用量；输出被截断时，SDK 抛 `LengthFinishReasonError`；LangChain 的 JSON 解析器把截断的 JSON 当作解析成功。所以网关传严格 JSON schema，自己解析和校验。
+- 网关（`llm.py`）：
+  - 接口：`call_structured(role, prompt_id, variables, schema, *, cache=True, nonce=None, node=None, max_output_tokens=None) -> (parsed, CallRecord)`；`call_text(...)` 同理。`invoke(...)` 是指定模型和参数的底层调用，探测用它。
+  - 绑定运行和节点：`LLMGateway(store=<RunStore>, node="read")`；`gateway.bind(node="draft")` 得到一个共享后端和设置的新视图。
+  - 缓存：`cache/llm/<键的前两位>/<键>.json`。键 = sha256(缓存格式, 调用类型, 模型, 参数, 提示词 id@版本, 提示词正文的哈希, 变量, schema 指纹, nonce)。读缓存时重新校验，不合格就当没命中，并打印警告。
+  - 预算：调用前分别检查总上限和运行上限，比较"已花 + 并发预留 + 本次上界"；调用后释放预留，按实际花费入账；运行的花费同步写进 `manifest.cost_usd`；花到上限的 50/75/90% 时警告（D-031）。
+  - 账本：每次尝试一行 `CallRecord`，同时写全局和运行两个 `calls.jsonl`。错误文本先去掉密钥（环境变量里的密钥值，以及 `sk-...` 形式的串），再截到 500 个字符。
+  - 重试：
+    - 可重试的错误（限流、5xx、超时、连接失败）按 2、4、8 秒退避，最多 3 次；
+    - schema 不合（JSON 不合法或 Pydantic 校验失败）带着错误信息重问 1 次；
+    - 截断、拒答、空文本直接抛错；
+    - 两次都不合 schema 时，如果绑定了运行，记一条失败案例（D-033）。
+- 能力探测（`llm_probe.py`，D-032）：对每个模型先试"推理强度 + temperature"；被拒时按错误里的参数名，再单独试另一个；最后试 Responses API。判断"输出 token 是否包含推理 token"时给框架 token 留了 16 个的余量。这个余量是在真实探测之前加的，实测证明需要：16 个字符的回复，"输出 − 推理"是 16–19。
+- `config.py`：
+  - 每个角色的参数 `ROLE_PARAMS`：最大输出、超时、推理强度、温度（D-028）；
+  - 重试与退避、上界估算系数、警告级别、探测设置；
+  - `USE_RESPONSES_API` 和 `OUTPUT_TOKENS_INCLUDE_REASONING`，注释里写了探测结论；
+  - `price_problems()`、`failures_file()`、`SECRET_ENV_VARS`。
+- `schemas.py`：`CallRecord` 新增可选字段 `cache_key`（D-030）；SPEC §4、§6 已同步。
+- `cli.py`：只改了三处：加 `budget` 子命令、加 `doctor --probe-llm`、从占位命令表删去 `budget`。没有动另一个代理加的 `lint`，也没有对这个共用文件跑 `ruff format`。
+
+**`capabilities.json` 的要点**（2026-12-04 01:29 探测）
+
+| | gpt-5.4-mini（writer、agent） | gpt-5.4-nano（judge） |
+|---|---|---|
+| 可用 | 是 | 是 |
+| 结构化输出（严格 JSON schema） | 是 | 是 |
+| `reasoning_effort="low"`（Chat Completions） | 接受 | 接受 |
+| `temperature=0.0`（推理强度 low 时） | 不接受：400 `unsupported_value`，"Only the default (1) value is supported." | 同左 |
+| Responses API（`reasoning={"effort":"low"}`、`store=false`） | 可用 | 可用 |
+| 用量里有缓存命中数 | 有（本次为 0） | 有（本次为 0） |
+| 用量里有推理 token 数 | 有 | 有 |
+| 输出 token 包含推理 token | 是 | 是 |
+| judge 回退到 mini | 不需要 | 不需要 |
+
+**一次最小调用的实际用量与成本**
+- gpt-5.4-mini，Chat Completions，`reasoning_effort=low`：输入 71、缓存输入 0、输出 54（其中推理 35），耗时 2.6 秒。成本 = 71 × $0.75/M + 54 × $4.50/M = $0.00029625。
+- gpt-5.4-nano，同样设置：输入 71、输出 49（推理 30），$0.00007545。
+- Responses API：mini 输入 67、输出 52（推理 36），$0.00028425；nano 输入 67、输出 52（推理 36），$0.0000784。
+- 探测提示词只有 71 个 token，缓存命中数都是 0。OpenAI 输入缓存价的实际效果，要等长提示词的真实运行再看。
+
+**输出 token 是否包含推理 token**：包含。
+- 证据：可见回复是 16 个字符的 JSON（`{"result":16233}`，答案正确）。mini 的输出数是 54、推理数是 35。54 不可能只是这 16 个字符；54 − 35 = 19，和可见文本相当。四次成功调用的"输出 − 推理"都在 16–19 之间。
+- 所以成本只按输出数乘输出单价，不再另加推理 token（`config.OUTPUT_TOKENS_INCLUDE_REASONING = True`）。
+- 另一个发现：16 个字符至多 16 个 token，"输出 − 推理"却到了 19。也就是说，除了可见文本，还有至少 3 个 token 按输出计费。
+
+**最终采用的调用方式**：Chat Completions，不用 Responses API（D-029）。
+- 两种方式探测下来都能用，用量字段也一样全。
+- Responses API 没有带来我们需要的东西；而且在那条路径上，langchain-openai 会悄悄删掉 `temperature`，还默认在 OpenAI 那边保存回复（`store=true`）。
+- Chat Completions 的请求和错误类型都更简单，并且已经离线验证过。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 离线验证时，把 `{"type": "json_schema", "json_schema": {...}}` 交给 `with_structured_output`，报 `ValueError: Unsupported function ... must have a top-level 'title' key` | langchain-openai 在 `json_schema` 方法里还要用 `convert_to_openai_tool(schema)` 生成跟踪元数据，它不认识这种外层格式 | 库的用法 | 改传 `{"name", "schema", "strict"}` 格式；LangChain 会把它包成同样的请求 | `test_langchain_backend_end_to_end_offline`（检查发出的 `response_format`） |
+| 构造模型时传了 `temperature=0.0`，发出的请求里却没有 temperature | langchain-openai 1.6.0 的 `validate_temperature` 对 gpt-5 系列（推理强度不是 none 时）悄悄删掉不等于 1 的温度 | 库的用法 | 温度改在调用时传；传不传由探测结果决定 | `test_langchain_backend_end_to_end_offline`、`test_langchain_backend_sends_no_temperature_when_not_accepted` |
+| 截断的 JSON `'{"product": "abc"'` 被 LangChain 解析成 `{'product': 'abc'}`，没有报错 | `JsonOutputParser` 支持部分 JSON | 库的用法 | 网关对回复原文做严格的 `json.loads` 和 Pydantic 校验，不用 LangChain 解析出的 dict；截断另按 `finish_reason` 判断 | `test_invalid_json_counts_as_a_schema_failure`、`test_truncated_output_raises_and_is_charged`、`test_langchain_backend_reports_a_length_stop_with_its_usage` |
+| 传 Pydantic 类做结构化输出时，校验一失败，这次调用的用量就丢了 | OpenAI SDK 在调用内部校验并抛 `ValidationError`；`include_raw` 只包住后面的解析器那一步 | 库的用法 | D-027：传严格 JSON schema，由网关自己校验 | `test_schema_failure_is_asked_again_exactly_once_with_the_error`（检查失败那次尝试的 `cost_usd > 0`） |
+| 运行上限的测试没有抛 `BudgetExceeded` | 测试里的算术错了：0.00081 + 0.00103 < 0.002，第二次调用本来就该放行 | 我们的 bug（测试） | 测试里的上限改为 0.0015 | 该测试本身 |
+| `ruff check` 报 27 处行超长 | 新文件里的长字符串超过 110 个字符 | 我们的 bug（格式） | 对自己的文件跑 `ruff format`，再手工拆长字符串；共用的 `cli.py` 只改自己的几行 | 无（ruff 本身就是检查） |
+
+**证据**
+- 验收命令与关键输出（按步骤文件的顺序）：
+  - `uv run pytest -q --basetemp=build/pytest-tmp-03` → `315 passed`。其中步骤 03 的 65 条单独跑也是 `65 passed`。
+  - 第一次 `uv run papertrail doctor --online --probe-llm`，退出码 0：
+    - 两个模型都是 `[PASS] probe ... available: yes ... 3 calls, 0 answered from the cache: chat_completions_effort_temperature=rejected, chat_completions_effort=ok, responses_api=ok`；
+    - `[INFO] probe cost $0.000734 for this probe (4 billable calls, 0 of 6 answered from the cache)`；
+    - 汇总 `20 pass, 1 warn, 0 fail, 16 info`，唯一的 WARN 是 Semantic Scholar 无密钥时的 429。
+  - `uv run papertrail budget` → `Total spent: $0.000734 of the $10.00 total cap (0.01%)`；`6 ledger lines, 0 served from the cache`；`By status: invalid_request 2, ok 4`。
+  - 第二次探测，退出码 0：两个模型都是 `3 answered from the cache`；`$0.000000 for this probe (0 billable calls, 6 of 6 answered from the cache)`。
+  - `uv run papertrail budget` → 仍是 `$0.000734`；`12 ledger lines, 6 served from the cache (cache-hit rate 50.0%)`。
+  - `uv run ruff check .` → `All checks passed!`；`uv run ruff format --check .` → `42 files already formatted`。
+  - 写完 DECISIONS 和本条 DEVLOG 后，又把整套验收命令各跑了一遍：之后的探测都是 0 次计费调用，花费仍是 $0.000734。
+- 步骤要求的六项测试：
+  - 相同输入第二次命中缓存且不计费：`test_second_identical_call_hits_the_cache_and_costs_nothing`；
+  - 换 nonce 不命中：`test_a_new_nonce_misses_the_cache`；
+  - 累计超限抛 `BudgetExceeded`，且账本完整：`test_exceeding_the_cumulative_cap_raises_and_leaves_the_ledger_intact`；
+  - schema 不合只重问一次：`test_schema_failure_is_asked_again_exactly_once_with_the_error`、`test_two_schema_failures_raise_and_are_logged_as_a_failure_case`；
+  - 限流时退避后成功：`test_rate_limit_backs_off_then_succeeds`；
+  - 并发写账本不丢行：`test_concurrent_calls_lose_no_ledger_lines`。6 个线程各调 15 次：全局账本和运行账本各 90 行、90 个不同的缓存键；`manifest.cost_usd` 等于运行账本之和；预留全部归零。
+- 另外有离线的端到端测试：真实的 `LangChainBackend` 加上模拟的 HTTP 回复，检查发出的请求体（`max_completion_tokens`、`reasoning_effort`、严格的 `response_format`、温度传不传）、429 时只发一个请求再由网关重试、400 时能读出被拒的参数名。
+- 账本检查（不打印任何密钥）：`ledger/calls.jsonl` 里 `sk-` 出现 0 次，提示词正文（如 "Compute"）出现 0 次；`cache/` 里 `sk-` 出现 0 次。
+- 提交号：d51d57d（代码、SPEC、DECISIONS、BLOCKERS）；本条 DEVLOG 单独提交。
+- 编排者复核（2026-12-04 02:20）：`uv run pytest -q` → `315 passed`（含同时完成的移植部分的测试）；`uv run papertrail doctor --online --probe-llm` → 两个模型 `available: yes`，`$0.000000 for this probe (0 billable calls, 6 of 6 answered from the cache)`，`20 pass, 1 warn, 0 fail`；`uv run papertrail budget` → `Total spent: $0.000734`，与子代理报告一致；`ruff check .` 通过、`ruff format --check .` → `42 files already formatted`。检查 `ledger/calls.jsonl`：`sk-` 出现 0 次；字段只有 ts、run_id、node、role、model、prompt_id、cache_key、各类 token 数、cost_usd、latency_s、cache_hit、status、error，没有提示词正文。
+- 说明：步骤 03 与"风格诊断器、质量守卫的移植"并行完成，两边都改了 `cli.py`；提交时把 `lint` 子命令的改动拆到下一个提交。
+- 相关运行：无。探测调用不属于任何运行，`run_id` 为 None，节点记为 `doctor`。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。待做的两项：
+  - 打开 `capabilities.json` 读一遍。`gpt-5.4-nano` 可用，judge 没有回退到 mini，所以没有记回退的 DECISIONS。
+  - 打开 `ledger/calls.jsonl`，确认里面没有任何密钥片段，也没有完整的提示词正文（只存哈希和 id）。我用 grep 查过（见上），但这一项要你本人看。
+
+**花费**：本步骤 OpenAI 花费 $0.000734（第一次探测，4 次计费调用；之后两次探测全部命中缓存，$0），累计 $0.000734。
+
+**与规范不一致之处 / 以后再说**
+- 与规范不一致（都已同步 SPEC 并写入 DECISIONS）：
+  - D-027：结构化输出传严格 JSON schema，不传 Pydantic 类；
+  - D-030：`CallRecord.cache_key`，缓存键加入提示词正文的哈希；
+  - D-031：记账细则；
+  - D-032：探测时每个模型调用 3 次。步骤文件写的是"各做一次最小的结构化调用"，但一次计费调用回答不了"接受 temperature 吗"和"接受推理参数吗"两个问题；被拒的那次不返回用量；
+  - D-033：自动记失败案例。
+- 以后再说：
+  - 超时的请求在服务端可能已经计费，账本记 0（D-031）。
+  - 两个进程同时写全局账本时没有跨进程的锁（与 D-026 一样，只保证进程内）。
+  - 两个线程同时发同一个请求（同一个缓存键）会各调一次；需要时可以加"同一个键只发一次"。
+  - 步骤 05 的 `create_agent` 记账：网关现在没有公开的"给外部调用记账"的方法。建议步骤 05 写一个 `AgentMiddleware.wrap_model_call` 中间件：调用前预留上界，调用后用 `_usage_from_message` 读用量，再用 `_record` 和 `_settle` 入账。把这几个方法包成公开方法即可。
+  - 价格没有在构建时重新核对官方定价页（B-011）。
+  - `budget` 还不能只看某一个运行（`--run-id`）。
+  - 用量里服务等级前缀（`priority_`、`flex_`）的字段没有处理；我们不设服务等级。
+
+**教训**
+- 先用离线模拟把库的真实行为跑一遍再写代码：本步骤四个库用法上的坑，都是在花第一分钱之前发现的。
+- 判断"输出是否包含推理 token"这类事，要给框架 token 留余量：16 个字符的回复，"输出 − 推理"实际是 16–19 个 token。
