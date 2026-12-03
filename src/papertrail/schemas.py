@@ -1153,6 +1153,44 @@ class RevisionAuditDraft(DraftModel):
     pairs: list[RevisionVerdictDraft]
 
 
+#: The checks of the strategy-H revision audit, in the order the prompt asks them (D-068).
+HUMANIZER_AUDIT_CHECKS = (
+    "claims_preserved",
+    "citation_attachment_ok",
+    "no_uncited_new_facts",
+    "no_off_topic_additions",
+    "fluency_ok",
+)
+
+
+class HumanizerAuditDraft(DraftModel):
+    """Output of prompt ``revision_audit_h``: the revision audit of one section rewritten by the strategy-H
+    agent (step 09B). Additions are allowed, so the checks differ from :class:`RevisionVerdictDraft`;
+    converted by :func:`humanizer_audit_record`. Every check is named for what ``true`` means: the trial
+    chains on DEV-01 answered fields named ``new_facts_cited`` and ``new_content_relevant`` with false (and no
+    issue) whenever nothing had been added (DEVLOG step 09B)."""
+
+    claims_preserved: bool = Field(
+        description="true when every claim of the original is still there and says the same thing"
+    )
+    citation_attachment_ok: bool = Field(
+        description="true when every citation marker of the original sits on the statement it supported "
+        "before"
+    )
+    no_uncited_new_facts: bool = Field(
+        description="true when the revision adds no sentence that states a fact without a citation marker, "
+        "also when it adds nothing"
+    )
+    no_off_topic_additions: bool = Field(
+        description="true when everything the revision adds is about the point of its paragraph, also when "
+        "it adds nothing"
+    )
+    fluency_ok: bool = Field(description="true when the revision reads as correct, plain academic English")
+    issues: list[Text] = Field(
+        description="one entry naming the problem behind each false answer; empty when every answer is true"
+    )
+
+
 # =========================================================================== drafts -> archive
 def evidence_from_draft(
     draft: EvidenceExtractionDraft,
@@ -1389,3 +1427,20 @@ def revision_audit_records(
             )
         )
     return records
+
+
+def humanizer_audit_record(
+    draft: HumanizerAuditDraft, *, target: str, model: str, prompt_id: str
+) -> AuditRecord:
+    """The ``AuditRecord`` of one strategy-H revision audit; the verdict is ``pass`` only if all five checks
+    hold (:data:`HUMANIZER_AUDIT_CHECKS`)."""
+    checks = {name: bool(getattr(draft, name)) for name in HUMANIZER_AUDIT_CHECKS}
+    return AuditRecord(
+        auditor="revision",
+        target=target,
+        verdict="pass" if all(checks.values()) else "fail",
+        issues=list(draft.issues),
+        checks=checks,
+        model=model,
+        prompt_id=prompt_id,
+    )

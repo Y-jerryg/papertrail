@@ -35,7 +35,7 @@ from __future__ import annotations
 import re
 import time
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -143,13 +143,18 @@ def evidence_block(keys: Sequence[str], context: CitationContext, titles: Mappin
 
 
 def audit_items_text(
-    batch: Sequence[tuple[str, AuditItem]], context: CitationContext, titles: Mapping[str, str]
+    batch: Sequence[tuple[str, AuditItem]],
+    context: CitationContext,
+    titles: Mapping[str, str],
+    evidence_text: Callable[[Sequence[str]], str] | None = None,
 ) -> str:
+    """The ``{items}`` of ``support_audit``. ``evidence_text`` renders what each item is judged against
+    (default: :func:`evidence_block`, the verified evidence of the cited sources; strategy H passes the
+    cited sources' abstracts, step 09B)."""
+    render = evidence_text or (lambda keys: evidence_block(keys, context, titles))
     blocks = []
     for item_id, item in batch:
-        blocks.append(
-            f"Item {item_id}\nSentence: {item.sentence}\n" + evidence_block(item.keys, context, titles)
-        )
+        blocks.append(f"Item {item_id}\nSentence: {item.sentence}\n" + render(item.keys))
     return "\n\n".join(blocks)
 
 
@@ -185,11 +190,13 @@ def audit_support(
     batch_size: int = config.SUPPORT_AUDIT_BATCH,
     max_workers: int = config.VERIFY_MAX_WORKERS,
     stage: str = STAGE,
+    evidence_text: Callable[[Sequence[str]], str] | None = None,
 ) -> tuple[list[AuditRecord], list[dict[str, Any]]]:
     """Audit ``items`` (module docstring, step 2): returns one ``AuditRecord`` per item, in order, and a log
-    per batch. ``gateway`` must be bound to the run and node. Reusable by later steps (strategy H audits the
-    cited sentences it adds). Raises :class:`VerifyError` when a batch is still not answered item by item
-    after the re-ask."""
+    per batch. ``gateway`` must be bound to the run and node. Reusable by later steps: strategy H audits the
+    new and reworded cited sentences of a rewritten section against the cited sources' abstracts, passed as
+    ``evidence_text`` (keys -> the text shown under the sentence; default :func:`evidence_block`). Raises
+    :class:`VerifyError` when a batch is still not answered item by item after the re-ask."""
     if not items:
         return [], []
     prompt = load_prompt(AUDIT_PROMPT_ID)
@@ -198,7 +205,9 @@ def audit_support(
 
     def run(number: int, batch: list[AuditItem]) -> tuple[list[AuditRecord], dict[str, Any]]:
         ids = [str(position) for position in range(1, len(batch) + 1)]
-        variables = {"items": audit_items_text(list(zip(ids, batch, strict=True)), context, titles)}
+        variables = {
+            "items": audit_items_text(list(zip(ids, batch, strict=True)), context, titles, evidence_text)
+        }
         reply = ask_checked(
             store,
             gateway,

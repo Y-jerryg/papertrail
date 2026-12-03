@@ -41,17 +41,20 @@ from __future__ import annotations
 
 import time
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from papertrail import config
+from papertrail.agents.rewriter import PROMPT_ID as REWRITE_PROMPT_ID
+from papertrail.agents.rewriter import HumanizerSettings, SkillFileError, skill_text
 from papertrail.llm import LLMGateway, load_prompt
 from papertrail.nodes import run_data
 from papertrail.nodes.checked import CHECK_RETRY_PROMPT_ID, clip, prompt_fingerprints
 from papertrail.nodes.plan import PLAN_FILE, read_plan
 from papertrail.nodes.revision import (
     AUDIT_PROMPT_ID,
+    H_AUDIT_PROMPT_ID,
     PREVIOUSLY_REJECTED,
     STRATEGY_PROMPT_IDS,
     GuardSettings,
@@ -67,6 +70,7 @@ from papertrail.nodes.revision import (
     select_work_items,
 )
 from papertrail.nodes.scout import stage_calls
+from papertrail.nodes.verify import AUDIT_PROMPT_ID as SUPPORT_AUDIT_PROMPT_ID
 from papertrail.nodes.verify import run_context
 from papertrail.schemas import (
     SAFE_ID_RE,
@@ -85,13 +89,25 @@ STAGE_PREFIX = "style_loop"
 # 2: an edit rejected in an earlier round of the chain stays rejected and is not audited again (trial run 1 on
 # DEV-01, DEVLOG step 09: the same cached candidate failed the audit in round 1 and passed it in round 2).
 STAGE_VERSION = 2
+# Strategy H (build step 09B) has its own stage version, so that changes to it never alter the input hash of
+# the archived O and G chains (and the other way round).
+H_STAGE_VERSION = 1
 CHAINS_DIR = "chains"
 LOOP_REPORT_FILE = "loop_report.json"
-STRATEGIES = tuple(STRATEGY_PROMPT_IDS)  # O and G; H is added by build step 09B
+STRATEGIES = (*STRATEGY_PROMPT_IDS, "H")  # O and G (step 09), H (step 09B)
 STRATEGY_LABELS = {
     "O": "targeted edits of the linter's findings",
     "G": "generic 'write like a human' rewrite of every section (control arm)",
+    "H": "humanizer rewrite agent with evidence tools, one session per body section",
 }
+#: The prompts of a strategy-H chain: the agent's system prompt (wrapper + upstream SKILL.md), the support
+#: audit of new and reworded cited sentences, the H revision audit, and check_retry (support audit re-asks).
+H_PROMPT_IDS = (REWRITE_PROMPT_ID, SUPPORT_AUDIT_PROMPT_ID, H_AUDIT_PROMPT_ID, CHECK_RETRY_PROMPT_ID)
+#: How strategy H decides about a round's version (D-070); recorded in the loop report's settings.
+H_ROUND_ACCEPTANCE = (
+    "a round's version is accepted when at least one section passed every post-submission check; D is "
+    "recorded but is not a gate for strategy H (D-070)"
+)
 
 
 class ReviseError(RuntimeError):
@@ -110,12 +126,20 @@ class ChainConflict(ReviseError):
 class RevisionOptions:
     """Loop and guard parameters (defaults: ``config.REVISION_*``). ``lint_config`` is a style-lint
     configuration as ``tools.style_lint.load_config`` returns it (None: the built-in initial values, not
-    calibrated); its ``target_density`` is the loop's stopping target."""
+    calibrated); its ``target_density`` is the loop's stopping target.
+
+    Strategy H (step 09B) also reads ``humanizer`` (tool budget, step limit, length range, ...) and
+    ``agent_model``: a function that returns the chat model for one section's agent (tests give each section
+    a scripted model; None: the gateway's agent model, ``LLMGateway.agent_chat_model``). ``agent_model`` is
+    not part of the chain's input hash; every turn's request is (through the booking middleware's cache
+    key)."""
 
     min_gain: float = config.REVISION_MIN_GAIN
     guard: GuardSettings = field(default_factory=GuardSettings)
     max_workers: int = config.REVISION_MAX_WORKERS
     lint_config: Mapping[str, Any] | None = None
+    humanizer: HumanizerSettings = field(default_factory=HumanizerSettings)
+    agent_model: Callable[[str], Any] | None = None
 
 
 @dataclass
@@ -169,7 +193,7 @@ def read_loop_report(store: RunStore, chain: str) -> LoopReport:
     if not store.exists(relpath):
         raise FileNotFoundError(
             f"run {store.run_id} has no revision chain {chain!r} ({relpath} does not exist): run "
-            f"`papertrail revise --run-id {store.run_id} --strategy <O|G>` first"
+            f"`papertrail revise --run-id {store.run_id} --strategy <O|G|H>` first"
         )
     return store.read_json(relpath, LoopReport)
 
@@ -211,6 +235,8 @@ def revision_protected_terms(store: RunStore) -> list[str]:
 
 
 def prompt_ids_for(strategy: str) -> tuple[str, ...]:
+    if strategy == "H":
+        return H_PROMPT_IDS
     return (*STRATEGY_PROMPT_IDS[strategy], AUDIT_PROMPT_ID, CHECK_RETRY_PROMPT_ID)
 
 
@@ -238,8 +264,30 @@ def chain_input_hash(
     options: RevisionOptions,
     cfg: Mapping[str, Any],
 ) -> str:
-    """Everything a chain depends on, except the round limit (D-061)."""
+    """Everything a chain depends on, except the round limit (D-061). Strategy H hashes its own settings
+    (agent model, tool budget, step limit, length range, the pinned upstream skill); the hash of O and G
+    chains is computed exactly as in step 09, so their archived chains stay reusable."""
     guard = options.guard
+    if strategy == "H":
+        return input_hash(
+            stage=STAGE_PREFIX,
+            stage_version=H_STAGE_VERSION,
+            chain=chain,
+            strategy=strategy,
+            v0_sha256=file_sha256(store.path(run_data.V0_FILE)),
+            plan_sha256=file_sha256(store.path(PLAN_FILE)),
+            idea_sha256=file_sha256(store.path(run_data.IDEA_FILE)),
+            literature=run_data.literature_sha256(store),
+            prompts=prompt_fingerprints(prompt_ids_for(strategy)),
+            models={"agent": gateway.model_for("agent"), "judge": gateway.model_for("judge")},
+            options={
+                **options.humanizer.to_dict(),
+                "max_grade_shift": guard.max_grade_shift,
+                "grade_band": list(guard.grade_band) if guard.grade_band else None,
+            },
+            upstream_skill={"commit": config.HUMANIZER_COMMIT, "sha256": config.HUMANIZER_SKILL_SHA256},
+            lint_config=dict(cfg),
+        )
     return input_hash(
         stage=STAGE_PREFIX,
         stage_version=STAGE_VERSION,
@@ -264,6 +312,37 @@ def chain_input_hash(
 
 def _settings(loop: _Loop, gateway: LLMGateway) -> dict[str, Any]:
     guard = loop.options.guard
+    if loop.strategy == "H":
+        humanizer = loop.options.humanizer
+        return {
+            "guard": {
+                "mode": "additive",
+                "length_ratio": list(humanizer.length_ratio),
+                "max_grade_shift": guard.max_grade_shift,
+                "grade_band": list(guard.grade_band) if guard.grade_band else None,
+            },
+            "agent": {
+                **humanizer.to_dict(),
+                "max_workers": max(1, min(loop.options.max_workers, config.HUMANIZER_MAX_WORKERS)),
+            },
+            "upstream_skill": {
+                "repo": config.HUMANIZER_REPO,
+                "commit": config.HUMANIZER_COMMIT,
+                "downloaded_on": config.HUMANIZER_DOWNLOADED_ON,
+                "skill_sha256": config.HUMANIZER_SKILL_SHA256,
+                "licence": "MIT (prompts/third_party/humanizer/LICENSE)",
+            },
+            "abstract": "kept unchanged: strategy H sends only the body sections to the agent (D-069)",
+            "round_acceptance": H_ROUND_ACCEPTANCE,
+            "lint_config": "built-in initial values (not calibrated)"
+            if loop.options.lint_config is None
+            else "custom",
+            "lint_config_values": loop.cfg,
+            "protected_terms": loop.protected,
+            "prompts": {pid: load_prompt(pid).ref for pid in prompt_ids_for(loop.strategy)},
+            "models": {"agent": gateway.model_for("agent"), "judge": gateway.model_for("judge")},
+            "max_workers": loop.options.max_workers,
+        }
     return {
         "guard": {
             "mode": "strict",
@@ -604,16 +683,19 @@ def run_revision_chain(
     call)."""
     options = options or RevisionOptions()
     if strategy not in STRATEGIES:
-        later = " (strategy H is added by build step 09B)" if strategy == "H" else ""
+        raise ReviseArgumentError(f"unknown revision strategy {strategy!r}; expected one of {STRATEGIES}")
+    limit = config.HUMANIZER_MAX_ROUNDS if strategy == "H" else config.REVISION_MAX_ROUNDS_LIMIT
+    if not 1 <= rounds <= limit:
         raise ReviseArgumentError(
-            f"unknown revision strategy {strategy!r}; expected one of {STRATEGIES}{later}"
-        )
-    if not 1 <= rounds <= config.REVISION_MAX_ROUNDS_LIMIT:
-        raise ReviseArgumentError(
-            f"rounds must be between 1 and {config.REVISION_MAX_ROUNDS_LIMIT}, got {rounds}"
+            f"rounds must be between 1 and {limit} for strategy {strategy}, got {rounds}"
         )
     if not 0 <= options.min_gain < 1:
         raise ReviseArgumentError(f"min_gain must be in [0, 1), got {options.min_gain}")
+    if strategy == "H":
+        try:
+            skill_text()  # the pinned upstream files must be there, unmodified, before anything runs
+        except SkillFileError as exc:
+            raise ReviseError(str(exc)) from exc
     chain = chain or strategy
     if not SAFE_ID_RE.fullmatch(chain) or chain == run_data.V0_ID:
         raise ReviseArgumentError(
@@ -684,11 +766,12 @@ def run_revision_chain(
             chain=chain,
             strategy=strategy,
             stage=stage,
-            stage_version=STAGE_VERSION,
+            stage_version=H_STAGE_VERSION if strategy == "H" else STAGE_VERSION,
             input_hash=h,
             status="running",
             max_rounds=rounds,
-            min_gain=options.min_gain,
+            # strategy H accepts a round's version without a minimum gain of D (D-070)
+            min_gain=0.0 if strategy == "H" else options.min_gain,
             target_density=cfg["target_density"],
             settings=_settings(loop, gateway),
             start_version_id=run_data.V0_ID,
@@ -734,8 +817,13 @@ def run_revision_chain(
             if number > rounds:
                 stop = "max_rounds"
                 break
-            previous = previous_rejections(store, report)
-            record, accepted_version = _run_round(loop, number, current, current_score, previous)
+            if strategy == "H":
+                from papertrail.nodes import humanizer  # imports this module; loaded only when H runs
+
+                record, accepted_version = humanizer.run_round(loop, number, current, current_score)
+            else:
+                previous = previous_rejections(store, report)
+                record, accepted_version = _run_round(loop, number, current, current_score, previous)
             new_rounds.append(number)
             changes: dict[str, Any] = {"rounds": [*report.rounds, record]}
             if accepted_version is not None and record.score_after is not None:
@@ -775,8 +863,12 @@ def run_revision_chain(
 
 __all__ = [
     "CHAINS_DIR",
+    "H_PROMPT_IDS",
+    "H_ROUND_ACCEPTANCE",
+    "H_STAGE_VERSION",
     "LOOP_REPORT_FILE",
     "STRATEGIES",
+    "STRATEGY_LABELS",
     "ChainConflict",
     "ChainResult",
     "ReviseArgumentError",

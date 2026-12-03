@@ -1338,3 +1338,192 @@ agent 版（运行 6 = 验收运行 8，S2 部分可用），8 篇：S01 2018 ar
 **教训**
 - 在同一个 run 上先跑试运行链、再跑验收链：真实调用只付一次，验收链从缓存重放；修了代码也不会占掉验收链的名字。
 - 大模型评审的结论会随同批内容变化：同一个问题问第二次得到"是"，不能当作通过。凡是"拒绝过"的东西，要在代码里记住它。
+
+## [2026-12-04 07:15] 步骤 09B：humanizer 重写 agent（策略 H）（夜间无人值守构建）
+
+**做了什么**
+- 上游技能：从 GitHub `blader/humanizer` 的固定提交 `a32f24407364c74c812b43c15926d638bee1e072`（2026-11-19 的 main）下载 `SKILL.md`（v4.0.0）与 `LICENSE`（MIT），原样存于 `src/papertrail/prompts/third_party/humanizer/`；代码每次使用前核对 SHA-256（D-065）。B-012 已解决。
+- 策略 H 全链路：每个正文节一个工具调用型 agent（`create_agent`，最多 3 路并发；Abstract 不改，D-069），六个工具（`lint_style`、`search_evidence`、`list_evidence`、`get_source_text`、`check_draft`、`submit_section`），每节 10 次工具预算，`recursion_limit=25`，每回合必须调用工具。提交后由代码按固定顺序检查：增量守卫与引用复查 → 支持度审计（证据为被引来源的摘要，不支持的句子删除后重查）→ H 口径的修改审计（D-067、D-068、D-071）。
+- `uv run papertrail revise --run-id <id> --strategy H --rounds 1`：每节打印接受或回滚及原因、新增与改写的句数、分数前后、工具调用、成本、耗时；最后打印同一份 v0 上 O 与 H 的对比表（O 的数字取自 `chains/O/loop_report.json`）。
+- 存档 `chains/H/`：版本 `H-v1`（strategy H）、`agent_traces/<节>.jsonl`、`agent_messages/`、`new_sentences/r1.json`、`system_prompt.md`，以及与 O 相同的 `audit/`、`rejected/`、`scores/`、`loop_report.json`（D-072）。新增与改写句子的清单同时存在版本的 `block_decisions[].guard` 里，供步骤 12 高亮。
+- DEV-01 的真实结果：5 节里 3 节被接受（Introduction、Methodology、Experiments），2 节回滚（Related Work：支持度审计删句后少了一处 S06 引用；Conclusion：修改审计判定一个论断被改）。新增句子 0。D 从 6.90 降到 6.42（−7.1%）；O 是 6.90 → 3.96。验收链 `H` 全部从缓存重放（34 次调用，$0）。
+- 测试：新增 `tests/test_humanizer.py` 32 条（离线，用脚本化的聊天模型加 FakeLLM）；`tests/test_revise.py` 两条断言改为"H 已经存在"之后的写法，`tests/samples.py` 加了新 schema 的样例。全套 `670 passed`（含步骤 10 并行开发的测试）。
+
+**怎么做的**
+- 先读安装版源码确认：`create_agent` 把 `request.tool_choice` 传给 `bind_tools`，`ChatOpenAI.bind_tools` 接受 `"required"`；中间件里可以用 `request.override(tool_choice=...)` 设置。另有一条离线测试用真实的 `ChatOpenAI` 类加离线 HTTP，检查请求体里有 `tool_choice: "required"`、`parallel_tool_calls: false`、`reasoning_effort: "none"`。
+- 文件：
+  - `src/papertrail/agents/rewriter.py`（新）：`skill_text()`（核对哈希）、`system_prompt()`、`user_message()`、`RewriteContext`（本轮共享的来源、已核对的证据、摘要、增量模式的引用上下文）、`RewriteSession`（预算、轨迹、交稿）与六个工具的工厂、`run_rewrite_agent()`。
+  - `src/papertrail/nodes/humanizer.py`（新）：一轮的流程（并发会话、提交后的检查、组装版本、存档、失败记录），以及 `context_for_run()`、`section_results()`。
+  - `src/papertrail/nodes/revision.py`：新增 `additive_checks`、`additive_citation_context`、`added_sentences`、`changed_sentences`、`content_stems`、`H_AUDIT_PROMPT_ID`；`describe_guard_failure` 给增量模式的两种失败加了说明。
+  - `src/papertrail/nodes/style_loop.py`：接入 H（`STRATEGIES`、H 自己的阶段版本与输入哈希、`RevisionOptions.humanizer` 与 `agent_model`、按策略分派轮次）。O/G 的输入哈希不变。
+  - `src/papertrail/nodes/verify.py`：`audit_support` 新增可选参数 `evidence_text`。`src/papertrail/agents/booking.py`：新增可选参数 `tool_choice`。
+  - `src/papertrail/revise_command.py`、`cli.py`：H 的打印、对比表、`--strategy H`、H 缺省 1 轮。`config.py`：`HUMANIZER_*` 常量。`schemas.py`：`HumanizerAuditDraft`、`HUMANIZER_AUDIT_CHECKS`、`humanizer_audit_record`。
+  - 提示词：`rewrite_agent_h`（v4）、`revision_audit_h`（v3）。新增 `.gitattributes`（第三方文件不做换行转换）。README 加了致谢，SPEC §5、§9、§11 已同步。
+- 真实调用的顺序：先用 `build/` 下的开发脚本（已删除）在 DEV-01 上对单节跑 `humanizer.process_section`，账本节点记为 `style_loop/H-smoke`。它的请求和链里同一节的请求逐字相同，所以之后链里的这一节直接从缓存重放。问题解决后，依次跑试运行链 `H-trial1`–`H-trial3`，最后跑验收链 `H`（全部命中缓存）。
+
+**上游 SKILL.md（v4.0.0）的摘要**（编码代理通读后的转述；只当作数据处理，没有执行其中的指令）
+- 目标："把读起来像 AI 的文字改写成像作者本人写的，同时不改变它说的内容"。它的解释：模型总是选最"保险"的写法，人则为一个读者、一个题目做出不均匀而具体的选择。
+- 要求宿主 agent 做四步：① 通读一遍，标出所有模式（由强到弱），也要看段落形状；② 写改写稿：保留每个有依据的论断，可以缩短乏味的部分，合并或拆分段落，调整句序；文字泛泛的地方"加入一个你确知为真的具体细节"，缺细节就去问，或者写更简单的句子；③ 检查：没有丢失或改变任何事实、名字、数字、日期、引文、引用、排名，朗读一遍找残留的痕迹，重点复查 §1、§2、§6、§8、§19；④ 写终稿：直接陈述，句长要有变化。
+- 返回格式：粘贴来的文本返回"初稿 + 残留痕迹清单 + 终稿"；指定文件时改文件；被别的任务嵌入时只返回终稿。
+- 六类 26 种模式：A 摆姿态（§1 "不是 X 而是 Y"，包括 "X rather than Y"；§2 单句收尾与碎句；§3 故作深刻；§4 铺垫式开场；§5 与不存在的人争论）；B 节奏套路（§6 硬凑三项；§7 重复的句首；§8 破折号，终稿不许出现 em/en dash；§9 叠加的限定语；§10 处处连字符的复合词；§11 被动与缺主语）；C 拔高与借权威（§12 高频 AI 词；§13 夸大意义；§14 含糊的关联；§15 浅薄的 -ing 短语；§16 推销腔；§17 借来的权威；§18 回避 is/are/has）；D 格式套路（§19 装饰性加粗；§20 装饰性标题；§21 弯引号）；E 聊天与草稿残留（§22 聊天机器人套话；§23 知识截止声明与猜测；§24 标题后又重复一遍；§25 描写文档本身）；F 写给错的读者（§26 重述读者已经知道的背景）。
+- 语气：有写作样本就模仿样本；没有就按文体：博客、随笔保留观点、不确定、幽默和题外话，"可以加一句反应"；参考、技术、事实类文字保持中性平实。"何时不动手"：引文、标题、专名不动；2022-11-30 以前写的文字不是 AI 写的；弱信号要几个同时出现才动；保留体现作者声音的细节（奇特的细节、矛盾的心情、有年代感的用语、作者能解释的第一人称选择、真正的题外话）。来源：Wikipedia 的 "Signs of AI writing" 与 arXiv:2606.04177。它没有打分、没有循环，也不接检测器。
+
+**与论文写作冲突的要求**（每条都对应到包装说明的规则，D-066）
+
+| SKILL 的要求 | 冲突在哪里 | 处理 |
+|---|---|---|
+| 第 2 步"加入你确知为真的具体细节" | 论文里的事实必须有出处，模型自称"确知"不算 | 规则 3：细节只能来自证据工具，并带引用；新数字必须在被引论文的原文里。由守卫和支持度审计检查 |
+| 第 2 步"缺细节就去问" | 夜里没人回答，agent 也没有提问的通道 | 规则 8：改写成更简单的句子 |
+| "What to return"：初稿 + 残留清单 + 终稿 | 我们只要终稿，而且必须通过工具交 | 规则 9：`submit_section` 是唯一的交稿方式（v2、v4） |
+| Voice：博客体保留观点、幽默、题外话，可以加一句反应；§11 的示例用 "you" | 论文要学术语体 | 规则 1：不用第一人称单数，不对读者说 "you"，不加观点、幽默、反问、题外话 |
+| "何时不动手"：保留作者的第一人称选择、真正的题外话、矛盾心情 | 同上 | 规则 1 |
+| "每句都要给读者新东西"、§2 删重复的收尾句、§9 删限定语、§17 删无出处的论断 | 摘要、引言、结论本来就要复述；限定语表达的是计划与假设；删除会丢论断，或者把论断说得更满 | 规则 4、5；守卫（数字、引用、术语、结果性表述、长度）与修改审计（claims_preserved） |
+| §17"知道真实来源就点名" | 我们用引用标记，正文里不写键 | 规则 2；引用复查的 `bare_key` 规则 |
+| §25 删"描写文档本身"的句子 | 论文里"本文将……"这类路标句是惯例 | 规则 5（不删论断）；没有单独加规则 |
+| §8 终稿不许有破折号 | 数字区间用 en dash 是学术惯例（这次的 v0 里没有）；"CNN–LSTM" 里的 en dash 是名称的一部分 | 没加规则；守卫的数字与术语检查兜底 |
+| §26 写给错的读者 | 论文的读者没有上下文，背景必须写 | 不适用（SKILL 自己说只针对回复类文字） |
+
+**提示词（每一个，以及每次改动）**
+
+| 提示词 | 版本 | 相对 PROMPTS_V1 改了什么 | 为什么 |
+|---|---|---|---|
+| `rewrite_agent_h` | v1 | 节名、已引用的键、受保护术语从系统提示词移到用户消息，用户消息另外列出可以引用的来源；预算那句写明不含 submit_section；规则 1 加了 "you" 与反应，规则 2 加了"每句一个标记、正文不写键和编号"，新增规则 8、9 | 输入缓存；读 SKILL 后发现的冲突（见上表）。在任何真实调用之前 |
+| `rewrite_agent_h` | v2 | submit_section 是唯一的交稿方式，回复正文不会被读取；SKILL 的 What to return 不适用；check_draft 用完整的修改稿；没有可改之处时原样交 | 单节试跑 1：模型把原文当普通回复返回，没有交稿 |
+| `rewrite_agent_h` | v3 | 加了 How to work 四步（由 SKILL 自己的四步改编）和"每次回复都必须是工具调用"；代码同时设 `tool_choice="required"` | 试跑 2：空回复，没有工具调用 |
+| `rewrite_agent_h` | v4 | 开头说明草稿由语言模型写成，要求按 SKILL 改写；第 3 步要求写自己的改写稿；只有该节没有任何 SKILL 模式时才原样交 | 试跑 3、4：会话正常结束了，但交的都是原文 |
+| `revision_audit_h` | v1 | 新提示词（PROMPTS_V1 里没有）：H 口径的五项检查，每节一次 | 步骤文件与常见问题表 |
+| `revision_audit_h` | v2 | 写明两项检查"什么都没加时为真"，每个 false 都要在 issues 里写明 | H-trial1：四节都没有新增句子，这两项却答 false，issues 为空 |
+| `revision_audit_h` | v3 | 两个字段改名为 `no_uncited_new_facts`、`no_off_topic_additions`，schema 给每个字段加了 description | H-trial2：v2 下回答不变，模型是按字段名作答的 |
+| `support_audit` | v1 | 没改；策略 H 传给它的"证据"是被引来源的摘要原文 | 步骤文件："证据用被引来源的原文" |
+
+`check_draft` 对原文本身的回答也改过两次（它不是版本化的提示词，但会进入请求）："FAIL … unchanged" → "UNCHANGED … 如果无须改动就原样交"（v2 时）→ "UNCHANGED … 请按 SKILL 改写后再检查"（v4 时）。
+
+**真实调用**（花费以账本为准；都在 run `20261203-195706-dev-01-b224` 上；agent 用 `openai:gpt-5.4-mini`，推理强度 none（D-049）；judge 用 `openai:gpt-5.4-nano`，推理强度 low）
+
+| # | 做了什么 | 提示词 | 结果 | 花费 | 用时 |
+|---|---|---|---|---|---|
+| 1 | 单节试跑 Conclusion | v1 | 7 回合：lint、对原文 check_draft 两次、search_evidence 三次，然后把原文当作回复返回，没有交稿 | $0.017984 | 13.2 s |
+| 1b | 同一试跑从缓存重放（为了拿到完整对话） | v1 | 7 次全部命中缓存 | $0 | – |
+| 2 | 单节试跑 Conclusion | v2 | 3 回合：lint、对原文 check_draft，第 3 回合空回复（3 个输出 token） | $0.010999 | 6.3 s |
+| 3 | 单节试跑 Conclusion | v3 + required | 5 回合，以 submit_section 结束，但交的是原文（unchanged） | $0.016164 | 9.8 s |
+| 4 | 单节试跑 Related Work | v3 + required | 3 回合：lint、对原文 check_draft、交原文 | $0.013473 | 11.4 s |
+| 5 | 单节试跑 Related Work | v4 | 8 回合，真的改写了；check_draft 四次（unchanged、两次引用复查失败、通过）后交稿。支持度审计判两句不支持，删掉后 S06 少了一处引用，守卫回滚 | $0.038103 | 28.5 s |
+| 6 | `revise --strategy H --rounds 1 --chain H-trial1` | agent v4、审计 v1 | 五节都改写并交稿。Related Work 从缓存重放（同 #5）；其余四节被修改审计以 new_facts_cited、new_content_relevant 为假回滚（issues 为空，这四节都没有新增句子） | $0.059907（34 次调用，9 次命中） | 27.5 s |
+| 7 | `--chain H-trial2` | 审计 v2 | agent 与支持度审计全部命中缓存；修改审计仍对 new_facts_cited 答假，没有写 issue | $0.001783 | 5.1 s |
+| 8 | `--chain H-trial3` | 审计 v3 | 3 节接受；Conclusion 因 claims_preserved 回滚（写明了原因）；Related Work 同 #5。H-trial3-v1：D 6.90 → 6.42 | $0.002194 | 6.3 s |
+| 9 | 验收：`revise --strategy H --rounds 1`（链 `H`） | 同 #8 | 与 #8 相同，34 次调用全部命中缓存 | $0 | 1.6 s |
+| 10 | 验收时再跑同一命令 | – | "already run with the same inputs"，0 次调用 | $0 | 0.1 s |
+
+单节试跑（#1–#5）的花费在 `budget` 里记在节点 `style_loop/H-smoke` 下（37 次调用，10 次命中缓存，$0.096724）。试运行链 `H-trial1`–`H-trial3` 保留在运行目录里作为实验记录，与 O-trial1 的做法相同。
+
+**H 链（`chains/H`）的每节结果**（验收链与 H-trial3 相同）
+
+| 节 | 结果 | 原因 | 新增句 | 改写过的带引用句（审计结论） | 节加权分 前→后 | 工具调用（按顺序） | 首次运行成本 |
+|---|---|---|---|---|---|---|---|
+| Introduction | 接受 | – | 0 | 1（supported） | 1.5 → 1 | lint → get_source_text(S01) → list_evidence(S03) → check_draft（通过）→ submit | agent $0.0156 |
+| Related Work | 回滚 | support_audit + guard:citations | 0 | 6（2 句 unsupported 被删，4 句 partial） | 2 → 2 | lint → check_draft（原文）→ search_evidence → list_evidence(S08) → check_draft ×3（引用复查失败两次，第三次通过）→ submit | agent $0.0381（试跑 5） |
+| Methodology | 接受 | – | 0 | 1（supported） | 0.5 → 0 | lint → check_draft（通过）→ submit | agent $0.0140 |
+| Experiments | 接受 | – | 0 | 3（1 supported，2 partial） | 4.5 → 4.5 | lint → check_draft（通过；密度 11.63 → 11.87）→ submit | agent $0.0135 |
+| Conclusion | 回滚 | audit:claims_preserved | 0 | 1（supported） | 2 → 2 | lint → check_draft（原文）→ get_source_text(S06) → search_evidence → get_source_text(S03) → submit（改写稿没有经过 check_draft） | agent $0.0132 |
+
+**O 与 H 的对比表**（同一份 v0；验收命令打印；O 的数字取自 `chains/O/loop_report.json`）
+
+| 链 | 终稿 | 全文 D（v0 → 终稿） | 被接受的比例 | 新增句子 | 本链花费 | 首次运行成本 | 本链用时 | 调用 |
+|---|---|---|---|---|---|---|---|---|
+| O | O-v2 | 6.90 → 3.96（−42.6%） | 3/11 个工作项（27%） | 0 | $0.000406 | $0.030444 | 2.7 s | 13 |
+| H | H-v1 | 6.90 → 6.42（−7.1%） | 3/5 节（60%） | 0 | $0 | $0.098173 | 1.4 s | 34 |
+
+- "首次运行成本"是这批调用第一次真正花钱时的价格（命中缓存的调用，按账本里同一缓存键的第一次付费记录计价）。两条验收链都是从试运行链的缓存重放的，所以"本链用时"很短。首次运行的用时：O-trial1 两轮共 23.0 s；H 的四个会话在 H-trial1 里并发跑了 27.3 s，Related Work 在试跑 5 里单独跑了 28.5 s。
+- H 的首次运行成本里，agent 回合约 $0.094，审计约 $0.004；每节的 agent 约 $0.013–0.038。H 每篇的成本是 O 的 3 倍多，主要来自约 9.1k token 的系统提示词：每回合都要带上，不过从第二回合起大部分命中输入缓存（每回合 8,704–12,800 个缓存 token）。
+
+**新增句子的逐句核对**（编码代理的核对，不是人工验收；人工核对今晚跳过）
+
+H 这次没有新增任何句子（三个被接受的节、两个被回滚的节都是 0），所以没有"新增句子"可以核对。下面核对的是 H 改写过、因而重新送审的带引用句子，以及被删掉的两句：
+
+| # | 句子（H 的写法） | 来源 | 审计 | 编码代理对照摘要的判断 | 是否一致 |
+|---|---|---|---|---|---|
+| 1 | Introduction："Related work also shows that established technical indicators can be fed into multiple-machine-learning classifiers for Bitcoin direction forecasting, and that machine-learning models can be compared with technical-analysis trading strategies in a Bitcoin trading setting [@S06; @S08]." | S06、S08 | supported | 支持：S06 把 LR、DT、RF、SVM、XGBoost、ANN 与已有的技术指标结合起来预测价格方向；S08 比较两个 ML 模型与两种技术分析策略的交易表现。但 "multiple-machine-learning" 的连字符是新引入的错误 | 内容一致；措辞变差了 |
+| 2 | Methodology："A separate study has combined sentiment and technical indicators to predict Bitcoin price movements with machine learning [@S04]." | S04 | supported | 支持：S04 结合 Fear&Greedy 指数（市场情绪）、技术分析指标与机器学习来预测价格走势 | 一致 |
+| 3 | Experiments：五项并列的 "Prior studies have used Google Trends … and compared classification models with trading strategies for Bitcoin [@S01; @S03; @S04; @S06; @S08]." | 五篇 | partial（标记待抽查） | 部分支持：前四项各有摘要原文对应；S08 的两个模型（LightGBM、LSTM）是用来生成交易信号的，摘要没说它们是"分类模型" | 一致 |
+| 4 | Experiments："Prior work has shown that time-series split cross-validation and hyperparameter optimization are suitable for Bitcoin direction models built from technical indicators [@S06]." | S06 | supported | 部分支持：S06 只说用了 Optuna 和 Time Series Split，没有说它们"合适"（步骤 07 的抽查已记过同一问题；v0 里的写法是 "has already shown"） | 不一致（审计偏宽） |
+| 5 | Experiments："Prior work has compared machine-learning models with technical-analysis trading strategies for Bitcoin trading performance, which makes a trading backtest an appropriate companion to the classification evaluation [@S08]." | S08 | partial | 部分支持：前半句与 S08 原文一致，后半句是我们的推论 | 一致 |
+| 6 | Related Work（被删）："Prior Bitcoin direction forecasting has explored several public information sources, but prior studies usually vary the feature set and the model family together rather than isolating the incremental value of each input source [@S01; @S03; @S04]." | 三篇 | unsupported | 不支持：这是我们对文献的概括，三篇摘要都没这么说。原句没有引用，是 agent 为了消除 `uncited_prior_work` 警告加上的三个引用 | 一致 |
+| 7 | Related Work（被删）："This shows that time-series split validation and hyperparameter optimization are appropriate for the task, yet it leaves open whether additional public feature sets … would improve performance when the model setup is held fixed [@S06]." | S06 | unsupported | 部分支持：前半句同 #4，后半句是我们的定位。提示词要求只判断句子里关于被引来源的部分，审计没有照做（v0 里同一个论断的原写法被判为 partial） | 不一致（审计偏严） |
+
+- 合计 7 句：5 句一致，2 句不一致（一句偏宽，一句偏严）。审计的这种波动与步骤 07、09 观察到的相同，来自 nano 模型。
+
+**H 终稿与 O 终稿的印象**（编码代理的阅读印象，不代替人工验收）
+- H-v1 与 v0 几乎是同一篇，三节的改动都很轻。Introduction 把 "This pattern motivates a more controlled question: which public feature set actually adds directional signal …, once … are held fixed?" 改成陈述句 "The question is which public feature set adds directional signal … once … are held fixed."，去掉了 SKILL §4 式的铺垫和一个反问；但同一节把 "multiple machine-learning classifiers" 改成了错误的 "multiple-machine-learning classifiers"。Methodology 把三项并列拆成 "combined sentiment and technical indicators … with machine learning"。Experiments 删掉了三个 "already" 和重复的 "have"，"so that" 改成了 "so"。
+- 没有出现口语、第一人称单数、新的反问、个人观点，也没有与段落无关的细节（因为一句都没有新增）。
+- SKILL 点名的强信号大多没动：全文约 10 处 "rather than"（§1 的 "X rather than Y"）、反复出现的 "Prior work has …"、"This …" 开头的总结句都还在。O 的终稿同样没处理这些，它的改动集中在拆句、并句（服务于句长与段落形状的指标），还有一句变得拗口。两者相比，H 的改动更像人工润色，但量太少，谈不上"更像人写的"；O 的 D 降得多，读起来也没有明显变好。
+- 结论（待人工验收）：在 `gpt-5.4-mini`、推理强度 none 的条件下，H 这条流程能安全跑通，但改写力度很弱，最有特色的"用证据替换空话"一次也没有发生。
+
+**agent 轨迹反映的情况**
+- 查证据：五节一共调用证据工具 7 次（get_source_text 3 次、list_evidence 2 次、search_evidence 2 次），没有一次变成新增的句子。agent 会去找细节，但最后不用。
+- 打分而不改：每节只在开头对原文 lint 一次，从没对改写稿再 lint。check_draft 的回答里带着密度：Experiments 改完后密度从 11.63 升到 11.87，agent 照样交稿。Conclusion 的改写稿一次 check_draft 都没调就交了（违反规则 7）。
+- 塞无关细节：没有（一句都没有新增）。
+- 为过检查而"补引用"：Related Work 改写后触发了 `uncited_prior_work` 警告，agent 的办法是给一句概括性的话挂上三个引用。这句随后被支持度审计判为不支持并删除，连带整节回滚。词面规则把 agent 推向"给综述性的话加引用"；已记入失败日志。
+- 预算：最多用了 8 次工具（Related Work），没有一节用完 10 次，没有被拒的调用，也没有碰到步数上限。
+
+**遇到的问题与纠正**
+
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 试跑 1：agent 两次对原文 check_draft，最后把原文当作普通回复返回，没有交稿 | 结束方式不够明确：SKILL 的 What to return 要求返回文本；包装说明没说回复不会被读取；tool_choice 为 auto 时，纯文本回复就结束循环 | 我们的提示词 | 包装说明 v2 | `test_the_system_prompt_is_the_wrapper_then_the_unmodified_skill_and_the_same_for_every_section`（断言相应的句子） |
+| 试跑 2：v2 下仍以空回复结束，没有工具调用 | 推理强度为 none 的模型不按提示调用工具，单靠提示词保证不了交稿 | 模型行为 / 库的用法 | 中间件新增 `tool_choice`，重写 agent 传 "required"；包装说明 v3 | `test_every_turn_must_call_a_tool_and_tools_run_one_at_a_time`、`test_the_real_chat_model_class_sends_required_tool_calls_offline`（离线 HTTP 检查请求体） |
+| 试跑 3、4：会话正常结束，但交的都是原文，从未改写 | 包装说明没交代"这是语言模型写的、要按 SKILL 改写"；包装说明和 check_draft 对原文的回答又都给了"原样交"的退路 | 我们的提示词 | 包装说明 v4；check_draft 对原文的回答改为"请改写后再检查" | `test_check_draft_reports_what_the_submission_would_fail` |
+| H-trial1：四节被修改审计以 new_facts_cited、new_content_relevant 为假回滚，issues 为空，而这四节都没有新增句子 | 审计提示词没说"什么都没加时"怎么答，加上"拿不准就答 false" | 我们的提示词 | 审计提示词 v2 | – |
+| H-trial2：v2 下回答不变 | nano 按布尔字段的名字作答（"新事实被引用了吗？" → 没有新事实 → false） | 我们的 schema 设计 | v3：字段改名为"为真时的含义"，并给每个字段加 description | `test_every_model_has_a_round_trip_sample`（样例）、`test_failure_types_of_rolled_back_sections` |
+| 单元测试：含无出处数字的提交同时被守卫和引用复查拒绝，测试原本只期望守卫 | 两项检查都正确地查出了它 | 测试的期望 | 期望改为两项都列出 | `test_a_submission_with_an_unsourced_number_rolls_the_whole_section_back` |
+| 单元测试：构造"删句后剩下的部分不合格"时，原来的写法在删句之前就因长度不合格被拒 | 测试场景设计 | 测试的 bug | 改为"唯一的改动就是那句被删的句子"，删后为 unchanged | `test_a_section_whose_rest_fails_after_the_deletion_is_rolled_back` |
+| 旧测试 `test_unusable_arguments_are_refused`、`test_cli_registers_revise_with_its_options` 断言 H 不可用；`test_every_model_has_a_round_trip_sample` 要求每个新 schema 都有样例 | H 在本步骤实现了 | 规范变化 | 改为用还没实现的 S3 断言"未知策略被拒"；样例里加了 `HumanizerAuditDraft` | 同左 |
+
+**写进 `eval/failures.jsonl` 的 15 条**（现共 82 条）
+- 链自动记录 11 条：H-trial1 7 条（四节被审计误杀、Related Work 两句被删、Related Work 回滚）；H-trial2 3 条（三节再次被审计误杀；Introduction 的摘要与 H-trial1 相同，被去重）；H-trial3 1 条（Conclusion 的 claims_preserved）。验收链 `H` 从缓存重放，按内容去重，没有新增。7 条误杀补了根因，标为 `fixed`（D-068）；其余 4 条补了根因，仍为 `open`。
+- 编码代理记录 4 条（`detected_by=build_agent`）：试跑 1 没交稿（agent_fallback，fixed）；试跑 2 空回复（agent_fallback，fixed）；试跑 1–4 从不改写（other，fixed）；Introduction 的错误连字符被放过（guard_false_negative，open）。
+
+**证据**
+- 验收命令与关键输出（2026-12-04 07:0x，最终代码，按顺序）：
+  1. `uv run pytest -q --basetemp=build/pytest-tmp-09b` → `670 passed in 59.61s`
+  2. `uv run papertrail revise --run-id 20261203-195706-dev-01-b224 --strategy H --rounds 1` → 退出码 0。第一次（建链 `H`）：`Round 1 (from v0, D 6.90): the rewrite agent took 5 section(s); the abstract is kept as it is`；各节如上表；`Sections 5: accepted 3, rolled back 2 (reasons: audit:claims_preserved 1, guard:citations 1, support_audit 1)`；`H-v1: D 6.90 -> 6.42 (-7.1%); accepted (strategy H: D is recorded, not a gate)`；`Cost $0.000000 (34 model call(s), 34 from the cache), 1.4 s`；`Stop: max_rounds - ran the maximum of 1 round(s)`；`Final version: H-v1 - …\chains\H\versions\H-v1.md (D 6.42; v0 6.90)`；对比表如上。再跑一次：`This chain was already run with the same inputs: reporting the archived chain; nothing is run again.`，`Cost of this command: $0.000000 (0 model call(s), 0 from the cache)`。
+  3. `uv run papertrail budget` → `Total spent: $0.499494 of the $10.00 total cap (4.99%)`；按节点：`style_loop/H-smoke 37 calls, 10 cached, 0.096724`，`style_loop/H-trial1 34, 9, 0.059907`，`style_loop/H-trial3 34, 30, 0.002194`，`style_loop/H-trial2 34, 30, 0.001783`，`style_loop/H 34, 34, 0.000000`。
+  4. `uv run ruff check .` → `All checks passed!`
+  5. `uv run ruff format --check <本步骤改过的 13 个 Python 文件>` → `13 files already formatted`
+- 回归核对：`revise --strategy O --rounds 2` 与 `revise --strategy G --rounds 2` 仍报告 "already run with the same inputs"，0 次调用（O/G 的输入哈希没有因本步骤改变）。
+- 上游文件：`SKILL.md` 的 SHA-256 为 `3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc`，`LICENSE` 的 SHA-256 为 `4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96`，提交 `a32f24407364c74c812b43c15926d638bee1e072`，2026-12-04 下载。
+- 花费核对：开始前 `budget` 为 $0.338886；试跑 1 后 $0.356870；试跑 2 后 $0.367869；试跑 3 后 $0.384034；试跑 4 后 $0.397507；试跑 5 后 $0.435610；H-trial1 后 $0.495517；H-trial2 后 $0.497300；H-trial3 后 $0.499494；验收链与重跑 $0。这个运行自身累计 $0.335104（运行上限 $0.60）。
+- 提交号：见本条所在的提交（"Add strategy H humanizer rewrite agent"）。步骤 09B 与步骤 10 并行完成，两者都改了 `cli.py`、`config.py`、`docs/SPEC.md`；编排者把这三个文件里属于步骤 10 的部分拆到下一个提交，并在只含 09B 的暂存状态上单独跑过 `uv run pytest -q` → `599 passed`、`ruff check .` 通过。
+- 编排者复核（2026-12-04 07:45，两个子代理都结束后、完整工作区）：`uv run pytest -q` → `670 passed`；`revise --run-id 20261203-195706-dev-01-b224 --strategy H --rounds 1` → 退出码 0，"already run with the same inputs"，`Sections 5: accepted 3, rolled back 2`，`H-v1: D 6.90 -> 6.42 (-7.1%)`，0 次调用、$0，并打印 O 与 H 的对比表（O：6.90 → 3.96，−42.6%，接受 3/11 个工作项；H：6.90 → 6.42，−7.1%，接受 3/5 节；两者新增句子都是 0）；`budget` → `Total spent: $0.499494`；`ruff check .` 通过；`ruff format --check .` → `111 files already formatted`。
+- 相关运行：`runs/20261203-195706-dev-01-b224/chains/{H,H-trial1,H-trial2,H-trial3}/`。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤文件的四项人工验收：
+  1. 逐句读 H 新增的每一个句子，打开它引用的摘要核对，把你的判断与审计结论并排记下来。（H 这次没有新增句子；编码代理对 7 个改写过或被删的带引用句子的核对见上表，仅供参考。）
+  2. 通读 H 的终稿（`chains/H/versions/H-v1.md`）和 O 的终稿（`chains/O/versions/O-v2.md`）：哪一份更像人写的论文？H 有没有口语、个人观点、反问？（编码代理的印象见上：两份都接近 v0；H 改动很轻，有一处错误的连字符。）
+  3. 看 agent 轨迹（`chains/H/agent_traces/*.jsonl`）：查了几次证据？有没有反复打分却不改？有没有为了"具体"塞进与段落无关的细节？（编码代理的观察见上。）
+  4. 步骤 10 做完后，把 v0、O 终稿、H 终稿的全文各扫一次 GPTZero，结果如实记进 DEVLOG。（这一项属于开发者。）
+
+**花费**：本步骤 OpenAI 花费 $0.160608（`budget` 前后之差：单节试跑 $0.096724，H-trial1 $0.059907，H-trial2 $0.001783，H-trial3 $0.002194，验收链 $0），累计 $0.499494。没有超过本步骤 $1.00 的上限；单条 `revise` 命令最多花了 $0.059907。
+
+**与规范不一致之处 / 以后再说**
+- 与规范或步骤文件不一致之处（都已写进 DECISIONS，SPEC §5、§9、§11 已同步）：
+  - D-071：提交后的检查按步骤文件执行，与 SPEC §9 策略 H 第 4 条"任一步不过，先删出问题的新增句子"不一致，**待开发者确认**；
+  - D-070：H 的版本不用 3% 门槛，D 只记录，**请开发者确认**；
+  - D-072：轨迹存在 `chains/H/agent_traces/`，而不是步骤文件写的 `runs/<id>/agent_traces/`；"超预算"按工具预算理解；
+  - D-066：包装说明的布局与 PROMPTS_V1 13b 不同（节信息放在用户消息里），并加了规则 8、9、How to work 和 `tool_choice="required"`；
+  - D-067：被引的数字可以来自摘要（不只是引句）；"每节最多 3 句"不做硬检查；
+  - D-069：Abstract 不改。
+- 以后再说：
+  - agent 不用证据：查了证据，却一次也没有加细节。H 的核心机制（用论文里的事实替换空话）这次完全没有发生。可能的原因：推理强度为 none、包装说明的规则偏保守、摘要里能用的细节少。可以试 Responses API 加推理（D-049 当时没选），或者由开发者换 agent 模型（步骤文件常见问题表：如果能调用 Claude 模型，把 `PAPERTRAIL_AGENT_MODEL` 指过去再跑一次并记录差别）。
+  - SKILL 的强信号（约 10 处 "rather than"、反复的 "Prior work has …"）agent 没有处理，linter 也不标记它们（步骤 08、09 已记）。
+  - `uncited_prior_work` 是词面规则，H 的改写一换说法就会触发，agent 用"加引用"来应付。可以在 check_draft 的回答里说明"不要给概括性的话加引用，改成不提已有工作的说法"，或者把这条警告交给修改审计（现在不改：不放宽守卫）。
+  - 审计的波动：同一类句子一次判 supported，一次判 partial 或 unsupported（核对表 #4、#7）。逐句做两次独立判断会更稳，但更贵。
+  - 修改审计漏掉了错误的连字符；守卫可以加一个软标记，比如"新出现的、原文没有的连字符复合词"。
+  - 第 2 轮：代码支持（`--rounds 2`），离线测试覆盖了，真实的第 2 轮没有跑（缺省 1 轮）。
+  - DEV-02 没有跑 H。
+- 已知局限：H 的验收链是从试运行链的缓存重放的，所以链里记录的花费是 $0；真实花费在 `H-smoke` 与 `H-trial1`–`H-trial3` 节点下，对比表的"首次运行成本"一栏给出了这些调用的实际价格。
+
+**教训**
+- 带工具的 agent 先用单节试跑：五次单节试跑（合计不到 $0.10）暴露了"不交稿"和"不改写"两个问题；直接跑整条链的话，每试一次都要多花几倍。
+- 结构化输出里的布尔字段，名字本身就是问题：弱模型按字段名作答，不看说明。字段名要读起来就是"真 = 没问题"。
+- agent 结束的方式要由代码保证（每回合必须调用工具，加上交稿工具），不能只靠提示词。

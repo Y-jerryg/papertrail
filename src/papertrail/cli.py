@@ -188,16 +188,17 @@ def build_parser() -> argparse.ArgumentParser:
     revise.add_argument("--run-id", required=True, help="a run whose v0 is frozen (`papertrail draft`)")
     revise.add_argument(
         "--strategy",
-        choices=("O", "G"),
+        choices=("O", "G", "H"),
         required=True,
         help="O: targeted edits of the linter's findings; G: generic 'write like a human' rewrite (control "
-        "arm). Strategy H comes with build step 09B",
+        "arm); H: humanizer rewrite agent with evidence tools, one session per body section (step 09B)",
     )
     revise.add_argument(
         "--rounds",
         type=int,
         default=None,
-        help="at most this many rounds (1-5; default: the run mode's limit, 2 in full mode, 1 in quick mode)",
+        help="at most this many rounds (O and G: 1-5, default the run mode's limit, 2 in full mode, 1 in "
+        "quick mode; H: 1-2, default 1)",
     )
     revise.add_argument(
         "--chain",

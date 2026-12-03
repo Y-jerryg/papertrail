@@ -512,6 +512,43 @@ REVISION_MAX_WORKERS = 3
 # to 5).
 REVISION_MAX_ROUNDS_LIMIT = 5
 
+# --------------------------------------------------------------------------- strategy H (step 09B)
+# The humanizer rewrite agent (SPEC §9 "策略 H"; D-065 ... D-072). Its system prompt is our wrapper
+# (prompts/rewrite_agent_h.md) followed by the upstream humanizer SKILL.md, kept unmodified in
+# prompts/third_party/humanizer/ with its MIT licence. The files are pinned to one upstream commit; their
+# SHA-256 is checked before every use, so an edited or re-downloaded file stops strategy H instead of
+# silently changing the prompt (D-065).
+HUMANIZER_REPO = "https://github.com/blader/humanizer"
+HUMANIZER_COMMIT = "a32f24407364c74c812b43c15926d638bee1e072"  # main on 2026-11-19 (merge of PR #344)
+HUMANIZER_DOWNLOADED_ON = "2026-12-04"
+HUMANIZER_DIR = PROMPTS_DIR / "third_party" / "humanizer"
+HUMANIZER_SKILL_SHA256 = "3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc"
+HUMANIZER_LICENSE_SHA256 = "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96"
+# Gates of one agent session (one section, one round; step 09B): calls of the five working tools
+# (submit_section does not count); once they are spent every tool answers "call submit_section now".
+HUMANIZER_MAX_TOOL_CALLS = 10
+# LangGraph steps per session: with one tool call per turn, k tool turns take 2k + 1 steps, so 25 allows the
+# 10 budgeted calls, the submission and one refused call (the same arithmetic as the scout, D-046).
+HUMANIZER_RECURSION_LIMIT = 25
+# The wrapper asks for at most this many new sentences per section. Code reports the count (check_draft and
+# the records) but does not reject on it: the hard limit on additions is the length ratio below (D-067).
+HUMANIZER_MAX_NEW_SENTENCES = 3
+# The additive guard's length range for a rewritten section (step 09B: 75 % to 150 % of the original).
+HUMANIZER_LENGTH_RATIO: tuple[float, float] = (0.75, 1.5)
+# Agent sessions (sections) in flight at the same time (step 09B: at most 3).
+HUMANIZER_MAX_WORKERS = 3
+# `papertrail revise --strategy H --rounds N`: SPEC §9 "策略 H" allows 1 (default) or 2 rounds.
+HUMANIZER_DEFAULT_ROUNDS = 1
+HUMANIZER_MAX_ROUNDS = 2
+# Tool answers stay compact (step 09B FAQ: every turn resends the whole conversation): lint_style shows at
+# most this many findings and search_evidence at most this many evidence items.
+HUMANIZER_LINT_FINDINGS_SHOWN = 8
+HUMANIZER_SEARCH_RESULTS = 5
+# A sentence that is not in the original word for word counts as "added" (new content, highlighted in the UI)
+# when at least this share of its content words do not occur anywhere in the original section; otherwise it
+# is "reworded". A heuristic for counting and display only: every changed cited sentence is audited (D-067).
+HUMANIZER_ADDED_MIN_NEW_WORDS = 0.5
+
 
 def s2_api_key() -> str | None:
     """The Semantic Scholar key from the environment, or None when it is not set."""

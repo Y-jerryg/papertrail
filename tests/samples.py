@@ -428,4 +428,12 @@ def draft_samples() -> list[BaseModel]:
         s.RepairDraft(items=[rewrite, s.RepairItemDraft(item_id="P2", action="delete", text=None)]),
         pair,
         s.RevisionAuditDraft(pairs=[pair]),
+        s.HumanizerAuditDraft(
+            claims_preserved=True,
+            citation_attachment_ok=True,
+            no_uncited_new_facts=False,
+            no_off_topic_additions=True,
+            fluency_ok=True,
+            issues=["The added sentence about trading volume has no citation marker."],
+        ),
     ]

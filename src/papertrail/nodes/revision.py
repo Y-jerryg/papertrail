@@ -31,6 +31,11 @@ runs them round by round and keeps the records. In order:
    rejected (``audit:missing``), never passed.
 6. **Assembly** (:func:`assemble_sections`): the parent version with the accepted candidates in place; the
    result is checked again with ``verify_citations`` (:func:`citation_regressions_in_sections`).
+
+Strategy H (build step 09B, :mod:`papertrail.nodes.humanizer`) rewrites whole sections with an agent and may
+add cited sentences, so its deterministic checks run in the guard's additive mode: :func:`additive_checks`
+(format, "unchanged", ``check_revision`` with the run's source texts, the per-sentence citation checks with
+:func:`additive_citation_context`). :func:`added_sentences` tells new content from rewording for the records.
 """
 
 from __future__ import annotations
@@ -40,7 +45,7 @@ import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Literal
 
 from papertrail import config
@@ -70,15 +75,18 @@ from papertrail.text import (
     split_sentences,
     strip_citations,
     word_count,
+    words,
 )
 from papertrail.tools.citations import CitationContext, check_sentence
-from papertrail.tools.quality import ACRONYM_RE, NUMBER_RE, check_revision
+from papertrail.tools.quality import ACRONYM_RE, NUMBER_RE, check_revision, plain_numbers
 from papertrail.tools.style_lint import Finding, StyleReport, combine_reports, lint
 
 BLOCK_PROMPT_ID = "revise_targeted_block"
 SECTION_PROMPT_ID = "revise_targeted_section"
 GENERIC_PROMPT_ID = "revise_generic"
 AUDIT_PROMPT_ID = "revision_audit"
+#: The revision audit of strategy H: one section per call, additions allowed (step 09B, D-068).
+H_AUDIT_PROMPT_ID = "revision_audit_h"
 #: The prompts each strategy's writer calls use (the audit and ``check_retry`` come on top).
 STRATEGY_PROMPT_IDS: dict[str, tuple[str, ...]] = {
     "O": (BLOCK_PROMPT_ID, SECTION_PROMPT_ID),
@@ -458,6 +466,17 @@ def describe_guard_failure(failure: Mapping[str, Any]) -> str:
         return f"unbalanced brackets {failure.get('unbalanced')}"
     if check == "unicode":
         return f"unusual characters: {failure.get('problems')}"
+    if check == "unknown_citation":
+        return f"cites key(s) that are not sources of this run: {failure.get('keys')}"
+    if check == "ungrounded_number":
+        items = "; ".join(
+            f"{', '.join(item.get('numbers', []))} in '{item.get('sentence', '')}'"
+            for item in failure.get("items", [])
+        )
+        return (
+            f"new number(s) that the text of the cited source(s) does not contain: {items}. A new number "
+            "must appear in the text of the paper the sentence cites"
+        )
     rest = {key: value for key, value in failure.items() if key != "check"}
     return f"{check}: {rest}"
 
@@ -760,6 +779,166 @@ def assemble_sections(parent: DraftVersion, accepted: Sequence[Review]) -> list[
     return sections
 
 
+# ===================================================================== additive mode (strategy H, step 09B)
+def additive_citation_context(context: CitationContext, source_texts: Mapping[str, str]) -> CitationContext:
+    """The run's citation context for a strategy-H rewrite: a cited number may come from the whole text we
+    hold for the cited source (its abstract), not only from the evidence quotes, because SPEC §9 "策略 H"
+    defines a grounded number as one found in the cited paper's text and the agent reads that text with
+    ``get_source_text``. Every other rule of ``verify_citations`` is unchanged (D-067)."""
+    numbers = {
+        key: frozenset(
+            context.numbers_by_key.get(key, frozenset()) | plain_numbers(source_texts.get(key) or "")
+        )
+        for key in context.known_keys
+    }
+    return replace(context, numbers_by_key=numbers)
+
+
+#: Function words left out when comparing the content of two texts (added-sentence heuristic).
+_FUNCTION_WORDS = frozenset(
+    "about above across after also and any are because been before being between both but can could did does "
+    "each for from had has have how into its may more most not only other our over per rather same should "
+    "such than that the their them then there these they this those through under very was were what when "
+    "where whether which while who will with within without would".split()
+)
+
+
+def content_stems(text: str) -> list[str]:
+    """Content words of ``text`` (citation markers left out): numbers as written, other words lower-cased and
+    cut to their first five letters, so that "forecast" and "forecasting" count as the same word."""
+    stems = []
+    for word in words(text):
+        token = word.lower()
+        if token[0].isdigit():
+            stems.append(token)
+        elif len(token) > 2 and token not in _FUNCTION_WORDS:
+            stems.append(token[:5])
+    return stems
+
+
+def added_sentences(
+    before: str, after: str, *, min_new_words: float = config.HUMANIZER_ADDED_MIN_NEW_WORDS
+) -> list[str]:
+    """Sentences of ``after`` that carry new content: not in ``before`` word for word (whitespace aside), and
+    at least ``min_new_words`` of their content words occur nowhere in ``before``. A reworded sentence reuses
+    the original's words; a sentence with a detail taken from a paper does not. A heuristic for counting and
+    display (step 09B: the UI highlights new sentences); the checks never depend on it (D-067)."""
+    known_sentences = {normalize_text(s) for p in split_paragraphs(before) for s in split_sentences(p)}
+    known = set(content_stems(before))
+    found = []
+    for paragraph in split_paragraphs(after):
+        for sentence in split_sentences(paragraph):
+            if normalize_text(sentence) in known_sentences:
+                continue
+            stems = content_stems(sentence)
+            if stems and sum(stem not in known for stem in stems) / len(stems) >= min_new_words:
+                found.append(sentence)
+    return found
+
+
+def changed_sentences(before: str, after: str) -> list[str]:
+    """Sentences of ``after`` that are not in ``before`` word for word (whitespace aside)."""
+    known = {normalize_text(s) for p in split_paragraphs(before) for s in split_sentences(p)}
+    return [s for p in split_paragraphs(after) for s in split_sentences(p) if normalize_text(s) not in known]
+
+
+@dataclass
+class AdditiveCheck:
+    """The deterministic checks of a strategy-H rewrite of one section (step 09B): post-submission step 1 and
+    the agent's ``check_draft`` tool run the same function. ``problems`` are hard (reason code, message)
+    pairs; any of them rolls the section back. ``changed_cited`` are the guard's ``new_cited_sentences``
+    (cited sentences that are not in the original word for word, new or reworded): the support audit checks
+    every one of them. ``added`` is the new-content subset found by :func:`added_sentences`."""
+
+    problems: list[tuple[str, str]]
+    soft_flags: list[dict[str, Any]]
+    guard: dict[str, Any]
+    citation_problems: list[str]
+    changed_cited: list[str]
+    added: list[str]
+    unchanged: bool
+
+    @property
+    def passed(self) -> bool:
+        return not self.problems
+
+    @property
+    def codes(self) -> list[str]:
+        return list(dict.fromkeys(code for code, _ in self.problems))
+
+    def messages(self) -> list[str]:
+        return [f"{code}: {message}" for code, message in self.problems]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "passed": self.passed,
+            "reason_codes": self.codes,
+            "problems": self.messages(),
+            "soft_flags": self.soft_flags,
+            "quality_guard": self.guard,
+            "citation_check": self.citation_problems,
+            "changed_cited_sentences": self.changed_cited,
+            "added_sentences": self.added,
+        }
+
+
+def additive_checks(
+    original: str,
+    text: str,
+    *,
+    section: str,
+    protected: Sequence[str],
+    context: CitationContext,
+    source_texts: Mapping[str, str],
+    length_ratio: tuple[float, float] = config.HUMANIZER_LENGTH_RATIO,
+    max_grade_shift: float = config.REVISION_MAX_GRADE_SHIFT,
+    grade_band: tuple[float, float] | None = config.REVISION_GRADE_BAND,
+    added_min_new_words: float = config.HUMANIZER_ADDED_MIN_NEW_WORDS,
+) -> AdditiveCheck:
+    """Every deterministic check of a rewritten section in additive mode: the format rules of the revision
+    loop (several paragraphs are fine, lists and headings are not), "unchanged", the quality guard with
+    ``source_texts`` (nothing that was there may disappear; a new key must be a source of the run; a new
+    number must be in the text of the source its sentence cites; protected terms, result claims, length,
+    unicode, grammar, readability) and the per-sentence citation checks of ``verify_citations``
+    (:func:`citation_regressions`; ``context`` should come from :func:`additive_citation_context`). All
+    checks run, so a failing text lists every problem."""
+    item = WorkItem(
+        target=f"section:{section}", kind="section", section=section, block_index=None, text=original
+    )
+    problems: list[tuple[str, str]] = [("format", p) for p in candidate_format_problems(item, text)]
+    unchanged = _paragraphs(text) == _paragraphs(original)
+    if unchanged:
+        problems.append(("unchanged", "the text is the original section"))
+    guard = check_revision(
+        original,
+        text,
+        section=section,
+        protected_terms=list(protected),
+        grade_band=grade_band,
+        max_grade_shift=max_grade_shift,
+        length_ratio=length_ratio,
+        source_texts=dict(source_texts),
+    )
+    for failure in guard.hard:
+        problems.append((f"guard:{failure['check']}", describe_guard_failure(failure)))
+    regressions = citation_regressions(original, text, section=section, context=context)
+    problems.extend(("citation_check", problem) for problem in regressions)
+    return AdditiveCheck(
+        problems=problems,
+        soft_flags=list(guard.soft),
+        guard=guard.to_dict(),
+        citation_problems=regressions,
+        changed_cited=list(guard.metrics.get("new_cited_sentences", [])),
+        added=added_sentences(original, text, min_new_words=added_min_new_words),
+        unchanged=unchanged,
+    )
+
+
+def soft_flag_text(flag: Mapping[str, Any]) -> str:
+    """One readable phrase for a soft flag of the quality guard (shown to the revision audit)."""
+    return _soft_flag_text(flag)
+
+
 __all__ = [
     "AUDIT_PROMPT_ID",
     "BLOCK_PROMPT_ID",
@@ -767,16 +946,23 @@ __all__ = [
     "GENERIC_PROMPT_ID",
     "SECTION_PROMPT_ID",
     "STRATEGY_PROMPT_IDS",
+    "AdditiveCheck",
     "Candidate",
     "GuardSettings",
     "Review",
     "WorkItem",
+    "H_AUDIT_PROMPT_ID",
+    "added_sentences",
+    "additive_checks",
+    "additive_citation_context",
     "assemble_sections",
     "audit_candidates",
     "block_decision",
     "candidate_format_problems",
+    "changed_sentences",
     "citation_regressions",
     "citation_regressions_in_sections",
+    "content_stems",
     "edit_key",
     "generate_candidates",
     "prompt_for",
@@ -784,5 +970,6 @@ __all__ = [
     "score_sections",
     "section_weight",
     "select_work_items",
+    "soft_flag_text",
     "weighted_findings",
 ]

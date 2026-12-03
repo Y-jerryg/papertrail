@@ -98,7 +98,10 @@ class GatewayBookingMiddleware(AgentMiddleware):
 
     ``prompt_id`` is the agent's system prompt (the ledger shows it as ``<id>@<version>``); ``node`` the
     pipeline node the ledger attributes the turns to. ``on_turn`` is called after every booked turn (for
-    progress events); ``stop_when`` is asked before every turn.
+    progress events); ``stop_when`` is asked before every turn. ``tool_choice`` (e.g. ``"required"``), when
+    given, is set on every turn: the strategy-H rewrite agent (step 09B) must call a tool in every turn, so
+    its session can only end through ``submit_section``, its tool budget or the step limit (D-066). The
+    default (None) leaves the request as LangChain builds it, as for the scout.
     """
 
     def __init__(
@@ -112,6 +115,7 @@ class GatewayBookingMiddleware(AgentMiddleware):
         sequential_tools: bool = True,
         stop_when: Callable[[], bool] | None = None,
         on_turn: Callable[[AgentTurn], None] | None = None,
+        tool_choice: Any | None = None,
     ) -> None:
         super().__init__()
         self.gateway = gateway
@@ -122,6 +126,7 @@ class GatewayBookingMiddleware(AgentMiddleware):
         self.sequential_tools = sequential_tools
         self.stop_when = stop_when
         self.on_turn = on_turn
+        self.tool_choice = tool_choice
         self.turns: list[AgentTurn] = []
         self.system_message: SystemMessage | None = None
         self.conversation: list[BaseMessage] = []  # request messages of the latest turn plus its reply
@@ -142,6 +147,8 @@ class GatewayBookingMiddleware(AgentMiddleware):
             request = request.override(
                 model_settings={**request.model_settings, "parallel_tool_calls": False}
             )
+        if self.tool_choice is not None:
+            request = request.override(tool_choice=self.tool_choice)
         material = request_material(request)
         self.system_message = request.system_message
 

@@ -682,8 +682,8 @@ def test_resuming_with_a_lower_round_limit_keeps_the_archived_rounds():
 def test_unusable_arguments_are_refused():
     store = revisable_store()
     gateway = make_gateway(answers())
-    with pytest.raises(ReviseArgumentError, match="09B"):
-        run_revision_chain(store, gateway, "H", 1)
+    with pytest.raises(ReviseArgumentError, match="unknown revision strategy 'S3'"):
+        run_revision_chain(store, gateway, "S3", 1)  # P2, not implemented (H exists since step 09B)
     with pytest.raises(ReviseArgumentError, match="rounds"):
         run_revision_chain(store, gateway, "O", 6)
     with pytest.raises(ReviseArgumentError, match="chain name"):
@@ -774,8 +774,9 @@ def test_cli_registers_revise_with_its_options():
         ["revise", "--run-id", "x", "--strategy", "G", "--rounds", "2", "--chain", "G-2"]
     )
     assert (args.strategy, args.rounds, args.chain) == ("G", 2, "G-2")
+    assert parser.parse_args(["revise", "--run-id", "x", "--strategy", "H"]).strategy == "H"  # step 09B
     with pytest.raises(SystemExit):
-        parser.parse_args(["revise", "--run-id", "x", "--strategy", "H"])
+        parser.parse_args(["revise", "--run-id", "x", "--strategy", "S3"])
     assert "revise" not in cli.PLANNED_COMMANDS
 
 

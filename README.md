@@ -48,3 +48,11 @@ uv run pytest -q          # offline test suite
 uv run ruff check .       # lint
 uv run ruff format .      # format
 ```
+
+## Acknowledgements
+
+Strategy H uses the writing guidance of [humanizer](https://github.com/blader/humanizer) by Siqi Chen
+(blader), MIT licence. Its `SKILL.md` and `LICENSE` are kept unmodified in
+`src/papertrail/prompts/third_party/humanizer/`, pinned to upstream commit
+`a32f24407364c74c812b43c15926d638bee1e072` (main on 2026-11-19) and downloaded on 2026-12-04; the code checks
+their SHA-256 before every use (`docs/DECISIONS.md` D-065).

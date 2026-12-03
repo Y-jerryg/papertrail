@@ -220,6 +220,11 @@ chains/<chain>/                               # 步骤 09 起（D-061）：每�
     scores/style_v0.json  style_<chain>-v1.json ...
     loop_report.json                          # schemas.LoopReport：strategy、rounds、stop_reason、final_version_id
                                               # （最后一个被接受的版本，没有则为 v0）等；读最终版用 style_loop.chain_final_version
+    agent_traces/<节>.jsonl                   # 仅策略 H（步骤 09B，D-072）：每个模型回合与每次工具调用一行（工具、参数摘要、
+                                              # 结果、分数），各轮都在同一文件里，带 round 字段
+    agent_messages/r1-<节>.json ...           # 仅策略 H：每节每轮的 agent 对话（不含系统提示词）
+    new_sentences/r1.json ...                 # 仅策略 H：每轮被接受的节里新增与改写的带引用句子（来源、审计结论、kind）
+    system_prompt.md                          # 仅策略 H：渲染后的系统提示词（包装说明 + 上游 SKILL.md 原文）
 scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
 scans/plan.json  scans/units/<unit_id>.txt
 final.md  final_numbered.md  references.json  report.json
@@ -342,6 +347,15 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 7. **失败处理**：超步数、超预算、未提交 → 该节保持原文并记失败案例。
 8. **与"同一内容修改前后并排"的关系**：H 会新增内容，并排展示时新增句子要单独标出；严格意义上"同一内容、两种写法"的例子从策略 O 的结果里取。
 
+实现（步骤 09B；`agents/rewriter.py`、`nodes/humanizer.py`，修改链的轮次由 `style_loop.run_revision_chain` 调度；D-065–D-072）：
+
+- 上游 `SKILL.md` 与 `LICENSE` 固定在提交 `a32f244…`（2026-12-04 下载），原样存于 `prompts/third_party/humanizer/`，每次使用前核对 SHA-256（D-065）。
+- 系统提示词 = 包装说明 `rewrite_agent_h`（v4）+ `SKILL.md` 原文，对每一节都相同（输入缓存）；节名、已引用的键、受保护术语、可引用的来源放在用户消息里。每个回合都必须调用工具（`tool_choice="required"`），所以会话只能以 `submit_section`、工具预算或步数上限结束（D-066）。
+- Abstract 不改，保持 v0 原文（第 1 条的"保持原文"，D-069）。
+- 第 4 条的检查按步骤文件的写法执行（D-071）：确定性检查（守卫增量模式、格式、`verify_citations` 逐句复查，数字可来自被引来源的摘要）有任何硬失败就整节回滚；支持度审计（证据为被引来源的摘要）判为不支持或相反的句子删除后重跑确定性检查，仍不过则回滚；修改审计用独立的 `revision_audit_h`，每节一次调用，任一项为假就回滚。与本条"任一步不过：先删掉出问题的新增句子重试一次"的差异待开发者确认。
+- 第 7 条的"超预算"按每节的工具调用预算处理；网关的金额上限（`BudgetExceeded`）照 §6 让整条链失败、可续跑（D-072）。
+- 每轮的版本在至少一节通过全部检查时被接受；D 照常记录，但不作为策略 H 的接受条件（`loop_report.json` 的 `min_gain` 记为 0）；D 上升记一条失败案例（D-070）。默认 1 轮，最多 2 轮。
+
 ## 10. GPTZero
 
 - **只在检查点打分**：v0 与最终版；每个版本的扫描单元 = 全文 1 个 + 六节各 1 个 = 7 个，一篇论文前后共 14 个。循环内默认不调用。
@@ -368,7 +382,8 @@ lint --file <path.md>
 calibrate-style                          用人类参考段落和开发集 v0 校准风格规则
 revise --run-id <id> --strategy G|H|O|S3|S4 --rounds N [--chain <名字>]
                                                          从该运行的 v0 跑一条修改链，存于 chains/<名字>/（缺省名字为策略字母）；
-                                                         步骤 09 实现了 O 与 G（D-061），H 在 09B，S3/S4 为 P2
+                                                         步骤 09 实现了 O 与 G（D-061），步骤 09B 实现了 H（1–2 轮，缺省 1 轮；
+                                                         打印每节结果和同一 v0 上 O 与 H 的对比表），S3/S4 为 P2
 scan plan|export|import|api|report --run-id <id> [--versions v0,final] [--tier full|lite]
 baseline --brief <file>                  B0：同一模型、只给 brief、一次调用
 eval run --split dev|heldout [--only <task_id>]
