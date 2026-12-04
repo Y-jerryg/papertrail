@@ -572,6 +572,32 @@ def style_strategy() -> str:
     return raw.upper()
 
 
+def pipeline_revision_rounds(mode: str, strategy: str) -> int:
+    """Rounds of the pipeline's style loop when ``papertrail run`` gets no ``--max-rounds`` (step 11, D-081):
+    strategy O runs the mode's limit (SPEC §13: quick 1, full 2); strategy H runs its default of SPEC §9
+    "策略 H" (1 round), never more than the mode's limit."""
+    limit = mode_params(mode).max_revision_rounds
+    if strategy == "H":
+        return min(HUMANIZER_DEFAULT_ROUNDS, limit)
+    return limit
+
+
+# --------------------------------------------------------------------------- export (finalize, SPEC §8)
+# The AI use statement at the end of an exported draft (docs/PROMPTS_V1.md §18, prompts/ai_statement.md) is a
+# setting that is off by default in the MVP (D-015): 1 appends it to final.md and final_numbered.md, 0 or
+# unset does not. Any other value is an error, never silently read as "off".
+AI_STATEMENT_VAR = "PAPERTRAIL_AI_STATEMENT"
+
+
+def ai_statement_enabled() -> bool:
+    raw = os.environ.get(AI_STATEMENT_VAR, "").strip()
+    if raw in ("", "0"):
+        return False
+    if raw == "1":
+        return True
+    raise ValueError(f"{AI_STATEMENT_VAR}={raw!r} must be 0 or 1")
+
+
 # --------------------------------------------------------------------------- GPTZero (step 10, SPEC §10)
 # Official API (SPEC §10): POST with the key in the x-api-key header and the text in "document". Used only by
 # `papertrail scan api` when GPTZERO_API_KEY is set; the website is never automated (CLAUDE.md red line 6).

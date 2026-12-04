@@ -846,3 +846,60 @@
 - 决定：只解析 SPEC §10 列为已确认的字段（`documents[0].class_probabilities{ai,human,mixed}`、`predicted_class`、`confidence_category`、`document_classification`、`version`；`version` 先看 `documents[0]` 再看顶层）。`documents` 不是恰好 1 条、概率和偏离 1 超过 0.01、预测类别不是三类之一、缺字段，都报错，从不填默认值。原始返回在解析之前写入 `scores/gptzero/raw/<名>-<UTC 时间>.json`，从不覆盖。不自动重试（按词计费；失败后重跑会跳过已打分的单元）。单条命令最多 5,000 词（`config.GPTZERO_API_MAX_WORDS`，可用 `--max-words` 改）。User-Agent 不带联系方式。没有密钥时退出码 2，并说明人工路线。测试只用 `httpx.MockTransport` 和明确标为合成的数据（`synthetic_gptzero_body`）。
 - 理由：返回字段以首次真实返回为准（SPEC §0、§10）；防止一条命令用光额度。
 - 影响：第一次真实 API 调用后，核对原始 JSON，更新 SPEC §10，决定句级字段（`highlight_sentence_for_ai`）怎么用。
+
+## D-078 流水线的接线：薄节点、统一外壳；下半场每个策略一个节点，verify 之后用条件边分派（2026-12-04，生效）
+- 背景：步骤 11 要求把步骤 05–10 的阶段接成 LangGraph 状态图；`style_loop` 可以用"打分并决定 → 修改并守卫 → 回到打分"的条件边实现，也可以封装成一个内部循环的节点，二选一并记在这里。每个节点要有同一个外壳：start 事件、复用检查、执行、原子写、更新 manifest、带耗时与成本的 end 事件；异常时 error 事件、保存状态、向上抛出。
+- 选项（循环）：A 把一轮拆成图节点，用条件边循环；B 每个策略一个节点（`style_loop_O`、`style_loop_H`），节点里调用 `style_loop.run_revision_chain`，verify 之后用条件边按 `state["strategy"]` 分派。
+- 决定：B。
+- 理由：A 要把链的轮次状态（`loop_report.json`、版本只写一次、中断后从最后一轮续跑、"拒绝一次就一直拒绝"、五种停止原因）搬进图的状态，业务逻辑就进了接线层，违背"节点只是薄薄一层"；这些规则在 `style_loop.py` 里已经有测试，停止原因 `max_rounds`、`no_accepted_changes`、`plateau`、`target_reached` 由 `tests/test_revise.py` 覆盖，`no_work_items` 之前没有测试，本步骤补在 `tests/test_graph.py`。B 仍把"下半场两条流程"画进图：`docs/architecture.mmd` 里 verify 之后有标着 O、H 的两条条件边。递归上限保持 LangGraph 默认的 25（一次运行最多 10 步）。
+- 统一外壳（`graph._node`）的做法：
+  1. 复用检查由各阶段函数自己做（输入哈希只有它们会算，外壳再算一遍就是重复的业务逻辑）。外壳读 manifest 里该阶段记录的 `finished_at`：执行前后没变就是"复用"，end 事件写明 reused、耗时、0 次调用。
+  2. 外壳的事件带 `data.scope = "node"`、`step`、`attempt`，与阶段自己的事件（细节）区分；阶段原有的 start/end/error 事件不变（已有测试依赖它们）。
+  3. 成本：节点执行期间 `calls.jsonl` 新增的行（花费、调用数、缓存命中数）。
+  4. 异常：外壳写 error 事件（哪一步、原因、`uv run papertrail resume --run-id …`），manifest 状态改为 `failed`（Ctrl+C 为 `interrupted`），`pipeline.json` 记一条 failure，然后原样抛出。LangGraph 的 checkpoint 保留失败前的状态（`get_state(config).next` 就是失败的节点），同一进程里 `stream(None, config)` 从失败的节点续跑。
+  5. pick_idea：`interrupt()` 恢复时整个节点重跑（D-052）。外壳在 `GraphInterrupt` 时写一条 interrupt 事件（恢复后不会再走到这里，所以只写一次）；重跑开始时，如果本 attempt 里这个节点最后一条外壳事件是 interrupt，就不再写 start。
+- 影响：`graph.py` 只有接线代码。界面的用法见 `graph.py` 的模块说明和 DEVLOG 步骤 11。
+
+## D-079 运行设置与尝试记录 `pipeline.json`；`run --run-id` 与 `resume`；没有 `--auto` 时怎么选想法；退出码（2026-12-04，生效）
+- 背景：跨进程续跑要知道这次运行用的策略、是否 `--auto`、轮数；`InMemorySaver` 只在一个进程里有效。SPEC §11 只写了 `run ... [--run-id <id>]` 和 `resume --run-id <id>`，没说 `--run-id` 的含义，也没说非交互环境下怎么选想法。
+- 选项（设置存哪里）：A 写进 `manifest.json`（`RunManifest` 是共享的数据契约，加字段要改 schema 与样例）；B 单独的 `pipeline.json`（图层自己的记账文件，不是任何阶段的产物，可以覆盖）；C 从 events 里反推。
+- 决定：B。内容：`settings`（mode、strategy、chain、auto、auto_reason、max_rounds、rounds）和 `attempts`（每次 `run`/`resume` 一条：命令、开始与结束时间、状态 running/waiting/failed/stopped/completed、failures、每个节点的记录）。新 attempt 开始时，之前仍是 running/waiting 的标为 stopped（进程被杀、崩溃或一直没人回答）。
+- `run --run-id <id>`：继续已有的运行，brief 必须与存档相同、mode 必须与 manifest 相同，否则退出码 2；策略、`--auto`、轮数用这次的参数。`resume --run-id <id>`：用 `pipeline.json` 里的设置（逐步命令做出来的运行没有这个文件，就用 manifest 的 mode 和 `PAPERTRAIL_STYLE_STRATEGY`）。两者的 mode 都以 manifest 为准。
+- 选择想法：`--auto` 时按规则选；没有 `--auto` 时只在标准输入是交互终端时提问（与 `ideate` 命令同一个提问函数，回车取规则的建议），否则从一开始就由规则选，`idea.json` 记 `chosen_by=auto`，`auto_reason` 写 "standard input is not an interactive terminal"，命令开头也会打印这一句。这与 D-052 中 `ideate` 命令"非交互时退出码 2"不同：编排者对 `run` 的要求是非交互时由规则决定、绝不挂起。交互提问时输入结束或输入 q：退出码 2，运行停在 pick_idea（manifest `interrupted`），提示 `resume`。
+- 退出码：0 完成；1 某一步失败（打印第几步、哪个节点、原因、确切的 resume 命令）；2 输入不可用（brief、run id、设置）或没有给出选择；130 Ctrl+C。
+- 影响：SPEC §5、§11 已同步。
+
+## D-080 Semantic Scholar 不可用的运行级记忆（2026-12-04，生效）
+- 背景：B-001：没有密钥时 S2 多数回答 429，每条退避链约 45 秒。scout 发现 S2 不可用之后，ideate 的查新检索会新建一个会话再问一次 S2，又等 45 秒；quick 模式的目标是 4 分钟。开发者当晚的规则是"退避后只用 arXiv，并说明"。
+- 选项：A ideate 传 `use_s2=False`（输入哈希随之改变；日志会写 "switched off"，不符合事实）；B 图层在 scout 之后从 `search_log.json` 的 `services.s2_error` 取出原因放进状态 `s2_unavailable`，ideate 的会话工厂预先把 S2 标为不可用，并在 ideate 的事件里写一句 "Semantic Scholar was unavailable earlier in this run (…, found by the scout stage), so these searches go straight to arXiv …"；C 进程级的全局记忆（会跨运行，超出"同一运行"）。
+- 决定：B（`nodes/scout.session_factory_after_outage`，图的 ideate 节点使用）。
+- 理由：B 符合"退避后只用 arXiv，并说明"；记忆来自存档，所以续跑时同样生效（scout 被复用时它的 `search_log.json` 仍在）；不进 ideate 的输入哈希（S2 可不可用是外部条件，与 scout 的输入哈希一样不计入）。
+- 影响：同一运行最多一次约 45 秒的退避。`novelty.json` 里 S2 记为 "unavailable (HTTP 429 after 5 attempts)"。只作用于图里的流水线；单独运行 `ideate` 命令时行为不变。
+
+## D-081 流水线的修改轮数（2026-12-04，生效）
+- 决定：没有 `--max-rounds` 时，策略 O 用模式的上限（SPEC §13：quick 1 轮、full 2 轮）；策略 H 用 SPEC §9 策略 H 第 6 条的缺省 1 轮，且不超过模式上限（`config.pipeline_revision_rounds`）。`--max-rounds` 覆盖：O 1–5，H 1–2（与 `revise` 命令相同），超出范围退出码 2。
+- 理由：SPEC §13 的"修改轮数上限"是上限；H 的缺省轮数 SPEC 另有规定，与 `revise --strategy H` 一致。
+
+## D-082 finalize：产物格式、引用编号、参考文献条目、`report.json`、AI 使用说明（2026-12-04，生效；AI 使用说明的一处措辞待开发者确认）
+- 背景：SPEC §8 只说"按引用顺序编号，生成参考文献表、final.md、report.json；参考文献由代码从 Source 元数据生成"，SPEC §5 另列了 `final_numbered.md`、`references.json`，没有规定各自的格式；D-074 要求 `report.json` 写 `final_version_id` 和 `chain`。
+- 决定：
+  1. 最终版本 = 本运行策略那条链的 `chain_final_version`（最后一个被接受的版本，没有则 v0）。
+  2. `final.md`：论文题目（`plan.json`）、六节、存档里的引用标记 `[@S01]`（界面可以据此把句子追溯到证据）、参考文献以 `[S01]` 标注。`final_numbered.md`：同一篇论文，引用按首次出现编号 `[1]`、`[1, 3]`（一个标记里的编号升序、去重），参考文献 `[1] …`。
+  3. 参考文献条目只用 `Source` 元数据：作者最多写 3 位再加 "et al."，没有作者写 "Authors not listed"，年份未知写 "n.d."，venue、arXiv 号、DOI 有才写，最后是链接；不猜任何值。只列被引用的来源，未被引用的来源另列在 `references.json` 的 `uncited_sources`。
+  4. `report.json`：`final_version_id`、`chain`、`strategy`、`stop_reason` 与一句解释、轮数、v0 与终稿的风格密度、各节词数、引用数、本次调用的逐节点耗时与成本（finalize 自己除外）与合计、整个运行的花费（`calls.jsonl`）、模式目标与实测、`pipeline.json` 的各次 attempt、运行中出过的错误。实测时间 = 各 attempt 记录下的节点耗时之和（不含等人选择的时间；进程被杀时没跑完的那个节点不计）；实测花费 = 本运行 `calls.jsonl` 的全部花费。
+  5. 复用：输入哈希含链的 `loop_report.json`、v0、`plan.json`、文献文件、AI 使用说明的设置与模板、阶段版本，不含计时表。输入不变时 finalize 被复用，`report.json` 保留它第一次写下的计时；续跑之后的 `report.json` 由完成那次的 attempt 写。
+  6. AI 使用说明：PROMPTS_V1 §18 的原文存为 `prompts/ai_statement.md`（不是给模型的提示词，只借用 `load_prompt` 填变量）；`writer_model` 为 writer 的模型名（策略 H 且 agent 模型不同时两个都写）；`n_sources` 为本运行来源数；`human_check_clause` 为空（流水线不记录人工抽查）。`PAPERTRAIL_AI_STATEMENT=1` 才附在两个 Markdown 文件末尾；0 或未设置不附；其他值报错，不当作"关"。
+- 待开发者确认：固定文本写的是 "papers retrieved from Semantic Scholar and arXiv"，而今晚所有运行的 S2 都是 429、来源全部来自 arXiv。设置缺省关闭，所以现在不会输出这句；打开之前请决定是否把"来源服务"也做成由代码填写的变量（改 PROMPTS_V1 §18 与模板版本）。
+- 影响：`papertrail scan` 的 `final` 现在由 `report.json` 解析（已有测试）。SPEC §5、§8 已同步。
+
+## D-083 实测耗时与成本对照 SPEC §13 的目标：都达到，quick 模式在新题目上只剩 4 秒余量；目标不改（2026-12-04，生效；是否采取提速措施待开发者决定）
+- 背景：步骤 11 要求实测 quick 与 full 的耗时和成本，达不到时找最慢的两个节点并记录对策，不悄悄改目标。
+- 实测（DEVLOG 步骤 11；时间 = 各节点耗时之和，成本 = 本运行 `calls.jsonl`）：
+  - quick（目标 ≤ 4 分钟、≤ $0.35）：DEV-04 新题目、没有任何缓存 3.93 分钟 / $0.0953；DEV-01 2.81 分钟 / $0.0750（read 命中缓存）；DEV-03（被杀后续跑，两次 attempt 合计）2.95 分钟 / $0.0774；DEV-01 策略 H 这次 1.12 分钟 / $0.0973（v0 之前全部命中缓存；按第一次付费的价格算，整条流水线约 $0.159）。
+  - full（目标 ≤ 10 分钟、≤ $0.60）：DEV-04 2.69 分钟 / $0.1111（新模式，几乎没有缓存；O 第 1 轮全部被拒，所以只跑了 1 轮）；验收命令 DEV-02 1.09 分钟 / $0.0210（v0 之前全部命中步骤 05–07 的缓存，不是冷启动的数字；按第一次付费的价格算约 $0.108）。
+- 结论：所有运行都达到了时间和成本目标；成本离目标很远（最贵的一次 $0.111）。quick 模式在新题目上 3.93 分钟，离 4 分钟只差 4 秒，现场演示有超时的风险。
+- 最慢的两个节点（quick 模式）：
+  1. scout：59–88 秒，其中约 45 秒是 Semantic Scholar 429 的退避（每个运行都遇到，B-001），其余是 agent 的回合和 arXiv 的响应（DEV-04 有一次 arXiv 请求用了 19 秒）；
+  2. ideate：61–94 秒（full 的 DEV-04 为 38 秒）：每个想法 2 个查新检索词，arXiv 请求之间至少 3 秒，0 结果时逐个去词重查（DEV-01 有 6 次放宽），加上 writer 生成想法、judge 查新和重问。
+- 可以采取的措施（今晚都没有做，因为它们改变系统的行为或依赖外部条件）：(a) 申请 S2 密钥（B-001），每个运行省约 45 秒；(b) 没有密钥时 quick 模式不问 S2（实测几乎总是 429），省约 45 秒，但偏离 SPEC "S2 优先"；(c) quick 模式的查新每个想法只用 1 个检索词、或不做逐个去词的放宽，可省 10–30 秒，代价是查新更粗；(d) 演示用的题目提前跑一遍预热缓存（步骤文件允许的"慢任务提前跑"）：缓存回放的运行约 1 分钟（主要是 S2 的退避）。
+- 决定：目标不改；把 quick 模式的余量不足记为演示风险；现场演示建议先做 (a) 或 (d)；(b)、(c) 改变系统行为，需要开发者同意后再做。

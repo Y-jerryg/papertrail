@@ -13,8 +13,6 @@ from collections.abc import Callable, Sequence
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
-    "run": ("11", "full pipeline from a brief to the final draft"),
-    "resume": ("11", "continue an interrupted run from its archive"),
     "baseline": ("13", "B0 baseline: same model, brief only, one call"),
     "eval": ("13", "evaluation runs and reports"),
     "study": ("13", "human study material and scoring"),
@@ -103,6 +101,29 @@ def _cmd_revise(args: argparse.Namespace) -> int:
 
     config.load_env()  # keys, models and caps come from .env
     return run_revise_command(args.run_id, strategy=args.strategy, rounds=args.rounds, chain=args.chain)
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.pipeline_command import run_pipeline_command
+
+    config.load_env()  # keys, models, caps and the strategy setting come from .env, before the run exists
+    return run_pipeline_command(
+        args.brief,
+        mode=args.mode,
+        strategy=args.strategy,
+        auto=args.auto,
+        run_id=args.run_id,
+        max_rounds=args.max_rounds,
+    )
+
+
+def _cmd_resume(args: argparse.Namespace) -> int:
+    from papertrail import config
+    from papertrail.pipeline_command import resume_pipeline_command
+
+    config.load_env()  # keys, models and caps come from .env
+    return resume_pipeline_command(args.run_id)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -206,6 +227,44 @@ def build_parser() -> argparse.ArgumentParser:
         "with other inputs is never replaced, so a changed loop runs as another chain",
     )
     revise.set_defaults(func=_cmd_revise)
+
+    run = sub.add_parser(
+        "run",
+        help="the whole pipeline from a brief to final.md (LangGraph: scout, read, ideas, plan, draft, "
+        "verify, revision loop, finalize)",
+    )
+    run.add_argument("--brief", required=True, help="task file, e.g. eval/tasks/dev/DEV-01.yaml")
+    run.add_argument(
+        "--mode", choices=("quick", "full"), required=True, help="quick: 4-5 sources, 1 round; full: 6-12, 2"
+    )
+    run.add_argument(
+        "--strategy",
+        choices=("O", "H"),
+        default=None,
+        help="revision loop: O targeted edits, H humanizer rewrite agent (default: "
+        "PAPERTRAIL_STYLE_STRATEGY, else O)",
+    )
+    run.add_argument(
+        "--auto",
+        action="store_true",
+        help="the --auto rule picks the idea; without it the terminal asks (only when it is interactive)",
+    )
+    run.add_argument(
+        "--run-id", default=None, help="continue this existing run (same brief and mode) instead of a new one"
+    )
+    run.add_argument(
+        "--max-rounds",
+        type=int,
+        default=None,
+        help="at most this many revision rounds (O: 1-5, default the mode's limit; H: 1-2, default 1)",
+    )
+    run.set_defaults(func=_cmd_run)
+
+    resume = sub.add_parser(
+        "resume", help="continue a stopped or failed run from its archive; finished steps are reused"
+    )
+    resume.add_argument("--run-id", required=True, help="the run to continue (its folder under runs/)")
+    resume.set_defaults(func=_cmd_resume)
 
     from papertrail.scan_command import add_scan_parser  # light module: the scan code loads on use
 

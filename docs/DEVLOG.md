@@ -1584,3 +1584,143 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 **教训**
 - 先定"分数属于哪一段确切文本"（规则 + 哈希 + 导出记录），导入、失效、报告就都是同一个判断。
 - 格式化后的超长字符串不要用脚本批量拆分，拆完必须逐处审读。
+
+## [2026-12-04 08:20] 步骤 11：用 LangGraph 接成整条流水线，命令行端到端（夜间无人值守构建；与步骤 12 第一部分并行）
+
+**做了什么**
+- `src/papertrail/graph.py`：LangGraph 状态图 `START → intake → scout → read → ideate → pick_idea → plan → draft → verify → style_loop_O | style_loop_H → finalize → END`。verify 之后按 `--strategy` 用条件边分派到 O 或 H（D-078）；每个节点是同一个外壳包住前面步骤写好的阶段函数，图层没有业务逻辑；checkpointer `InMemorySaver`，`thread_id = run_id`；`pick_idea` 不带 `--auto` 时用 `interrupt()` 暂停。
+- `PipelineState`（TypedDict，只放 JSON 值）：run_id、attempt、mode、strategy、chain、auto、max_rounds、brief、来源键、证据条数、想法、所选想法、提纲题目、当前版本号、轮数、停止原因、最终版本与文件路径、各节点记录 `nodes`（合并型 reducer）、以前出过的错 `errors`、S2 运行级记忆 `s2_unavailable`。
+- 新阶段 `finalize`（`src/papertrail/nodes/finalize.py`）与导出函数（`src/papertrail/export.py`）：取本运行策略那条链的最终版本，按首次出现给引用编号，参考文献由代码从 `Source` 元数据生成，写 `final.md`（保留 `[@S01]`）、`final_numbered.md`（`[1]`）、`references.json`、`report.json`（含 `final_version_id`、`chain`、`strategy`、`stop_reason`、逐节点耗时与成本、合计、模式目标与实测）；AI 使用说明只在 `PAPERTRAIL_AI_STATEMENT=1` 时附（D-082）。
+- `uv run papertrail run --brief <file> --mode quick|full [--strategy O|H] [--auto] [--run-id <id>] [--max-rounds N]` 与 `uv run papertrail resume --run-id <id>`（`src/papertrail/pipeline_command.py`，`cli.py` 注册，先读 `.env`）：每步开始、结束各打印一行；结束时打印逐步耗时与成本表、合计、最终稿路径、停止原因、模式目标对照；失败时打印第几步、原因和确切的 resume 命令（退出码 1）。非交互时由 --auto 规则选想法，绝不等待输入（D-079）。
+- `pipeline.json`：运行设置与每次 run/resume 的 attempt 记录，跨进程续跑靠它恢复设置（D-079）。Semantic Scholar 的运行级记忆：scout 发现 S2 不可用后，ideate 直接用 arXiv，不再等第二次约 45 秒的退避（D-080）。
+- `docs/architecture.mmd`：用已安装 LangGraph 的 `get_graph().draw_mermaid()` 生成，每个方框写着它做的事（节点 metadata）；有测试保证它与代码一致。
+- 删除 `scripts/thin_slice.py` 和 `src/papertrail/prompts/thin_slice_related_work.md`（D-042）；README 写了真实的命令行用法。
+
+**怎么做的**
+- 先读安装版源码再写（langgraph 1.2.11 / langgraph-checkpoint 4.3.2）：`langgraph/types.py`（`interrupt`、`Command`、`Interrupt`、`StateSnapshot.interrupts/next/tasks`、`PregelTask.error`）、`langgraph/errors.py`（`GraphInterrupt` 是 `GraphBubbleUp` 的子类）、`graph/state.py`（`add_node(metadata=…)`、`add_edge`、`add_conditional_edges(source, path, path_map)`、`compile(checkpointer=…)`）、`pregel/main.py`（`stream(..., stream_mode="updates")`、`get_state`、`get_graph`）、langchain-core 的 `draw_mermaid`（节点 metadata 会显示在方框里，`path_map` 的键成为条件边的标签）。用 `build/scratch11/` 里的两个小脚本（已删除）离线验证了：updates 模式每个节点一条 `{节点: 更新}`、中断时一条 `{"__interrupt__": (Interrupt,)}`；节点里可以捕获 `GraphInterrupt` 再抛出；节点抛错后 `get_state(config).next` 是失败的节点、`tasks[0].error` 是错误的字符串，`stream(None, config)` 从失败的节点续跑；`Command(resume=…)` 后被中断的节点从头重跑；Mermaid 输出的格式。
+- 每个节点 = `graph._node(deps, 名字, 节点体, 阶段名)`：节点体只调用阶段函数并把结果的引用（键、id、版本号、停止原因）放回状态；复用检查、原子写、manifest 都在阶段函数里（D-078）。依赖（网关、文献会话工厂、各阶段选项、事件回调）放在 `PipelineDeps`，测试换成 FakeLLM、离线会话和脚本化的聊天模型。
+- `start_pipeline` 建新运行（manifest、brief.json、`pipeline.json` 的第一个 attempt、一条 pipeline 开始事件），`continue_pipeline` 打开已有运行做新的 attempt。命令行和界面都用这两个函数，再 `compile_graph(deps)` 后 `graph.stream(state, thread_config(run_id), stream_mode="updates")`。
+- finalize 的引用编号、参考文献条目是纯函数（`export.py`），单测覆盖多键标记、重复键、未知键、作者超过 3 位、没有作者、年份未知、S2 与 arXiv 两种记录。`revise_command.stop_explanation` 的正文移到 `style_loop.explain_stop`，revise 命令和 finalize 共用（revise 的输出不变，原有测试照常通过）。
+- 测试（离线）：
+  - `tests/test_graph.py` 14 条：用一个合成的 arXiv feed（6 篇编造的论文，前 3 篇的摘要就是 `tests/test_draft.py` 的 ABSTRACTS）和 FakeLLM，让真实的各阶段函数一路跑到 v0，v0 恰好等于 `tests/test_revise.py` 的 v0，于是步骤 09/09B 的 O 与 H 夹具可以原样用上。覆盖：O 与 H 两条流程端到端；full 模式 2 轮；条件边；S2 运行级记忆（scout 之后 S2 请求数不再增加）；中断后恢复 ideate 不再执行、pick_idea 的 start 事件不重复；节点抛错后状态与已完成产物都在、同进程 `stream(None)` 续跑、新进程从存档续跑（前 5 个节点 reused、0 次调用）；同一运行再跑一次 10 个节点全部 reused、0 次调用、report.json 字节不变；逐步命令做出的运行可以 resume；节点表与描述齐全；`docs/architecture.mmd` 与代码一致。
+  - `tests/test_finalize.py` 9 条、`tests/test_pipeline_command.py` 8 条（命令的打印、非交互时由规则选且不读 stdin、交互时提问并恢复、输入结束时退出码 2 再 resume、失败时退出码 1 与 resume 命令、不可用输入退出码 2、`--run-id` 的同 brief 同 mode 规则、CLI 注册）。
+  - `tests/test_smoke.py` 里"占位命令退出码非 0"的例子原来是 `run`，`run` 实现后改用仍是占位的 `baseline`（不是放宽：同一断言换了一个仍未实现的命令）。
+  - 停止原因的覆盖：`max_rounds`、`no_accepted_changes`、`plateau`、`target_reached` 在 `tests/test_revise.py`（步骤 09），`no_work_items` 之前没有测试，本步骤补在 `tests/test_graph.py`（所有权重为 0 时 O 链以 `no_work_items` 停止，finalize 取 v0）。
+
+**真实运行**（按时间顺序；花费以账本为准；用时是 `pipeline.json` 里各节点耗时之和，与命令打印的 total 相同；每次运行前后都看了 `uv run papertrail budget`）
+
+| # | 命令 | run_id | 结果 | 花费 | 用时 | budget 前 → 后 |
+|---|---|---|---|---|---|---|
+| 1 | `run --brief eval/tasks/dev/DEV-01.yaml --mode quick --auto` | `20261203-235357-dev-01-b9fe` | 退出码 0；S2 429 后只用 arXiv，5 篇来源；--auto 选 I2（I1、I3 被判 likely_already_done）；v0 1929 词（修复 1 句）；O 第 1 轮接受 1/5（experiments），O-v1，`max_rounds`，D 8.55 → 6.74 | $0.075044 | 168.5 s（2.81 min） | $0.499494 → $0.574537 |
+| 2 | 同上加 `--strategy H` | `20261203-235704-dev-01-c743` | 退出码 0；到 v0 为止 36 次调用全部命中缓存（与运行 1 的 v0 相同，只有 scout 的 S2 退避仍要等 47 秒）；H 接受 2/5 节（methodology、conclusion），H-v1，`max_rounds`；D 8.55 → 9.15（上升，自动记 `score_regression`） | $0.097308 | 67.2 s | $0.574537 → $0.671846 |
+| 3 | `run --brief eval/tasks/dev/DEV-02.yaml --mode full --auto` | `20261203-235838-dev-02-4dcb` | 退出码 0；到 v0 为止全部命中步骤 05–07 的缓存（S2 仍是 429）；O 两轮各接受 1 处，O-v2，`max_rounds`，D 7.03 → 6.28 | $0.021034 | 65.4 s | $0.671846 → $0.692879 |
+| 4 | `run --brief eval/tasks/dev/DEV-04.yaml --mode quick --auto` | `20261204-000008-dev-04-bc91` | 退出码 0；新题目，没有缓存；5 篇来源 + 查新并入 5 篇；O 第 1 轮 5 个候选全部被拒（audit:meaning 3、no_gain 2），`no_accepted_changes`，终稿就是 v0 | $0.095299 | 235.9 s（3.93 min） | $0.692879 → $0.788179 |
+| 5a | `run --brief eval/tasks/dev/DEV-03.yaml --mode quick --auto`（后台进程，draft 开始时 `taskkill /T /F`） | `20261204-000427-dev-03-873a` | intake…plan 完成；draft 刚开始就被杀 | $0.034108 | 142.7 s | $0.788179 → $0.822287 |
+| 5b | `resume --run-id 20261204-000427-dev-03-873a` | 同上 | 退出码 0；前 6 步 reused、0 次调用；draft、verify、O、finalize 运行；O-v1，`max_rounds` | $0.043316 | 34.6 s | $0.822287 → $0.865603 |
+| 6 | 追加的测量运行（不在验收命令里，见下文"与目标对照"）：`run --brief eval/tasks/dev/DEV-04.yaml --mode full --auto` | `20261204-000806-dev-04-c3e5` | 退出码 0；7 篇来源 + 查新并入 6 篇；O 第 1 轮没有候选通过（原因计数：audit:missing 3、no_gain 2、format 1、guard:terms 1、guard:citations 1），`no_accepted_changes`，终稿就是 v0 | $0.111081 | 161.5 s（2.69 min） | $0.865603 → $0.976683 |
+
+逐节点耗时与成本（秒 / 美元 / 调用数 / 其中命中缓存）：
+
+| 节点 | 1 DEV-01 quick O | 2 DEV-01 quick H | 3 DEV-02 full O | 4 DEV-04 quick O | 5a DEV-03（被杀） | 5b DEV-03 resume | 6 DEV-04 full O |
+|---|---|---|---|---|---|---|---|
+| intake | 0.0 / 0 / 0 | 0.0 / 0 / 0 | 0.0 / 0 / 0 | 0.0 / 0 / 0 | 0.0 / 0 / 0 | reused | 0.0 / 0 / 0 |
+| scout | 59.4 / 0.008141 / 5·0 | 47.2 / 0 / 5·5 | 47.8 / 0 / 8·8 | 88.0 / 0.008224 / 6·0 | 67.8 / 0.009461 / 6·0 | reused | 62.7 / 0.007448 / 6·0 |
+| read | 0.1 / 0 / 5·5 | 0.1 / 0 / 5·5 | 0.1 / 0 / 7·7 | 5.3 / 0.002441 / 5·0 | 3.2 / 0.001105 / 5·3 | reused | 7.2 / 0.002942 / 7·1 |
+| ideate | 69.1 / 0.013809 / 15·1 | 0.4 / 0 / 15·15 | 0.4 / 0 / 14·14 | 94.0 / 0.014344 / 12·0 | 61.3 / 0.013409 / 13·1 | reused | 38.1 / 0.014186 / 14·0 |
+| pick_idea | 0.1 / 0 / 0 | 0.1 / 0 / 0 | 0.1 / 0 / 0 | 0.1 / 0 / 0 | 0.1 / 0 / 0 | reused | 0.0 / 0 / 0 |
+| plan | 9.6 / 0.010976 / 1·0 | 0.1 / 0 / 1·1 | 0.1 / 0 / 1·1 | 20.6 / 0.022366 / 2·0 | 10.3 / 0.010133 / 1·0 | reused | 20.1 / 0.023764 / 2·0 |
+| draft | 11.2 / 0.022007 / 6·0 | 0.1 / 0 / 6·6 | 0.2 / 0 / 6·6 | 11.5 / 0.025211 / 6·0 | （被杀） | 12.3 / 0.018148 / 6·0 | 11.7 / 0.032170 / 8·0 |
+| verify | 8.1 / 0.004409 / 4·0 | 0.2 / 0 / 4·4 | 0.2 / 0 / 4·4 | 6.5 / 0.004687 / 3·0 | – | 10.5 / 0.006816 / 4·0 | 4.6 / 0.004239 / 3·0 |
+| style_loop | O 10.9 / 0.015702 / 6·0 | H 18.9 / 0.097308 / 21·0 | O 16.5 / 0.021034 / 12·4 | O 9.8 / 0.018026 / 6·0 | – | O 11.5 / 0.018352 / 7·0 | O 17.0 / 0.026332 / 8·0 |
+| finalize | 0.1 / 0 / 0 | 0.1 / 0 / 0 | 0.1 / 0 / 0 | 0.1 / 0 / 0 | – | 0.1 / 0 / 0 | 0.1 / 0 / 0 |
+| 合计 | 168.5 / 0.075044 | 67.2 / 0.097308 | 65.4 / 0.021034 | 235.9 / 0.095299 | 142.7 / 0.034108 | 34.6 / 0.043316 | 161.5 / 0.111081 |
+
+**与 SPEC §13 目标的对照**（D-083）
+- quick（≤ 4 分钟、≤ $0.35）：DEV-04 新题目、没有任何缓存：3.93 分钟、$0.0953；DEV-01：2.81 分钟、$0.0750（read 命中缓存）；DEV-03（被杀再续跑，两次 attempt 合计）：2.95 分钟、$0.0774；DEV-01 策略 H：这次 1.12 分钟、$0.0973，但 v0 之前全部来自运行 1 的缓存，按第一次付费的价格算整条流水线约 $0.159（时间约为运行 1 到 v0 的 157.6 秒加 H 的 18.9 秒，约 2.9 分钟，这是两次运行拼出来的估计）。**全部达标，但新题目只剩 4 秒余量。**
+- full（≤ 10 分钟、≤ $0.60）：验收命令 DEV-02 是 1.09 分钟、$0.0210，但 v0 之前全部命中步骤 05–07 的缓存，不能当作 full 模式的实测（按第一次付费的价格算约 $0.108）。所以另跑了一次 DEV-04 full（这个题目没跑过 full 模式，只有 1 次调用命中缓存）：2.69 分钟、$0.1111。**达标，余量很大**；不过这次 O 第 1 轮没有候选通过，没有跑第 2 轮（第 2 轮约再加 10–17 秒）。
+- 最慢的两个节点：scout（quick 59–88 秒，其中约 45 秒是 S2 429 的退避；DEV-04 有一次 arXiv 请求用了 19 秒）和 ideate（quick 61–94 秒：查新检索词每个想法 2 个、arXiv 请求间隔至少 3 秒、0 结果时逐个去词重查，加上 writer 与 judge 的调用和重问）。其余节点合计约 40–60 秒。
+- 能帮上忙的（都没有做，记在 D-083）：S2 密钥（每个运行省约 45 秒）；没有密钥时 quick 模式不问 S2；quick 模式的查新每个想法 1 个检索词或不放宽；演示题目提前跑一遍预热缓存（缓存回放约 1 分钟，主要是 S2 退避）。目标没有改。
+
+**编码代理对 DEV-04 终稿的检查**（不是人工验收；`runs/20261204-000008-dev-04-bc91/final.md`，题目 "Ranking Mixed Citations by Support Strength"，2018 词，21 个引用标记、7 篇被引）
+- 在 `final.md`、`final_numbered.md`、`plan.json`、`ideas.json`、`idea.json` 里搜 "bitcoin / btc / crypto / blockchain / trading / price direction"（不分大小写）：0 处。来源与证据文件里唯一的命中是 S21 摘要里的 "cryptographic provenance architectures"，与比特币无关。full 模式那次（`20261204-000806-dev-04-c3e5`）的 `final.md` 同样 0 处。
+- 通读六节：讲的都是 RAG 引用的支持度（必要、充分、无关的被引段落如何排序），数据集写的是 WebGLM-QA、ASQA、ELI5，Experiments 全部是将来时的计划；没有看到从比特币题目带过来的措辞。结论（待人工验收）：没有发现领域残留。
+
+**续跑测试的过程**（夜里没人按 Ctrl+C，改用脚本 `build/scratch11/resume_test.ps1`（用完已删）做同样的事）
+1. 用 `Start-Process` 在后台启动 `uv run papertrail run --brief eval/tasks/dev/DEV-03.yaml --mode quick --auto`（uv 的 PID 55200），记下启动前已有的 dev-03 运行目录。
+2. 每 2 秒查一次新运行（`runs/20261204-000427-dev-03-873a`）的 `events.jsonl`，出现 `"node": "draft", "type": "start"` 就执行 `taskkill /PID 55200 /T /F`（08:06:51 本地时间，draft 外壳的 start 事件写于 00:06:50.806Z，阶段自己的 start 事件写于 00:06:50.879Z）；四个进程（uv → python → …）都被终止。
+3. 杀掉之后的存档：manifest 状态 `running`；`intake`、`scout`、`read`、`ideate`、`pick_idea`、`plan` 为 `done`，`draft` 为 `running`；`calls.jsonl` 里 draft 一行都没有（进程在任何回复到达之前就死了）；`pipeline.json` 的 attempt 1 仍是 `running`，记了 6 个节点。花费 $0.034108。
+4. `uv run papertrail resume --run-id 20261204-000427-dev-03-873a`（退出码 0，34.8 秒）：attempt 1 被标为 `stopped`（"the process ended before it recorded an end"），开 attempt 2；前 6 步全部是 "reused its archived results (same inputs, files unchanged): nothing was run again"，0 次调用、$0；draft 从头重跑（6 次调用，没有缓存可用，因为被杀前没有任何调用完成）、verify、O 一轮、finalize 照常完成。花费 $0.043316。
+5. 结果：`final.md`、`final_numbered.md`、`references.json`、`report.json` 都在；manifest `completed`，`duration_s` 177.3（两次 attempt 的节点时间之和，被杀那次的 draft 不计）；`report.json` 的 attempts 列出 attempt 1（stopped，6 个节点 ran）和 attempt 2（6 个 reused，4 个 ran）。全程只为这次运行付了 $0.077424，没有为已完成的阶段重复付钱。
+6. 一个看不见的成本：杀进程的一瞬间 draft 的前 3 个章节调用很可能已经发出，但账本里没有它们（见失败记录 F-20261204-000828-71fa）。OpenAI 是否计费，账本无法回答。
+
+**编码代理对 DEV-01 `events.jsonl` 的通读**（不是人工验收；运行 `20261203-235357-dev-01-b9fe`，119 条事件）
+- 能跟上：每一步都以 "Step k of 10 (节点): 它做什么" 开始、以 "finished in … s: $… for N model call(s)" 或 "reused …" 结束；中间能看到 agent 每一轮查了什么（含 S2 的 429 和"本运行只用 arXiv"的说明）、选了哪 5 篇、每篇抽了几条证据、三个想法各自的查新检索词、放宽了哪个词、judge 的结论与最接近的工作、为什么选 I2（另两个被判 likely_already_done）、提纲有几条论断、各节字数与预算、核查里哪一句被修复、修改循环里每个工作项接受或拒绝、最终稿写到了哪里。一个没看过代码的队友能按时间顺序说出系统做了什么。
+- 看不懂或啰嗦的地方：
+  1. 每一步有两条 start（外壳一条、阶段自己一条，如 "Scout (agent) started: select 4-5 papers" 之后又有 "Scout agent started: … with at most 6 tool calls"），scout 还有第三条 progress 事件。
+  2. 修改循环的拒绝原因是代码："rejected (audit:meaning)"、"rejected (no_gain)"。
+  3. verify 的开始事件写 "1 warning(s)"，没说是什么警告（细节在 `verify_report.json`）。
+  4. ideate 里 S2 的说明出现两次（运行级记忆一条、会话一条）。
+- 结论（待人工验收）：基本能跟上；以上 4 点记入"以后再说"，今晚没有改阶段函数的事件文案（改它们会影响已有测试和其他命令的输出，不属于步骤 11 的接线范围）。
+
+**遇到的问题与纠正**
+
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| full 模式的端到端测试失败："only 4 valid paper(s); select at least 6 papers" | 合成的 arXiv feed 只有 4 篇，full 模式的下限是 6 篇 | 测试的 bug | feed 增加到 6 篇；假 `scout_rank` 按提示词里的下限选（quick 4 篇、full 6 篇） | `test_the_mode_sets_the_rounds_and_full_mode_runs_two_o_rounds` |
+| `ruff check .` 报 49 处 E501 | 我写的文档行和长字符串超过 110 个字符，`ruff format` 不拆字符串 | 我们的问题（代码风格） | 逐处手工改写（吸取步骤 10 的教训，没有用脚本批量拆） | – |
+| `tests/test_smoke.py` 把 `run` 当作"占位命令"的例子 | `run` 在本步骤实现了 | 规范变化 | 改用仍是占位的 `baseline`，断言不变 | `test_planned_command_exits_non_zero` |
+| 写 DEVLOG 草稿时发现：声称 `no_work_items` 有测试，其实还没写 | 我的疏漏 | 我们的疏漏 | 补了端到端测试（权重全为 0 → `no_work_items` → finalize 取 v0） | `test_a_linter_without_weighted_findings_stops_the_loop_with_no_work_items_and_v0_is_final` |
+| `git rm` 删除两个薄切片文件时顺手把删除放进了暂存区 | `git rm` 的默认行为 | 流程 | `git reset -q -- <两个文件>` 取消暂存，删除只留在工作区（今晚不提交，由编排者提交） | – |
+| DEV-04 full 的 O 第 1 轮：修改审计回答了 3 对，但 3 对全部被判 `audit:missing`，重问一次仍然如此 | judge 把答案的 pair id 写成了提示词里的整行标题 "1 (Related Work, whole section)"；`revision.normalize_pair_id` 只去掉开头的 Pair 和结尾的标点，对不上所问的 "1" | 我们的 bug（步骤 09 的代码，真实运行里第一次出现） | 未修：属于步骤 09 的修改循环，改了会改变它的行为；记失败案例 F-20261204-001713-6542，列入以后再说 | – |
+
+**写进 `eval/failures.jsonl` 的 35 条**（现共 117 条）
+- 各阶段自动记录 33 条：修改循环 27 条（`revision_rejected_audit` 12、`no_gain` 9、`revision_rejected_hard` 6；其中 DEV-04 full 的 3 条 `audit:missing` 其实是答案 id 对不上，见问题表最后一行）、H 的 D 上升 1 条（`score_regression`）、核查修复 3 条（`claim_unsupported`）、查新新来源的非逐字引句 2 条（`evidence_not_verbatim`）。从缓存重放的运行没有重复记录（按内容去重，D-064）。
+- 编码代理记录 2 条（`detected_by=build_agent`，状态 open）：F-20261204-000828-71fa（`infra`）续跑测试里进程被杀时正在进行的模型调用不在账本里；F-20261204-001713-6542（`guard_false_positive`）修改审计的答案 id 带着标题，3 个候选没有得到真正的判断就被拒。
+
+**证据**
+- 验收命令与关键输出（2026-12-04 07:5x–08:1x 本地时间，最终代码）：
+  1. `uv run pytest -q --basetemp=build/pytest-tmp-11` → `760 passed in 223.20s`（含步骤 12 子代理并行新增的测试；本步骤新增 31 条：`test_graph.py` 14、`test_finalize.py` 9、`test_pipeline_command.py` 8。只跑本步骤之前的 670 条加本步骤 30 条时是 `700 passed in 73.89s`。全套超过 SPEC §14 的 1 分钟，主要是并行时机器负载和新增的界面测试，见"以后再说"）。
+  2. `uv run papertrail run --brief eval/tasks/dev/DEV-01.yaml --mode quick --auto` → 退出码 0；`Run 20261203-235357-dev-01-b9fe`；逐步表见上；`total 168.5 s $0.075044 42 6`；`Final version: O-v1 (chain O, strategy O); stop reason max_rounds: ran the maximum of 1 round(s)`；`Targets (quick): <= 4.0 min and <= $0.35; measured 2.81 min and $0.075044 …: time met, cost met`。
+  3. `uv run papertrail run --brief eval/tasks/dev/DEV-01.yaml --mode quick --auto --strategy H` → 退出码 0；`Run 20261203-235704-dev-01-c743`；`9 style_loop_H ran 18.9 s $0.097308 21 0`；`total 67.2 s $0.097308 57 36`；`Final version: H-v1 (chain H, strategy H); stop reason max_rounds`；`measured 1.12 min and $0.097308 …: time met, cost met`。
+  4. `uv run papertrail run --brief eval/tasks/dev/DEV-02.yaml --mode full --auto` → 退出码 0；`Run 20261203-235838-dev-02-4dcb`；`total 65.4 s $0.021034 52 44`；`Final version: O-v2 (chain O, strategy O); stop reason max_rounds: ran the maximum of 2 round(s)`；`Targets (full): <= 10.0 min and <= $0.6; measured 1.09 min and $0.021034 …: time met, cost met`。
+  5. `uv run papertrail run --brief eval/tasks/dev/DEV-04.yaml --mode quick --auto` → 退出码 0；`Run 20261204-000008-dev-04-bc91`；`total 235.9 s $0.095299 40 0`；`Final version: v0 (chain O, strategy O); stop reason no_accepted_changes: no candidate of round 1 passed the checks and the revision audit`；`measured 3.93 min and $0.0953 …: time met, cost met`。
+  6. 续跑测试：见上文的步骤；`uv run papertrail resume --run-id 20261204-000427-dev-03-873a` → 退出码 0；6 行 `reused 0.0 s $0.000000 0 0`；`total 34.6 s $0.043316 17 0`；`Run total: $0.077424 … 2.95 min of step time over 2 attempt(s)`；`Final version: O-v1 … stop reason max_rounds`。
+  7. 追加的测量运行 `uv run papertrail run --brief eval/tasks/dev/DEV-04.yaml --mode full --auto` → 退出码 0；`Run 20261204-000806-dev-04-c3e5`；`total 161.5 s $0.111081 48 1`；`Targets (full): … measured 2.69 min and $0.111081 …: time met, cost met`。
+  8. `uv run papertrail budget` → 开始前 `Total spent: $0.499494 of the $10.00 total cap (4.99%)`；各次运行后依次为 $0.574537、$0.671846、$0.692879、$0.788179、$0.822287、$0.865603、$0.976683；最后 `Total spent: $0.976683 of the $10.00 total cap (9.77%)`、`Run cap: $0.60 per run (27 runs in the ledger)`。
+  9. `uv run ruff check .` → `All checks passed!`（步骤 12 子代理的测试文件曾有 E501，后来它自己改好了）。
+  10. `uv run ruff format --check <本步骤改过或新建的 13 个 Python 文件>` → `13 files already formatted`。
+- `docs/architecture.mmd` 由 `uv run python -c "from papertrail.graph import write_architecture_diagram; write_architecture_diagram()"` 生成；`test_the_architecture_diagram_is_the_current_graph` 保证它与代码一致（比较时忽略 CRLF，因为本机 `core.autocrlf=true`）。
+- **端到端已跑通**：四条验收运行、续跑测试和追加的 full 运行都以退出码 0 完成，都产出了 `final.md`、`final_numbered.md`、`references.json`、`report.json`。提交号：见本条所在的提交（"Wire the LangGraph pipeline and run commands"）。
+- 编排者复核（2026-12-04 08:20–08:50，步骤 11 与界面第一部分都结束后）：
+  - `uv run pytest -q` → `761 passed in 233.11s`（含界面第一部分的测试）；只含步骤 11 的暂存状态单独测试 → `701 passed in 201.24s`；`ruff check .` 通过；`ruff format --check .` → `138 files already formatted`。**全量测试已明显超过 SPEC §14 的"1 分钟内跑完"**：`--durations` 显示没有单个特别慢的测试（最慢 6.3 秒，前 25 条合计约 70 秒），是测试数量和图、界面测试累积的结果。没有为了达标去跳过或标记测试，留给开发者决定（候选：`pytest-xdist` 并行，或给图和界面测试加标记、CI 分开跑）。
+  - 按验收顺序新建运行：`run DEV-01 --mode quick --auto` → `20261204-002552-dev-01-0a5d`，退出码 0，42 次调用全部命中缓存，$0，49 秒，最终 O-v1；`--strategy H` → `20261204-002647-dev-01-8552`，$0，50 秒，最终 H-v1；`run DEV-02 --mode full --auto` → `20261204-002740-dev-02-15b9`，$0，50 秒，最终 O-v2；`run DEV-04 --mode quick --auto` → `20261204-002836-dev-04-67fd`，S2 回答不同导致缓存回放分叉，$0.085858，3.03 分钟（quick 目标内），O 的候选全部被拒（`no_accepted_changes`），最终 v0；`final.md` 里 bitcoin/btc/crypto/blockchain 出现 0 次。
+  - 续跑测试：第一次用 DEV-03 quick，全部命中缓存，draft 开始后不到一秒就跑完，`taskkill` 落空（运行 `20261204-003235-dev-03-73db` 完整结束），没有测到续跑。第二次改用未缓存过的 DEV-03 full（`20261204-003348-dev-03-7a73`）：ideate 阶段遇到 arXiv 读超时（`SourceUnavailable: arXiv is unavailable: ReadTimeout`，单次失败约 3 分钟），draft 在开跑约 13 分钟后才开始；draft 开始 3 秒后 `taskkill /T /F` 结束进程树，manifest 显示 intake–plan 为 done、draft 为 running、没有 v0。随后 `resume --run-id 20261204-003348-dev-03-7a73` → 退出码 0：第 1–6 步全部 `reused`（0 次调用、$0），draft 7 次调用中 3 次命中缓存（中断前已完成的），verify、O 循环、finalize 正常完成，产出 `final.md`、`report.json`。整次运行（两次尝试）$0.103480；**full 模式用时 14.02 分钟，超过 10 分钟目标**，原因是外部服务（arXiv 读超时），成本达标。
+  - `uv run papertrail budget` → `Total spent: $1.166021`（编排者复核多花 $0.189338：DEV-04 分叉 $0.085858，DEV-03 full 续跑测试 $0.103480）。
+- 相关运行（都完整，可以复制到 `examples/runs/` 给界面回放）：`20261203-235357-dev-01-b9fe`（DEV-01 quick O）、`20261203-235704-dev-01-c743`（DEV-01 quick H）、`20261203-235838-dev-02-4dcb`（DEV-02 full O）、`20261204-000008-dev-04-bc91`（DEV-04 quick O，非比特币）、`20261204-000427-dev-03-873a`（DEV-03，被杀后续跑，两个 attempt）、`20261204-000806-dev-04-c3e5`（DEV-04 full O）。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。步骤文件的三项人工验收：
+  1. 对照 SPEC §13 的目标（quick ≤ 4 分钟、≤ $0.35）：实测见上；quick 在新题目上 3.93 分钟，只剩 4 秒余量；最慢的两个节点是 scout 和 ideate。请决定是减来源数、降等待、预热缓存，还是调整目标（D-083 列了四个选项，编码代理没有改目标）。
+  2. 通读 DEV-01 的 `events.jsonl`（`runs/20261203-235357-dev-01-b9fe/events.jsonl`）：没看过代码的队友能不能凭这些事件说出系统做了什么？不能就改事件文案（编码代理的通读见上，列了 4 处可以改进的地方）。
+  3. 读一遍 DEV-04 的终稿（`runs/20261204-000008-dev-04-bc91/final.md`），确认换了领域后没有"比特币"残留（编码代理的检查：0 处）。
+
+**花费**：本步骤 OpenAI 花费 $0.477189（`budget` 前后之差：验收运行 $0.075044 + $0.097308 + $0.021034 + $0.095299，续跑测试 $0.034108 + $0.043316，追加的 full 测量运行 $0.111081；离线测试与探针脚本 $0），累计 $0.976683。没有超过本步骤 $1.50 的上限，单条命令最多 $0.111081。
+
+**与规范不一致之处 / 以后再说**
+- 与规范或步骤文件不一致之处（都已写进 DECISIONS，SPEC §5、§8、§11 已同步）：D-078（style_loop 每个策略一个节点、条件边分派；外壳的复用判断看 manifest）、D-079（`pipeline.json`；`run --run-id` 要求同 brief 同 mode；没有 `--auto` 且不是交互终端时由规则选，与 `ideate` 命令的退出码 2 不同）、D-080（S2 运行级记忆）、D-081（H 缺省 1 轮）、D-082（finalize 的文件格式；AI 使用说明固定文本里 "Semantic Scholar and arXiv" 的措辞**待开发者确认**）。
+- 以后再说：
+  - 事件有重复：阶段函数自己的 start 事件紧跟在外壳的 start 事件后面（例如 "Step 2 of 10 (scout): …" 之后是 "Scout (agent) started: select 4-5 papers"）；ideate 里 S2 记忆的说明之后，会话自己又报一次 "Semantic Scholar unavailable … this run uses arXiv only"。两句都对，但读起来啰嗦。可以给阶段函数加一个"由外壳包住时不写 start"的参数。
+  - 事件里仍有内部代码，例如 "rejected (audit:meaning)"、"(no_gain)"；队友未必看得懂。可以在修改循环的事件里把原因代码换成一句话。
+  - 命令行运行时只打印外壳的事件；检索词、每轮的接受与拒绝等细节只在 `events.jsonl` 里。可以加 `--verbose` 把阶段事件也打印出来。
+  - 同一 brief 重跑时大部分调用命中缓存，所以重复的题目量不出"冷启动"的时间和花费。若要专门测量，可以给流水线加一个"不读缓存"的开关（缓存键加 nonce）；今晚改用新题目 DEV-04 的 quick 与 full 两次运行来测。
+  - 进程被 `taskkill /F` 杀掉的一瞬间正在进行的模型调用不会写进账本（进程来不及记），OpenAI 那边可能已经计费。账本看不到这部分，属于已知局限。
+  - `pipeline.json`、`report.json` 是普通 JSON，没有 Pydantic 模型校验（加进 `schemas.py` 要同时加样例，`test_every_model_has_a_round_trip_sample`）。
+  - `run --run-id` 换了策略时 finalize 会以新的链重写 `final.md` 与 `report.json`（旧链的版本都还在 `chains/` 里）；要保留每个策略各自的终稿，可以按链名分文件。
+  - 修改审计的答案 id 规范化（见问题表最后一行）：应当认得 "1 (Related Work, whole section)" 这类带标题的写法，或者让提示词要求只写编号；改之前先问开发者（步骤 09 的行为）。
+  - quick 模式在新题目上只剩 4 秒余量（D-083）：S2 密钥、预热缓存、查新减量三条路，由开发者选。
+  - 全套测试现在 760 条用了 223 秒（并行时机器负载高，且新增了界面测试），超过 SPEC §14 的 1 分钟；本步骤的 31 条约 20 秒（`test_graph.py` 单独约 10 秒）。等两个子代理都结束后再量一次。
+
+**教训**
+- 写图之前先用十几行的探针脚本把 interrupt、出错后续跑、Mermaid 的真实行为跑一遍：文档里没写的细节（`tasks[0].error` 是字符串、`metadata` 会画进方框、`path_map` 的键成为边的标签）都在这一步就确定了。
+- 用"让真实阶段函数一路跑出已知的 v0"的办法写端到端测试，后半段可以直接复用前面步骤已经验证过的夹具，不用另造一套。
+- 同一 brief 重跑几乎全部命中缓存：验收用的重复题目量出的时间和花费不能当作冷启动的数字，要另用新题目测。

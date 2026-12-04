@@ -227,7 +227,10 @@ chains/<chain>/                               # 步骤 09 起（D-061）：每�
     system_prompt.md                          # 仅策略 H：渲染后的系统提示词（包装说明 + 上游 SKILL.md 原文）
 scores/gptzero/<unit>.json  scores/gptzero/raw/<unit>.json
 scans/plan.json  scans/units/<unit_id>.txt
-final.md  final_numbered.md  references.json  report.json
+final.md  final_numbered.md  references.json  report.json   # 步骤 11 的 finalize（D-082）：final.md 保留 [@S01] 标记，
+                                              # final_numbered.md 按首次出现编号 [1]；report.json 含 final_version_id、chain、
+                                              # strategy、stop_reason、逐节点耗时与成本、合计、模式目标与实测
+pipeline.json                                 # 步骤 11（D-079）：图层的记账文件（不是阶段产物）：运行设置与每次 run/resume 的 attempt
 ```
 
 ## 6. LLM 网关（`llm.py`）
@@ -293,8 +296,8 @@ final.md  final_numbered.md  references.json  report.json
 | `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis`。实现（D-060）：提示词带查新结论、理由与最接近的工作，供 Related Work 定位；代码检查后重问一次，仍不合规的论断丢弃并记录，缺节则失败；`plan.json` 带 contract context 写盘 |
 | `draft` | 按提纲逐节写（可并发，≤3 路），摘要最后写 | 写作提示词是**中性的学术写作提示词，不含"去 AI 味"规则**（风格在循环里处理并被测量）；只能引用提纲给定的证据对应的来源。实现（D-059）：共享内容在提示词前部；起草时检查格式、字数（预算 ±15%）、引用标记与结果性表述，不合格经 `text_retry` 重写一次；格式仍不合格则失败，不硬删 |
 | `verify` | `verify_citations` 确定性检查 + 支持度审计（judge）→ 最多修复 1 轮 → 冻结 v0 | 修复后仍不被支持的句子**删除并记录**，不许改成无引用的断言；v0 一旦冻结不可变。实现（D-054、D-056、D-058）：修复逐句返回、由代码拼接；改写再检查、再审计；`partial` 保留并标记供抽查；v0 存在后三个阶段不再以新输入运行 |
-| `style_loop` | §9 | |
-| `finalize` | 取最后一个被接受的版本，按引用顺序编号，生成参考文献表、`final.md`、`report.json` | 参考文献条目由代码从 `Source` 元数据生成，LLM 不参与；按配置决定是否附 AI 使用说明（默认不附） |
+| `style_loop` | §9 | 图里每个策略一个节点（`style_loop_O`、`style_loop_H`），verify 之后按 `--strategy` 用条件边分派，节点调用 `run_revision_chain`（D-078） |
+| `finalize` | 取最后一个被接受的版本，按引用顺序编号，生成参考文献表、`final.md`、`report.json` | 参考文献条目由代码从 `Source` 元数据生成，LLM 不参与；按配置决定是否附 AI 使用说明（默认不附）。实现（D-082）：最终版本 = 本运行策略那条链的 `chain_final_version`；另写 `final_numbered.md` 与 `references.json`；输入不变时复用 |
 
 字数预算（可配置，`config.SECTION_WORD_BUDGETS`）：Abstract 150–200；Introduction 350–450；Related Work 350–450；Methodology 350–450；Experiments 300–400；Conclusion 120–180。超出预算 15% 以上（`config.WORD_BUDGET_TOLERANCE`）重写一次（D-059）。
 
@@ -388,7 +391,12 @@ ideate --run-id <id> [--auto | --choice N]               在已有检索结果�
                                                          标准输入不是终端或已结束时不等待，提示用 --auto 或 --choice（D-052）
 draft --run-id <id>                                      在已选定想法的运行上写到 v0
 run --brief <file> --mode quick|full [--strategy O|H] [--auto] [--run-id <id>] [--max-rounds N]    完整流水线
-resume --run-id <id>
+                                                         步骤 11（D-078、D-079、D-081）：--run-id 继续一个同 brief、同 mode 的已有运行；
+                                                         没有 --auto 时只在标准输入是交互终端时提问，否则由 --auto 规则选；
+                                                         --max-rounds 缺省：O 取模式上限，H 取 1；结束时打印逐步耗时与成本表、合计、
+                                                         最终稿路径、停止原因与模式目标对照；退出码 0 完成、1 某步失败、2 输入不可用或
+                                                         没有给出选择、130 Ctrl+C
+resume --run-id <id>                                     用 pipeline.json 里的设置继续；已完成的阶段全部复用
 lint --file <path.md>
 calibrate-style                          用人类参考段落和开发集 v0 校准风格规则
 revise --run-id <id> --strategy G|H|O|S3|S4 --rounds N [--chain <名字>]

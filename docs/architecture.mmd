@@ -1,0 +1,35 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	intake(intake<hr/><small><em>does = check the brief and open the run archive</em></small>)
+	scout(scout<hr/><small><em>does = search Semantic Scholar and arXiv and select the papers</em></small>)
+	read(read<hr/><small><em>does = extract verbatim evidence quotes from each paper's abstract</em></small>)
+	ideate(ideate<hr/><small><em>does = propose ideas from the evidence and check each one's novelty</em></small>)
+	pick_idea(pick_idea<hr/><small><em>does = a person picks one idea, or the --auto rule does</em></small>)
+	plan(plan<hr/><small><em>does = plan the paper: terms, claims with their evidence, word budgets</em></small>)
+	draft(draft<hr/><small><em>does = write the six sections from the plan and its evidence</em></small>)
+	verify(verify<hr/><small><em>does = check citations, audit support, repair once, freeze v0</em></small>)
+	style_loop_O(style_loop_O<hr/><small><em>does = strategy O: lint, targeted edits, guards and audit, repeat</em></small>)
+	style_loop_H(style_loop_H<hr/><small><em>does = strategy H: humanizer rewrite agent per section, guards and audits</em></small>)
+	finalize(finalize<hr/><small><em>does = number citations, build references, write final.md and report.json</em></small>)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> intake;
+	draft --> verify;
+	ideate --> pick_idea;
+	intake --> scout;
+	pick_idea --> plan;
+	plan --> draft;
+	read --> ideate;
+	scout --> read;
+	style_loop_H --> finalize;
+	style_loop_O --> finalize;
+	verify -. &nbsp;H&nbsp; .-> style_loop_H;
+	verify -. &nbsp;O&nbsp; .-> style_loop_O;
+	finalize --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

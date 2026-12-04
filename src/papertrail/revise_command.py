@@ -37,6 +37,7 @@ from papertrail.nodes.style_loop import (
     chain_dir,
     chain_stage,
     chain_versions_folder,
+    explain_stop,
     loop_report_path,
     read_loop_report,
     run_revision_chain,
@@ -251,25 +252,7 @@ def print_comparison(store: RunStore, h_report: LoopReport, out: TextIO, *, o_ch
 
 
 def stop_explanation(result: ChainResult) -> str:
-    report = result.report
-    last = report.rounds[-1] if report.rounds else None
-    reason = report.stop_reason
-    if reason == "target_reached":
-        return f"the density {report.final.density:.2f} is at or below the target {report.target_density}"
-    if reason == "no_work_items":
-        return "the linter found nothing left to revise (no finding with a weight above 0)"
-    if reason == "no_accepted_changes" and last is not None:
-        return f"no candidate of round {last.round} passed the checks and the revision audit"
-    if reason == "plateau" and last is not None and last.score_after is not None:
-        drop = last.relative_drop or 0.0
-        return (
-            f"round {last.round} changed the density by {-drop:+.1%} ({last.score_before.density:.2f} -> "
-            f"{last.score_after.density:.2f}), short of the required -{report.min_gain:.0%}; "
-            f"{last.version_id} is archived with accepted=false"
-        )
-    if reason == "max_rounds":
-        return f"ran the maximum of {report.max_rounds} round(s)"
-    return str(reason)
+    return explain_stop(result.report)
 
 
 def _calls_since(store: RunStore, start: int) -> list[CallRecord]:

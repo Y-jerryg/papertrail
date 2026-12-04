@@ -80,6 +80,31 @@ def default_session_factory(*, use_s2: bool, **kwargs: Any) -> ScoutSession:
     return ScoutSession(arxiv=ArxivClient(), scholar=ScholarClient() if use_s2 else None, **kwargs)
 
 
+def session_factory_after_outage(base: SessionFactory, reason: str, *, found_in: str) -> SessionFactory:
+    """Run-level memo of a Semantic Scholar outage (D-080): sessions made by the returned factory treat
+    Semantic Scholar as unavailable from their start, for the ``reason`` an earlier stage of the same run
+    (``found_in``) recorded, so a later stage goes straight to arXiv instead of waiting through the back-off
+    again (about 45 s without a key, B-001). Each new session says so in one event of its stage."""
+
+    def factory(*, use_s2: bool, **kwargs: Any) -> ScoutSession:
+        session = base(use_s2=use_s2, **kwargs)
+        if session.scholar is not None and "semantic_scholar" not in session.unavailable:
+            session.unavailable["semantic_scholar"] = reason
+            store = kwargs.get("store")
+            if store is not None:
+                why = short_unavailable_reason(reason)
+                store.log_event(
+                    kwargs.get("node", STAGE),
+                    "progress",
+                    f"Semantic Scholar was unavailable earlier in this run ({why}, found by the {found_in} "
+                    "stage), so these searches go straight to arXiv instead of waiting for it again.",
+                    {"service": "semantic_scholar", "reason": reason, "found_in": found_in},
+                )
+        return session
+
+    return factory
+
+
 def scout_input_hash(brief: Brief, options: ScoutOptions, gateway: LLMGateway) -> str:
     """Everything the scout's outcome depends on, apart from the services' answers."""
     params = config.mode_params(options.mode)
