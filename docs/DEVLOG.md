@@ -1836,7 +1836,7 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 - `uv run papertrail budget` → `Total spent: $1.166021 of the $10.00 total cap (11.66%)`（与第一部分结束时相同：本部分没有任何真实调用）。
 - 没有运行 `streamlit run`（今晚不启动不会自己结束的进程）。
 - 提交号：见本条所在的提交（"Wire live runs and example runs into the UI"）。
-- 编排者复核（2026-12-04 09:50）：`uv run pytest -q` → `769 passed in 264.36s`（子代理在机器空闲时测得 143 秒；同一套测试两次耗时差近一倍，说明机器负载影响很大，但两次都远超 SPEC §14 的 1 分钟）；`ruff check .` 通过；`ruff format --check .` → `152 files already formatted`。`git check-ignore` 确认 `runs/` 仍被忽略、`examples/runs/` 不再被忽略。两份示例运行与 `runs/` 里的原件逐字节一致（按文件 SHA-256 汇总比较，41 与 52 个文件）；再扫一遍：密钥模式 0、邮箱 0、盘符路径 0、本机用户名 0、`AppData` 0。没有运行 `streamlit run`。
+- 编排者复核（2026-12-04 约 09:30）：`uv run pytest -q` → `769 passed in 264.36s`（子代理在机器空闲时测得 143 秒；同一套测试两次耗时差近一倍，说明机器负载影响很大，但两次都远超 SPEC §14 的 1 分钟）；`ruff check .` 通过；`ruff format --check .` → `152 files already formatted`。`git check-ignore` 确认 `runs/` 仍被忽略、`examples/runs/` 不再被忽略。两份示例运行与 `runs/` 里的原件逐字节一致（按文件 SHA-256 汇总比较，41 与 52 个文件）；再扫一遍：密钥模式 0、邮箱 0、盘符路径 0、本机用户名 0、`AppData` 0。没有运行 `streamlit run`。
 - 相关运行：`examples/runs/20261203-235357-dev-01-b9fe`、`examples/runs/20261203-235704-dev-01-c743`（来自步骤 11 的验收运行 1、2）。
 
 **人工验收的结论**
