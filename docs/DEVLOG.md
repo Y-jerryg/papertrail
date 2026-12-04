@@ -1870,3 +1870,98 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 - 用 FakeLLM 扣住某个回答来制造"正在跑"的状态时，同一 brief 的第二个运行会被网关的磁盘缓存直接回答，扣不住；要换一个 brief。
 
 **步骤 12 总结**（两部分）：`uv run streamlit run app.py` 打开的四页界面现在全部可用。第一部分（上一条）做了只读存档就能用的部分：四页、刷新不丢运行（会话状态 + `?run=`）、点引用看证据、按句子的并排对比、风格诊断图、策略 H 的新增句与 agent 轨迹、过守卫的人工编辑、GPTZero 录入、下载、成本、回放、口令、无密钥横幅，60 条离线测试。第二部分把步骤 11 的图接进来：表单开始运行、后台线程跑、页面逐条跟随、在 pick_idea 暂停并由人选择、失败或中断后"从断点继续"（已完成的步骤复用）、刷新和换页不影响运行，并提交了两个可离线回放的示例运行，8 条离线测试。两部分都没有花 API 费用，都没有在浏览器里看过：浏览器清单（第一部分 9 项、第二部分 6 项）、旁观测试和 `docs/img/` 截图是剩下的人工验收。
+
+## [2026-12-04 12:56] 问题修复：plan 回答把 related_work 写了两次（运行 20261204-025414-dev-01-b542）
+
+> 上午的 DEV-01 quick 运行在 plan 失败，按 CLAUDE.md"出问题时"处理。代码改动目前只有一个提交（37741e1，D-097）。第二个提交（`stage_failed` 统一记失败、严重度 3、证据文件、补记 b542 那一行）和验收 #4、#5、#7、#8 等你通知再做。
+
+**做了什么**
+- 复现：这次失败可以确定性复现，因为两次 plan 回答都在缓存里。隔离复现花费 $0，报同样的错。
+- 根因：`PlanDraft.sections` 是自报节名的列表，严格 schema 表达不了"每节恰好一次"。直接诱因是提示词里"每节 4–8 条"与"最接近的工作逐篇写一对论断"互相挤压（B-015）。
+- 修复（方案 A，D-097，提交 37741e1）：每个正文节一个必填字段，`sec1_introduction` … `sec5_conclusion`，代码映射回五个节名，`plan.json` 格式不变；网关解析结构化回答时拒绝重复的键。
+- 验收 #0–#3 和 #6 全部通过（见证据）。#6 是今晚演示的命令：同一 brief 连跑两次，第二次 39 次调用全部命中缓存、花费 $0，两次的 `final.md` 字节相同。
+- 新记两条阻塞（B-015、B-016，都要在冻结前定）和一条失败案例（F-20261204-045700-8d8b：verify 的修复抹掉论文自己的定位）。
+
+**怎么做的**
+- 复现（PowerShell，仓库根目录）：
+  - 把 `runs/20261204-025414-dev-01-b542`、两条 plan 缓存（`cache/llm/6f/6f8f4826….json`、`cache/llm/c1/c198c9c3….json`）和 `capabilities.json` 拷进 `build/repro-b542`；
+  - 让 `$env:PAPERTRAIL_HOME` 指向它，去掉 `OPENAI_API_KEY`，执行 `uv run papertrail resume --run-id 20261204-025414-dev-01-b542`。网关只在缓存未命中时才检查密钥，所以未命中会直接报错，不会联网；
+  - 结果：步骤 1–5 复用，plan 0.4 秒后报同样的 PlanError，退出码 1；两次 plan 调用都是缓存命中（同样的键），$0；复现目录里也没有生成 `eval/`，说明失败没进日志。
+- 缓存里两次回答的内容：
+  - 第一次：related_work 两段，6 + 6 条。第二段正是查新给出的三篇最接近工作 S10、S08、S02，每篇一条 `literature_fact` 加一条 "Our study differs …"。
+  - 重问后（提示是"每节只给一次、其余保持不变"）：8 + 4 条，总数仍是 12，每段都卡在 4–8 条之内。
+  - 账本里 10 个运行共 16 次真实 plan 调用，重复的节只出现在这次运行的 2 次里。
+- 比较了三个修法：A 每节一个字段、B 代码合并重复的节、C 换 nonce 重新采样。按 正确 > 简单 > 省钱 > 快 选 A，理由和对缓存、已有运行的影响写在 D-097。
+- 改动的文件：
+  - `schemas.py`：`PlanSectionsDraft`、`PLAN_SECTION_FIELDS`；`plan_from_draft` 改为按 `in_order()` 遍历。
+  - `nodes/plan.py`：删掉缺节和重复节的检查以及排序，`PlanCheck` 不再有结构问题一类。
+  - `llm.py`：`parse_structured` 用 `object_pairs_hook` 拒绝重复的键，走已有的 schema 重问。
+  - 测试：`test_draft.py`、`test_schemas.py`、`test_llm.py`、`samples.py`。
+  - 文档：SPEC §4、§6、§8；DECISIONS D-097，并在 D-060 第 2 点注明结构问题一类已被取代。
+- 不改 `plan.md`，不改 4–8 条的上限，不升 `STAGE_VERSION`：plan 的输入哈希不含 schema，已有运行续跑时照常复用存档里的 plan。
+- 新增的回归测试：
+  - 重复的节被解析拒绝，重问后只用干净的回答，不合并、不丢；
+  - 缺节的回答在 schema 层被拒；
+  - Related Work 12 条只是软警告，不会失败；
+  - 五个字段必填且只有这五个；
+  - 键按字母排序后正好是论文顺序；
+  - 示例运行在改动后复用 plan、零调用；
+  - 重复键的单元测试。
+- #6 按你的做法：先用 `papertrail scout` 和 `papertrail ideate --auto` 跑上游，把成功的检索攒进缓存，直到某一轮检索失败为 0；再连跑两次 `papertrail run --brief eval/tasks/dev/DEV-01.yaml --mode quick --auto`。统计用的只读脚本是 `build/acceptance/count_failures.py`（被 git 忽略）。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 运行 b542 在 plan 失败："section related_work appears 2 times"，重问后仍然如此 | 列表结构允许一节出现两次；"每节 4–8 条"与逐篇成对论断冲突，模型为守住 8 条把 Related Work 拆成两段；重问的提示化解不了冲突 | 我们的 bug | D-097：每节一个必填字段，解析时拒绝重复键（37741e1） | `test_a_reply_that_repeats_a_section_is_re_asked_and_never_merged_or_dropped`、`test_plan_sections_are_one_required_field_per_body_section`、`test_a_related_work_longer_than_the_claim_range_is_a_warning_not_a_failure`、`test_a_key_repeated_in_one_json_object_fails_the_parse_instead_of_keeping_the_last` |
+| 这次 plan 失败没有进 `eval/failures.jsonl` | 失败日志只由阶段内部的逐条守卫和网关（两次不合 schema）写；阶段抛错时，9 个阶段都只写 manifest 和一条错误事件，图再写 `pipeline.json`；plan 的两次失败回答只在缓存里，运行目录里没有 | 我们的 bug | 未修：第二个提交做（`stage_failed` 统一记失败、严重度 3、证据文件、补记 b542 那一行并在行内注明是事后补记），等你通知 | 随第二个提交 |
+| 新测试"sections 的属性按论文顺序"失败：发给模型的 schema 里五个节是字母序 | 网关生成 schema 时用 `sort_keys=True`；OpenAI 文档写明结构化输出按 schema 的键序生成，不加前缀模型会先写 conclusion 的计划 | 我们的 bug（现有行为，没有经过设计） | 停下来问你；按你的选择给字段名加 `sec1_`–`sec5_` 前缀（不用 `s1_`，免得和来源编号 S01 混淆）；其他 schema 不动，记入 B-016 | `test_plan_section_keys_in_alphabetical_order_are_the_order_of_the_paper` |
+| 第一次 `git commit` 没有成功：`-F -` 后面跟 PowerShell here-string，git 把它当成了路径 | PowerShell 不会把 here-string 送进标准输入 | 环境 | 改用 `git commit -m @'…'@` | — |
+| #1 花费 $0.074404，超过我预估的上限 $0.07 | verify 有 6 句要修复再复审，花了 $0.022（我估的是 $0.004–0.013） | 预估偏差 | 不需要修；你把花费的停止条件改成了明确的阈值 | — |
+| `doctor --online`：`S2_API_KEY` 已设置，Semantic Scholar 探测仍是 HTTP 429，提示语却写 "expected without a key"；上游第 1 轮的 ideate 里 S2 也有一次 429（5 次后放弃，改用 arXiv） | 有密钥仍 429 的原因没查，密钥是否已生效、是否被限速都没核实；提示语不区分有没有密钥 | 外部服务（429）；我们的提示语 | 未修（今天不改 `src/`），见"以后再说" | — |
+| 上游第 1 轮那次 S2 检索失败没有进 `eval/failures.jsonl` | ideate 只记 `retrieval_empty`、`novelty_miss` 等，来源不可用后改用 arXiv 不记 | 我们的 bug | 未修，和第二个提交一起考虑 | — |
+
+**证据**
+- 验收命令与关键输出（完整输出在 `build/acceptance/`，被 git 忽略）：
+  - #0（提交 37741e1 之后）：`uv run pytest -q` → `778 passed in 193.66s`；`uv run ruff check .` → `All checks passed!`。
+  - #1 `uv run papertrail draft --run-id 20261204-025414-dev-01-b542`：退出码 0，53 秒。
+    - Plan：27 条论断（introduction 6、related_work 6、methodology 5、experiments 5、conclusion 5）；术语里同一概念出现两次，软规则重问 1 次。
+    - Draft：1963 词。核查：65 句，24 句带引用；6 句有问题，修好 5 句、删掉 1 句；v0 里 unsupported 0、partial 9。
+    - `Cost of this command: $0.074404 (17 model call(s), 0 from the cache)`（plan $0.024812、draft $0.027637、verify $0.021955）。
+  - #2 `uv run papertrail resume --run-id 20261204-025414-dev-01-b542`：退出码 0；步骤 1–8 全部 reused，style_loop_O $0.024949（8 次调用），finalize；最终版 O-v1；`measured 3.55 min and $0.144871 … time met, cost met`（两次 attempt 合计）。
+  - #3 `uv run papertrail draft --run-id 20261203-200557-dev-02-d0eb`：退出码 0；`v0 is frozen: reporting the archived plan, draft and verification; nothing is run again.`；`$0.000000 (0 model call(s))`。注意：v0 冻结后，这个命令只报告存档，不重新核对输入哈希；旧运行的哈希兼容由 `test_an_archived_plan_is_reused_after_the_schema_change` 验证。
+  - `uv run papertrail doctor --online`：`[INFO] S2_API_KEY set (…)`；`[WARN] online Semantic Scholar HTTP 429 (rate-limited shared pool; expected without a key)`；`18 pass, 1 warn, 0 fail, 14 info`。
+  - #6 上游：
+    - 第 1 轮 `20261204-045011-dev-01-bc30`：检索 14 次，失败 1 次（ideate 里 S2 查 'bitcoin direction public data'，429，5 次后放弃并改用 arXiv），$0.001744。
+    - 第 2 轮 `20261204-045216-dev-01-7f29`：检索 11 次，失败 0 次，$0.000814。
+  - #6 第一次 `run`（`20261204-045400-dev-01-b801`）：退出码 0，步骤时间 35.5 秒，$0.052601；39 次调用 24 次命中（上游 24/24）；11 次检索全部来自磁盘缓存，没有失败；`final.md` 的 SHA-256 是 `3eae34d0d543874beb142f0c61e710fe3ee26684b33f5a84ad1c2a86d6fd1b3d`。
+  - #6 第二次 `run`（`20261204-045448-dev-01-e122`）：退出码 0，步骤时间 1.5 秒，$0；39/39 命中缓存，没有失败；`final.md` 的 SHA-256 与第一次相同。
+- `eval/failures.jsonl` 这次提交新增 22 行：
+  - 上午两次运行由系统写入 7 行（eab8 6 行、b542 1 行）；
+  - 今天的验收运行由系统写入 14 行（b542 的 verify 6 行和 style_loop 4 行、b801 的 style_loop 4 行）；
+  - 人工发现 1 行：F-20261204-045700-8d8b。
+- 提交号：37741e1（方案 A）；这条记录单独提交。
+- 相关运行：`runs/20261204-025414-dev-01-b542`（出错，现已跑完），以及上面 #6 的四个运行。
+
+**人工验收的结论**
+- 待你：
+  - 看 #1 的 v0，尤其是 F-20261204-045700-8d8b 那三句；
+  - 看 #6 两次的步骤表；
+  - 决定 B-015、B-016；
+  - 通知之后再做第二个提交和 #4、#5、#7、#8。
+
+**花费**：本轮 OpenAI 花费 $0.154511（#1 $0.074404、#2 $0.024949、上游两轮 $0.002558、#6 第一次 $0.052601、第二次 $0），累计 $1.459801。
+
+**与规范不一致之处 / 以后再说**
+- SPEC 已同步（§4、§6、§8）；D-060 第 2 点的结构问题一类已被 D-097 取代。
+- 以后再说：
+  - （冻结前处理，B-015）"每节 4–8 条"与"最接近的工作逐篇写一对论断"互相冲突。
+  - （冻结前决定，B-016）所有结构化回答都按字母序生成，键的顺序没有经过设计。例子：修改审计里 `pair_id` 排在最后；`PlanDraft` 顶层的 `sections` 排在 `terminology` 和 `title` 之前。这次不改。
+  - verify 的修复会抹掉论文自己的定位（F-20261204-045700-8d8b）：#1 里 related_work-p3-s2、related_work-p4-s3、conclusion-p1-s6 修复后只剩对被引工作的复述，"我们的不同"没有了，p4-s3 还不通顺。根因待验证，这次不改代码。
+  - `doctor --online` 在有密钥时仍提示 "expected without a key"；有密钥仍然 429 的原因待查。
+  - ideate 里来源不可用、改用 arXiv 的情况不进 `eval/failures.jsonl`。
+  - 演示路径靠缓存重放：文献缓存 7 天过期，模型缓存不过期。缓存过期、换机器或清掉缓存之后，第一次运行会重新检索、重新调用，路径可能变。
+
+**教训**
+- 断言 schema 的样子之前，先打印网关实际发出去的 schema：键的顺序就是模型的生成顺序。
+- 在 PowerShell 里给 git 传多行提交信息，用 `-m @'…'@`，不要用 `-F -`。
+- 要可重放的演示路径，先排除含失败检索的路径：失败的检索不进缓存，重跑时会走别的路。
