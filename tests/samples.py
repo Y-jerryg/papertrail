@@ -393,7 +393,8 @@ def draft_samples() -> list[BaseModel]:
     claim = s.ClaimDraft(
         text="An LSTM reached 54.3% accuracy.", kind="literature_fact", evidence_ids=["E01-1"]
     )
-    section_plan = s.SectionPlanDraft(section="related_work", goal="Place the audit.", claims=[claim])
+    section_plan = s.SectionPlanDraft(goal="Place the audit.", claims=[claim])
+    plan_sections = s.PlanSectionsDraft.from_sections({name: section_plan for name in s.BODY_SECTION_NAMES})
     verdict = s.SupportVerdictDraft(item_id="1", verdict="supported", reason="The quote gives 54.3%.")
     rewrite = s.RepairItemDraft(item_id="P1", action="rewrite", text="An LSTM reached 54.3% accuracy [@S01].")
     pair = s.RevisionVerdictDraft(
@@ -419,8 +420,9 @@ def draft_samples() -> list[BaseModel]:
         term,
         claim,
         section_plan,
+        plan_sections,
         s.PlanDraft(
-            title="A leakage audit", terminology=[term], protected_terms=["LSTM"], sections=[section_plan]
+            title="A leakage audit", terminology=[term], protected_terms=["LSTM"], sections=plan_sections
         ),
         verdict,
         s.SupportAuditDraft(items=[verdict]),

@@ -9,7 +9,7 @@ from typing import Any, get_args
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from papertrail import config
+from papertrail import config, llm
 from papertrail import schemas as s
 from papertrail.text import text_sha256
 from tests import samples
@@ -370,12 +370,14 @@ BUDGETS = {
 }
 
 
-def _plan_draft(*sections: s.SectionPlanDraft) -> s.PlanDraft:
+def _plan_draft(**sections: s.SectionPlanDraft) -> s.PlanDraft:
+    """A plan draft with these sections; every other body section has a goal and no claims."""
+    empty = {name: s.SectionPlanDraft(goal=f"Goal of {name}.", claims=[]) for name in s.BODY_SECTION_NAMES}
     return s.PlanDraft(
         title="A leakage audit",
         terminology=[s.TermDraft(concept="metric", name="directional accuracy")],
         protected_terms=["LSTM"],
-        sections=list(sections),
+        sections=s.PlanSectionsDraft.from_sections({**empty, **sections}),
     )
 
 
@@ -385,18 +387,15 @@ def _claim(kind: str, evidence_ids: list[str] | None = None) -> s.ClaimDraft:
 
 def test_plan_from_draft_assigns_ids_statuses_and_budgets():
     draft = _plan_draft(
-        s.SectionPlanDraft(
-            section="related_work", goal="Prior work.", claims=[_claim("literature_fact", ["E01-1"])]
-        ),
-        s.SectionPlanDraft(
-            section="experiments",
-            goal="Planned evaluation.",
-            claims=[_claim("planned_experiment"), _claim("hypothesis")],
+        related_work=s.SectionPlanDraft(goal="Prior work.", claims=[_claim("literature_fact", ["E01-1"])]),
+        experiments=s.SectionPlanDraft(
+            goal="Planned evaluation.", claims=[_claim("planned_experiment"), _claim("hypothesis")]
         ),
     )
     plan = s.plan_from_draft(
         draft, brief=samples.make_brief(), evidence=[samples.make_evidence()], word_budgets=BUDGETS
     )
+    assert list(plan.sections) == list(s.BODY_SECTION_NAMES)  # every body section, in canonical order
     assert plan.terminology == {"metric": "directional accuracy"}
     assert [(c.id, c.support_status) for c in plan.all_claims()] == [
         ("related_work-c1", "unverified"),
@@ -415,15 +414,53 @@ def test_plan_from_draft_enforces_the_contract():
         "verbatim": [_claim("literature_fact", ["E01-2"])],
     }
     for message, claims in cases.items():
-        draft = _plan_draft(s.SectionPlanDraft(section="related_work", goal="Prior work.", claims=claims))
+        draft = _plan_draft(related_work=s.SectionPlanDraft(goal="Prior work.", claims=claims))
         with pytest.raises(ValidationError, match=message) as excinfo:
             s.plan_from_draft(draft, brief=brief, evidence=evidence, word_budgets=BUDGETS)
         assert "sections.related_work.claims.0" in str(excinfo.value)
-    section = s.SectionPlanDraft(section="conclusion", goal="Wrap up.", claims=[_claim("proposal")])
-    with pytest.raises(ValueError, match="twice"):
-        s.plan_from_draft(_plan_draft(section, section), brief=brief, evidence=evidence, word_budgets=BUDGETS)
     with pytest.raises(ValueError, match="no word budget"):
-        s.plan_from_draft(_plan_draft(section), brief=brief, evidence=evidence, word_budgets={})
+        s.plan_from_draft(_plan_draft(), brief=brief, evidence=evidence, word_budgets={})
+
+
+def _sent_plan_sections_schema() -> dict[str, Any]:
+    """The ``sections`` object of the PlanDraft schema as the gateway sends it to the model."""
+    schema = llm.response_format_for(s.PlanDraft)["schema"]
+    node = schema["properties"]["sections"]
+    if "$ref" in node:
+        node = schema["$defs"][node["$ref"].rsplit("/", 1)[1]]
+    return node
+
+
+def test_plan_sections_are_one_required_field_per_body_section():
+    """D-097: the schema sent to the model names every body section once, all required and nothing else, so a
+    reply can neither repeat a section nor leave one out (the check of plan_from_draft for a section given
+    twice went away with the list it guarded)."""
+    assert list(s.PLAN_SECTION_FIELDS) == list(s.BODY_SECTION_NAMES)
+    assert list(s.PlanSectionsDraft.model_fields) == list(s.PLAN_SECTION_FIELDS.values())
+    node = _sent_plan_sections_schema()
+    assert set(node["properties"]) == set(node["required"]) == set(s.PLAN_SECTION_FIELDS.values())
+    assert node["additionalProperties"] is False
+    data = _plan_draft().model_dump(mode="json")
+    del data["sections"]["sec3_methodology"]
+    with pytest.raises(ValidationError, match="sec3_methodology"):
+        s.PlanDraft.model_validate(data)
+    data = _plan_draft().model_dump(mode="json")
+    data["sections"]["sec6_discussion"] = {"goal": "An extra section.", "claims": []}
+    with pytest.raises(ValidationError, match="sec6_discussion"):
+        s.PlanDraft.model_validate(data)
+    sections = _plan_draft().sections
+    assert [name for name, _ in sections.in_order()] == list(s.BODY_SECTION_NAMES)
+    assert sections.section("related_work") is sections.sec2_related_work
+
+
+def test_plan_section_keys_in_alphabetical_order_are_the_order_of_the_paper():
+    """Structured output writes an object's keys in the schema's order, and the gateway sends every schema
+    with its keys sorted alphabetically. The sec1_ ... sec5_ prefixes make that order the order of the
+    paper, so the model plans the introduction first and the conclusion last (D-097)."""
+    sent = list(_sent_plan_sections_schema()["properties"])
+    assert sent == sorted(sent)  # what the gateway sends today: keys sorted
+    by_field = {field_name: name for name, field_name in s.PLAN_SECTION_FIELDS.items()}
+    assert [by_field[field_name] for field_name in sorted(sent)] == list(s.BODY_SECTION_NAMES)
 
 
 def test_section_from_text_splits_paragraphs_into_blocks():

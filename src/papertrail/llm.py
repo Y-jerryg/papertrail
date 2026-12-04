@@ -381,10 +381,23 @@ def _followup_messages(followup: Sequence[tuple[str, str]] | None) -> tuple[tupl
     return tuple(messages)
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """``object_pairs_hook`` of :func:`parse_structured`: a key given twice in one JSON object is an error.
+    ``json.loads`` alone keeps the last value without a word, which would drop data unseen, e.g. one of two
+    ``related_work`` plans (D-097)."""
+    data: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in data:
+            raise ValueError(f"the reply gives the key {key!r} twice in one JSON object")
+        data[key] = value
+    return data
+
+
 def parse_structured(text: str, schema: type[BaseModel]) -> BaseModel:
-    """Strict JSON parse plus Pydantic validation; raises ValueError (incl. ValidationError) on failure."""
+    """Strict JSON parse plus Pydantic validation; raises ValueError (incl. ValidationError) on failure.
+    A key repeated within one JSON object is a failure too (D-097)."""
     try:
-        data = json.loads(text)
+        data = json.loads(text, object_pairs_hook=_reject_duplicate_keys)
     except json.JSONDecodeError as exc:
         raise ValueError(f"the reply is not valid JSON ({exc})") from exc
     if not isinstance(data, dict):

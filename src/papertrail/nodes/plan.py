@@ -12,10 +12,13 @@ Related Work positions the idea against the closest prior work, and an idea judg
 presented as a re-examination. The evidence table is the run's whole verified evidence (scout and novelty
 check, read through :mod:`papertrail.nodes.run_data`).
 
-Code checks the reply (:func:`check_plan_draft`) and re-asks once with the concrete problems
-(``check_retry``):
+The reply's ``sections`` has one required field per body section (``schemas.PlanSectionsDraft``, fields
+``sec1_introduction`` ... ``sec5_conclusion``, so that the alphabetical key order of the schema is the order
+of the paper), so the strict schema already gives every body section exactly once: a repeated or missing
+section cannot be expressed, and a key repeated in the JSON fails the gateway's parse (D-097). Code checks
+the rest of the reply
+(:func:`check_plan_draft`) and re-asks once with the concrete problems (``check_retry``):
 
-- structure: every body section exactly once (otherwise the stage fails after the re-ask);
 - claims: a ``literature_fact`` / ``observed_external_result`` claim lists evidence; every evidence id exists
   in
   this run and passed the verbatim check; the experiments section holds only ``planned_experiment`` and
@@ -56,6 +59,7 @@ from papertrail.schemas import (
     IdeaChoice,
     PaperPlan,
     PlanDraft,
+    PlanSectionsDraft,
     SectionPlanDraft,
     Source,
     TermDraft,
@@ -166,17 +170,16 @@ def plan_variables(
 # =========================================================================== checking the reply
 @dataclass
 class PlanCheck:
-    """Problems of a ``PlanDraft``: ``structural`` ones cannot be fixed by dropping claims; ``claims`` maps
-    (section, 0-based claim position) to the problems of that claim; ``soft`` ones are only reported after
-    the re-ask."""
+    """Problems of a ``PlanDraft``: ``claims`` maps (section, 0-based claim position) to the problems of that
+    claim; ``soft`` ones are only reported after the re-ask. There are no structural problems to find: the
+    schema gives every body section exactly once (D-097)."""
 
-    structural: list[str] = field(default_factory=list)
     claims: dict[tuple[str, int], list[str]] = field(default_factory=dict)
     soft: list[str] = field(default_factory=list)
     claim_texts: dict[tuple[str, int], str] = field(default_factory=dict)
 
     def messages(self) -> list[str]:
-        lines = list(self.structural)
+        lines: list[str] = []
         for (section, position), problems in self.claims.items():
             text = clip(self.claim_texts.get((section, position), ""), 90)
             lines.append(f"{section} claim {position + 1} ('{text}'): " + "; ".join(problems))
@@ -205,59 +208,49 @@ def check_plan_draft(
     """Every problem of a plan reply (module docstring). Evidence ids must match exactly, apart from
     surrounding white space."""
     check = PlanCheck()
-    names = [section.section for section in draft.sections]
-    for name in BODY_SECTION_NAMES:
-        count = names.count(name)
-        if count == 0:
-            check.structural.append(f"the plan has no {name} section; give all five sections")
-        elif count > 1:
-            check.structural.append(f"section {name} appears {count} times; give each section once")
     concepts = [term.concept for term in draft.terminology]
     repeated = sorted({c for c in concepts if concepts.count(c) > 1})
     if repeated:
         check.soft.append(
             f"terminology names the concept(s) {repeated} more than once; name each concept once"
         )
-    for section in draft.sections:
+    for name, section in draft.sections.in_order():
         claims = section.claims
         if not options.min_claims <= len(claims) <= options.max_claims:
             check.soft.append(
-                f"section {section.section} has {len(claims)} claims; give {options.min_claims} to "
-                f"{options.max_claims}"
+                f"section {name} has {len(claims)} claims; give {options.min_claims} to {options.max_claims}"
             )
         for position, claim in enumerate(claims):
             problems = _claim_problems(
-                section.section,
+                name,
                 claim,
                 evidence_index=evidence_index,
                 user_results=user_results,
                 novelty_forbidden=novelty_forbidden,
             )
             if problems:
-                check.claims[(section.section, position)] = problems
-                check.claim_texts[(section.section, position)] = claim.text
+                check.claims[(name, position)] = problems
+                check.claim_texts[(name, position)] = claim.text
             elif not novelty_forbidden and (match := NOVELTY_RE.search(claim.text)):
                 check.soft.append(
-                    f"{section.section} claim {position + 1} claims novelty ({match.group(0)!r}); the "
+                    f"{name} claim {position + 1} claims novelty ({match.group(0)!r}); the "
                     "novelty "
                     "check is not proof of novelty, so do not call the idea novel or the first"
                 )
-    related = [s for s in draft.sections if s.section == "related_work"]
-    if related:
-        cited_sources = {
-            evidence_index[eid.strip()].source_key
-            for claim in related[0].claims
-            for eid in claim.evidence_ids
-            if eid.strip() in evidence_index
-        }
-        for key in closest_prior:
-            if key not in cited_sources:
-                check.soft.append(
-                    f"related_work cites no evidence of {key}, which the novelty check named as closest "
-                    "prior "
-                    "work; add a literature_fact claim about it (with its evidence ids) and a proposal claim "
-                    "saying how the idea differs"
-                )
+    cited_sources = {
+        evidence_index[eid.strip()].source_key
+        for claim in draft.sections.section("related_work").claims
+        for eid in claim.evidence_ids
+        if eid.strip() in evidence_index
+    }
+    for key in closest_prior:
+        if key not in cited_sources:
+            check.soft.append(
+                f"related_work cites no evidence of {key}, which the novelty check named as closest "
+                "prior "
+                "work; add a literature_fact claim about it (with its evidence ids) and a proposal claim "
+                "saying how the idea differs"
+            )
     return check
 
 
@@ -310,19 +303,19 @@ def _failure_type(problems: Sequence[str]) -> str:
 
 
 def clean_plan_draft(draft: PlanDraft, check: PlanCheck) -> tuple[PlanDraft, list[dict[str, Any]], list[str]]:
-    """The reply without the claims that still break a rule, sections in canonical order, evidence ids
-    stripped and de-duplicated, each terminology concept once. Returns (draft, dropped claims, notes)."""
+    """The reply without the claims that still break a rule, evidence ids stripped and de-duplicated, each
+    terminology concept once. Returns (draft, dropped claims, notes)."""
     dropped: list[dict[str, Any]] = []
     notes: list[str] = []
-    sections: list[SectionPlanDraft] = []
-    for section in sorted(draft.sections, key=lambda s: BODY_SECTION_NAMES.index(s.section)):
+    sections: dict[str, SectionPlanDraft] = {}
+    for name, section in draft.sections.in_order():
         kept: list[ClaimDraft] = []
         for position, claim in enumerate(section.claims):
-            problems = check.claims.get((section.section, position))
+            problems = check.claims.get((name, position))
             if problems:
                 dropped.append(
                     {
-                        "section": section.section,
+                        "section": name,
                         "position": position + 1,
                         "text": claim.text,
                         "kind": claim.kind,
@@ -333,7 +326,7 @@ def clean_plan_draft(draft: PlanDraft, check: PlanCheck) -> tuple[PlanDraft, lis
                 continue
             ids = list(dict.fromkeys(eid.strip() for eid in claim.evidence_ids))
             kept.append(claim.model_copy(update={"evidence_ids": ids}))
-        sections.append(section.model_copy(update={"claims": kept}))
+        sections[name] = section.model_copy(update={"claims": kept})
     terms: list[TermDraft] = []
     seen: set[str] = set()
     for term in draft.terminology:
@@ -342,7 +335,9 @@ def clean_plan_draft(draft: PlanDraft, check: PlanCheck) -> tuple[PlanDraft, lis
             continue
         seen.add(term.concept)
         terms.append(term)
-    cleaned = draft.model_copy(update={"sections": sections, "terminology": terms})
+    cleaned = draft.model_copy(
+        update={"sections": PlanSectionsDraft.from_sections(sections), "terminology": terms}
+    )
     return cleaned, dropped, notes
 
 
@@ -440,10 +435,8 @@ def run_plan(store: RunStore, gateway: LLMGateway, options: PlanOptions | None =
             closest_prior=closest,
             options=options,
         )
-        if final.structural:
-            raise PlanError("the plan is unusable even after one re-ask: " + "; ".join(final.structural))
         cleaned, dropped, notes = clean_plan_draft(reply.draft, final)
-        empty = [s.section for s in cleaned.sections if not s.claims]
+        empty = [name for name, section in cleaned.sections.in_order() if not section.claims]
         if empty:
             raise PlanError(
                 f"no usable claim is left in section(s) {', '.join(empty)} after dropping the claims that "

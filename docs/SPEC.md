@@ -176,7 +176,7 @@ class TaskMeta:         task_id: str; split: Literal["dev","heldout"]; category:
 | `IdeationDraft`（`IdeaDraft`） | 5 `ideate`、6 `idea_refine` | `ideas_from_draft`；ideate 节点逐个转换，引用了不存在或未核对证据的想法重问一次后丢弃（D-053） |
 | `NoveltyQueriesDraft` | 7 `novelty_queries` | 节点直接使用 |
 | `NoveltyJudgeDraft` | 7 `novelty_judge` | `novelty_from_draft`（`closest_prior` 只能是给 judge 看过的来源） |
-| `PlanDraft`（`SectionPlanDraft`、`ClaimDraft`、`TermDraft`） | 8 `plan` | `plan_from_draft` |
+| `PlanDraft`（`sections` 是 `PlanSectionsDraft`：每个正文节一个必填字段 `sec1_introduction` … `sec5_conclusion`，值为 `SectionPlanDraft`；`ClaimDraft`、`TermDraft`；D-097） | 8 `plan` | `plan_from_draft`（字段映射回五个节名） |
 | `SupportAuditDraft`（`SupportVerdictDraft`） | 11 `support_audit` | `support_audit_records`（编号先规范化，D-058） |
 | `RepairDraft`（`RepairItemDraft`：每个问题句 `rewrite` 带新句子或 `delete`） | 12 `repair`（D-056） | verify 节点逐句拼回原文，其余句子不动 |
 | `RevisionAuditDraft`（`RevisionVerdictDraft`） | 16 `revision_audit` | `revision_audit_records` |
@@ -251,7 +251,7 @@ pipeline.json                                 # 步骤 11（D-079）：图层的
 - **磁盘缓存**：键 = sha256(模型, 参数, prompt_id+版本, 提示词正文的哈希, 变量的规范 JSON, schema 哈希, nonce)（加入正文哈希见 D-030）。缓存命中不花钱、不计入预算，但在账本里记 `cache_hit=true`。想要"重新生成"时传新的 `nonce`。
 - **可复现的含义**：推理模型不保证同输入同输出。本项目的可复现 = 缓存 + 存档；报告里的数字一律来自存档的运行，不承诺重跑得到相同文字。
 - **账本与预算**：每次调用追加一行到 `runs/<id>/calls.jsonl` 和全局 `ledger/calls.jsonl`（写入要加锁，节点内会并发调用）。价格表在 `config.py`，带核对日期。单次运行和累计都有上限，超过抛 `BudgetExceeded`，流水线保存状态后优雅停止。累计花费到上限的 50%/75%/90% 时打印警告。记账细则见 D-031：每次尝试（含限流、被拒、schema 不合）各记一行；调用前按"估算输入 + 该角色最大输出"预留上界，并发调用的预留一起算；读不到用量时按该上界计费。
-- **重试**：SDK 自带重试关掉（`max_retries=0`），自己做：限流/5xx/超时最多 3 次指数退避；schema 校验失败带着错误信息重问 1 次；仍失败则抛出，**不许返回编造的默认值**。绑定运行时，两次都不合 schema 的那次调用另记一条到 `eval/failures.jsonl`（D-033）。
+- **重试**：SDK 自带重试关掉（`max_retries=0`），自己做：限流/5xx/超时最多 3 次指数退避；schema 校验失败带着错误信息重问 1 次（同一 JSON 对象里重复的键也算校验失败，不静默保留后一个，D-097）；仍失败则抛出，**不许返回编造的默认值**。绑定运行时，两次都不合 schema 的那次调用另记一条到 `eval/failures.jsonl`（D-033）。
 - **提示词缓存友好**：同一批调用共享的大段内容（证据包、提纲）放在消息前部，变化的部分放后面，以便命中 OpenAI 的输入缓存价。
 - **FakeLLM**：按 `prompt_id` 返回预置结构化输出；全部单元测试用它。
 
@@ -293,7 +293,7 @@ pipeline.json                                 # 步骤 11（D-079）：图层的
 | `read` | 每篇来源抽 2–5 条证据 | 引文必须是逐字子串（规范化空白后比较），不合格的丢弃并计数；没有摘要的来源不产生证据（只有通过的条目编号，丢弃项及原因记在 `evidence_report.json`，D-047） |
 | `ideate` | 给 3 个候选想法并逐个查新 | 每个想法必须写明：针对的空白（带证据 id）、方法草图、计划的评估、风险；查新 = 1–2 个定向检索 + judge 对比最接近的已有工作；查新时新发现的近邻论文并入 sources 并补抽证据；brief 带 `given_idea` 时改为"打磨该想法 + 查新"。实现（D-050、D-053）：证据 id 必须存在且已核对，否则带着问题重问一次，仍不合格的想法丢弃并记录（用户自己的想法不能落地则失败）；每个想法 2 个 2–4 词的检索词，S2 优先、不可用时 arXiv，不加 venue 与年份过滤，arXiv 结果少于 3 篇时逐个去掉一个关键词重查；judge 对比至多 8 篇（"空白"引用的来源至多 3 篇 + 检索结果按相关性交错），新论文在给 judge 看之前编号；`closest_prior` 中的新论文写进 `novelty_sources.json` 并补抽证据，`sources.json` 不改 |
 | `pick_idea` | 等人选择 | 只做 `interrupt` 和记录；`--auto`：排除 `likely_already_done`，其余取 judge 评分最高者。补充（D-051、D-052）：缺分视为最低，平分取靠前者，全部被排除则不选并提示换方向；人可以坚持选 `likely_already_done`，`idea.json` 记 `novelty_claim_forbidden` 与警告；`decide` 之前不写任何东西（`interrupt()` 恢复时节点从头重跑） |
-| `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis`。实现（D-060）：提示词带查新结论、理由与最接近的工作，供 Related Work 定位；代码检查后重问一次，仍不合规的论断丢弃并记录，缺节则失败；`plan.json` 带 contract context 写盘 |
+| `plan` | 产出 `PaperPlan`：统一术语、受保护术语、每节目标、每节的 Claim 列表与字数预算 | 每条 `literature_fact` 绑定证据 id；Experiments 的 Claim 只能是 `planned_experiment`/`hypothesis`。实现（D-060）：提示词带查新结论、理由与最接近的工作，供 Related Work 定位；代码检查后重问一次，仍不合规的论断丢弃并记录；各节齐全且只出现一次由回答的 schema 保证（每节一个必填字段，D-097）；`plan.json` 带 contract context 写盘 |
 | `draft` | 按提纲逐节写（可并发，≤3 路），摘要最后写 | 写作提示词是**中性的学术写作提示词，不含"去 AI 味"规则**（风格在循环里处理并被测量）；只能引用提纲给定的证据对应的来源。实现（D-059）：共享内容在提示词前部；起草时检查格式、字数（预算 ±15%）、引用标记与结果性表述，不合格经 `text_retry` 重写一次；格式仍不合格则失败，不硬删 |
 | `verify` | `verify_citations` 确定性检查 + 支持度审计（judge）→ 最多修复 1 轮 → 冻结 v0 | 修复后仍不被支持的句子**删除并记录**，不许改成无引用的断言；v0 一旦冻结不可变。实现（D-054、D-056、D-058）：修复逐句返回、由代码拼接；改写再检查、再审计；`partial` 保留并标记供抽查；v0 存在后三个阶段不再以新输入运行 |
 | `style_loop` | §9 | 图里每个策略一个节点（`style_loop_O`、`style_loop_H`），verify 之后按 `--strategy` 用条件边分派，节点调用 `run_revision_chain`（D-078） |

@@ -1087,9 +1087,48 @@ class ClaimDraft(DraftModel):
 
 
 class SectionPlanDraft(DraftModel):
-    section: BodySectionName
     goal: Text = Field(description="one sentence")
     claims: list[ClaimDraft]
+
+
+#: Field of ``PlanSectionsDraft`` for each body section. Structured output writes an object's keys in the
+#: order of the schema, and the gateway sends every schema with its keys sorted alphabetically, so the
+#: prefixes make that order the order of the paper. ``sec`` rather than ``s``: source keys are S01, S02 ...
+#: (D-097).
+PLAN_SECTION_FIELDS: dict[str, str] = {
+    "introduction": "sec1_introduction",
+    "related_work": "sec2_related_work",
+    "methodology": "sec3_methodology",
+    "experiments": "sec4_experiments",
+    "conclusion": "sec5_conclusion",
+}
+
+
+class PlanSectionsDraft(DraftModel):
+    """The plan of every body section, one required field each (``PLAN_SECTION_FIELDS``).
+
+    A list of sections that each name themselves let a reply repeat a section or leave one out, which only
+    code could catch after the call was paid for (run 20261204-025414-dev-01-b542 split Related Work in two).
+    With one required field per section the strict JSON schema rules both out (D-097)."""
+
+    sec1_introduction: SectionPlanDraft
+    sec2_related_work: SectionPlanDraft
+    sec3_methodology: SectionPlanDraft
+    sec4_experiments: SectionPlanDraft
+    sec5_conclusion: SectionPlanDraft
+
+    @classmethod
+    def from_sections(cls, sections: Mapping[str, SectionPlanDraft]) -> PlanSectionsDraft:
+        """Built from ``{section name: plan}`` (the names of ``BODY_SECTION_NAMES``)."""
+        return cls(**{PLAN_SECTION_FIELDS[name]: plan for name, plan in sections.items()})
+
+    def section(self, name: str) -> SectionPlanDraft:
+        """The plan of body section ``name`` (e.g. ``"related_work"``)."""
+        return getattr(self, PLAN_SECTION_FIELDS[name])
+
+    def in_order(self) -> list[tuple[str, SectionPlanDraft]]:
+        """``(section name, plan)`` for every body section, in the order of ``BODY_SECTION_NAMES``."""
+        return [(name, self.section(name)) for name in BODY_SECTION_NAMES]
 
 
 class PlanDraft(DraftModel):
@@ -1098,7 +1137,7 @@ class PlanDraft(DraftModel):
     title: Text
     terminology: list[TermDraft]
     protected_terms: list[Text]
-    sections: list[SectionPlanDraft]
+    sections: PlanSectionsDraft
 
 
 class SupportVerdictDraft(DraftModel):
@@ -1287,15 +1326,13 @@ def plan_from_draft(
             raise ValueError(f"terminology names {term.concept!r} twice")
         terminology[term.concept] = term.name
     sections: dict[str, Any] = {}
-    for section in draft.sections:
-        if section.section in sections:
-            raise ValueError(f"the plan contains section {section.section!r} twice")
-        if section.section not in word_budgets:
-            raise ValueError(f"no word budget configured for section {section.section!r}")
+    for name, section in draft.sections.in_order():  # each body section exactly once (D-097)
+        if name not in word_budgets:
+            raise ValueError(f"no word budget configured for section {name!r}")
         claims = [
             {
-                "id": make_claim_id(section.section, number),
-                "section": section.section,
+                "id": make_claim_id(name, number),
+                "section": name,
                 "text": claim.text,
                 "kind": claim.kind,
                 "evidence_ids": list(claim.evidence_ids),
@@ -1303,10 +1340,10 @@ def plan_from_draft(
             }
             for number, claim in enumerate(section.claims, start=1)
         ]
-        sections[section.section] = {
+        sections[name] = {
             "goal": section.goal,
             "claims": claims,
-            "word_budget": word_budgets[section.section],
+            "word_budget": word_budgets[name],
         }
     data = {
         "title": draft.title,

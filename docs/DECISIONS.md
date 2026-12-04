@@ -688,7 +688,7 @@
 - 背景：步骤文件要求一次 writer 调用、代码校验（论断类型与证据绑定、Experiments 的类型限制、证据 id 存在）、不合格带着具体错误重问一次；任务说明还要求把查新结论、理由和最接近的工作交给提纲，供 Related Work 定位；被判 `likely_already_done` 的想法不得声称新颖。
 - 决定：
   1. `plan` 提示词显示：想法全文和查新结果（状态、分数、理由、最接近的工作及其年份和标题）、`novelty_claim_forbidden` 与选择时记录的警告、有证据的来源列表（键、年份、标题）、本次运行的全部已核对证据、用户已有的结果（没有就写 none）。第一次真实运行之后（v2）加了"论断文字里不写来源键和证据编号"。
-  2. 检查分三类：结构问题（缺节、重复的节）重问后仍在 → 阶段失败；单条论断的问题（`literature_fact`/`observed_external_result` 没有证据、证据 id 不存在或未通过逐字检查、Experiments 里出现计划与假设以外的类型、没有 `user_results` 却用 `observed_system_result`、禁止新颖性时的新颖性表述）重问后仍在 → 丢弃该论断，写进 `plan_report.json`、事件和 failures；某节论断被丢光 → 阶段失败；软问题（每节 4–8 条、Related Work 没有引用有证据的最接近工作、术语里同一概念出现两次、可以声称新颖时的新颖性用词）只重问，之后记为警告。
+  2. 检查分三类：结构问题（缺节、重复的节）重问后仍在 → 阶段失败（这一类已被 D-097 取代：回答的 schema 让它无法出现）；单条论断的问题（`literature_fact`/`observed_external_result` 没有证据、证据 id 不存在或未通过逐字检查、Experiments 里出现计划与假设以外的类型、没有 `user_results` 却用 `observed_system_result`、禁止新颖性时的新颖性表述）重问后仍在 → 丢弃该论断，写进 `plan_report.json`、事件和 failures；某节论断被丢光 → 阶段失败；软问题（每节 4–8 条、Related Work 没有引用有证据的最接近工作、术语里同一概念出现两次、可以声称新颖时的新颖性用词）只重问，之后记为警告。
   3. `plan.json` 由 `plan_from_draft` 生成，按节的规范顺序，并用 `contract_context(brief, evidence)` 写盘，读回时同样校验。
 - 理由：丢弃单条论断而不是整个提纲，与 D-053 处理想法的方式一致；结构问题无法靠丢弃修复，只能失败。
 - 影响：受保护术语由 `nodes/plan.protected_terms(store)` 读取，供步骤 09 的守卫使用。
@@ -982,3 +982,18 @@
 ## D-096 网页里"自动选想法"的选项与 `pipeline.json` 里的命令名（2026-12-04，生效）
 - 决定：Brief 表单加一个勾选框 "Pick the idea automatically (the --auto rule)"，默认不勾：运行停在 pick_idea，由人在想法卡片上选。勾选时 `auto_reason` 为 "the 'pick the idea automatically' option of the web app"。网页发起的 attempt 在 `pipeline.json` 里的 command 是 "web app: start" 和 "web app: continue from the breakpoint"。
 - 理由：命令行有 `--auto`，界面要能做同样的选择；默认由人选，因为 Research 页正是演示"由人选择"的地方。
+
+## D-097 plan 回答的结构：每个正文节一个必填字段（2026-12-04，生效）
+- 背景：运行 `20261204-025414-dev-01-b542` 在 plan 失败："PlanError: the plan is unusable even after one re-ask: section related_work appears 2 times"。两次模型回答都在缓存里，重跑确定性复现：把这次运行和两条缓存拷进 `build/` 下的隔离目录、不设密钥（缓存未命中会直接报错而不会联网）、执行 `papertrail resume`，0.4 秒报同样的错，花费 $0。两次回答都把 Related Work 拆成两段：第一次 6 + 6 条（第一段泛泛定位；第二段是查新给出的三篇最接近工作 S10、S08、S02，每篇一条 `literature_fact` 加一条"我们的不同"），重问后 8 + 4 条，总数仍是 12，每段都卡在 4–8 条之内。根因：`PlanDraft.sections` 是列表、每项用枚举自报节名，严格 JSON schema 表达不了"每节恰好一次"，非法的回答照样通过 schema，只能在付费之后由代码拦下；直接诱因是提示词里"每节 4–8 条"与"最接近的工作逐篇写一对论断"（D-060）互相挤压，重问提示"每节只给一次、其余保持不变"化解不了这个冲突。归类：我们的 bug。账本里 10 个运行共 16 次真实 plan 调用，重复节只出现在这次运行的 2 次里。
+- 选项：A 每个正文节一个必填字段，从结构上杜绝重复和缺节；B 代码合并重复的节并如实记录；C 结构性失败时换 nonce 重新采样一次。
+- 决定：A。
+  1. `PlanDraft.sections` 改为 `PlanSectionsDraft`，字段 `sec1_introduction`、`sec2_related_work`、`sec3_methodology`、`sec4_experiments`、`sec5_conclusion`（`schemas.PLAN_SECTION_FIELDS`），代码映射回五个节名；`SectionPlanDraft` 去掉 `section` 字段。`plan.json`（`PaperPlan`）格式不变。
+  2. 字段名带前缀的原因：OpenAI 的 Structured Outputs 指南（developers.openai.com，"Key ordering" 一节）写明 "When using Structured Outputs, outputs will be produced in the same order as the ordering of keys in the schema."，而网关发出的 schema 键按字母排序（`sort_keys=True`）。不加前缀，模型会先写 conclusion 的计划，最后写 related_work；旧的列表结构下模型按论文顺序写。前缀用 `sec` 而不是 `s`：提示词里来源编号是 S01、S02。
+  3. 网关解析结构化回答时，同一 JSON 对象里重复的键算 schema 校验失败（`json.loads` 默认静默保留后一个，会悄悄丢掉一节），走已有的"带着错误重问一次"。
+  4. 不改 `plan.md`，不改每节 4–8 条的上限，不升 plan 的 `STAGE_VERSION`。
+- 理由（正确 > 简单 > 省钱 > 快）：A 让重复和缺节对任何想法、任何提示都写不出来；Related Work 的全部论断落在一节里，超过 8 条只是已有的软警告（重问一次后记为警告）。B 是启发式修补：两个目标留哪个、两段重叠或矛盾怎么办都要猜；它只管重复不管缺节，非法状态仍可表达。C 碰运气：这个输入两次都拆，原因是系统性的，重采样可能再拆；每次发生多 1–2 次调用（约 $0.011–0.024），多 10–20 秒。
+- 影响：
+  - 缓存：schema 是缓存键的一部分，旧的 plan 回答缓存不再命中（不删除）；以后同一题目重跑，从 plan 起都要真实调用。
+  - 已有运行：plan 的输入哈希不含 schema，`plan.md` 与 `STAGE_VERSION` 都没变，已有运行续跑时照常复用存档里的 plan，不会触发 `V0FrozenError`（测试用一个示例运行验证：复用、零调用）。`examples/runs` 不受影响。旧运行 `plan_report.json` 的 attempts 里留着旧的列表形状，只有 plan 节点写它，没有代码读它。
+  - 检查与测试：D-060 第 2 点的"结构问题"一类不再存在。`check_plan_draft` 的缺节/重复检查、`plan_from_draft` 的"节出现两次"检查及其测试删除，由 schema 层面的测试取代：五个字段必填且只有这五个，缺节或多出一节通不过校验，重复键被解析拒绝，键按字母排序后正好是论文顺序。"缺节重问后失败"的测试改为"缺节的回答在 schema 层被拒（网关重问一次后失败）"。守卫从事后检查挪进了 schema，没有放宽。
+  - 遗留（记入 BLOCKERS，冻结前决定）：4–8 条上限与逐篇成对论断的冲突仍在，现在表现为软警告和一次重问；所有结构化回答的键序都是字母序，没有经过设计。

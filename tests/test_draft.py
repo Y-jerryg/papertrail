@@ -7,7 +7,9 @@ are shrunk through the stage options so that the canned texts stay short."""
 from __future__ import annotations
 
 import io
+import json
 import re
+import shutil
 import threading
 import time
 from typing import Any
@@ -27,7 +29,7 @@ from papertrail.nodes.draft import (
     run_draft,
 )
 from papertrail.nodes.intake import start_run
-from papertrail.nodes.plan import PLAN_FILE, PLAN_REPORT_FILE, PlanError, PlanOptions, read_plan, run_plan
+from papertrail.nodes.plan import PLAN_FILE, PLAN_REPORT_FILE, PlanOptions, read_plan, run_plan
 from papertrail.nodes.verify import (
     SUPPORT_AUDIT_FILE,
     VERIFY_REPORT_FILE,
@@ -36,6 +38,7 @@ from papertrail.nodes.verify import (
 )
 from papertrail.schemas import (
     BODY_SECTION_NAMES,
+    PLAN_SECTION_FIELDS,
     Brief,
     CallRecord,
     DraftVersion,
@@ -182,9 +185,10 @@ def plan_answer(**overrides: list[dict[str, Any]]) -> dict[str, Any]:
             {"concept": "metric", "name": "directional accuracy"},
         ],
         "protected_terms": ["LSTM", "directional accuracy"],
-        "sections": [
-            {"section": name, "goal": f"Goal of {name}.", "claims": items} for name, items in sections.items()
-        ],
+        "sections": {
+            PLAN_SECTION_FIELDS[name]: {"goal": f"Goal of {name}.", "claims": items}
+            for name, items in sections.items()
+        },
     }
 
 
@@ -392,15 +396,82 @@ def test_observed_system_result_without_user_results_is_dropped():
     assert [f["type"] for f in failures()] == ["status_upgrade"]
 
 
-def test_a_plan_without_a_section_fails_after_the_re_ask():
+def test_a_plan_without_a_section_is_rejected_by_the_schema():
+    """D-097: every body section is a required field, so a reply without one fails the schema (asked again
+    once by the gateway, then the stage fails); it never reaches the plan checks."""
     store = chosen_store()
     missing = plan_answer()
-    missing["sections"] = [s for s in missing["sections"] if s["section"] != "methodology"]
+    del missing["sections"]["sec3_methodology"]
     fake = answers(plan=missing)
-    with pytest.raises(PlanError, match="no methodology section"):
+    with pytest.raises(llm.LLMSchemaError, match="PlanDraft schema twice"):
         run_plan(store, make_gateway(fake), PLAN_OPTIONS)
     assert prompts_sent(fake) == ["plan", "plan"]
+    assert "sec3_methodology" in fake.requests[1].messages[2][1]  # the schema re-ask names the missing field
     assert store.read_manifest().stage_status["plan"].status == "failed"
+
+
+def test_a_reply_that_repeats_a_section_is_re_asked_and_never_merged_or_dropped():
+    """Regression for run 20261204-025414-dev-01-b542, whose plan replies gave related_work twice. The section
+    object cannot hold a key twice; if a reply's JSON repeats one anyway, the parse fails instead of keeping
+    the last value, the gateway asks again with the error, and the plan comes only from the clean reply."""
+    store = chosen_store()
+    good = plan_answer()
+    field_name = PLAN_SECTION_FIELDS["related_work"]
+    extra = {"goal": "Set up the closest prior work.", "claims": [claim("Our ablation differs.", "proposal")]}
+    first = json.dumps(good["sections"][field_name])
+    repeated = json.dumps(good).replace(
+        f'"{field_name}": {first}', f'"{field_name}": {first}, "{field_name}": {json.dumps(extra)}', 1
+    )
+    assert repeated.count(f'"{field_name}"') == 2
+    fake = answers(plan=good).reply_on_call(1, repeated)
+    result = run_plan(store, make_gateway(fake), PLAN_OPTIONS)
+    assert prompts_sent(fake) == ["plan", "plan"]
+    retry = fake.requests[1].messages[2][1]
+    assert f"the reply gives the key '{field_name}' twice in one JSON object" in retry
+    assert [c.text for c in result.plan.sections["related_work"].claims] == [
+        item["text"] for item in good["sections"][field_name]["claims"]
+    ]
+    assert [line.status for line in store.read_jsonl(CALLS_FILE, CallRecord)] == ["schema_invalid", "ok"]
+
+
+def test_a_related_work_longer_than_the_claim_range_is_a_warning_not_a_failure():
+    """The b542 replies needed 12 related-work claims (general positioning plus one literature_fact and one
+    proposal claim per closest prior paper) and split the section to stay within 4 to 8. With one field per
+    section they land in one section: the claim count is a soft rule, re-asked once and then reported."""
+    store = chosen_store()
+    long_related = [
+        claim("An LSTM reached 54.3% accuracy.", "literature_fact", "E01-1"),
+        claim("Weekly horizons showed no gain over a random walk.", "literature_fact", "E01-2"),
+        claim("Sentiment features improved accuracy by 3.2 points.", "literature_fact", "E02-1"),
+        claim("Most studies evaluate on one chronological split.", "literature_fact", "E03-1"),
+        claim("These studies vary the data and the model together.", "proposal"),
+        claim("Our ablation holds the model fixed.", "proposal"),
+        claim("The LSTM study forecasts daily direction.", "literature_fact", "E01-1"),
+        claim("Our ablation differs from the LSTM study by comparing sources.", "proposal"),
+        claim("The survey finds single-split evaluation is common.", "literature_fact", "E03-1"),
+        claim("Our ablation differs from the survey by testing every source the same way.", "proposal"),
+        claim("Sentiment is one of the sources we compare.", "proposal"),
+        claim("We report every source under one protocol.", "proposal"),
+    ]
+    fake = answers(plan=plan_answer(related_work=long_related))
+    result = run_plan(store, make_gateway(fake), PLAN_OPTIONS)
+    assert prompts_sent(fake) == ["plan", "plan"]  # the soft rule is re-asked once
+    assert "section related_work has 12 claims; give 4 to 8" in fake.requests[1].messages[2][1]
+    assert len(result.plan.sections["related_work"].claims) == 12
+    assert "section related_work has 12 claims; give 4 to 8" in result.report["warnings"]
+    assert store.read_manifest().stage_status["plan"].status == "done"
+
+
+def test_an_archived_plan_is_reused_after_the_schema_change():
+    """D-097 changed only the reply schema. plan.json keeps its format and the stage keeps its input hash, so
+    an archived run (here an example run made before the change) reuses its plan: no model call."""
+    run_id = "20261203-235357-dev-01-b9fe"
+    shutil.copytree(config.REPO_ROOT / "examples" / "runs" / run_id, config.runs_dir() / run_id)
+    store = RunStore.open(run_id)
+    fake = FakeLLM({})  # no answers: any call would fail the test
+    result = run_plan(store, make_gateway(fake))
+    assert result.reused and fake.calls == 0
+    assert set(result.plan.sections) == set(BODY_SECTION_NAMES)
 
 
 def test_closest_prior_work_missing_from_related_work_is_re_asked_and_then_a_warning():

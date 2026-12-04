@@ -381,6 +381,24 @@ def test_schema_failure_is_asked_again_exactly_once_with_the_error(env):
     assert lines[0].cost_usd > 0  # the rejected reply was still paid for
 
 
+def test_a_key_repeated_in_one_json_object_fails_the_parse_instead_of_keeping_the_last(env):
+    """D-097: json.loads alone keeps the last of two equal keys without a word; the gateway's parse refuses it
+    (also inside nested objects), so the reply is asked again instead of losing data unseen."""
+    with pytest.raises(ValueError, match="the reply gives the key 'label' twice in one JSON object"):
+        llm.parse_structured('{"label": "supported", "label": "refuted", "reason": "x"}', Verdict)
+    assert json.loads('{"a": {"b": 1, "b": 2}}') == {"a": {"b": 2}}  # what plain json.loads would do
+    with pytest.raises(ValueError, match="'b' twice"):
+        llm.parse_structured('{"label": "supported", "reason": "x", "extra": {"b": 1, "b": 2}}', Verdict)
+    assert llm.parse_structured('{"label": "supported", "reason": "x"}', Verdict).label == "supported"
+    fake = FakeLLM({"judge_case": GOOD}).reply_on_call(
+        1, '{"label": "supported", "label": "x", "reason": "y"}'
+    )
+    gateway, _, _ = make_gateway(fake)
+    parsed, _ = gateway.call_structured("judge", "judge_case", {"claim": "c"}, Verdict)
+    assert parsed == GOOD and fake.calls == 2
+    assert "'label' twice" in fake.requests[1].messages[2][1]
+
+
 def test_invalid_json_counts_as_a_schema_failure(env):
     fake = FakeLLM({"judge_case": GOOD}).reply_on_call(1, '{"label": "supported", "reason": "Trunc')
     gateway, _, _ = make_gateway(fake)
