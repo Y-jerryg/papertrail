@@ -1,0 +1,78 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "conclusion-p1",
+  "kind": "paragraph",
+  "section": "conclusion",
+  "reason_codes": [
+    "audit:meaning"
+  ],
+  "reasons": [
+    "audit:meaning: meaning_preserved is false (Changed hedging/certainty: 'the chosen horizon may be poorly matched' (hedged) became 'the chosen horizon is poorly matched' (stronger assertion).)"
+  ],
+  "original": "In the conclusion, we will assess whether training the Bitcoin Direction Model with Directional Loss offers a practical advantage for short-horizon Bitcoin decision making relative to Standard Loss. The discussion will treat any lack of improvement after transaction costs as informative rather than disappointing, and will interpret it as evidence that the directional signal may be weak, that the chosen horizon may be poorly matched to the market dynamics, or that the loss function may not align well with the prediction task. We will also separate predictive quality from trading utility, so that gains in Directional Accuracy are not taken as sufficient proof of economic value. Finally, we will emphasize that any benefit may depend strongly on the forecast horizon and the directional threshold used to convert predictions into trades, which can affect stability across splits in the Out-of-Sample Test Set.",
+  "candidate": "In the conclusion, we will assess whether training the Bitcoin Direction Model with Directional Loss offers a practical advantage for short-horizon Bitcoin decision making relative to Standard Loss. The discussion will treat any lack of improvement after transaction costs as informative rather than disappointing, and will interpret it as evidence that the directional signal may be weak, that the chosen horizon is poorly matched to the market dynamics, or that the loss function does not align well with the prediction task. We will also separate predictive quality from trading utility, so that gains in Directional Accuracy are not taken as sufficient proof of economic value. Finally, we will emphasize that any benefit may depend strongly on the forecast horizon and the directional threshold used to convert predictions into trades, which can affect stability across splits in the Out-of-Sample Test Set.",
+  "findings": [
+    {
+      "category": "hedge_stack",
+      "rule": "hedge_stack",
+      "weight": 1.0,
+      "paragraph": 0,
+      "sentence": 1,
+      "match": "may, may, may",
+      "hint": "Keep at most one hedge, placed where the uncertainty really is."
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 141,
+        "words_after": 140,
+        "length_ratio": 0.993,
+        "fk_before": 19.75,
+        "fk_after": 19.72
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 3,
+      "total": 3,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 1.0,
+      "section_weighted_after": 0.0
+    }
+  },
+  "soft_flags": [],
+  "audit": {
+    "auditor": "revision",
+    "target": "conclusion-p1",
+    "verdict": "fail",
+    "issues": [
+      "Changed hedging/certainty: 'the chosen horizon may be poorly matched' (hedged) became 'the chosen horizon is poorly matched' (stronger assertion)."
+    ],
+    "reason": null,
+    "checks": {
+      "meaning_preserved": false,
+      "citation_attachment_ok": true,
+      "fluency_ok": true
+    },
+    "model": "openai:gpt-5.4-nano",
+    "prompt_id": "revision_audit@v1"
+  },
+  "style_before": 1.0,
+  "style_after": 0.0,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "56b4164aebed60e81c6d0db0ec8f5307ae0c8e47d4fa41b88da4140a985b239e",
+    "cache_hit": false,
+    "cost_usd": 0.0016305
+  }
+}

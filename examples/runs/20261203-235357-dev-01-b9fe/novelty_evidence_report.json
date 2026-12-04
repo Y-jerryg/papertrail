@@ -1,0 +1,119 @@
+{
+  "stage_version": 3,
+  "prompt": "evidence_extract@v1",
+  "model": "openai:gpt-5.4-nano",
+  "totals": {
+    "sources": 5,
+    "with_abstract": 5,
+    "returned": 24,
+    "kept": 23,
+    "dropped": 1,
+    "dropped_by_reason": {
+      "not_verbatim": 1
+    },
+    "kept_per_source_with_abstract": 4.6,
+    "all_kept_verbatim": true,
+    "cost_usd": 0.002196
+  },
+  "per_source": [
+    {
+      "key": "S06",
+      "title": "Intraday Functional PCA Forecasting of Cryptocurrency Returns",
+      "has_abstract": true,
+      "returned": 5,
+      "kept": 5,
+      "dropped": 0,
+      "evidence_ids": [
+        "E06-1",
+        "E06-2",
+        "E06-3",
+        "E06-4",
+        "E06-5"
+      ],
+      "cost_usd": 0.0,
+      "cache_hit": true,
+      "error": null
+    },
+    {
+      "key": "S11",
+      "title": "Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data",
+      "has_abstract": true,
+      "returned": 4,
+      "kept": 4,
+      "dropped": 0,
+      "evidence_ids": [
+        "E11-1",
+        "E11-2",
+        "E11-3",
+        "E11-4"
+      ],
+      "cost_usd": 0.0004703,
+      "cache_hit": false,
+      "error": null
+    },
+    {
+      "key": "S15",
+      "title": "Bitcoin Price Direction Prediction via Regime-Aware Multi-Modal Fusion of Social Sentiment and Technical Features",
+      "has_abstract": true,
+      "returned": 5,
+      "kept": 4,
+      "dropped": 1,
+      "evidence_ids": [
+        "E15-1",
+        "E15-2",
+        "E15-3",
+        "E15-4"
+      ],
+      "cost_usd": 0.0005488,
+      "cache_hit": false,
+      "error": null
+    },
+    {
+      "key": "S16",
+      "title": "PreBit -- A multimodal model with Twitter FinBERT embeddings for extreme price movement prediction of Bitcoin",
+      "has_abstract": true,
+      "returned": 5,
+      "kept": 5,
+      "dropped": 0,
+      "evidence_ids": [
+        "E16-1",
+        "E16-2",
+        "E16-3",
+        "E16-4",
+        "E16-5"
+      ],
+      "cost_usd": 0.0005756,
+      "cache_hit": false,
+      "error": null
+    },
+    {
+      "key": "S17",
+      "title": "Information-theoretic measures for non-linear causality detection: application to social media sentiment and cryptocurrency prices",
+      "has_abstract": true,
+      "returned": 5,
+      "kept": 5,
+      "dropped": 0,
+      "evidence_ids": [
+        "E17-1",
+        "E17-2",
+        "E17-3",
+        "E17-4",
+        "E17-5"
+      ],
+      "cost_usd": 0.00060135,
+      "cache_hit": false,
+      "error": null
+    }
+  ],
+  "dropped": [
+    {
+      "source_key": "S15",
+      "position": 3,
+      "kind": "method",
+      "quote": "Rolling 24-hour volatility partitions observations into stable and volatile regimes; a learnable sigmoid gate adjusts the weight of the sentiment embedding relative to the price embedding.",
+      "paraphrase": "The model uses rolling 24-hour volatility to partition observations into stable and volatile regimes and gates sentiment weight accordingly.",
+      "reason": "not_verbatim",
+      "diagnosis": "differs from the text only in punctuation or spacing"
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "Sources of this draft that you may cite (key | year | title | verified evidence items):\nS01 | 2022 | Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach | 4\nS02 | 2022 | Bitcoin Price Predictive Modeling Using Expert Correction | 4\nS03 | 2020 | Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis | 4\nS04 | 2024 | Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning | 4\nS05 | 2023 | Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies | 3\nS06 | 2025 | Intraday Functional PCA Forecasting of Cryptocurrency Returns | 5\nS11 | 2025 | Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data | 4\nS15 | 2026 | Bitcoin Price Direction Prediction via Regime-Aware Multi-Modal Fusion of Social Sentiment and Technical Features | 4\nS16 | 2022 | PreBit -- A multimodal model with Twitter FinBERT embeddings for extreme price movement prediction of Bitcoin | 5\nS17 | 2019 | Information-theoretic measures for non-linear causality detection: application to social media sentiment and cryptocurrency prices | 5\n\nSection: Methodology\nSources this section already cites: none\nTerms that must stay exactly as written: Bitcoin, OHLCV, MSE, cross-entropy, AUROC, F1, Bitcoin Direction Model, Directional Loss, Standard Loss, Bitcoin OHLCV Features, Directional Accuracy, Direction-Based Trading Strategy, Out-of-Sample Test Set, Net Return After Costs\n\nSection text:\n\nWe frame the problem as supervised short-horizon Bitcoin direction forecasting from public market data. The input set, referred to throughout as Bitcoin OHLCV Features, will combine raw OHLCV information with lagged returns, realized volatility measures, trading volume summaries, and a small collection of standard technical indicators. The target will be the next-period direction of the return, encoded so that the model learns to distinguish upward from downward moves rather than to fit the exact price level. This setup matches the decision problem faced by a directional trader, while keeping the inputs limited to publicly available variables and avoiding sentiment or private information. We assume that these features are observable at prediction time, that they can be aligned without look-ahead bias, and that missing observations will be handled by standard time-series preprocessing.\n\nThe supervised forecaster used in the study, the Bitcoin Direction Model, will be trained under two alternative objectives while keeping the architecture, feature set, and optimization budget fixed. One version will use Standard Loss, implemented as either MSE for a regression-style target or cross-entropy for a binary classification target, depending on the output layer used in the specific experiment. The comparison version will use Directional Loss, defined to reward correct directional decisions more directly than Standard Loss, for example by penalizing wrong-sign predictions more heavily or by emphasizing margin around the sign threshold. The purpose of holding the model family constant is to isolate the effect of the loss function itself, rather than confounding it with changes in capacity, regularization, or data representation. We assume both objectives can be optimized with the same training procedure and that early stopping based on validation performance will be applied in the same way for both.\n\nTo preserve a realistic evaluation protocol, we will split the sample chronologically into training, validation, and test segments, with the final held-out evaluation split ordered by time and reserved as the Out-of-Sample Test Set. All preprocessing choices, threshold settings, and hyperparameters will be selected only on past data, and the test set will be touched once at the end. We will also compare the two neural objectives against a matched set of simpler baselines, including logistic regression and a tree-based classifier, using the same splits and the same predictive target. These baselines provide a reference for whether any gain comes from the loss design or merely from using a more flexible model class.\n\nEvaluation will focus on both prediction quality and trading utility. The primary decision rule will be a simple Direction-Based Trading Strategy, either long/flat or long/short, triggered by the predicted sign of the next return, with transaction costs deducted when positions change. We will assess whether Directional Loss improves Directional Accuracy, AUROC, and F1 on unseen Bitcoin data, and whether those gains translate into higher Net Return After Costs. The main hypothesis is that aligning training with the directional decision task will produce more consistent sign prediction and more useful trading outcomes than Standard Loss on the same out-of-sample market regime.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "b2922f4c-e49d-4977-9b66-0a18effc3fdd"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 614,
+          "prompt_tokens": 10114,
+          "total_tokens": 10728,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAyQtiJjMLA1vgj9BpCLpECUl52B",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e57-d666-7691-8e40-8408229762d7-0",
+      "tool_calls": [
+        {
+          "name": "lint_style",
+          "args": {
+            "text": "We frame the problem as supervised short-horizon Bitcoin direction forecasting from public market data. The input set, referred to throughout as Bitcoin OHLCV Features, will combine raw OHLCV information with lagged returns, realized volatility measures, trading volume summaries, and a small collection of standard technical indicators. The target will be the next-period direction of the return, encoded so that the model learns to distinguish upward from downward moves rather than to fit the exact price level. This setup matches the decision problem faced by a directional trader, while keeping the inputs limited to publicly available variables and avoiding sentiment or private information. We assume that these features are observable at prediction time, that they can be aligned without look-ahead bias, and that missing observations will be handled by standard time-series preprocessing.\n\nThe supervised forecaster used in the study, the Bitcoin Direction Model, will be trained under two alternative objectives while keeping the architecture, feature set, and optimization budget fixed. One version will use Standard Loss, implemented as either MSE for a regression-style target or cross-entropy for a binary classification target, depending on the output layer used in the specific experiment. The comparison version will use Directional Loss, defined to reward correct directional decisions more directly than Standard Loss, for example by penalizing wrong-sign predictions more heavily or by emphasizing margin around the sign threshold. The purpose of holding the model family constant is to isolate the effect of the loss function itself, rather than confounding it with changes in capacity, regularization, or data representation. We assume both objectives can be optimized with the same training procedure and that early stopping based on validation performance will be applied in the same way for both.\n\nTo preserve a realistic evaluation protocol, we will split the sample chronologically into training, validation, and test segments, with the final held-out evaluation split ordered by time and reserved as the Out-of-Sample Test Set. All preprocessing choices, threshold settings, and hyperparameters will be selected only on past data, and the test set will be touched once at the end. We will also compare the two neural objectives against a matched set of simpler baselines, including logistic regression and a tree-based classifier, using the same splits and the same predictive target. These baselines provide a reference for whether any gain comes from the loss design or merely from using a more flexible model class.\n\nEvaluation will focus on both prediction quality and trading utility. The primary decision rule will be a simple Direction-Based Trading Strategy, either long/flat or long/short, triggered by the predicted sign of the next return, with transaction costs deducted when positions change. We will assess whether Directional Loss improves Directional Accuracy, AUROC, and F1 on unseen Bitcoin data, and whether those gains translate into higher Net Return After Costs. The main hypothesis is that aligning training with the directional decision task will produce more consistent sign prediction and more useful trading outcomes than Standard Loss on the same out-of-sample market regime."
+          },
+          "id": "call_IyQgpFlK2IOwX8n76XftlwTa",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 10114,
+        "output_tokens": 614,
+        "total_tokens": 10728,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Style density 7.03 per 1,000 words (3.5 weighted issue(s) in 498 words; lower is better).\nFindings (4 of 4, strongest first; p = paragraph, s = sentence):\n1. symmetry/sentence_length_uniform at whole section (weight 2): \"sentence-length CV=0.23\" -> Mix short and long sentences; do not pad or split artificially.\n2. triad/triad_weak at p2 s1 (weight 0.5): \"the architecture, feature set, and optimization budget\" -> Keep a list of three only if all three items are factual and needed.\n3. triad/triad_weak at p3 s1 (weight 0.5): \"into training, validation, and test segments\" -> Keep a list of three only if all three items are factual and needed.\n4. triad/triad_weak at p3 s2 (weight 0.5): \"preprocessing choices, threshold settings, and hyperparameters will\" -> Keep a list of three only if all three items are factual and needed.\n\n[Tool calls left: 9 of 10.]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "lint_style",
+      "id": "9ffc6686-1242-4126-b6b9-94291ea02384",
+      "tool_call_id": "call_IyQgpFlK2IOwX8n76XftlwTa",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 604,
+          "prompt_tokens": 10981,
+          "total_tokens": 11585,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 8704,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAyT3xc95sPamalKZAez0PBHMlWo",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e57-e307-72b0-a129-cf66f9d8a8c8-0",
+      "tool_calls": [
+        {
+          "name": "check_draft",
+          "args": {
+            "text": "We frame the problem as supervised short-horizon Bitcoin direction forecasting from public market data. The input set, referred to throughout as Bitcoin OHLCV Features, will combine raw OHLCV information with lagged returns, realized volatility measures, trading volume summaries, and standard technical indicators. The target will be the next-period direction of the return, encoded so that the model learns to distinguish upward from downward moves rather than to fit the exact price level. This setup matches the decision problem faced by a directional trader while keeping the inputs limited to publicly available variables and avoiding sentiment or private information. We assume that these features are observable at prediction time, that they can be aligned without look-ahead bias, and that missing observations will be handled by standard time-series preprocessing.\n\nThe supervised forecaster used in the study, the Bitcoin Direction Model, will be trained under two alternative objectives while keeping the architecture, feature set, and optimization budget fixed. One version will use Standard Loss, implemented as either MSE for a regression-style target or cross-entropy for a binary classification target, depending on the output layer used in the specific experiment. The comparison version will use Directional Loss, defined to reward correct directional decisions more directly than Standard Loss, for example by penalizing wrong-sign predictions more heavily or by emphasizing margin around the sign threshold. Holding the model family constant isolates the effect of the loss function itself, rather than confounding it with changes in capacity, regularization, or data representation. We assume both objectives can be optimized with the same training procedure and that early stopping based on validation performance will be applied in the same way for both.\n\nTo preserve a realistic evaluation protocol, we will split the sample chronologically into training, validation, and test segments, with the final held-out evaluation split ordered by time and reserved as the Out-of-Sample Test Set. All preprocessing choices, threshold settings, and hyperparameters will be selected only on past data, and the test set will be touched once at the end. We will also compare the two neural objectives against a matched set of simpler baselines, including logistic regression and a tree-based classifier, using the same splits and the same predictive target. These baselines provide a reference for whether any gain comes from the loss design or merely from using a more flexible model class.\n\nEvaluation will focus on both prediction quality and trading utility. The primary decision rule will be a simple Direction-Based Trading Strategy, either long/flat or long/short, triggered by the predicted sign of the next return, with transaction costs deducted when positions change. We will assess whether Directional Loss improves Directional Accuracy, AUROC, and F1 on unseen Bitcoin data, and whether those gains translate into higher Net Return After Costs. The main hypothesis is that aligning training with the directional decision task will produce more consistent sign prediction and more useful trading outcomes than Standard Loss on the same out-of-sample market regime."
+          },
+          "id": "call_YUvOgIpgpQnlCrUpOWrPNGRi",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 10981,
+        "output_tokens": 604,
+        "total_tokens": 11585,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 8704
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "PASS: the automatic checks found no problem.\nSentences that look newly added: 0 (rule 3 allows at most 3).\nCited sentences that are new or reworded: 0. After you submit, an independent audit checks each of them against the text of the paper it cites.\nLength: 489 words, 98% of the original (allowed: 75% to 150%).\nStyle density: 9.20 per 1,000 words.\n\n[Tool calls left: 8 of 10.]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "check_draft",
+      "id": "27c11db4-a11b-4450-af55-b8051ff2b84f",
+      "tool_call_id": "call_YUvOgIpgpQnlCrUpOWrPNGRi",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 603,
+          "prompt_tokens": 11707,
+          "total_tokens": 12310,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 8704,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAyWtiur8WUbNvvyqeJfF1NYI28Q",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e57-ef51-73dc-a030-a35fc0873a84-0",
+      "tool_calls": [
+        {
+          "name": "submit_section",
+          "args": {
+            "text": "We frame the problem as supervised short-horizon Bitcoin direction forecasting from public market data. The input set, referred to throughout as Bitcoin OHLCV Features, will combine raw OHLCV information with lagged returns, realized volatility measures, trading volume summaries, and standard technical indicators. The target will be the next-period direction of the return, encoded so that the model learns to distinguish upward from downward moves rather than to fit the exact price level. This setup matches the decision problem faced by a directional trader while keeping the inputs limited to publicly available variables and avoiding sentiment or private information. We assume that these features are observable at prediction time, that they can be aligned without look-ahead bias, and that missing observations will be handled by standard time-series preprocessing.\n\nThe supervised forecaster used in the study, the Bitcoin Direction Model, will be trained under two alternative objectives while keeping the architecture, feature set, and optimization budget fixed. One version will use Standard Loss, implemented as either MSE for a regression-style target or cross-entropy for a binary classification target, depending on the output layer used in the specific experiment. The comparison version will use Directional Loss, defined to reward correct directional decisions more directly than Standard Loss, for example by penalizing wrong-sign predictions more heavily or by emphasizing margin around the sign threshold. Holding the model family constant isolates the effect of the loss function itself, rather than confounding it with changes in capacity, regularization, or data representation. We assume both objectives can be optimized with the same training procedure and that early stopping based on validation performance will be applied in the same way for both.\n\nTo preserve a realistic evaluation protocol, we will split the sample chronologically into training, validation, and test segments, with the final held-out evaluation split ordered by time and reserved as the Out-of-Sample Test Set. All preprocessing choices, threshold settings, and hyperparameters will be selected only on past data, and the test set will be touched once at the end. We will also compare the two neural objectives against a matched set of simpler baselines, including logistic regression and a tree-based classifier, using the same splits and the same predictive target. These baselines provide a reference for whether any gain comes from the loss design or merely from using a more flexible model class.\n\nEvaluation will focus on both prediction quality and trading utility. The primary decision rule will be a simple Direction-Based Trading Strategy, either long/flat or long/short, triggered by the predicted sign of the next return, with transaction costs deducted when positions change. We will assess whether Directional Loss improves Directional Accuracy, AUROC, and F1 on unseen Bitcoin data, and whether those gains translate into higher Net Return After Costs. The main hypothesis is that aligning training with the directional decision task will produce more consistent sign prediction and more useful trading outcomes than Standard Loss on the same out-of-sample market regime."
+          },
+          "id": "call_g5hOMQiLUilT98O3xzZxtNfl",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 11707,
+        "output_tokens": 603,
+        "total_tokens": 12310,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 8704
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Submitted. Code now runs the checks and an independent audit reviews the new content; nothing else to do: stop.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "submit_section",
+      "id": "f612d98f-8c7f-4129-bda4-4c6c9634f41b",
+      "tool_call_id": "call_g5hOMQiLUilT98O3xzZxtNfl",
+      "artifact": null,
+      "status": "success"
+    }
+  }
+]

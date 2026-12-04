@@ -1,0 +1,83 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "section:abstract",
+  "kind": "section",
+  "section": "abstract",
+  "reason_codes": [
+    "audit:meaning"
+  ],
+  "reasons": [
+    "audit:meaning: meaning_preserved is false (Matched experimental design no longer explicitly states that features are held fixed (removed from 'holds the model, features, and data split fixed' to 'holds the model and data split fixed').)"
+  ],
+  "original": "Forecasting Bitcoin for trading requires a loss function that supports directional decisions, not only low price error. However, existing work leaves open whether a loss based on directional decisions improves short-horizon Bitcoin forecasting when compared under a matched experimental design that holds the model, features, and data split fixed. This paper proposes a controlled comparison of a Bitcoin Direction Model trained with Directional Loss against the same Bitcoin Direction Model trained with Standard Loss, using Bitcoin OHLCV Features as public market inputs. The target is next-period direction, so the study focuses on whether aligning training with buy-and-sell decisions improves sign prediction and trading utility. Performance will be evaluated on an Out-of-Sample Test Set using Directional Accuracy, AUROC, and F1, together with a simple Direction-Based Trading Strategy that converts predicted direction into trades. Economic usefulness will be assessed with Net Return After Costs, while the time-ordered split is used to preserve a realistic forecasting protocol. The design isolates the effect of the training objective from architecture and data choices.",
+  "candidate": "Forecasting Bitcoin for trading requires a loss function that supports directional decisions, not only low price error. Existing work still leaves open whether a loss based on directional decisions improves short-horizon Bitcoin forecasting when compared under a matched experimental design that holds the model and data split fixed. This paper proposes a controlled comparison of a Bitcoin Direction Model trained with Directional Loss against the same Bitcoin Direction Model trained with Standard Loss, using Bitcoin OHLCV Features as public market inputs. The target is next-period direction, so the study focuses on whether aligning training with buy-and-sell decisions improves sign prediction and trading utility. Performance will be evaluated on an Out-of-Sample Test Set using Directional Accuracy, AUROC, and F1, together with a simple Direction-Based Trading Strategy that converts predicted direction into trades. Economic usefulness will be assessed with Net Return After Costs, while the time-ordered split is used to preserve a realistic forecasting protocol. The design isolates the effect of the training objective from architecture and data choices.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.28",
+      "hint": "Mix short and long sentences; do not pad or split artificially."
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "triad",
+      "rule": "triad_weak",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 1,
+      "match": "the model, features, and data split",
+      "hint": "Keep a list of three only if all three items are factual and needed."
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 168,
+        "words_after": 167,
+        "length_ratio": 0.994,
+        "fk_before": 17.79,
+        "fk_after": 17.53
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 2.5,
+      "section_weighted_after": 2.0
+    }
+  },
+  "soft_flags": [],
+  "audit": {
+    "auditor": "revision",
+    "target": "section:abstract",
+    "verdict": "fail",
+    "issues": [
+      "Matched experimental design no longer explicitly states that features are held fixed (removed from 'holds the model, features, and data split fixed' to 'holds the model and data split fixed')."
+    ],
+    "reason": null,
+    "checks": {
+      "meaning_preserved": false,
+      "citation_attachment_ok": true,
+      "fluency_ok": true
+    },
+    "model": "openai:gpt-5.4-nano",
+    "prompt_id": "revision_audit@v1"
+  },
+  "style_before": 2.5,
+  "style_after": 2.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "6e97eef8fce2dfb159400840f630070945bf6aa2432763a0040a479b83a91c9f",
+    "cache_hit": false,
+    "cost_usd": 0.00153
+  }
+}

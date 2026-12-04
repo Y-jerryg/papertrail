@@ -138,14 +138,15 @@ def test_without_a_key_a_banner_says_so_and_the_live_start_is_disabled(archive):
     assert "No OPENAI_API_KEY found" in banner and "replay" in banner
     start = button(at, "Start run")
     assert start.disabled
-    assert live.NOT_WIRED in texts(at)
+    assert "Live runs need OPENAI_API_KEY: add it to .env and restart the app" in texts(at)
+    assert live.LIVE_RUNS_WIRED  # the reason is the key, not missing wiring (step 12 part B)
 
 
-def test_with_a_key_there_is_no_banner_but_start_stays_off_until_live_runs_are_wired(archive, monkeypatch):
+def test_with_a_key_there_is_no_banner_and_start_is_enabled(archive, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
     at = app(archive)
     assert not any("No OPENAI_API_KEY" in w.value for w in at.warning)
-    assert button(at, "Start run").disabled  # part B wires live runs in (papertrail.ui.live)
+    assert not button(at, "Start run").disabled  # part B wired live runs in (papertrail.ui.live)
     assert "test-key-not-real" not in texts(at)
 
 

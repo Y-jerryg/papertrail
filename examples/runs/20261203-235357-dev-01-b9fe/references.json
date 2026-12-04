@@ -1,0 +1,140 @@
+{
+  "style": "numeric, in order of first citation; entries built by code from the sources' metadata",
+  "version_id": "O-v1",
+  "references": [
+    {
+      "number": 1,
+      "key": "S05",
+      "entry": "Jakub Michańków, Paweł Sakowski, Robert Ślepaczuk (2023). Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies. arXiv:2309.10546. https://arxiv.org/abs/2309.10546",
+      "title": "Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies",
+      "authors": [
+        "Jakub Michańków",
+        "Paweł Sakowski",
+        "Robert Ślepaczuk"
+      ],
+      "year": 2023,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2309.10546",
+      "url": "https://arxiv.org/abs/2309.10546",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work"
+      ],
+      "citations": 3
+    },
+    {
+      "number": 2,
+      "key": "S01",
+      "entry": "Federico D'Amario, Milos Ciganovic (2022). Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach. arXiv:2210.00883. https://arxiv.org/abs/2210.00883",
+      "title": "Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach",
+      "authors": [
+        "Federico D'Amario",
+        "Milos Ciganovic"
+      ],
+      "year": 2022,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2210.00883",
+      "url": "https://arxiv.org/abs/2210.00883",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work"
+      ],
+      "citations": 4
+    },
+    {
+      "number": 3,
+      "key": "S03",
+      "entry": "S M Raju, Ali Mohammad Tarif (2020). Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis. arXiv:2006.14473. https://arxiv.org/abs/2006.14473",
+      "title": "Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis",
+      "authors": [
+        "S M Raju",
+        "Ali Mohammad Tarif"
+      ],
+      "year": 2020,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2006.14473",
+      "url": "https://arxiv.org/abs/2006.14473",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction"
+      ],
+      "citations": 2
+    },
+    {
+      "number": 4,
+      "key": "S04",
+      "entry": "Arthur Emanuel de Oliveira Carosia (2024). Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning. arXiv:2410.14532. https://arxiv.org/abs/2410.14532",
+      "title": "Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning",
+      "authors": [
+        "Arthur Emanuel de Oliveira Carosia"
+      ],
+      "year": 2024,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2410.14532",
+      "url": "https://arxiv.org/abs/2410.14532",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction"
+      ],
+      "citations": 2
+    },
+    {
+      "number": 5,
+      "key": "S11",
+      "entry": "Filip Stefaniuk, Robert Ślepaczuk (2025). Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data. arXiv:2503.18096. https://arxiv.org/abs/2503.18096",
+      "title": "Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data",
+      "authors": [
+        "Filip Stefaniuk",
+        "Robert Ślepaczuk"
+      ],
+      "year": 2025,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2503.18096",
+      "url": "https://arxiv.org/abs/2503.18096",
+      "source_db": "arxiv",
+      "first_cited_in": "related_work",
+      "cited_in": [
+        "related_work"
+      ],
+      "citations": 2
+    }
+  ],
+  "uncited_sources": [
+    {
+      "key": "S02",
+      "title": "Bitcoin Price Predictive Modeling Using Expert Correction",
+      "year": 2022
+    },
+    {
+      "key": "S06",
+      "title": "Intraday Functional PCA Forecasting of Cryptocurrency Returns",
+      "year": 2025
+    },
+    {
+      "key": "S15",
+      "title": "Bitcoin Price Direction Prediction via Regime-Aware Multi-Modal Fusion of Social Sentiment and Technical Features",
+      "year": 2026
+    },
+    {
+      "key": "S16",
+      "title": "PreBit -- A multimodal model with Twitter FinBERT embeddings for extreme price movement prediction of Bitcoin",
+      "year": 2022
+    },
+    {
+      "key": "S17",
+      "title": "Information-theoretic measures for non-linear causality detection: application to social media sentiment and cryptocurrency prices",
+      "year": 2019
+    }
+  ]
+}

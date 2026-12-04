@@ -16,7 +16,7 @@ import streamlit as st
 from papertrail import scans
 from papertrail.store import RunStore, atomic_write_bytes
 from papertrail.tools import detector
-from papertrail.ui import common, data, state
+from papertrail.ui import common, data, live_view, state
 
 BEFORE_KEY = "eval_before"
 AFTER_KEY = "eval_after"
@@ -253,6 +253,7 @@ def render() -> None:
         "official API)."
     )
     ref = state.current_ref()
+    live_view.notice(ref)
     if ref is None:
         common.no_run_selected("its GPTZero scores")
         return

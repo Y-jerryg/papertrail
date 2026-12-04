@@ -15,8 +15,8 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# --- run artefacts (curated samples live in examples/runs/) ---
-runs/
+# --- run artefacts (curated samples live in examples/runs/, so the runs pattern is anchored at the root) ---
+/runs/
 cache/
 ledger/
 capabilities.json

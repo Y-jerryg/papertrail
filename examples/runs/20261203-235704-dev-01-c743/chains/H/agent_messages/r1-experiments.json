@@ -1,0 +1,403 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "Sources of this draft that you may cite (key | year | title | verified evidence items):\nS01 | 2022 | Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach | 4\nS02 | 2022 | Bitcoin Price Predictive Modeling Using Expert Correction | 4\nS03 | 2020 | Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis | 4\nS04 | 2024 | Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning | 4\nS05 | 2023 | Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies | 3\nS06 | 2025 | Intraday Functional PCA Forecasting of Cryptocurrency Returns | 5\nS11 | 2025 | Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data | 4\nS15 | 2026 | Bitcoin Price Direction Prediction via Regime-Aware Multi-Modal Fusion of Social Sentiment and Technical Features | 4\nS16 | 2022 | PreBit -- A multimodal model with Twitter FinBERT embeddings for extreme price movement prediction of Bitcoin | 5\nS17 | 2019 | Information-theoretic measures for non-linear causality detection: application to social media sentiment and cryptocurrency prices | 5\n\nSection: Experiments\nSources this section already cites: none\nTerms that must stay exactly as written: Bitcoin, AUROC, F1, Bitcoin Direction Model, Directional Loss, Standard Loss, Directional Accuracy, Direction-Based Trading Strategy, Out-of-Sample Test Set, Net Return After Costs\n\nSection text:\n\nWe will evaluate all models on an Out-of-Sample Test Set that is separated from training and validation data by time, so that no information from later periods can enter model selection or reporting. For each forecast horizon, we will convert model outputs into directional predictions and compare them against the realized sign of the future return. The primary directional metrics will be Directional Accuracy, AUROC, and F1 for the up and down classes, since together they capture overall hit rate, ranking quality, and balance across both directions. If a model produces probabilities rather than only class labels, we will also examine calibration to determine whether predicted directional confidence matches realized frequencies. This will help distinguish a model that is merely sharp from one that is also trustworthy for decision making.\n\nTo assess economic usefulness, we will apply a simple Direction-Based Trading Strategy driven by each model’s predicted direction. The trading rule will be intentionally minimal so that performance reflects forecasting quality rather than portfolio engineering: when the model predicts an upward move, the strategy will take the long side; when it predicts a downward move, it will take the opposite or flat position according to the chosen setup. We will include transaction costs in every backtest and report Net Return After Costs as the main trading outcome. In addition, we will examine risk-adjusted trading performance so that any gains are interpreted in relation to their variability and not only by cumulative profit.\n\nWe will compare the Bitcoin Direction Model trained with Directional Loss against the same architecture trained with Standard Loss, and we will evaluate both against the non-neural baselines under the same split, features, and horizon. This matched comparison is intended to isolate the effect of the training objective from the effect of the model class or the data partition. If Directional Loss is useful, we expect it to improve Directional Accuracy, AUROC, and F1 more consistently than it improves ordinary forecast-error measures, because its objective is aligned with the sign decision itself. We also expect any practical advantage to appear most clearly in Net Return After Costs and related risk-adjusted measures rather than in raw price-error metrics. If the directional model improves prediction scores but fails to improve trading outcomes after costs, that would indicate that better sign classification is not enough to produce economic value.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "e7750254-eff4-470c-8c97-49588c80c4c9"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 468,
+          "prompt_tokens": 9953,
+          "total_tokens": 10421,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 8704,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAyXXWM70FSPPXzDjKeBQvqfJLo0",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e57-f26a-7422-8300-6dd9ddc3f233-0",
+      "tool_calls": [
+        {
+          "name": "lint_style",
+          "args": {
+            "text": "We will evaluate all models on an Out-of-Sample Test Set that is separated from training and validation data by time, so that no information from later periods can enter model selection or reporting. For each forecast horizon, we will convert model outputs into directional predictions and compare them against the realized sign of the future return. The primary directional metrics will be Directional Accuracy, AUROC, and F1 for the up and down classes, since together they capture overall hit rate, ranking quality, and balance across both directions. If a model produces probabilities rather than only class labels, we will also examine calibration to determine whether predicted directional confidence matches realized frequencies. This will help distinguish a model that is merely sharp from one that is also trustworthy for decision making.\n\nTo assess economic usefulness, we will apply a simple Direction-Based Trading Strategy driven by each model’s predicted direction. The trading rule will be intentionally minimal so that performance reflects forecasting quality rather than portfolio engineering: when the model predicts an upward move, the strategy will take the long side; when it predicts a downward move, it will take the opposite or flat position according to the chosen setup. We will include transaction costs in every backtest and report Net Return After Costs as the main trading outcome. In addition, we will examine risk-adjusted trading performance so that any gains are interpreted in relation to their variability and not only by cumulative profit.\n\nWe will compare the Bitcoin Direction Model trained with Directional Loss against the same architecture trained with Standard Loss, and we will evaluate both against the non-neural baselines under the same split, features, and horizon. This matched comparison is intended to isolate the effect of the training objective from the effect of the model class or the data partition. If Directional Loss is useful, we expect it to improve Directional Accuracy, AUROC, and F1 more consistently than it improves ordinary forecast-error measures, because its objective is aligned with the sign decision itself. We also expect any practical advantage to appear most clearly in Net Return After Costs and related risk-adjusted measures rather than in raw price-error metrics. If the directional model improves prediction scores but fails to improve trading outcomes after costs, that would indicate that better sign classification is not enough to produce economic value."
+          },
+          "id": "call_wM58gLx8KmBi8jOGn7niZxrx",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 9953,
+        "output_tokens": 468,
+        "total_tokens": 10421,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 8704
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Style density 12.89 per 1,000 words (5 weighted issue(s) in 388 words; lower is better).\nFindings (5 of 5, strongest first; p = paragraph, s = sentence):\n1. symmetry/sentence_length_uniform at whole section (weight 2): \"sentence-length CV=0.29\" -> Mix short and long sentences; do not pad or split artificially.\n2. transition/contentless_transition at p2 s4 (weight 1): \"In addition\" -> Drop the opener or name the actual logical relation.\n3. symmetry/paragraph_length_uniform at whole section (weight 1): \"paragraph-length CV=0.11\" -> Vary paragraph length.\n4. triad/triad_weak at p1 s3 (weight 0.5): \"hit rate, ranking quality, and balance across\" -> Keep a list of three only if all three items are factual and needed.\n5. triad/triad_weak at p3 s1 (weight 0.5): \"same split, features, and horizon\" -> Keep a list of three only if all three items are factual and needed.\n\n[Tool calls left: 9 of 10.]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "lint_style",
+      "id": "eb83a6d4-ac7a-42bb-9ce0-cca8d0adbe8f",
+      "tool_call_id": "call_wM58gLx8KmBi8jOGn7niZxrx",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 20,
+          "prompt_tokens": 10682,
+          "total_tokens": 10702,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 8704,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAyZQvJcyUrC5vcHwEu9IfKX5NtO",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e57-fbc7-76c8-b699-8abe24f93a65-0",
+      "tool_calls": [
+        {
+          "name": "get_source_text",
+          "args": {
+            "source_key": "S05"
+          },
+          "id": "call_3qIo6v3SmOuLeakGg3nNDeMJ",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 10682,
+        "output_tokens": 20,
+        "total_tokens": 10702,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 8704
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "S05: Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies (2023). Abstract, the only text we hold for it:\nThis paper investigates the issue of an adequate loss function in the optimization of machine learning models used in the forecasting of financial time series for the purpose of algorithmic investment strategies (AIS) construction. We propose the Mean Absolute Directional Loss (MADL) function, solving important problems of classical forecast error functions in extracting information from forecasts to create efficient buy/sell signals in algorithmic investment strategies. Finally, based on the data from two different asset classes (cryptocurrencies: Bitcoin and commodities: Crude Oil), we show that the new loss function enables us to select better hyperparameters for the LSTM model and obtain more efficient investment strategies, with regard to risk-adjusted return metrics on the out-of-sample data.\n\n[Tool calls left: 8 of 10.]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_source_text",
+      "id": "fbbf0990-1bfc-4e3a-93c6-d5de676bfebc",
+      "tool_call_id": "call_3qIo6v3SmOuLeakGg3nNDeMJ",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 10905,
+          "total_tokens": 10934,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 8704,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAya7Tm0xeWG4FC0EN4asMckO5NQ",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e57-ff72-7706-800f-6e0440b2bb25-0",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "query": "out-of-sample risk-adjusted return metrics Bitcoin trading strategy"
+          },
+          "id": "call_WNE8QWfwuq870dqAObWSuimv",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 10905,
+        "output_tokens": 29,
+        "total_tokens": 10934,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 8704
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "5 verified evidence item(s) match \"out-of-sample risk-adjusted return metrics Bitcoin trading strategy\", best match first. Cite a detail with its source key, e.g. [@S03]; evidence ids are not citation keys:\n- S05 (2023), evidence E05-3 [finding]: quote \"Finally, based on the data from two different asset classes (cryptocurrencies: Bitcoin and commodities: Crude Oil), we show that the new loss function enables us to select better hyperparameters for the LSTM model and obtain more efficient investment strategies, with regard to risk-adjusted return metrics on the out-of-sample data.\" | paraphrase: Using data from Bitcoin and Crude Oil, the paper claims MADL helps select better LSTM hyperparameters and yields more efficient investment strategies measured by risk-adjusted returns on out-of-sample data.\n- S11 (2025), evidence E11-4 [finding]: quote \"The research provides evidence that employing an Informer model trained with the GMADL loss function can result in superior trading outcomes compared to the buy-and-hold approach.\" | paraphrase: Using an Informer model trained with GMADL loss can lead to superior trading outcomes versus buy-and-hold.\n- S16 (2022), evidence E16-5 [method]: quote \"Finally, we propose and backtest a trading strategy based on the predictions of our models with varying prediction threshold and show that it can used to build a profitable trading strategy with a reduced risk over a `hold' or moving average strategy.\" | paraphrase: The paper states it backtested a trading strategy based on model predictions and reports that it can build a profitable strategy with reduced risk compared to hold or moving average.\n- S04 (2024), evidence E04-4 [finding]: quote \"Our initial experiments demonstrate promising results considering investment returns, surpassing the Buy & Hold baseline, and offering valuable insights about the combination of indicators of sentiment and market in a cryptocurrency prediction model.\" | paraphrase: The paper reports that its initial experiments show promising results, outperforming the Buy & Hold baseline based on investment returns.\n- S11 (2025), evidence E11-1 [background]: quote \"The article investigates the usage of Informer architecture for building automated trading strategies for high frequency Bitcoin data.\" | paraphrase: The article studies applying the Informer architecture to build automated trading strategies using high frequency Bitcoin data.\n\n[Tool calls left: 7 of 10.]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "2b83c411-1368-423b-b88a-2b78f0a62b8a",
+      "tool_call_id": "call_WNE8QWfwuq870dqAObWSuimv",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 464,
+          "prompt_tokens": 11450,
+          "total_tokens": 11914,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAybgDCKGpgIsQ4grHs39iH5QHSh",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e58-0428-7686-9c74-e3d149881099-0",
+      "tool_calls": [
+        {
+          "name": "check_draft",
+          "args": {
+            "text": "We will evaluate all models on an Out-of-Sample Test Set that is separated from training and validation data by time, so that no information from later periods can enter model selection or reporting. For each forecast horizon, we will convert model outputs into directional predictions and compare them against the realized sign of the future return. The primary directional metrics will be Directional Accuracy, AUROC, and F1 for the up and down classes, since together they capture overall hit rate, ranking quality, and balance across both directions. If a model produces probabilities rather than only class labels, we will also examine calibration to determine whether predicted directional confidence matches realized frequencies. This will help distinguish a model that is merely sharp from one that is also trustworthy for decision making.\n\nTo assess economic usefulness, we will apply a simple Direction-Based Trading Strategy driven by each model’s predicted direction. The trading rule will be intentionally minimal so that performance reflects forecasting quality rather than portfolio engineering: when the model predicts an upward move, the strategy will take the long side; when it predicts a downward move, the strategy will take the opposite or flat position according to the chosen setup. We will include transaction costs in every backtest and report Net Return After Costs as the main trading outcome. We will also examine risk-adjusted trading performance so that any gains are interpreted in relation to their variability and not only by cumulative profit.\n\nWe will compare the Bitcoin Direction Model trained with Directional Loss against the same architecture trained with Standard Loss, and we will evaluate both against the non-neural baselines under the same split and horizon. This matched comparison is intended to isolate the effect of the training objective from the effect of the model class or the data partition. If Directional Loss is useful, we expect it to improve Directional Accuracy, AUROC, and F1 more consistently than it improves ordinary forecast-error measures, because its objective is aligned with the sign decision itself. We also expect any practical advantage to appear most clearly in Net Return After Costs and related risk-adjusted measures rather than in raw price-error metrics. If the directional model improves prediction scores but fails to improve trading outcomes after costs, that would indicate that better sign classification is not enough to produce economic value."
+          },
+          "id": "call_GmL3Dv1cwbnI9ZRS1BIyDEwf",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 11450,
+        "output_tokens": 464,
+        "total_tokens": 11914,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "PASS: the automatic checks found no problem.\nSentences that look newly added: 0 (rule 3 allows at most 3).\nCited sentences that are new or reworded: 0. After you submit, an independent audit checks each of them against the text of the paper it cites.\nLength: 387 words, 100% of the original (allowed: 75% to 150%).\nStyle density: 3.88 per 1,000 words.\n\n[Tool calls left: 6 of 10.]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "check_draft",
+      "id": "b67de586-58e7-4a16-a5b7-0da796af5c9a",
+      "tool_call_id": "call_GmL3Dv1cwbnI9ZRS1BIyDEwf",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 463,
+          "prompt_tokens": 12036,
+          "total_tokens": 12499,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 8704,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErAyd2mLq5wsuaVpYjEc4ijJriy8a",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e58-0b71-77c5-a7d2-183b54df2540-0",
+      "tool_calls": [
+        {
+          "name": "submit_section",
+          "args": {
+            "text": "We will evaluate all models on an Out-of-Sample Test Set that is separated from training and validation data by time, so that no information from later periods can enter model selection or reporting. For each forecast horizon, we will convert model outputs into directional predictions and compare them against the realized sign of the future return. The primary directional metrics will be Directional Accuracy, AUROC, and F1 for the up and down classes, since together they capture overall hit rate, ranking quality, and balance across both directions. If a model produces probabilities rather than only class labels, we will also examine calibration to determine whether predicted directional confidence matches realized frequencies. This will help distinguish a model that is merely sharp from one that is also trustworthy for decision making.\n\nTo assess economic usefulness, we will apply a simple Direction-Based Trading Strategy driven by each model’s predicted direction. The trading rule will be intentionally minimal so that performance reflects forecasting quality rather than portfolio engineering: when the model predicts an upward move, the strategy will take the long side; when it predicts a downward move, the strategy will take the opposite or flat position according to the chosen setup. We will include transaction costs in every backtest and report Net Return After Costs as the main trading outcome. We will also examine risk-adjusted trading performance so that any gains are interpreted in relation to their variability and not only by cumulative profit.\n\nWe will compare the Bitcoin Direction Model trained with Directional Loss against the same architecture trained with Standard Loss, and we will evaluate both against the non-neural baselines under the same split and horizon. This matched comparison is intended to isolate the effect of the training objective from the effect of the model class or the data partition. If Directional Loss is useful, we expect it to improve Directional Accuracy, AUROC, and F1 more consistently than it improves ordinary forecast-error measures, because its objective is aligned with the sign decision itself. We also expect any practical advantage to appear most clearly in Net Return After Costs and related risk-adjusted measures rather than in raw price-error metrics. If the directional model improves prediction scores but fails to improve trading outcomes after costs, that would indicate that better sign classification is not enough to produce economic value."
+          },
+          "id": "call_FCwGkJjGJr6sa56o34X8c5XM",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 12036,
+        "output_tokens": 463,
+        "total_tokens": 12499,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 8704
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Submitted. Code now runs the checks and an independent audit reviews the new content; nothing else to do: stop.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "submit_section",
+      "id": "8d2886fb-1a39-4460-8978-6a08dfcee4ab",
+      "tool_call_id": "call_FCwGkJjGJr6sa56o34X8c5XM",
+      "artifact": null,
+      "status": "success"
+    }
+  }
+]

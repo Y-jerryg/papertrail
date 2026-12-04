@@ -1,0 +1,784 @@
+{
+  "run_id": "20261203-235357-dev-01-b9fe",
+  "chain": "O",
+  "strategy": "O",
+  "stage": "style_loop/O",
+  "stage_version": 2,
+  "input_hash": "c955121aa13a601b2a888a995cbfeb2344b931bc943bb7af0e32fac7ce40782a",
+  "status": "done",
+  "error": null,
+  "max_rounds": 1,
+  "min_gain": 0.03,
+  "target_density": null,
+  "settings": {
+    "guard": {
+      "mode": "strict",
+      "length_ratio": [
+        0.75,
+        1.3
+      ],
+      "max_grade_shift": 3.0,
+      "grade_band": null,
+      "min_unflagged_kept": 0.5
+    },
+    "lint_config": "built-in initial values (not calibrated)",
+    "lint_config_values": {
+      "weights": {
+        "scaffolding": 1.0,
+        "hedge_stack": 1.0,
+        "triad_strong": 1.0,
+        "triad_weak": 0.5,
+        "promo_strong": 1.0,
+        "promo_weak": 0.5,
+        "symmetry": 2.0,
+        "symmetry_minor": 1.0,
+        "transition": 1.0,
+        "connector_density": 1.0,
+        "lexical": 0.5,
+        "construction": 0.5
+      },
+      "hedges_per_sentence": 3,
+      "sentence_len_cv_min": 0.3,
+      "paragraph_len_cv_min": 0.15,
+      "connector_share_max": 0.35,
+      "uniform_paragraph_share": 0.75,
+      "em_dash_per_300_words": 2,
+      "word_weights": {},
+      "target_density": null
+    },
+    "protected_terms": [
+      "Bitcoin",
+      "OHLCV",
+      "MSE",
+      "cross-entropy",
+      "AUROC",
+      "F1",
+      "MADL",
+      "GMADL",
+      "Informer",
+      "LASSO-VAR",
+      "ARIMA",
+      "LSTM",
+      "Buy & Hold",
+      "Granger causality",
+      "transfer entropy",
+      "Bitcoin Direction Model",
+      "Directional Loss",
+      "Standard Loss",
+      "Bitcoin OHLCV Features",
+      "Directional Accuracy",
+      "Direction-Based Trading Strategy",
+      "Out-of-Sample Test Set",
+      "Net Return After Costs"
+    ],
+    "prompts": {
+      "revise_targeted_block": "revise_targeted_block@v1",
+      "revise_targeted_section": "revise_targeted_section@v1",
+      "revision_audit": "revision_audit@v1",
+      "check_retry": "check_retry@v1"
+    },
+    "models": {
+      "writer": "openai:gpt-5.4-mini",
+      "judge": "openai:gpt-5.4-nano"
+    },
+    "max_workers": 3
+  },
+  "start_version_id": "v0",
+  "start": {
+    "version_id": "v0",
+    "text_sha256": "4554fa69f9c88c6685b93e4c082a4577b9f32799cbfc201370626c6f911ff02a",
+    "words": 1929,
+    "weighted_total": 16.5,
+    "density": 8.553655,
+    "by_category": {
+      "scaffolding": 0.0,
+      "hedge_stack": 1.0,
+      "triad": 3.5,
+      "promo": 0.0,
+      "symmetry": 11.0,
+      "transition": 1.0,
+      "lexical": 0.0,
+      "construction": 0.0
+    },
+    "by_section": {
+      "abstract": {
+        "words": 168,
+        "weighted_total": 2.5,
+        "density": 14.880952
+      },
+      "introduction": {
+        "words": 311,
+        "weighted_total": 0.0,
+        "density": 0.0
+      },
+      "related_work": {
+        "words": 423,
+        "weighted_total": 4.5,
+        "density": 10.638298
+      },
+      "methodology": {
+        "words": 498,
+        "weighted_total": 3.5,
+        "density": 7.028112
+      },
+      "experiments": {
+        "words": 388,
+        "weighted_total": 5.0,
+        "density": 12.886598
+      },
+      "conclusion": {
+        "words": 141,
+        "weighted_total": 1.0,
+        "density": 7.092199
+      }
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "parent_id": "v0",
+      "outcome": "accepted",
+      "score_before": {
+        "version_id": "v0",
+        "text_sha256": "4554fa69f9c88c6685b93e4c082a4577b9f32799cbfc201370626c6f911ff02a",
+        "words": 1929,
+        "weighted_total": 16.5,
+        "density": 8.553655,
+        "by_category": {
+          "scaffolding": 0.0,
+          "hedge_stack": 1.0,
+          "triad": 3.5,
+          "promo": 0.0,
+          "symmetry": 11.0,
+          "transition": 1.0,
+          "lexical": 0.0,
+          "construction": 0.0
+        },
+        "by_section": {
+          "abstract": {
+            "words": 168,
+            "weighted_total": 2.5,
+            "density": 14.880952
+          },
+          "introduction": {
+            "words": 311,
+            "weighted_total": 0.0,
+            "density": 0.0
+          },
+          "related_work": {
+            "words": 423,
+            "weighted_total": 4.5,
+            "density": 10.638298
+          },
+          "methodology": {
+            "words": 498,
+            "weighted_total": 3.5,
+            "density": 7.028112
+          },
+          "experiments": {
+            "words": 388,
+            "weighted_total": 5.0,
+            "density": 12.886598
+          },
+          "conclusion": {
+            "words": 141,
+            "weighted_total": 1.0,
+            "density": 7.092199
+          }
+        }
+      },
+      "score_after": {
+        "version_id": "O-v1",
+        "text_sha256": "2a5e82aeed816175250793e57861a843990ec3806d61501baf5ba617acd6f956",
+        "words": 1928,
+        "weighted_total": 13.0,
+        "density": 6.742739,
+        "by_category": {
+          "scaffolding": 0.0,
+          "hedge_stack": 1.0,
+          "triad": 3.0,
+          "promo": 0.0,
+          "symmetry": 9.0,
+          "transition": 0.0,
+          "lexical": 0.0,
+          "construction": 0.0
+        },
+        "by_section": {
+          "abstract": {
+            "words": 168,
+            "weighted_total": 2.5,
+            "density": 14.880952
+          },
+          "introduction": {
+            "words": 311,
+            "weighted_total": 0.0,
+            "density": 0.0
+          },
+          "related_work": {
+            "words": 423,
+            "weighted_total": 4.5,
+            "density": 10.638298
+          },
+          "methodology": {
+            "words": 498,
+            "weighted_total": 3.5,
+            "density": 7.028112
+          },
+          "experiments": {
+            "words": 387,
+            "weighted_total": 1.5,
+            "density": 3.875969
+          },
+          "conclusion": {
+            "words": 141,
+            "weighted_total": 1.0,
+            "density": 7.092199
+          }
+        }
+      },
+      "relative_drop": 0.211713,
+      "work_items": [
+        {
+          "target": "section:abstract",
+          "kind": "section",
+          "section": "abstract",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "sentence_length_uniform",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "sentence-length CV=0.28",
+              "hint": "Mix short and long sentences; do not pad or split artificially."
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "triad",
+              "rule": "triad_weak",
+              "weight": 0.5,
+              "paragraph": 0,
+              "sentence": 1,
+              "match": "the model, features, and data split",
+              "hint": "Keep a list of three only if all three items are factual and needed."
+            }
+          ]
+        },
+        {
+          "target": "section:related_work",
+          "kind": "section",
+          "section": "related_work",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "uniform_paragraph_shape",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "3/4 paragraphs have 4 sentences",
+              "hint": "Let paragraph length follow the content: merge thin ones, split dense ones."
+            },
+            {
+              "category": "symmetry",
+              "rule": "sentence_length_uniform",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "sentence-length CV=0.24",
+              "hint": "Mix short and long sentences; do not pad or split artificially."
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "triad",
+              "rule": "triad_weak",
+              "weight": 0.5,
+              "paragraph": 3,
+              "sentence": 1,
+              "match": "on frequency, architecture, and the mix",
+              "hint": "Keep a list of three only if all three items are factual and needed."
+            }
+          ]
+        },
+        {
+          "target": "section:methodology",
+          "kind": "section",
+          "section": "methodology",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "sentence_length_uniform",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "sentence-length CV=0.23",
+              "hint": "Mix short and long sentences; do not pad or split artificially."
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "triad",
+              "rule": "triad_weak",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 0,
+              "match": "the architecture, feature set, and optimization budget",
+              "hint": "Keep a list of three only if all three items are factual and needed."
+            },
+            {
+              "category": "triad",
+              "rule": "triad_weak",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 0,
+              "match": "into training, validation, and test segments",
+              "hint": "Keep a list of three only if all three items are factual and needed."
+            },
+            {
+              "category": "triad",
+              "rule": "triad_weak",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 1,
+              "match": "preprocessing choices, threshold settings, and hyperparameters will",
+              "hint": "Keep a list of three only if all three items are factual and needed."
+            }
+          ]
+        },
+        {
+          "target": "section:experiments",
+          "kind": "section",
+          "section": "experiments",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "paragraph_length_uniform",
+              "weight": 1.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "paragraph-length CV=0.11",
+              "hint": "Vary paragraph length."
+            },
+            {
+              "category": "symmetry",
+              "rule": "sentence_length_uniform",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "sentence-length CV=0.29",
+              "hint": "Mix short and long sentences; do not pad or split artificially."
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "triad",
+              "rule": "triad_weak",
+              "weight": 0.5,
+              "paragraph": 0,
+              "sentence": 2,
+              "match": "hit rate, ranking quality, and balance across",
+              "hint": "Keep a list of three only if all three items are factual and needed."
+            },
+            {
+              "category": "transition",
+              "rule": "contentless_transition",
+              "weight": 1.0,
+              "paragraph": 1,
+              "sentence": 3,
+              "match": "In addition",
+              "hint": "Drop the opener or name the actual logical relation."
+            },
+            {
+              "category": "triad",
+              "rule": "triad_weak",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 0,
+              "match": "same split, features, and horizon",
+              "hint": "Keep a list of three only if all three items are factual and needed."
+            }
+          ]
+        },
+        {
+          "target": "conclusion-p1",
+          "kind": "paragraph",
+          "section": "conclusion",
+          "findings": [
+            {
+              "category": "hedge_stack",
+              "rule": "hedge_stack",
+              "weight": 1.0,
+              "paragraph": 0,
+              "sentence": 1,
+              "match": "may, may, may",
+              "hint": "Keep at most one hedge, placed where the uncertainty really is."
+            }
+          ],
+          "sentence_findings": []
+        }
+      ],
+      "candidates": 5,
+      "accepted": 1,
+      "rejected": 4,
+      "rejection_reasons": {
+        "audit:meaning": 3,
+        "no_gain": 1
+      },
+      "decisions": [
+        {
+          "target": "section:abstract",
+          "accepted": false,
+          "reasons": [
+            "audit:meaning: meaning_preserved is false (Matched experimental design no longer explicitly states that features are held fixed (removed from 'holds the model, features, and data split fixed' to 'holds the model and data split fixed').)"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [
+              "audit:meaning"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 168,
+                "words_after": 167,
+                "length_ratio": 0.994,
+                "fk_before": 17.79,
+                "fk_after": 17.53
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 2.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [],
+            "audit": {
+              "auditor": "revision",
+              "target": "section:abstract",
+              "verdict": "fail",
+              "issues": [
+                "Matched experimental design no longer explicitly states that features are held fixed (removed from 'holds the model, features, and data split fixed' to 'holds the model and data split fixed')."
+              ],
+              "reason": null,
+              "checks": {
+                "meaning_preserved": false,
+                "citation_attachment_ok": true,
+                "fluency_ok": true
+              },
+              "model": "openai:gpt-5.4-nano",
+              "prompt_id": "revision_audit@v1"
+            },
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "6e97eef8fce2dfb159400840f630070945bf6aa2432763a0040a479b83a91c9f",
+              "cache_hit": false,
+              "cost_usd": 0.00153
+            }
+          },
+          "style_before": 2.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "section:related_work",
+          "accepted": false,
+          "reasons": [
+            "audit:meaning: meaning_preserved is false (Reduced specificity by removing 'a matched model family' from the statement 'restricted to a single forecasting problem and a matched model family' to 'restricted to a single forecasting problem'.)"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [
+              "audit:meaning"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 423,
+                "words_after": 423,
+                "length_ratio": 1.0,
+                "fk_before": 18.84,
+                "fk_after": 18.84
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 4.5,
+              "section_weighted_after": 2.5
+            },
+            "soft_flags": [],
+            "audit": {
+              "auditor": "revision",
+              "target": "section:related_work",
+              "verdict": "fail",
+              "issues": [
+                "Reduced specificity by removing 'a matched model family' from the statement 'restricted to a single forecasting problem and a matched model family' to 'restricted to a single forecasting problem'."
+              ],
+              "reason": null,
+              "checks": {
+                "meaning_preserved": false,
+                "citation_attachment_ok": true,
+                "fluency_ok": true
+              },
+              "model": "openai:gpt-5.4-nano",
+              "prompt_id": "revision_audit@v1"
+            },
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "13d529f9c6b1608b3fc8a78198189f3ee4b180b67b7efedb614311b1f922afc4",
+              "cache_hit": false,
+              "cost_usd": 0.0034365
+            }
+          },
+          "style_before": 4.5,
+          "style_after": 2.5
+        },
+        {
+          "target": "section:methodology",
+          "accepted": false,
+          "reasons": [
+            "no_gain: the weighted style score of the methodology section does not fall (3.5 -> 6)"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [
+              "no_gain"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 498,
+                "words_after": 498,
+                "length_ratio": 1.0,
+                "fk_before": 17.47,
+                "fk_after": 16.86
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 3.5,
+              "section_weighted_after": 6.0
+            },
+            "soft_flags": [],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "47d862210a51afbc24adb3198e25b11121dbbc708cfa0380f5dea23cd3e271df",
+              "cache_hit": false,
+              "cost_usd": 0.0037215
+            }
+          },
+          "style_before": 3.5,
+          "style_after": 6.0
+        },
+        {
+          "target": "section:experiments",
+          "accepted": true,
+          "reasons": [
+            "passed the deterministic checks and the revision audit"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 4,
+                  "after": 3
+                }
+              ],
+              "metrics": {
+                "words_before": 388,
+                "words_after": 387,
+                "length_ratio": 0.997,
+                "fk_before": 17.24,
+                "fk_after": 16.49
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 5.0,
+              "section_weighted_after": 1.5
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 4,
+                "after": 3
+              }
+            ],
+            "audit": {
+              "auditor": "revision",
+              "target": "section:experiments",
+              "verdict": "pass",
+              "issues": [],
+              "reason": null,
+              "checks": {
+                "meaning_preserved": true,
+                "citation_attachment_ok": true,
+                "fluency_ok": true
+              },
+              "model": "openai:gpt-5.4-nano",
+              "prompt_id": "revision_audit@v1"
+            },
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "77a5c86a6b61d01805316bac3fddd0ebfd4b6d8486af5f071a9f6c08b992f0fd",
+              "cache_hit": false,
+              "cost_usd": 0.004101
+            }
+          },
+          "style_before": 5.0,
+          "style_after": 1.5
+        },
+        {
+          "target": "conclusion-p1",
+          "accepted": false,
+          "reasons": [
+            "audit:meaning: meaning_preserved is false (Changed hedging/certainty: 'the chosen horizon may be poorly matched' (hedged) became 'the chosen horizon is poorly matched' (stronger assertion).)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "audit:meaning"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 141,
+                "words_after": 140,
+                "length_ratio": 0.993,
+                "fk_before": 19.75,
+                "fk_after": 19.72
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 3,
+              "total": 3,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.0,
+              "section_weighted_after": 0.0
+            },
+            "soft_flags": [],
+            "audit": {
+              "auditor": "revision",
+              "target": "conclusion-p1",
+              "verdict": "fail",
+              "issues": [
+                "Changed hedging/certainty: 'the chosen horizon may be poorly matched' (hedged) became 'the chosen horizon is poorly matched' (stronger assertion)."
+              ],
+              "reason": null,
+              "checks": {
+                "meaning_preserved": false,
+                "citation_attachment_ok": true,
+                "fluency_ok": true
+              },
+              "model": "openai:gpt-5.4-nano",
+              "prompt_id": "revision_audit@v1"
+            },
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "56b4164aebed60e81c6d0db0ec8f5307ae0c8e47d4fa41b88da4140a985b239e",
+              "cache_hit": false,
+              "cost_usd": 0.0016305
+            }
+          },
+          "style_before": 1.0,
+          "style_after": 0.0
+        }
+      ],
+      "version_id": "O-v1",
+      "version_accepted": true,
+      "audit_file": "chains/O/audit/revision_r1.json",
+      "rejected_files": [
+        "chains/O/rejected/r1-section-abstract.json",
+        "chains/O/rejected/r1-section-related_work.json",
+        "chains/O/rejected/r1-section-methodology.json",
+        "chains/O/rejected/r1-conclusion-p1.json"
+      ],
+      "cost_usd": 0.015702,
+      "model_calls": 6,
+      "cache_hits": 0,
+      "elapsed_s": 10.765
+    }
+  ],
+  "stop_reason": "max_rounds",
+  "final_version_id": "O-v1",
+  "final": {
+    "version_id": "O-v1",
+    "text_sha256": "2a5e82aeed816175250793e57861a843990ec3806d61501baf5ba617acd6f956",
+    "words": 1928,
+    "weighted_total": 13.0,
+    "density": 6.742739,
+    "by_category": {
+      "scaffolding": 0.0,
+      "hedge_stack": 1.0,
+      "triad": 3.0,
+      "promo": 0.0,
+      "symmetry": 9.0,
+      "transition": 0.0,
+      "lexical": 0.0,
+      "construction": 0.0
+    },
+    "by_section": {
+      "abstract": {
+        "words": 168,
+        "weighted_total": 2.5,
+        "density": 14.880952
+      },
+      "introduction": {
+        "words": 311,
+        "weighted_total": 0.0,
+        "density": 0.0
+      },
+      "related_work": {
+        "words": 423,
+        "weighted_total": 4.5,
+        "density": 10.638298
+      },
+      "methodology": {
+        "words": 498,
+        "weighted_total": 3.5,
+        "density": 7.028112
+      },
+      "experiments": {
+        "words": 387,
+        "weighted_total": 1.5,
+        "density": 3.875969
+      },
+      "conclusion": {
+        "words": 141,
+        "weighted_total": 1.0,
+        "density": 7.092199
+      }
+    }
+  },
+  "totals": {
+    "cost_usd": 0.015702,
+    "model_calls": 6,
+    "cache_hits": 0,
+    "elapsed_s": 10.765,
+    "candidates": 5,
+    "accepted": 1,
+    "rejected": 4
+  },
+  "updated_at": "2026-12-03T23:56:46.631968Z"
+}

@@ -1,0 +1,196 @@
+{
+  "score": {
+    "version_id": "O-v1",
+    "text_sha256": "2a5e82aeed816175250793e57861a843990ec3806d61501baf5ba617acd6f956",
+    "words": 1928,
+    "weighted_total": 13.0,
+    "density": 6.742739,
+    "by_category": {
+      "scaffolding": 0.0,
+      "hedge_stack": 1.0,
+      "triad": 3.0,
+      "promo": 0.0,
+      "symmetry": 9.0,
+      "transition": 0.0,
+      "lexical": 0.0,
+      "construction": 0.0
+    },
+    "by_section": {
+      "abstract": {
+        "words": 168,
+        "weighted_total": 2.5,
+        "density": 14.880952
+      },
+      "introduction": {
+        "words": 311,
+        "weighted_total": 0.0,
+        "density": 0.0
+      },
+      "related_work": {
+        "words": 423,
+        "weighted_total": 4.5,
+        "density": 10.638298
+      },
+      "methodology": {
+        "words": 498,
+        "weighted_total": 3.5,
+        "density": 7.028112
+      },
+      "experiments": {
+        "words": 387,
+        "weighted_total": 1.5,
+        "density": 3.875969
+      },
+      "conclusion": {
+        "words": 141,
+        "weighted_total": 1.0,
+        "density": 7.092199
+      }
+    }
+  },
+  "lint_config": {
+    "weights": {
+      "scaffolding": 1.0,
+      "hedge_stack": 1.0,
+      "triad_strong": 1.0,
+      "triad_weak": 0.5,
+      "promo_strong": 1.0,
+      "promo_weak": 0.5,
+      "symmetry": 2.0,
+      "symmetry_minor": 1.0,
+      "transition": 1.0,
+      "connector_density": 1.0,
+      "lexical": 0.5,
+      "construction": 0.5
+    },
+    "hedges_per_sentence": 3,
+    "sentence_len_cv_min": 0.3,
+    "paragraph_len_cv_min": 0.15,
+    "connector_share_max": 0.35,
+    "uniform_paragraph_share": 0.75,
+    "em_dash_per_300_words": 2,
+    "word_weights": {},
+    "target_density": null
+  },
+  "findings": {
+    "abstract": [
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 1,
+        "match": "the model, features, and data split",
+        "hint": "Keep a list of three only if all three items are factual and needed."
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.28",
+        "hint": "Mix short and long sentences; do not pad or split artificially."
+      }
+    ],
+    "introduction": [],
+    "related_work": [
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.5,
+        "paragraph": 3,
+        "sentence": 1,
+        "match": "on frequency, architecture, and the mix",
+        "hint": "Keep a list of three only if all three items are factual and needed."
+      },
+      {
+        "category": "symmetry",
+        "rule": "uniform_paragraph_shape",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "3/4 paragraphs have 4 sentences",
+        "hint": "Let paragraph length follow the content: merge thin ones, split dense ones."
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.24",
+        "hint": "Mix short and long sentences; do not pad or split artificially."
+      }
+    ],
+    "methodology": [
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.5,
+        "paragraph": 1,
+        "sentence": 0,
+        "match": "the architecture, feature set, and optimization budget",
+        "hint": "Keep a list of three only if all three items are factual and needed."
+      },
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.5,
+        "paragraph": 2,
+        "sentence": 0,
+        "match": "into training, validation, and test segments",
+        "hint": "Keep a list of three only if all three items are factual and needed."
+      },
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.5,
+        "paragraph": 2,
+        "sentence": 1,
+        "match": "preprocessing choices, threshold settings, and hyperparameters will",
+        "hint": "Keep a list of three only if all three items are factual and needed."
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.23",
+        "hint": "Mix short and long sentences; do not pad or split artificially."
+      }
+    ],
+    "experiments": [
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 3,
+        "match": "hit rate, ranking quality, and class balance",
+        "hint": "Keep a list of three only if all three items are factual and needed."
+      },
+      {
+        "category": "symmetry",
+        "rule": "paragraph_length_uniform",
+        "weight": 1.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "paragraph-length CV=0.13",
+        "hint": "Vary paragraph length."
+      }
+    ],
+    "conclusion": [
+      {
+        "category": "hedge_stack",
+        "rule": "hedge_stack",
+        "weight": 1.0,
+        "paragraph": 0,
+        "sentence": 1,
+        "match": "may, may, may",
+        "hint": "Keep at most one hedge, placed where the uncertainty really is."
+      }
+    ]
+  }
+}

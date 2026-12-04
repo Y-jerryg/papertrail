@@ -9,6 +9,8 @@
 - **Keys** are only checked for presence, never shown (CLAUDE.md red line 1). ``APP_PASSCODE`` gates the app.
 - **The model gateway** for the human edit's revision audit is one shared ``LLMGateway``
   (``st.cache_resource``).
+- **Live runs** (part B, D-093) go through one :class:`~papertrail.ui.live.LiveRunner` per app process
+  (``st.cache_resource``): the compiled pipeline graph, its checkpointer and the worker threads.
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ import streamlit as st
 from papertrail import config
 from papertrail.llm import LLMGateway
 from papertrail.schemas import DraftVersion, Event, Evidence, Source
-from papertrail.ui import data
+from papertrail.ui import data, live
 
 RUN_KEY = "run_id"
 RUN_PARAM = "run"
@@ -80,6 +82,14 @@ def passcode_gate() -> bool:
 def shared_gateway() -> LLMGateway:
     """The model gateway of the UI (only the human edit's revision audit calls a model in part A)."""
     return LLMGateway(warn=lambda _message: None)
+
+
+@st.cache_resource(show_spinner=False)
+def live_runner() -> live.LiveRunner:
+    """The app's live runner (D-093): one compiled graph and checkpointer for every session, and the worker
+    threads of live runs. Its dependencies (the real gateway and literature clients) are built on the first
+    live action, after ``.env`` was loaded."""
+    return live.LiveRunner()
 
 
 def audit_gateway() -> LLMGateway | None:
@@ -274,6 +284,7 @@ __all__ = [
     "ideas",
     "init_run_from_url",
     "invalidate",
+    "live_runner",
     "request_run",
     "literature",
     "load_environment",

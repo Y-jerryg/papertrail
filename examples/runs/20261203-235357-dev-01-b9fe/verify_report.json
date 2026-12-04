@@ -1,0 +1,222 @@
+{
+  "stage_version": 1,
+  "prompts": {
+    "support_audit": "support_audit@v1",
+    "repair": "repair@v2",
+    "check_retry": "check_retry@v1"
+  },
+  "models": {
+    "judge": "openai:gpt-5.4-nano",
+    "writer": "openai:gpt-5.4-mini"
+  },
+  "batch_size": 8,
+  "novelty_claims_forbidden": false,
+  "draft_sha256": "2dbfd239becf3ea8ff77f405bc9023724e85dd3542944958258ac36c9a75dc74",
+  "v0_sha256": "4554fa69f9c88c6685b93e4c082a4577b9f32799cbfc201370626c6f911ff02a",
+  "v0_strategy": "repair",
+  "summary": {
+    "sentences_draft": 68,
+    "cited_sentences_draft": 9,
+    "verdicts_draft": {
+      "supported": 7,
+      "partial": 1,
+      "unsupported": 1,
+      "contradicted": 0
+    },
+    "errors_draft": {},
+    "warnings_draft": {
+      "uncited_prior_work": 1
+    },
+    "problem_sentences": 1,
+    "repaired": 1,
+    "deleted": 0,
+    "deleted_in_repair_round": 0,
+    "deleted_in_final_check": 0,
+    "reaudited_sentences": 1,
+    "verdicts_reaudit": {
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "cited_sentences_v0": 9,
+    "verdicts_v0": {
+      "supported": 8,
+      "partial": 1,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "partial_flagged": 1,
+    "errors_v0": {},
+    "warnings_v0": {
+      "uncited_prior_work": 1
+    },
+    "words_draft_total": 1938,
+    "words_v0_total": 1929
+  },
+  "checks": {
+    "draft": {
+      "sentences": 68,
+      "cited_sentences": 9,
+      "failing_sentences": 0,
+      "errors": {},
+      "warnings": {
+        "uncited_prior_work": 1
+      },
+      "findings": [
+        {
+          "sentence_id": "related_work-p1-s1",
+          "section": "related_work",
+          "text": "Recent work on loss design for trading-oriented forecasting has argued that the usual forecast-error objective is not always well aligned with the task of converting predictions into buy and sell signals.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Recent work') without a citation marker"
+            }
+          ]
+        }
+      ]
+    },
+    "v0": {
+      "sentences": 68,
+      "cited_sentences": 9,
+      "failing_sentences": 0,
+      "errors": {},
+      "warnings": {
+        "uncited_prior_work": 1
+      },
+      "findings": [
+        {
+          "sentence_id": "related_work-p1-s1",
+          "section": "related_work",
+          "text": "Recent work on loss design for trading-oriented forecasting has argued that the usual forecast-error objective is not always well aligned with the task of converting predictions into buy and sell signals.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Recent work') without a citation marker"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "repair": {
+    "sections": [
+      {
+        "section": "introduction",
+        "problem_ids": {
+          "P1": "introduction-p1-s5"
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "repair@v2",
+            "cache_key": "5f0c7402c8ba8bcd8927542a3d9e3595e6502a3d4c181f1373b1c2b6c79b05ae",
+            "cache_hit": false,
+            "cost_usd": 0.002217,
+            "problems": [],
+            "reply": {
+              "items": [
+                {
+                  "item_id": "P1",
+                  "action": "rewrite",
+                  "text": "Even so, those studies mainly emphasize forecast accuracy or strategy performance, such as directional accuracy, RMSE, and investment returns [@S01; @S03; @S04]."
+                }
+              ]
+            }
+          }
+        ],
+        "problems_left": []
+      }
+    ],
+    "items": [
+      {
+        "sentence_id": "introduction-p1-s5",
+        "section": "introduction",
+        "text": "Even so, those studies mainly emphasize forecast accuracy or strategy performance, rather than a controlled comparison between directional-loss training and standard loss training under a matched experimental design [@S01; @S03; @S04].",
+        "keys": [
+          "S01",
+          "S03",
+          "S04"
+        ],
+        "problems": [
+          "the support audit judged it unsupported: The cited evidence shows directional/correctness (S01 E01-3), RMSE comparisons (S03 E03-4), and “promising results…surpassing the Buy & Hold baseline” (S04 E04-4), but it does not mention a “controlled comparison between directional-loss training and standard loss training under a matched experimental design.”"
+        ],
+        "error_codes": [],
+        "audit_verdict": "unsupported",
+        "audit_reason": "The cited evidence shows directional/correctness (S01 E01-3), RMSE comparisons (S03 E03-4), and “promising results…surpassing the Buy & Hold baseline” (S04 E04-4), but it does not mention a “controlled comparison between directional-loss training and standard loss training under a matched experimental design.”",
+        "repair_action": "rewrite",
+        "rewrite": "Even so, those studies mainly emphasize forecast accuracy or strategy performance, such as directional accuracy, RMSE, and investment returns [@S01; @S03; @S04].",
+        "rewrite_problems": [],
+        "reaudit": [
+          {
+            "text": "Even so, those studies mainly emphasize forecast accuracy or strategy performance, such as directional accuracy, RMSE, and investment returns [@S01; @S03; @S04].",
+            "verdict": "supported",
+            "reason": "S01 reports directional accuracy and discusses forecasting/strategy performance using “In a 30 days recursive forecast, we can retrieve the correct direction…more than 50% of the time” and S03 provides an RMSE result (“The RMSE… whereas the ARIMA model RMSE is 209.263”), while S04 mentions investment returns (“surpassing the Buy & Hold baseline” based on “investment returns”), collectively matching the cited metrics.",
+            "target": "repair/introduction-p1-s5"
+          }
+        ],
+        "outcome": "repaired",
+        "reason": null,
+        "new_sentences": [
+          "Even so, those studies mainly emphasize forecast accuracy or strategy performance, such as directional accuracy, RMSE, and investment returns [@S01; @S03; @S04]."
+        ]
+      }
+    ]
+  },
+  "final_deletions": [],
+  "words": {
+    "budgets": {
+      "abstract": [
+        150,
+        200
+      ],
+      "introduction": [
+        350,
+        450
+      ],
+      "related_work": [
+        350,
+        450
+      ],
+      "methodology": [
+        350,
+        450
+      ],
+      "experiments": [
+        300,
+        400
+      ],
+      "conclusion": [
+        120,
+        180
+      ]
+    },
+    "draft": {
+      "abstract": 168,
+      "introduction": 320,
+      "related_work": 423,
+      "methodology": 498,
+      "experiments": 388,
+      "conclusion": 141
+    },
+    "v0": {
+      "abstract": 168,
+      "introduction": 311,
+      "related_work": 423,
+      "methodology": 498,
+      "experiments": 388,
+      "conclusion": 141
+    }
+  },
+  "totals": {
+    "cost_usd": 0.004409,
+    "model_calls": 4,
+    "cache_hits": 0,
+    "elapsed_s": 8.031
+  }
+}

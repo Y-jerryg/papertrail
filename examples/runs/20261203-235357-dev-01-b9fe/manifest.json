@@ -1,0 +1,193 @@
+{
+  "run_id": "20261203-235357-dev-01-b9fe",
+  "created_at": "2026-12-03T23:53:57.953622Z",
+  "brief": {
+    "task_id": "DEV-01",
+    "area": "Short-horizon Bitcoin return and price-direction forecasting with machine learning",
+    "given_idea": null,
+    "target_venue": "ICAIF",
+    "year_from": 2018,
+    "constraints": [
+      "Public data only",
+      "Feasible for one graduate student"
+    ],
+    "user_results": null,
+    "notes": "Default demo task. The venue is a preference; the system must relax it and say so if it yields too few papers."
+  },
+  "mode": "quick",
+  "git_commit": "baa67a63aa3b28898e293ab71646584e89ba7a14",
+  "package_versions": {
+    "python": "3.12.13",
+    "langchain": "1.3.18",
+    "langchain-core": "1.6.1",
+    "langchain-openai": "1.6.0",
+    "langgraph": "1.2.11",
+    "pydantic": "2.13.5",
+    "python-dotenv": "1.2.3",
+    "streamlit": "1.66.1",
+    "openai": "3.63.0",
+    "httpx": "0.29.0",
+    "langgraph-checkpoint": "4.3.2",
+    "pyyaml": "6.0.4",
+    "pypdf": "7.2.0",
+    "textstat": "0.7.13"
+  },
+  "config_snapshot": {
+    "app_version": "0.1.0",
+    "run_budget_usd": 0.6,
+    "total_budget_usd": 10.0,
+    "prices_usd_per_million_tokens": {
+      "openai:gpt-5.4-mini": {
+        "input": 0.75,
+        "cached_input": 0.075,
+        "output": 4.5,
+        "checked_on": "2026-12-03",
+        "source": "OpenAI pricing page via docs/SPEC.md section 6"
+      },
+      "openai:gpt-5.4-nano": {
+        "input": 0.2,
+        "cached_input": 0.02,
+        "output": 1.25,
+        "checked_on": "2026-12-03",
+        "source": "OpenAI pricing page via docs/SPEC.md section 6"
+      }
+    }
+  },
+  "models": {
+    "writer": "openai:gpt-5.4-mini",
+    "agent": "openai:gpt-5.4-mini",
+    "judge": "openai:gpt-5.4-nano"
+  },
+  "status": "completed",
+  "stage_status": {
+    "intake": {
+      "status": "done",
+      "input_hash": "1a887802f325d472923880611b860d225732bc85eabb595227d8555eed27bc85",
+      "outputs": {
+        "brief.json": "5f6f996dfd98f7592e55943ef5877aad8ce58ac9075801f855642a8417c2bc13"
+      },
+      "started_at": "2026-12-03T23:53:58.049711Z",
+      "finished_at": "2026-12-03T23:53:58.056250Z",
+      "error": null
+    },
+    "scout": {
+      "status": "done",
+      "input_hash": "d45853e5efc77c9a817f32c6da8db5e8ad4a9f8a0c8ed72230b66e95b8b30b78",
+      "outputs": {
+        "sources.json": "a94dbef8aaa343a76155c2e40e6b81744c66cb9c0dc92fc718028a7ecea1cbba",
+        "search_log.json": "d5e3fb0bf9d73e7ff1b4e29818b4ca50c1aa61b07f17d1ae76bb5053be8c0b9c",
+        "candidates.json": "326e3b2c120f0475dd3504f1356309fe9b44a9662300789addb79f69f3a6ed41",
+        "scout_agent_messages.json": "6e6563029aeef0cdb9a3e6b3b26c8b48c46e63eaf581ad0c754623b1774531b0"
+      },
+      "started_at": "2026-12-03T23:53:58.074401Z",
+      "finished_at": "2026-12-03T23:54:57.417497Z",
+      "error": null
+    },
+    "read": {
+      "status": "done",
+      "input_hash": "ce1a9e4273ebc55d207993a67425486e912426eff843810a7217029f9f86c8fb",
+      "outputs": {
+        "evidence.json": "6800a500cbfb231a1263fcd8f63ce9f6bc0c2f24afd6ca7302dae9063e7351c5",
+        "evidence_report.json": "10cbc8bb862caf7c57b5d241881b063177e3ffe634267d21a5152fa355800f60"
+      },
+      "started_at": "2026-12-03T23:54:57.455372Z",
+      "finished_at": "2026-12-03T23:54:57.515890Z",
+      "error": null
+    },
+    "ideate": {
+      "status": "done",
+      "input_hash": "c2bf1e4fd0ffb6ca7583f6cc2e771233990584e5e20e2a1a15243b325ab7e5ba",
+      "outputs": {
+        "ideas.json": "90c88e0f9cd0ca4e14200a3558fe2307c15292b279c2d6496604a03c099455a4",
+        "ideation_report.json": "950f3c38c51ac9a80c37651e17e28d1eb2bca1460d93e45339690d966aa04429",
+        "novelty.json": "a233eadfe041ccbc22d50d07ec04240f40d65101d48e878d3fa6cccbe4fb6744",
+        "novelty_sources.json": "469b40b38f89447d2e6aff1c7f5122f647664d860a9036db1ad32ee207baa885",
+        "novelty_evidence.json": "4734ba69910fef52a283206bde27604bb94cbc8f7fd9c4f090c8bed7203951e6",
+        "novelty_evidence_report.json": "707dc9343006638589cc225997d15f260097d6387af6c9e20c7cc2095be8c870"
+      },
+      "started_at": "2026-12-03T23:54:57.561121Z",
+      "finished_at": "2026-12-03T23:56:06.634471Z",
+      "error": null
+    },
+    "pick_idea": {
+      "status": "done",
+      "input_hash": "c9bfbbf2b48e6525cc73c3bd9ae2c60d35c89ef3340777e35ac0d1ee807fa8d9",
+      "outputs": {
+        "idea.json": "670d227c8aa3cda427290484d1869bfd6824ffbbb1831eae85a162d091de6db3"
+      },
+      "started_at": "2026-12-03T23:56:06.699934Z",
+      "finished_at": "2026-12-03T23:56:06.725835Z",
+      "error": null
+    },
+    "plan": {
+      "status": "done",
+      "input_hash": "c40953fd6b0724d465f4c026f4e4024ec740b2dc4f80bba0cac47ba20441f07e",
+      "outputs": {
+        "plan.json": "c881033b08af777f2426534fb9e6915c1f23f91af2d8a134c8e87ac779b53d00",
+        "plan_report.json": "7b2f1fbe45f63c4371296b43d6a69407302fe78af761ba8430e43d6fab91bbab"
+      },
+      "started_at": "2026-12-03T23:56:06.789332Z",
+      "finished_at": "2026-12-03T23:56:16.307381Z",
+      "error": null
+    },
+    "draft": {
+      "status": "done",
+      "input_hash": "2c0917daaed9f933a7ac2ec0247531001980f7dac07d703650a509c06e62333c",
+      "outputs": {
+        "draft.json": "7ed70454c96a5e01f7443cea7c27028e61c142870bdaf8d80d8f6a98a9e91e27",
+        "draft.md": "fabfaacccd64b4ae5b680984a5c3c28aa0cbf9af7aea5eb6eb6f5090a1023b1e",
+        "draft_report.json": "7533c43f3564ca6e094aabfd2c5ab167f677527e86f8a266ae3002950bf62416"
+      },
+      "started_at": "2026-12-03T23:56:16.359568Z",
+      "finished_at": "2026-12-03T23:56:27.533801Z",
+      "error": null
+    },
+    "verify": {
+      "status": "done",
+      "input_hash": "0411452b5b63f6fc7308e0f3946d3f1772fcb100857c527b0e229316950af241",
+      "outputs": {
+        "audit/support_v0.json": "2ec7de1c78090534dcc6463e26b5695856516955f3187fe078f8d14eabd43d02",
+        "verify_report.json": "8f34bc245679c925f8da10487aecb48e4cdaa733347058f718988caf802584c4",
+        "versions/v0.json": "4f404cb93a878dd57961b27f57a8ba0b6f55ee7c3a548223b539dfe561cf6350",
+        "versions/v0.md": "8ddba167d0d3a8fd0604fa25d1f651aa784f5bd9e7fd2e1398c88d05eb7f9feb"
+      },
+      "started_at": "2026-12-03T23:56:27.596722Z",
+      "finished_at": "2026-12-03T23:56:35.691203Z",
+      "error": null
+    },
+    "style_loop/O": {
+      "status": "done",
+      "input_hash": "c955121aa13a601b2a888a995cbfeb2344b931bc943bb7af0e32fac7ce40782a",
+      "outputs": {
+        "chains/O/audit/revision_r1.json": "9462d879d5a3ecaf73ffa6a9a07b105205e622a0c5f9aa62fab8d075c2f88bc8",
+        "chains/O/loop_report.json": "e78de8cafc8c994081f1fd03f83643a2dc05ec92a24fc420ad5a6cf6ee2322e9",
+        "chains/O/rejected/r1-conclusion-p1.json": "05191b2beade562633ead0ef7d3438ed570db574f5347d0583dae834a48a9924",
+        "chains/O/rejected/r1-section-abstract.json": "1b88fec5de98a0bb5501fe3404a41749eee93f3a86bfafbbc389194384db9a79",
+        "chains/O/rejected/r1-section-methodology.json": "4d25cf4914af82da5aeb7808f733a014f1d4ecfe3bc4a66c954f6ae10babfd6f",
+        "chains/O/rejected/r1-section-related_work.json": "0d959ceed4147e28869a5337f09e418601779e89c3bef3de3858da8cc59044c3",
+        "chains/O/scores/style_O-v1.json": "2a07e91b93fa9a35636346176ff0bcd789ef46880479e924fb88e3eb7cfecf7b",
+        "chains/O/scores/style_v0.json": "c4c628eca855b6e22dd638b016e754814a1aa9d596f71707f149ce03caca81d5",
+        "chains/O/versions/O-v1.json": "f4844053d2b3803b60565a7dcb8de3fc4f6a776be62572467889ec11db012904",
+        "chains/O/versions/O-v1.md": "30cefd5005320836ff16b2de7e02e9f21b491ddc2f4fabbf20bc11fab61ad0fe"
+      },
+      "started_at": "2026-12-03T23:56:35.846737Z",
+      "finished_at": "2026-12-03T23:56:46.669054Z",
+      "error": null
+    },
+    "finalize": {
+      "status": "done",
+      "input_hash": "101bb548f821b99b86be5ea1e0ac8f5cd0e69dacb0be7e686011c95505c23302",
+      "outputs": {
+        "final.md": "d0415482a1b7b15538e8d2ef67c759ab2a57c72774fc9cfa7237fa3ba481819f",
+        "final_numbered.md": "fdda848d4770ba9972a9a374b890e577a689c6cd90d06d90517b7e8afa9ae235",
+        "references.json": "a12778ba29b54ef75443272371e711fd57bb30d0f26304c3fa8f105cb8e1a7eb",
+        "report.json": "933d1cee26bd0af3e928a3eeb991810e69e27900c25fdd482797ecd39ef5042b"
+      },
+      "started_at": "2026-12-03T23:56:46.720654Z",
+      "finished_at": "2026-12-03T23:56:46.782954Z",
+      "error": null
+    }
+  },
+  "cost_usd": 0.07504355,
+  "duration_s": 168.517
+}

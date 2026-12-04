@@ -1,0 +1,92 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "section:related_work",
+  "kind": "section",
+  "section": "related_work",
+  "reason_codes": [
+    "audit:meaning"
+  ],
+  "reasons": [
+    "audit:meaning: meaning_preserved is false (Reduced specificity by removing 'a matched model family' from the statement 'restricted to a single forecasting problem and a matched model family' to 'restricted to a single forecasting problem'.)"
+  ],
+  "original": "Recent work on loss design for trading-oriented forecasting has argued that the usual forecast-error objective is not always well aligned with the task of converting predictions into buy and sell signals. One study proposed Mean Absolute Directional Loss to address problems with classical forecast-error functions in extracting useful directional information, and it evaluated the idea on Bitcoin and crude oil with out-of-sample, risk-adjusted return metrics [@S05]. That line of work established that the choice of loss can matter for downstream investment utility, but it left open whether the same effect appears when the comparison is restricted to a single forecasting problem and a matched model family. Our study differs by focusing specifically on short-horizon Bitcoin forecasting and by comparing directional-loss training directly against standard loss training within the same model family.\n\nA second strand of work examined high-frequency Bitcoin trading with the Informer architecture and compared several objectives, including RMSE, GMADL, and quantile loss [@S11]. In that setting, the authors reported that the RMSE-trained model deteriorated as data frequency increased, while the GMADL variant benefited from higher-frequency inputs and produced trading results that could outperform Buy & Hold [@S11]. This established that directional objectives can be competitive in a high-frequency trading setup, but it still leaves open how much of the observed benefit comes from the loss itself versus the chosen architecture and market frequency. We do not tie the comparison to a single architecture such as Informer; instead, we use a simpler supervised forecaster so the effect of the directional objective can be isolated more clearly.\n\nA third relevant approach used LASSO-VAR together with sentiment, Google Trends, and volume to forecast daily cryptocurrency log returns [@S01]. That study evaluated daily data over multiple years and reported that the model recovered the correct direction in recursive forecasting more than half of the time [@S01]. This work shows that daily cryptocurrency direction can be forecast with a multivariate system enriched by alternative information sources, but it does not isolate the role of the loss function in directional decision quality. Unlike sentiment-heavy multivariate return models, our setup centers on market-structure features and evaluates whether the loss function alone can improve directional decisions and trading utility.\n\nTaken together, these studies motivate a controlled comparison between a directional objective and a standard objective. They also suggest that gains in directional performance may depend on frequency, architecture, and the mix of input variables. Our paper therefore studies whether a matched directional-loss model can improve short-horizon Bitcoin sign prediction and trading outcomes relative to a standard-loss counterpart under the same data split and feature set.",
+  "candidate": "Recent work on loss design for trading-oriented forecasting has argued that the usual forecast-error objective is not always well aligned with the task of converting predictions into buy and sell signals. One study proposed Mean Absolute Directional Loss to address problems with classical forecast-error functions in extracting useful directional information, and it evaluated the idea on Bitcoin and crude oil with out-of-sample, risk-adjusted return metrics [@S05]. That line of work established that the choice of loss can matter for downstream investment utility, but it left open whether the same effect appears when the comparison is restricted to a single forecasting problem and a matched model family.\n\nOur study differs by focusing specifically on short-horizon Bitcoin forecasting and by comparing directional-loss training directly against standard loss training within the same model family.\n\nA second strand of work examined high-frequency Bitcoin trading with the Informer architecture and compared several objectives, including RMSE, GMADL, and quantile loss [@S11]. In that setting, the authors reported that the RMSE-trained model deteriorated as data frequency increased, while the GMADL variant benefited from higher-frequency inputs and produced trading results that could outperform Buy & Hold [@S11]. This established that directional objectives can be competitive in a high-frequency trading setup, but it still leaves open how much of the observed benefit comes from the loss itself versus the chosen architecture and market frequency.\n\nWe do not tie the comparison to a single architecture such as Informer; instead, we use a simpler supervised forecaster so the effect of the directional objective can be isolated more clearly.\n\nA third relevant approach used LASSO-VAR together with sentiment, Google Trends, and volume to forecast daily cryptocurrency log returns [@S01]. That study evaluated daily data over multiple years and reported that the model recovered the correct direction in recursive forecasting more than half of the time [@S01]. This work shows that daily cryptocurrency direction can be forecast with a multivariate system enriched by alternative information sources, but it does not isolate the role of the loss function in directional decision quality.\n\nUnlike sentiment-heavy multivariate return models, our setup centers on market-structure features and evaluates whether the loss function alone can improve directional decisions and trading utility. Taken together, these studies motivate a controlled comparison between a directional objective and a standard objective. They also suggest that gains in directional performance may depend on frequency, architecture, and the mix of input variables. Our paper therefore studies whether a matched directional-loss model can improve short-horizon Bitcoin sign prediction and trading outcomes relative to a standard-loss counterpart under the same data split and feature set.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "uniform_paragraph_shape",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "3/4 paragraphs have 4 sentences",
+      "hint": "Let paragraph length follow the content: merge thin ones, split dense ones."
+    },
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.24",
+      "hint": "Mix short and long sentences; do not pad or split artificially."
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "triad",
+      "rule": "triad_weak",
+      "weight": 0.5,
+      "paragraph": 3,
+      "sentence": 1,
+      "match": "on frequency, architecture, and the mix",
+      "hint": "Keep a list of three only if all three items are factual and needed."
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 423,
+        "words_after": 423,
+        "length_ratio": 1.0,
+        "fk_before": 18.84,
+        "fk_after": 18.84
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 4.5,
+      "section_weighted_after": 2.5
+    }
+  },
+  "soft_flags": [],
+  "audit": {
+    "auditor": "revision",
+    "target": "section:related_work",
+    "verdict": "fail",
+    "issues": [
+      "Reduced specificity by removing 'a matched model family' from the statement 'restricted to a single forecasting problem and a matched model family' to 'restricted to a single forecasting problem'."
+    ],
+    "reason": null,
+    "checks": {
+      "meaning_preserved": false,
+      "citation_attachment_ok": true,
+      "fluency_ok": true
+    },
+    "model": "openai:gpt-5.4-nano",
+    "prompt_id": "revision_audit@v1"
+  },
+  "style_before": 4.5,
+  "style_after": 2.5,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "13d529f9c6b1608b3fc8a78198189f3ee4b180b67b7efedb614311b1f922afc4",
+    "cache_hit": false,
+    "cost_usd": 0.0034365
+  }
+}

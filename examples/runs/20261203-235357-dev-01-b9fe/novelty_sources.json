@@ -1,0 +1,116 @@
+[
+  {
+    "key": "S06",
+    "source_db": "arxiv",
+    "external_id": "2505.20508",
+    "doi": null,
+    "arxiv_id": "2505.20508",
+    "title": "Intraday Functional PCA Forecasting of Cryptocurrency Returns",
+    "authors": [
+      "Joann Jasiak",
+      "Cheng Zhong"
+    ],
+    "year": 2025,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2505.20508",
+    "pdf_url": "https://arxiv.org/pdf/2505.20508v1",
+    "abstract": "We study the Functional PCA (FPCA) forecasting method in application to functions of intraday returns on Bitcoin. We show that improved interval forecasts of future return functions are obtained when the conditional heteroscedasticity of return functions is taken into account. The Karhunen-Loeve (KL) dynamic factor model is introduced to bridge the functional and discrete time dynamic models. It offers a convenient framework for functional time series analysis. For intraday forecasting, we introduce a new algorithm based on the FPCA applied by rolling, which can be used for any data observed continuously 24/7. The proposed FPCA forecasting methods are applied to return functions computed from data sampled hourly and at 15-minute intervals. Next, the functional forecasts evaluated at discrete points in time are compared with the forecasts based on other methods, including machine learning and a traditional ARMA model. The proposed FPCA-based methods perform well in terms of forecast accuracy and outperform competitors in terms of directional (sign) of return forecasts at fixed points in time.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:55:13.027041Z",
+    "selected_reason": "closest prior work found by the novelty check of I1"
+  },
+  {
+    "key": "S11",
+    "source_db": "arxiv",
+    "external_id": "2503.18096",
+    "doi": null,
+    "arxiv_id": "2503.18096",
+    "title": "Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data",
+    "authors": [
+      "Filip Stefaniuk",
+      "Robert Ślepaczuk"
+    ],
+    "year": 2025,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2503.18096",
+    "pdf_url": "https://arxiv.org/pdf/2503.18096v1",
+    "abstract": "The article investigates the usage of Informer architecture for building automated trading strategies for high frequency Bitcoin data. Three strategies using Informer model with different loss functions: Root Mean Squared Error (RMSE), Generalized Mean Absolute Directional Loss (GMADL) and Quantile loss, are proposed and evaluated against the Buy and Hold benchmark and two benchmark strategies based on technical indicators. The evaluation is conducted using data of various frequencies: 5 minute, 15 minute, and 30 minute intervals, over the 6 different periods. Although the Informer-based model with Quantile loss did not outperform the benchmark, two other models achieved better results. The performance of the model using RMSE loss worsens when used with higher frequency data while the model that uses novel GMADL loss function is benefiting from higher frequency data and when trained on 5 minute interval it beat all the other strategies on most of the testing periods. The primary contribution of this study is the application and assessment of the RMSE, GMADL, and Quantile loss functions with the Informer model to forecast future returns, subsequently using these forecasts to develop automated trading strategies. The research provides evidence that employing an Informer model trained with the GMADL loss function can result in superior trading outcomes compared to the buy-and-hold approach.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:55:34.523885Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S15",
+    "source_db": "arxiv",
+    "external_id": "2607.23370",
+    "doi": null,
+    "arxiv_id": "2607.23370",
+    "title": "Bitcoin Price Direction Prediction via Regime-Aware Multi-Modal Fusion of Social Sentiment and Technical Features",
+    "authors": [
+      "Muhammad Abdullah Haroon"
+    ],
+    "year": 2026,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2607.23370",
+    "pdf_url": "https://arxiv.org/pdf/2607.23370v1",
+    "abstract": "Bitcoin price prediction on sub-daily timescales is a hard open problem in computational finance. Bitcoin exhibits fat-tailed returns, non-stationary dynamics, and a price discovery process influenced by social discourse on Reddit and Twitter. Conventional approaches fuse OHLCV technical features with sentiment via static concatenation, applying identical fusion weights regardless of market state. This is inconsistent with the behavioural finance literature, which shows that retail sentiment is most predictive during volatile periods and noisy during calm ones. This paper proposes Regime-Aware Multi-Modal Learning (RAML), which conditions fusion of sentiment and price features on a dynamically detected binary market regime. Rolling 24-hour volatility partitions observations into stable and volatile regimes; a learnable sigmoid gate adjusts the weight of the sentiment embedding relative to the price embedding, trusting sentiment more during volatility and price dynamics more during stable phases. The system is evaluated on 3,491 hourly observations (July 2024-September 2025), combining Bitcoin OHLCV data with Reddit /r/Bitcoin FinBERT sentiment. Four models are compared - price-only BiLSTM, sentiment-only classifier, static-concatenation BiLSTM, and RAML - across 3-hour and 6-hour horizons, with an ablation study isolating the sentiment branch, regime detection, and adaptive fusion. RAML achieves macro-F1 of 0.5474 (3h) and 0.5513 (6h), with the highest AUC at 3 hours (0.5084), indicating better calibration. Ablation confirms every component is necessary, and replacing adaptive weighting with concatenation causes recall collapse at 6 hours (F1: 0.14). These results establish regime-conditioned adaptive fusion as a necessary design principle for multi-modal financial forecasting.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:55:58.416719Z",
+    "selected_reason": "closest prior work found by the novelty check of I3"
+  },
+  {
+    "key": "S16",
+    "source_db": "arxiv",
+    "external_id": "2206.00648",
+    "doi": "10.1016/j.eswa.2023.120838",
+    "arxiv_id": "2206.00648",
+    "title": "PreBit -- A multimodal model with Twitter FinBERT embeddings for extreme price movement prediction of Bitcoin",
+    "authors": [
+      "Yanzhao Zou",
+      "Dorien Herremans"
+    ],
+    "year": 2022,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2206.00648",
+    "pdf_url": "https://arxiv.org/pdf/2206.00648v2",
+    "abstract": "Bitcoin, with its ever-growing popularity, has demonstrated extreme price volatility since its origin. This volatility, together with its decentralised nature, make Bitcoin highly subjective to speculative trading as compared to more traditional assets. In this paper, we propose a multimodal model for predicting extreme price fluctuations. This model takes as input a variety of correlated assets, technical indicators, as well as Twitter content. In an in-depth study, we explore whether social media discussions from the general public on Bitcoin have predictive power for extreme price movements. A dataset of 5,000 tweets per day containing the keyword `Bitcoin' was collected from 2015 to 2021. This dataset, called PreBit, is made available online. In our hybrid model, we use sentence-level FinBERT embeddings, pretrained on financial lexicons, so as to capture the full contents of the tweets and feed it to the model in an understandable way. By combining these embeddings with a Convolutional Neural Network, we built a predictive model for significant market movements. The final multimodal ensemble model includes this NLP model together with a model based on candlestick data, technical indicators and correlated asset prices. In an ablation study, we explore the contribution of the individual modalities. Finally, we propose and backtest a trading strategy based on the predictions of our models with varying prediction threshold and show that it can used to build a profitable trading strategy with a reduced risk over a `hold' or moving average strategy.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:55:58.416719Z",
+    "selected_reason": "closest prior work found by the novelty check of I3"
+  },
+  {
+    "key": "S17",
+    "source_db": "arxiv",
+    "external_id": "1906.05740",
+    "doi": "10.1098/rsos.200863",
+    "arxiv_id": "1906.05740",
+    "title": "Information-theoretic measures for non-linear causality detection: application to social media sentiment and cryptocurrency prices",
+    "authors": [
+      "Z. Keskin",
+      "T. Aste"
+    ],
+    "year": 2019,
+    "venue": null,
+    "url": "https://arxiv.org/abs/1906.05740",
+    "pdf_url": "https://arxiv.org/pdf/1906.05740v2",
+    "abstract": "Information transfer between time series is calculated by using the asymmetric information-theoretic measure known as transfer entropy. Geweke's autoregressive formulation of Granger causality is used to find linear transfer entropy, and Schreiber's general, non-parametric, information-theoretic formulation is used to detect non-linear transfer entropy. We first validate these measures against synthetic data. Then we apply these measures to detect causality between social sentiment and cryptocurrency prices. We perform significance tests by comparing the information transfer against a null hypothesis, determined via shuffled time series, and calculate the Z-score. We also investigate different approaches for partitioning in nonparametric density estimation which can improve the significance of results. Using these techniques on sentiment and price data over a 48-month period to August 2018, for four major cryptocurrencies, namely bitcoin (BTC), ripple (XRP), litecoin (LTC) and ethereum (ETH), we detect significant information transfer, on hourly timescales, in directions of both sentiment to price and of price to sentiment. We report the scale of non-linear causality to be an order of magnitude greater than linear causality.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:55:46.988874Z",
+    "selected_reason": "closest prior work found by the novelty check of I3"
+  }
+]

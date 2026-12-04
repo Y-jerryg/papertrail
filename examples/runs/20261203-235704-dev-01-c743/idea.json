@@ -1,0 +1,45 @@
+{
+  "idea": {
+    "id": "I2",
+    "title": "Directional-loss training for Bitcoin forecasting",
+    "one_line": "Optimizing a Bitcoin forecaster for directional loss improves out-of-sample sign prediction and trading utility more than standard training.",
+    "gap": "The cited papers discuss forecasting accuracy, but they do not directly test whether optimizing a model for directional decisions improves short-horizon trading usefulness relative to standard error-based training. E01-3, E03-4, E04-4, E05-1, E05-2, E05-3",
+    "gap_evidence_ids": [
+      "E01-3",
+      "E03-4",
+      "E04-4",
+      "E05-1",
+      "E05-2",
+      "E05-3"
+    ],
+    "method_sketch": "Build a supervised Bitcoin direction model on public daily or hourly data using lagged returns, volatility, volume, and a small set of technical indicators. Train the same model family twice: once with a standard regression or classification loss, and once with a directional objective inspired by MADL or a custom thresholded directional loss. Compare whether the directional-loss version improves sign prediction and downstream trading outcomes on unseen data. This differs from the cited MADL paper by making the comparison specifically about Bitcoin short-horizon forecasting and by checking whether the loss helps beyond ordinary predictive accuracy.",
+    "planned_evaluation": "Data: public Bitcoin OHLCV data at a fixed short horizon, with time-based train/validation/test splits. Baselines: the same model architecture under MSE or cross-entropy, plus logistic regression and a tree-based classifier. Metrics: directional accuracy, AUROC, F1 for up/down classes, calibration if probabilistic outputs are used, and net return after costs in a simple long/flat or long/short strategy. The claim is supported if directional-loss training wins consistently on held-out data and improves trading metrics; it is refuted if gains vanish outside sample or are not better than standard training.",
+    "risks": [
+      "A custom loss may be hard to implement stably or may not outperform standard objectives.",
+      "Directional improvements may be small and not economically meaningful after costs.",
+      "Any gain may depend heavily on the exact horizon or threshold choice, making replication fragile."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin direction forecasting data",
+        "bitcoin directional loss trading"
+      ],
+      "closest_prior": [
+        "S05",
+        "S11",
+        "S01"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S05 is directly about MADL, a directional-loss objective designed to improve buy/sell signal quality and risk-adjusted outcomes, and it even includes Bitcoin. However, your idea’s key claim is that directional-loss training improves Bitcoin short-horizon directional prediction and trading utility versus standard training in a controlled comparison; S05 emphasizes the effectiveness of MADL itself and hyperparameter selection rather than a clean “same model family, standard loss vs directional loss” study focused specifically on short-horizon forecasting utility. S11 similarly evaluates GMADL (a directional-loss variant) within an Informer model for high-frequency Bitcoin trading, which overlaps strongly with the “directional-loss improves downstream trading” claim, though it is tied to the Informer setup and the paper doesn’t explicitly frame the novelty as isolating directional-loss benefits beyond generic predictive accuracy. S01 overlaps on using MDA/directional accuracy for Bitcoin log-return forecasting, but it uses VAR/LASSO with sentiment features rather than a directional-loss training objective.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  "chosen_by": "auto",
+  "method": "auto_rule",
+  "reason": "highest novelty score (3/5) among the 1 candidate(s) not judged likely_already_done; excluded as likely_already_done: I1, I3",
+  "novelty_claim_forbidden": false,
+  "warnings": [],
+  "candidates_sha256": "90c88e0f9cd0ca4e14200a3558fe2307c15292b279c2d6496604a03c099455a4",
+  "chosen_at": "2026-12-03T23:57:52.779947Z"
+}

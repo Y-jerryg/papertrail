@@ -1,0 +1,173 @@
+[
+  {
+    "id": "E01-1",
+    "source_key": "S01",
+    "kind": "background",
+    "quote": "In this paper, we leverage the predictive power of Twitter and Reddit sentiment together with Google Trends indexes and volume to forecast the log returns of ten cryptocurrencies.",
+    "paraphrase": "The paper uses Twitter and Reddit sentiment together with Google Trends indexes and volume to forecast log returns of ten cryptocurrencies.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-2",
+    "source_key": "S01",
+    "kind": "method",
+    "quote": "We evaluate the performance of LASSO-VAR using daily data from January 2018 to January 2022.",
+    "paraphrase": "The paper evaluates a LASSO-VAR model using daily data from January 2018 to January 2022.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-3",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "In a 30 days recursive forecast, we can retrieve the correct direction of the actual series more than 50% of the time.",
+    "paraphrase": "In a 30-day recursive forecast, the model retrieves the correct direction more than 50% of the time.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-4",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "Results show no \"causality\" from Social Media sentiment to cryptocurrencies returns",
+    "paraphrase": "The paper reports no causality from Social Media sentiment to cryptocurrency returns based on its Granger causality test.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-1",
+    "source_key": "S02",
+    "kind": "background",
+    "quote": "The paper studies the linear model for Bitcoin price which includes regression features based on Bitcoin currency statistics, mining processes, Google search trends, Wikipedia pages visits.",
+    "paraphrase": "The paper studies a linear Bitcoin price model using regression features from multiple data sources including currency statistics, mining processes, and web search or page-visit metrics.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-2",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "It is assumed that this pattern can be predicted by an experienced expert.",
+    "paraphrase": "The paper assumes that the deviation pattern between regression predictions and real prices can be predicted by an experienced expert.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-3",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "In such a way, using the combination of the regression model and expert correction, one can receive better results than with either regression model or expert opinion only.",
+    "paraphrase": "The paper claims that combining a regression model with expert correction can yield better results than using either approach alone.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-4",
+    "source_key": "S02",
+    "kind": "finding",
+    "quote": "It is shown that Bayesian approach makes it possible to utilize the probabilistic approach using distributions with fat tails and take into account the outliers in Bitcoin price time series.",
+    "paraphrase": "The paper states that a Bayesian approach enables probabilistic modeling with fat-tailed distributions to account for outliers in Bitcoin price time series.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-1",
+    "source_key": "S03",
+    "kind": "background",
+    "quote": "Bitcoin is the first digital decentralized cryptocurrency that has shown a significant increase in market capitalization in recent years.",
+    "paraphrase": "The paper states that Bitcoin is the first digital decentralized cryptocurrency with significant market capitalization growth in recent years.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-2",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "We have applied sentiment analysis and supervised machine learning principles to the extracted tweets from Twitter and Reddit posts, and we analyze the correlation between bitcoin price movements and sentiments in tweets.",
+    "paraphrase": "The paper applies sentiment analysis and supervised machine learning to extracted tweets and Reddit posts and studies how they correlate with bitcoin price movements.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-3",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "Then we continue to implement Recurrent Neural Networks (RNN) with long short-term memory cells (LSTM). Thus, we analyzed the time series model prediction of bitcoin prices with greater efficiency using long short-term memory (LSTM) techniques and compared the predictability of bitcoin price and sentiment analysis of bitcoin tweets to the standard method (ARIMA).",
+    "paraphrase": "The paper uses LSTM-based recurrent neural networks to analyze time series prediction of bitcoin prices and compares them to ARIMA.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-4",
+    "source_key": "S03",
+    "kind": "finding",
+    "quote": "The RMSE (Root-mean-square error) of LSTM are 198.448 (single feature) and 197.515 (multi-feature) whereas the ARIMA model RMSE is 209.263 which shows that LSTM with multi feature shows the more accurate result.",
+    "paraphrase": "The paper reports lower RMSE for LSTM (single and multi-feature) than ARIMA, with LSTM multi-feature the most accurate.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-1",
+    "source_key": "S04",
+    "kind": "background",
+    "quote": "Thus, the ability to accurately predict its price has become a subject of great interest for investors, traders, and researchers.",
+    "paraphrase": "The paper states that accurately predicting Bitcoin’s price is of interest to investors, traders, and researchers.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-2",
+    "source_key": "S04",
+    "kind": "background",
+    "quote": "However, papers that consider the sentiment of the market associated with financial Technical Analysis indicators in order to predict Bitcoin's price are still scarce.",
+    "paraphrase": "The paper claims that literature on combining market sentiment with technical analysis indicators to predict Bitcoin’s price is scarce.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-3",
+    "source_key": "S04",
+    "kind": "method",
+    "quote": "In this paper, we present a novel approach for predicting Bitcoin price movements by combining the Fear & Greedy Index, a measure of market sentiment, Technical Analysis indicators, and the potential of Machine Learning algorithms.",
+    "paraphrase": "The paper describes its novel approach as combining the Fear & Greedy Index, technical analysis indicators, and machine learning to predict Bitcoin price movements.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-4",
+    "source_key": "S04",
+    "kind": "finding",
+    "quote": "Our initial experiments demonstrate promising results considering investment returns, surpassing the Buy & Hold baseline, and offering valuable insights about the combination of indicators of sentiment and market in a cryptocurrency prediction model.",
+    "paraphrase": "The paper reports that its initial experiments show promising results, outperforming the Buy & Hold baseline based on investment returns.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-1",
+    "source_key": "S05",
+    "kind": "background",
+    "quote": "This paper investigates the issue of an adequate loss function in the optimization of machine learning models used in the forecasting of financial time series for the purpose of algorithmic investment strategies (AIS) construction.",
+    "paraphrase": "The paper studies how to choose an appropriate loss function for machine learning models that forecast financial time series for algorithmic investment strategy construction.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-2",
+    "source_key": "S05",
+    "kind": "method",
+    "quote": "We propose the Mean Absolute Directional Loss (MADL) function, solving important problems of classical forecast error functions in extracting information from forecasts to create efficient buy/sell signals in algorithmic investment strategies.",
+    "paraphrase": "The authors propose the Mean Absolute Directional Loss (MADL) function to address problems with classical forecast error functions for turning forecasts into buy/sell signals.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-3",
+    "source_key": "S05",
+    "kind": "finding",
+    "quote": "Finally, based on the data from two different asset classes (cryptocurrencies: Bitcoin and commodities: Crude Oil), we show that the new loss function enables us to select better hyperparameters for the LSTM model and obtain more efficient investment strategies, with regard to risk-adjusted return metrics on the out-of-sample data.",
+    "paraphrase": "Using data from Bitcoin and Crude Oil, the paper claims MADL helps select better LSTM hyperparameters and yields more efficient investment strategies measured by risk-adjusted returns on out-of-sample data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

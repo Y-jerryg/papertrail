@@ -948,3 +948,37 @@
 
 ## D-092 界面里的"最终版"与下载（2026-12-04，生效）
 - 决定：最终版的顺序：`report.json`（finalize）→ 配置策略的已完成链 → 唯一完成的主链（O/H）→ v0；人工编辑本身不算最终版，"最新人工编辑"单独提供下载。finalize 写过 `final.md`（`[@Sxx]`）和 `final_numbered.md`（`[1]`）时两者都提供；版本下载保留 `[@Sxx]` 标记并附被引来源列表。
+
+## D-093 实时运行的线程与流式显示（2026-12-04，生效）
+- 背景：步骤 12 第 1、2 项：从 Research 页开始运行，运行期间逐条显示进度、页面不能像卡死；在选想法处暂停并接受选择；刷新不重启运行；图和 checkpointer 放进 `st.cache_resource`。已安装的 Streamlit 1.66.1 只允许脚本线程调用 `st.*`，用户的点击、换页、刷新会让 Streamlit 在下一个 `st` 调用处抛出 `RerunException`/`StopException`（`runtime/scriptrunner/script_runner.py` 的 `_maybe_handle_execution_control_request`）。LangGraph 1.2.11 在单任务的超步里直接在调用 `graph.stream` 的线程里执行节点（`pregel/_runner.py` 的快速路径）；各阶段自己还用线程池（read、draft、verify、revision、humanizer）写事件。
+- 选项（谁跑图）：A 页面的脚本线程里同步 `graph.stream`，`on_event` 直接写状态框；B 每个动作一个后台工作线程跑图，页面脚本线程只负责显示。
+- 选项（事件来源）：a 只用 `PipelineDeps.on_event` 回调（经队列交给脚本线程）：只有节点外壳的 start/end/error/interrupt；b 读本运行 `events.jsonl` 新增的完整行：包括阶段自己的事件（检索词、放宽的条件、每个工作项接受或拒绝）。
+- 选项（显示）：i 页面里的阻塞循环（同 D-090 回放）；ii `st.fragment(run_every=…)` 定时重画。
+- 决定：B + b + i。
+  1. `LiveRunner`（`src/papertrail/ui/live.py`，不依赖 Streamlit）：一个编译好的图、一个 `InMemorySaver`，`thread_id = run_id`；`ui/state.live_runner()` 用 `st.cache_resource` 保存，每个应用进程一个。依赖（真实网关与文献客户端，与 `papertrail run` 相同）在第一次实时动作时才创建，那时 `.env` 已加载。
+  2. 开始、选想法、从断点继续各启动一个守护线程：`graph.stream(..., stream_mode="updates")` 跑到暂停、结束或出错；结果（waiting 及可选的想法、completed 及终稿版本与停止原因、failed 及原因）记在 `Job` 上，最后设置 `done`。
+  3. 存档就是队列：页面的脚本线程每 0.25 秒读一次 `events.jsonl` 自本动作起点（字节偏移）以来新增的完整行（半行留到下次），逐条写进 `st.status` 框；标签每秒刷新（当前是第几步、已用时间），页面一直在动。只有脚本线程调用 Streamlit；多个会话（两个标签页、刷新后的页面）可以同时跟随同一个运行，各自从本动作的第一条事件开始显示。
+  4. 状态框画在运行标题下的容器里，跟随循环放在页面最后执行（Streamlit 允许写入之前创建的容器），所以下面的来源、想法等部分已按当时的存档画好，不会出现上一轮的"陈旧"内容；动作停止后 `st.rerun()`，整页按新状态重画，状态框变成折叠的"Last live action in this app"框（标签写结果，内容是该动作写下的全部事件）。其他三页在本运行正在跑时只显示一条提示和指向 Research 页的链接，不阻塞。
+  5. 一个应用进程同一时间只跑一个动作：再按开始、选择或继续会被拒绝并说明原因（控制花费；账本、缓存不用考虑并发）。正在等选择的运行不算"在跑"。
+  6. 守护线程：停止应用（终端 Ctrl+C）时运行也停，存档里状态仍是 running；下次打开时页面说明情况并提供"从断点继续"（D-094）。
+- 理由：A 让运行依附于某一次脚本执行：用户一点按钮、换页或刷新，Streamlit 会在 `on_event` 写状态框时抛出 Rerun/Stop 异常，这个异常从节点里抛出，运行停在半路；B 让运行与页面无关。a 每步只有开头、结尾两行，ideate 期间可能一分多钟没有新行，也不满足 SPEC §12"检索了什么词、放宽了什么条件"；b 覆盖全部事件，天然支持多个读者和刷新后重新跟随。ii 在 AppTest 里不会自动触发定时重跑，不好测；i 与回放一致，测试里一次 `run()` 就把一个动作跑到停止。
+- 影响：新文件 `ui/live.py`（运行器）与 `ui/live_view.py`（页面部分），`ui/state.py` 增加 `live_runner`；第一部分留下的接缝函数改为 `LiveRunner` 的方法（`start_run`、`pending_choice`、`choose_idea`、`resume_run`、`follow`）。
+
+## D-094 "从断点继续"的语义、出现的位置，以及重启后的选想法（2026-12-04，生效）
+- 背景：步骤文件第 7 项：任何失败都显示"哪一步、原因、建议的下一步"和"从断点继续"按钮。编排者给了两种做法：`continue_pipeline(run_id)`，或同一进程仍有状态时 `graph.stream(None, …)`。
+- 选项：A 同进程有检查点时 `graph.stream(None, config)` 续跑同一个 attempt，否则 `continue_pipeline`；B 一律 `continue_pipeline`（新 attempt，与 `papertrail resume` 相同），先删除该线程的检查点（`InMemorySaver.delete_thread`）。
+- 决定：B。
+- 理由：一条路径，同进程与重启后行为一样；`pipeline.json` 记下每次继续（command 为 "web app: continue from the breakpoint"）；每个已完成的步骤在进度里显示 "reused its archived results"，看得到没有重复花钱；与命令行 `resume` 一致，有 `tests/test_graph.py` 的跨进程续跑测试作依据。为什么先删检查点，用探针脚本实测过（`build/scratch12b/`，已删）：同一线程上给新输入时，LangGraph 不会把上次失败、尚未执行的节点和 START 一起调度（我原先的担心不成立），但会保留以前调用的状态值（合并型 reducer 的 `nodes` 里留着旧 attempt 的节点记录，普通字段留着旧值）；删除后新 attempt 的状态与新进程里的 `resume` 完全相同。代价：已完成的步骤各做一次复用检查（离线测试里每步约 0.1 秒）。
+- 按钮出现在：(1) Research 页每个失败的流水线阶段框下（九个固定阶段和本运行策略那条修改链；试运行链、G 臂、人工编辑的失败不是继续流水线会重做的事，仍显示原来的命令行提示，没有按钮）；(2) Draft & Revise 页 Style diagnostics 里失败的修改链（同样只限流水线那条链），点了之后切到 Research 页跟随进度；(3) Research 页上存档说 running 或 interrupted、但本应用既没在跑、也不持有暂停状态的运行（应用重启过，或者另一个进程在跑：提示里写最后一条事件是多久以前，并提醒先确认没有别的进程在跑）；(4) 没有失败阶段可显示的失败运行（例如 --auto 规则一个想法也没选出）。示例运行只读，按钮禁用并说明原因。继续时用 `pipeline.json` 记录的设置（包括是否自动选想法），与 `resume` 相同。
+- 重启后的选想法：只有本应用持有暂停状态（检查点里有 pick_idea 的中断）时 "Choose this idea" 才可用。应用重启后，按"从断点继续"：前面的步骤全部复用（测试里 0 次模型调用），运行重新停在 pick_idea，再选。没有做"一次点击 = 继续 + 选择"：那会把两个动作合成一个，出错时更难说清停在哪一步。
+
+## D-095 示例运行 `examples/runs/`；`.gitignore` 与 `.gitattributes` 的两处修正（2026-12-04，生效）
+- 背景：步骤文件第 9 项；编排者指定两个运行，要求逐字节复制，公开前扫描。
+- 决定：复制 `20261203-235357-dev-01-b9fe`（DEV-01 quick，策略 O，终稿 O-v1，41 个文件，547,453 字节）与 `20261203-235704-dev-01-c743`（DEV-01 quick，策略 H，终稿 H-v1，52 个文件，723,697 字节），逐文件 SHA-256 比对一致。
+- 扫描（`build/scratch12b/scan_examples.py`，用后删除；只输出类别、位置和打码的片段）：OpenAI/Anthropic/AWS/GitHub/Google/Slack 的密钥模式、Bearer 与 api-key 赋值、电子邮件、Windows 盘符路径、`/Users`、`/home`、UNC 路径、`.env` 变量的赋值与变量名、本仓库的目录名、本机用户名、用户目录名、主机名。两个运行都是 0 处。扫描脚本先在一个合成文件上验证过每一类都能检出。另外人工核对：manifest 的 `config_snapshot` 只有与 SPEC 默认值相同的预算（0.60 / 10.00）和价格表；H 链的 `system_prompt.md` 里的 SKILL 文本与仓库已提交的 `third_party/humanizer/SKILL.md` 相同（MIT，README 已致谢）。
+- 两处仓库配置的修正：(1) `.gitignore` 的 `runs/` 没有前导斜杠，连 `examples/runs/` 也忽略了，与它上面的注释"curated samples live in examples/runs/"矛盾，示例运行根本提交不进去（`git check-ignore -v` 确认）；改为 `/runs/`（仓库里只有这两个名为 runs 的目录，其他不受影响）。(2) `.gitattributes` 加 `examples/runs/** -text`：本机 `core.autocrlf=true`，不加的话别人在 Windows 上检出会把 LF 换成 CRLF，副本就不再与存档逐字节相同（manifest 里有输出文件的 SHA-256）；先例是 `third_party` 那一行。
+- 影响：示例运行在界面里只读（D-089），可以离线回放（D-090）；`tests/test_ui_live.py` 把提交的副本复制进测试的临时目录，渲染页面并回放两次（conftest 阻断网络）。
+
+## D-096 网页里"自动选想法"的选项与 `pipeline.json` 里的命令名（2026-12-04，生效）
+- 决定：Brief 表单加一个勾选框 "Pick the idea automatically (the --auto rule)"，默认不勾：运行停在 pick_idea，由人在想法卡片上选。勾选时 `auto_reason` 为 "the 'pick the idea automatically' option of the web app"。网页发起的 attempt 在 `pipeline.json` 里的 command 是 "web app: start" 和 "web app: continue from the breakpoint"。
+- 理由：命令行有 `--auto`，界面要能做同样的选择；默认由人选，因为 Research 页正是演示"由人选择"的地方。

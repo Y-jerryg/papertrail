@@ -1,0 +1,294 @@
+{
+  "stage_version": 1,
+  "prompt": "plan@v2",
+  "model": "openai:gpt-5.4-mini",
+  "idea_id": "I2",
+  "novelty_claim_forbidden": false,
+  "closest_prior_with_evidence": [
+    "S05",
+    "S11",
+    "S01"
+  ],
+  "evidence_shown": 42,
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt": "plan@v2",
+      "cache_key": "7388456d5b7702598f53c4b10179a48fc26993dc3c3731156a596b3b2ea23362",
+      "cache_hit": false,
+      "cost_usd": 0.01097625,
+      "problems": [],
+      "reply": {
+        "title": "Directional-loss training for Bitcoin forecasting",
+        "terminology": [
+          {
+            "concept": "supervised forecaster used in the study",
+            "name": "Bitcoin Direction Model"
+          },
+          {
+            "concept": "training objective based on directional decisions",
+            "name": "Directional Loss"
+          },
+          {
+            "concept": "standard training objective used for comparison",
+            "name": "Standard Loss"
+          },
+          {
+            "concept": "public market inputs used for prediction",
+            "name": "Bitcoin OHLCV Features"
+          },
+          {
+            "concept": "performance on sign prediction",
+            "name": "Directional Accuracy"
+          },
+          {
+            "concept": "probabilistic ranking metric for binary direction",
+            "name": "AUROC"
+          },
+          {
+            "concept": "balanced classification metric for up and down classes",
+            "name": "F1"
+          },
+          {
+            "concept": "simple trading rule driven by predictions",
+            "name": "Direction-Based Trading Strategy"
+          },
+          {
+            "concept": "held-out evaluation split ordered by time",
+            "name": "Out-of-Sample Test Set"
+          },
+          {
+            "concept": "risk-adjusted trading outcome metric",
+            "name": "Net Return After Costs"
+          }
+        ],
+        "protected_terms": [
+          "Bitcoin",
+          "OHLCV",
+          "MSE",
+          "cross-entropy",
+          "AUROC",
+          "F1",
+          "MADL",
+          "GMADL",
+          "Informer",
+          "LASSO-VAR",
+          "ARIMA",
+          "LSTM",
+          "Buy & Hold",
+          "Granger causality",
+          "transfer entropy"
+        ],
+        "sections": [
+          {
+            "section": "introduction",
+            "goal": "Motivate a controlled study of whether directional-loss training improves Bitcoin direction forecasting and downstream trading usefulness.",
+            "claims": [
+              {
+                "text": "Prior work argues that standard forecast-error losses can be misaligned with the construction of buy and sell signals in algorithmic investment strategies.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E05-1",
+                  "E05-2"
+                ]
+              },
+              {
+                "text": "Existing Bitcoin forecasting studies report useful directional or trading-related results, but they primarily emphasize forecast accuracy or strategy performance rather than a controlled comparison between directional-loss training and standard loss training.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-3",
+                  "E03-4",
+                  "E04-4",
+                  "E05-3"
+                ]
+              },
+              {
+                "text": "We study whether training the same Bitcoin forecaster with a directional objective improves short-horizon sign prediction and trading utility relative to standard regression or classification losses.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The paper will compare a directional-loss model against a matched standard-loss model under the same architecture, data split, and feature set to isolate the effect of the loss function.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The target setting is short-horizon Bitcoin direction forecasting from public market data, using lagged returns, volatility, volume, and technical indicators.",
+                "kind": "proposal",
+                "evidence_ids": []
+              }
+            ]
+          },
+          {
+            "section": "related_work",
+            "goal": "Position the paper against the closest Bitcoin forecasting and directional-loss studies.",
+            "claims": [
+              {
+                "text": "MADL was proposed to address limitations of classical forecast-error losses for turning forecasts into efficient buy and sell signals, and it was evaluated on Bitcoin and crude oil with risk-adjusted return metrics.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E05-1",
+                  "E05-2",
+                  "E05-3"
+                ]
+              },
+              {
+                "text": "Our study differs by focusing specifically on short-horizon Bitcoin forecasting and by comparing directional-loss training directly against standard loss training within the same model family.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "Informer-based trading strategies have been evaluated with RMSE, GMADL, and quantile loss on high-frequency Bitcoin data, and the GMADL variant was reported to improve trading outcomes at higher frequencies.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E11-1",
+                  "E11-2",
+                  "E11-3",
+                  "E11-4"
+                ]
+              },
+              {
+                "text": "We do not tie the comparison to a single architecture such as Informer; instead, we use a simpler supervised forecaster so the effect of the directional objective can be isolated more clearly.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "LASSO-VAR with sentiment, Google Trends, and volume has been used to forecast daily cryptocurrency log returns, and it retrieved the correct direction more than half the time in recursive forecasting.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-1",
+                  "E01-2",
+                  "E01-3"
+                ]
+              },
+              {
+                "text": "Unlike sentiment-heavy multivariate return models, our setup centers on market-structure features and evaluates whether the loss function alone can improve directional decisions and trading utility.",
+                "kind": "proposal",
+                "evidence_ids": []
+              }
+            ]
+          },
+          {
+            "section": "methodology",
+            "goal": "Define the supervised setup, the loss-function comparison, and the out-of-sample evaluation protocol.",
+            "claims": [
+              {
+                "text": "We construct a supervised Bitcoin direction model from public OHLCV data enriched with lagged returns, volatility, volume, and a small set of technical indicators.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The same model family will be trained twice, once with a standard loss such as MSE or cross-entropy and once with a directional objective inspired by MADL or a thresholded directional loss.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "Time-based train, validation, and test splits will be used so that all comparisons are made strictly out of sample.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "We will compare a matched set of baselines, including logistic regression and a tree-based classifier, against the two neural training objectives.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The main trading rule will be a simple long/flat or long/short strategy driven by predicted direction, with transaction costs included in evaluation.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The core hypothesis is that directional-loss training will improve sign prediction and trading outcomes more consistently than standard loss training on unseen Bitcoin data.",
+                "kind": "proposal",
+                "evidence_ids": []
+              }
+            ]
+          },
+          {
+            "section": "experiments",
+            "goal": "Specify how directional prediction and trading utility will be evaluated out of sample.",
+            "claims": [
+              {
+                "text": "We will measure directional accuracy, AUROC, and F1 for up and down classes on the held-out test set.",
+                "kind": "planned_experiment",
+                "evidence_ids": []
+              },
+              {
+                "text": "If the model outputs probabilities, we will also assess calibration to check whether directional confidence is reliable.",
+                "kind": "planned_experiment",
+                "evidence_ids": []
+              },
+              {
+                "text": "We will compute net return after transaction costs for a simple direction-based trading strategy derived from each model's predictions.",
+                "kind": "planned_experiment",
+                "evidence_ids": []
+              },
+              {
+                "text": "We will compare test-set performance of the directional-loss model against the standard-loss model and the non-neural baselines under the same data split.",
+                "kind": "planned_experiment",
+                "evidence_ids": []
+              },
+              {
+                "text": "We expect the directional-loss model to improve sign prediction more than it improves ordinary forecast-error metrics, because the training objective is aligned with the decision task.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              },
+              {
+                "text": "We expect any trading advantage to be most visible in net return and risk-adjusted performance rather than in raw price-error measures.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          },
+          {
+            "section": "conclusion",
+            "goal": "Conclude with the practical implications and limitations of directional-loss training for Bitcoin forecasting.",
+            "claims": [
+              {
+                "text": "The paper will summarize whether directional-loss training provides a practical advantage for short-horizon Bitcoin decision making relative to standard training.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "If the directional-loss model does not outperform the standard-loss model after costs, the study will attribute that outcome to weak signal, horizon sensitivity, or loss-function mismatch.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The discussion will separate predictive performance from trading utility so that improvements in sign accuracy are not treated as sufficient evidence of economic value.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "We will highlight the dependence of any benefit on the chosen horizon and directional threshold, since these settings may affect stability across splits.",
+                "kind": "proposal",
+                "evidence_ids": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "dropped_claims": [],
+  "warnings": [],
+  "claims_per_section": {
+    "introduction": 5,
+    "related_work": 6,
+    "methodology": 6,
+    "experiments": 6,
+    "conclusion": 4
+  },
+  "claim_kinds": {
+    "hypothesis": 2,
+    "literature_fact": 5,
+    "planned_experiment": 4,
+    "proposal": 16
+  },
+  "totals": {
+    "cost_usd": 0.010976,
+    "model_calls": 1,
+    "cache_hits": 0,
+    "elapsed_s": 9.469
+  }
+}

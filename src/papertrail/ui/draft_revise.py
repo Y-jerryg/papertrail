@@ -2,7 +2,8 @@
 cited sentence (the evidence, source and support-audit verdict appear on the right), the side-by-side
 comparison of two versions by sentence with the accepted and rejected edits and their reasons, the style
 diagnostics of every revision chain, the strategy-H additions and agent traces, and the guarded hand edit of
-one paragraph (:mod:`papertrail.nodes.human_edit`)."""
+one paragraph (:mod:`papertrail.nodes.human_edit`). A failed revision chain of the run's pipeline has a
+"Continue from the breakpoint" button; its progress is followed on the Research page (D-094)."""
 
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from papertrail.llm import LLMError
 from papertrail.nodes import human_edit
 from papertrail.nodes.humanizer import section_results
 from papertrail.schemas import BODY_SECTION_NAMES, SECTION_NAMES, SECTION_TITLES, DraftVersion
-from papertrail.ui import common, data, state
+from papertrail.ui import common, data, live_view, state
 
 VERSION_KEY = "version_pick"
 PENDING_VERSION = "_pending_version"
@@ -282,7 +283,7 @@ def compare_tab(
 
 
 # =========================================================================== style diagnostics
-def diagnostics_tab(catalog: data.VersionCatalog, info: data.VersionInfo) -> None:
+def diagnostics_tab(ref: data.RunRef, catalog: data.VersionCatalog, info: data.VersionInfo) -> None:
     chains = list(catalog.reports)
     if not chains:
         st.info("No revision chain has run for this run yet.")
@@ -292,11 +293,21 @@ def diagnostics_tab(catalog: data.VersionCatalog, info: data.VersionInfo) -> Non
     chain = st.selectbox("Revision chain", chains, key=CHAIN_KEY)
     report = catalog.reports[chain]
     if report.status == "failed":
-        common.failure(
-            f"Revision chain {chain}",
-            report.error or "no error text was recorded",
-            data.next_step_for(f"style_loop/{chain}", report.run_id),
+        stage = f"style_loop/{chain}"
+        continuable = not ref.read_only and live_view.is_pipeline_stage(ref, stage)
+        next_step = (
+            live_view.continue_next_step(ref.run_id)
+            if continuable
+            else data.next_step_for(stage, report.run_id)
         )
+        common.failure(f"Revision chain {chain}", report.error or "no error text was recorded", next_step)
+        if continuable:
+            live_view.continue_button(
+                ref,
+                live_view.status(),
+                key=f"continue_chain_{chain}",
+                note=" The progress is shown on the Research page.",
+            )
     st.markdown(
         f"**Chain {chain}** (strategy {report.strategy}): {report.status}, stop: "
         f"{report.stop_reason or '-'}, final version {report.final_version_id}"
@@ -506,6 +517,8 @@ def render() -> None:
         "evidence; every edit was accepted or rejected for a recorded reason."
     )
     ref = state.current_ref()
+    live_view.handle_request(ref, on_research_page=False)  # a Continue click starts it, then shows Research
+    live_view.notice(ref)
     if ref is None:
         common.no_run_selected("its draft and revisions")
         return
@@ -538,7 +551,7 @@ def render() -> None:
     with tabs[1], common.guarded("Comparing the versions", "Pick another pair of versions."):
         compare_tab(ref, catalog, version, info)
     with tabs[2], common.guarded("Showing the style diagnostics", "Check the chain's loop_report.json."):
-        diagnostics_tab(catalog, info)
+        diagnostics_tab(ref, catalog, info)
     with tabs[3], common.guarded("Preparing the hand edit", "Reload the page."):
         edit_tab(ref, version)
     if info.strategy == "H":

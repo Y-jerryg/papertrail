@@ -1,3 +1,6 @@
 # Third-party files are kept byte for byte as downloaded (their SHA-256 is pinned in
 # src/papertrail/config.py and checked before use), so Git must never convert their line endings.
 src/papertrail/prompts/third_party/** -text
+# Example runs are byte-for-byte copies of archived runs (the archive keeps SHA-256 fingerprints of its
+# outputs, and a version's text hash is checked on reading), so Git must not convert their line endings either.
+examples/runs/** -text

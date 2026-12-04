@@ -1,0 +1,209 @@
+[
+  {
+    "id": "E06-1",
+    "source_key": "S06",
+    "kind": "background",
+    "quote": "We study the Functional PCA (FPCA) forecasting method in application to functions of intraday returns on Bitcoin.",
+    "paraphrase": "The paper studies functional PCA forecasting for intraday Bitcoin return functions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-2",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "We show that improved interval forecasts of future return functions are obtained when the conditional heteroscedasticity of return functions is taken into account.",
+    "paraphrase": "Taking conditional heteroscedasticity of return functions into account improves interval forecasts.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-3",
+    "source_key": "S06",
+    "kind": "method",
+    "quote": "The Karhunen-Loeve (KL) dynamic factor model is introduced to bridge the functional and discrete time dynamic models.",
+    "paraphrase": "The paper introduces a Karhunen-Loeve dynamic factor model to connect functional and discrete time dynamic models.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-4",
+    "source_key": "S06",
+    "kind": "method",
+    "quote": "For intraday forecasting, we introduce a new algorithm based on the FPCA applied by rolling, which can be used for any data observed continuously 24/7.",
+    "paraphrase": "The paper proposes a rolling FPCA-based algorithm for continuous 24/7 intraday forecasting.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-5",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "The proposed FPCA-based methods perform well in terms of forecast accuracy and outperform competitors in terms of directional (sign) of return forecasts at fixed points in time.",
+    "paraphrase": "The proposed FPCA-based methods achieve strong forecast accuracy and better directional sign prediction at fixed points.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E11-1",
+    "source_key": "S11",
+    "kind": "background",
+    "quote": "The article investigates the usage of Informer architecture for building automated trading strategies for high frequency Bitcoin data.",
+    "paraphrase": "The article studies applying the Informer architecture to build automated trading strategies using high frequency Bitcoin data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E11-2",
+    "source_key": "S11",
+    "kind": "method",
+    "quote": "Three strategies using Informer model with different loss functions: Root Mean Squared Error (RMSE), Generalized Mean Absolute Directional Loss (GMADL) and Quantile loss, are proposed and evaluated against the Buy and Hold benchmark and two benchmark strategies based on technical indicators.",
+    "paraphrase": "The study proposes and evaluates three Informer-based trading strategies using different loss functions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E11-3",
+    "source_key": "S11",
+    "kind": "finding",
+    "quote": "The performance of the model using RMSE loss worsens when used with higher frequency data while the model that uses novel GMADL loss function is benefiting from higher frequency data",
+    "paraphrase": "Training with RMSE worsens performance as data frequency increases, while the GMADL model improves with higher frequency data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E11-4",
+    "source_key": "S11",
+    "kind": "finding",
+    "quote": "The research provides evidence that employing an Informer model trained with the GMADL loss function can result in superior trading outcomes compared to the buy-and-hold approach.",
+    "paraphrase": "Using an Informer model trained with GMADL loss can lead to superior trading outcomes versus buy-and-hold.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E15-1",
+    "source_key": "S15",
+    "kind": "background",
+    "quote": "Bitcoin exhibits fat-tailed returns, non-stationary dynamics, and a price discovery process influenced by social discourse on Reddit and Twitter.",
+    "paraphrase": "The paper frames sub-daily Bitcoin price prediction as difficult and links Bitcoin price discovery to social discourse on Reddit and Twitter.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E15-2",
+    "source_key": "S15",
+    "kind": "method",
+    "quote": "This paper proposes Regime-Aware Multi-Modal Learning (RAML), which conditions fusion of sentiment and price features on a dynamically detected binary market regime.",
+    "paraphrase": "The method uses dynamically detected binary market regimes to condition how sentiment and price features are fused.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E15-3",
+    "source_key": "S15",
+    "kind": "finding",
+    "quote": "RAML achieves macro-F1 of 0.5474 (3h) and 0.5513 (6h), with the highest AUC at 3 hours (0.5084), indicating better calibration.",
+    "paraphrase": "RAML outperforms the compared baselines in reported classification metrics across prediction horizons.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E15-4",
+    "source_key": "S15",
+    "kind": "finding",
+    "quote": "replacing adaptive weighting with concatenation causes recall collapse at 6 hours (F1: 0.14).",
+    "paraphrase": "The ablation shows that replacing adaptive fusion with concatenation causes a recall collapse at the 6-hour horizon.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-1",
+    "source_key": "S16",
+    "kind": "background",
+    "quote": "Bitcoin, with its ever-growing popularity, has demonstrated extreme price volatility since its origin.",
+    "paraphrase": "The paper motivates Bitcoin prediction by stating that Bitcoin has exhibited extreme price volatility and is highly sensitive to speculative trading.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-2",
+    "source_key": "S16",
+    "kind": "dataset",
+    "quote": "A dataset of 5,000 tweets per day containing the keyword `Bitcoin' was collected from 2015 to 2021.",
+    "paraphrase": "The paper states that it collected and made available a dataset called PreBit consisting of 5,000 tweets per day from 2015 to 2021 using the keyword Bitcoin.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-3",
+    "source_key": "S16",
+    "kind": "method",
+    "quote": "In our hybrid model, we use sentence-level FinBERT embeddings, pretrained on financial lexicons, so as to capture the full contents of the tweets and feed it to the model in an understandable way.",
+    "paraphrase": "The paper describes using sentence-level FinBERT embeddings pretrained on financial lexicons to encode tweet content for a multimodal hybrid model.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-4",
+    "source_key": "S16",
+    "kind": "method",
+    "quote": "By combining these embeddings with a Convolutional Neural Network, we built a predictive model for significant market movements.",
+    "paraphrase": "The paper claims that combining the FinBERT embeddings with a CNN enables a predictive model for significant market movements.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-5",
+    "source_key": "S16",
+    "kind": "method",
+    "quote": "Finally, we propose and backtest a trading strategy based on the predictions of our models with varying prediction threshold and show that it can used to build a profitable trading strategy with a reduced risk over a `hold' or moving average strategy.",
+    "paraphrase": "The paper states it backtested a trading strategy based on model predictions and reports that it can build a profitable strategy with reduced risk compared to hold or moving average.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-1",
+    "source_key": "S17",
+    "kind": "method",
+    "quote": "Information transfer between time series is calculated by using the asymmetric information-theoretic measure known as transfer entropy. Geweke's autoregressive formulation of Granger causality is used to find linear transfer entropy, and Schreiber's general, non-parametric, information-theoretic formulation is used to detect non-linear transfer entropy.",
+    "paraphrase": "The paper calculates information transfer using transfer entropy and uses Granger-causality-related autoregressive formulation for linear transfer entropy and Schreiber’s non-parametric formulation for non-linear transfer entropy.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-2",
+    "source_key": "S17",
+    "kind": "method",
+    "quote": "We first validate these measures against synthetic data.",
+    "paraphrase": "The paper validates the measures against synthetic data before applying them to real sentiment and price data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-3",
+    "source_key": "S17",
+    "kind": "method",
+    "quote": "We perform significance tests by comparing the information transfer against a null hypothesis, determined via shuffled time series, and calculate the Z-score.",
+    "paraphrase": "The paper performs significance tests by comparing information transfer to a null hypothesis from shuffled time series and using a Z-score.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-4",
+    "source_key": "S17",
+    "kind": "finding",
+    "quote": "Using these techniques on sentiment and price data over a 48-month period to August 2018, for four major cryptocurrencies, namely bitcoin (BTC), ripple (XRP), litecoin (LTC) and ethereum (ETH), we detect significant information transfer, on hourly timescales, in directions of both sentiment to price and of price to sentiment.",
+    "paraphrase": "On hourly timescales over sentiment and cryptocurrency price data, the paper finds significant information transfer in both directions (sentiment to price and price to sentiment).",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-5",
+    "source_key": "S17",
+    "kind": "finding",
+    "quote": "We report the scale of non-linear causality to be an order of magnitude greater than linear causality.",
+    "paraphrase": "The paper reports that the scale of non-linear causality is an order of magnitude greater than linear causality.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

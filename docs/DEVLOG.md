@@ -1790,3 +1790,83 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 **教训**
 - 先读安装版本的源码，再写 Streamlit 和 AppTest 代码：缓存参数和表单暂存这两个坑都是在源码里看到的。
 - 在全部真实存档上扫一遍能发现测试夹具覆盖不到的旧格式运行。
+
+## [2026-12-04 09:30] 步骤 12（第二部分）：界面——实时运行、选想法、从断点继续、示例运行
+
+> 第一部分见上一条。本部分把步骤 11 的图接进页面（D-093、D-094、D-096），并提交两个示例运行（D-095）。
+
+**做了什么**
+- Research 页可以直接开始运行：brief 表单新增"Pick the idea automatically (the --auto rule)"勾选框（默认不勾）。Start run 按所选模式（quick/full）和下半场流程（O/H）建运行，在后台线程里跑整条流水线；页面立刻切到新运行（会话状态和地址栏 `?run=`），运行标题下的状态框逐条显示事件（每步开始/结束、检索词、放宽的条件、每个修改工作项的接受或拒绝……），标签每秒刷新当前步骤和用时，页面一直在动。
+- 不勾自动选想法时，运行停在 pick_idea：想法卡片上方提示 "The run is waiting for your choice"，每张卡片的 "Choose this idea" 可用，点一张后继续跑到终稿；勾选时一路跑完不问。动作停止后整页按新状态重画，状态框折叠成 "Last live action in this app"（标签写结果，内容是该动作写下的事件）；完成时提示去 Draft & Revise 读、去 Runs & Export 下载。
+- 从断点继续（"Continue from the breakpoint"）：Research 页每个失败的流水线阶段框下、Draft & Revise 页失败的修改链框下（点后切到 Research 页跟随进度）、存档说 running/interrupted 而本应用既没在跑也不持有暂停状态的运行、以及没有失败阶段可显示的失败运行。新 attempt，已完成的步骤全部复用（进度里逐步写 reused），只重跑失败的步骤及其后（D-094）。--auto 规则一个想法也没选出（NoIdeaPicked）时，按钮换成 "Continue and choose the idea yourself"：不带规则继续，停下来让人选。
+- 刷新不重启：运行在后台线程里，与页面无关；刷新、换页、第二个标签页都能重新跟随同一个运行；其他三页在运行期间只显示提示和回 Research 页的链接，不阻塞。应用重启后，停在 pick_idea 的运行先按"从断点继续"（测试里 0 次模型调用）再选。
+- 没有密钥时 Start、Choose、Continue 都禁用并写明缺哪个密钥；同一应用进程同时只跑一个动作，第二个被拒并说明原因；口令保护不变（页面在口令之后才渲染）。
+- `examples/runs/` 放了两个完整运行（DEV-01 quick 的策略 O 与策略 H），逐字节复制、扫描 0 处敏感内容；修正 `.gitignore`（原来的 `runs/` 把 `examples/runs/` 也忽略了），`.gitattributes` 加规则保证不转换行尾（D-095）。README 增加 "Web UI" 一节（启动命令、四页各一行、无密钥回放、`APP_PASSCODE`），把原来标着 *(planned)* 的回放一节换掉，仓库地图加上 `examples/runs/`；命令行一节核对过，无需改动。
+
+**怎么做的**
+- 先读安装版源码，没有凭记忆写 API：Streamlit 1.66.1 的 `runtime/scriptrunner/script_runner.py`（Rerun/Stop 请求只在脚本线程的 `st` 调用处抛出；`st.rerun()` 在同一次 `_run_script` 循环里重跑）、`testing/v1/local_script_runner.py`（AppTest 每次 SCRIPT_STARTED 清空消息队列，所以测试看到的是最后一次重跑的页面；`run()` 等到脚本线程结束）、`elements/lib/mutable_status_container.py`（`st.status(...).update(label, expanded, state)`）、`commands/execution_control.py`（`st.rerun`、`st.switch_page(page, query_params=…)`）、`elements/widgets/button.py` 与 `navigation/page.py`（`st.page_link`/`switch_page` 接受已注册页面的盘符绝对路径）、`testing/v1/element_tree.py`（`Status.label/state`、`Block.html`、`PageLink.value`）；LangGraph 1.2.11 的 `pregel/_runner.py`（单任务超步里节点在调用 `stream` 的线程里执行）和 langgraph-checkpoint 的 `InMemorySaver.delete_thread`。
+- `src/papertrail/ui/live.py`（重写，不依赖 Streamlit）：`LiveRunner` 持有编译好的图和 `InMemorySaver`（`thread_id = run_id`），依赖在第一次实时动作时创建；每个动作一个 `Job` 和一个守护线程（`start_run`、`choose_idea`、`resume_run(person_picks=…)`）；`EventTail` 按字节偏移读 `events.jsonl` 新增的完整行（半行留到下次，坏行报 `ArchiveError` 不跳过）；`follow()` 在调用者线程里把事件逐条交给回调、按秒调用 `on_tick`、动作停止且最后一条事件交出后返回；`pipeline_stages()` 判断失败阶段是否属于流水线；标签文字 `progress_label`/`outcome_label`。`ui/state.live_runner()` 用 `st.cache_resource`。
+- `src/papertrail/ui/live_view.py`（新，页面部分）：按钮回调只记下请求，页面主体再启动动作（被拒显示黄色提示，出错显示失败框）；`panel()` 在 Research 页最后执行，往运行标题下预留的容器里写状态框（下面各部分已按当时存档画好，不会出现陈旧内容），动作停止后 `st.rerun()`；`notice()` 给其他三页；`stopped_run_notice()` 处理没有失败阶段可显示的情况。
+- 页面改动：`research.py`（表单勾选框、开始、标题下的继续按钮、想法卡片的选择、运行中的进度说明）、`draft_revise.py`（失败修改链的继续按钮、顶部处理请求和提示）、`evaluation.py` 与 `runs_export.py`（提示）。
+- 两个探针脚本（`build/scratch12b/`，已删）实测 LangGraph 在同一线程上给新输入的行为，结果见问题表第 3 行；另一个临时测试文件（已删）在 AppTest 里探了三种边界：没有密钥时等待中的运行、另一个运行正在跑、NoIdeaPicked。
+- 测试 `tests/test_ui_live.py` 8 条（离线：FakeLLM、合成 arXiv、脚本化 H agent，夹具来自 `tests/test_graph.py`）：表单开始 → 状态框逐条事件 → 停在 pick_idea → 选 I2 → 完成；勾选自动 + 策略 H 一路跑完不问；修改链失败 → Research 与 Draft & Revise 都有继续按钮 → 从 Draft 页继续 → 切到 Research、前 8 步 reused、终稿 O-v1；NoIdeaPicked → "Continue and choose the idea yourself" → 停下等选择；运行卡在 ideate 时第二个会话打开 Draft 页（提示 + 链接、不阻塞）、刷新（只带 `?run=` 的新会话）跟随同一运行到暂停且没有新建运行或 attempt，再模拟应用重启 → 提示 + 继续 → 0 次模型调用后重新等选择；`follow()` 在运行被扣在 ideate 时就交出前面的事件（证明是流式而不是跑完才给）、全部事件按序各一次、非候选的想法和"忙"时的开始被拒；`EventTail` 只返回完整行；两个示例运行在测试的临时目录里只读显示、四页无异常、两次即时回放成功（网络被 conftest 阻断，无密钥）。`tests/test_ui.py` 第一部分两条"尚未接线"的断言改为接线后的行为。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 复制进 `examples/runs/` 后 `git status` 看不到它们 | `.gitignore` 第 19 行 `runs/` 没有前导斜杠，匹配任何层级的 runs 目录，与它上面"curated samples live in examples/runs/"的注释矛盾（`git check-ignore -v` 确认） | 规范有误（仓库配置） | 改为 `/runs/`；`git check-ignore -v` 确认 `runs/…` 仍被忽略、`examples/runs/…` 不再被忽略（D-095） | –（Git 配置；示例测试读的就是这份副本） |
+| 第一部分的两条测试失败（断言"尚未接线"、有密钥时 Start 仍禁用） | 本部分按计划接线 | 规范变化 | 改为断言没有密钥时写明 "Live runs need OPENAI_API_KEY"、有密钥时 Start 可用；不是放宽，是换成接线后应有的行为 | `test_without_a_key_a_banner_says_so_and_the_live_start_is_disabled`、`test_with_a_key_there_is_no_banner_and_start_is_enabled` |
+| 我在代码注释里写的"先删检查点"的理由不对：以为同一线程上给新输入时，上次失败、尚未执行的节点会和 START 一起被调度 | 凭推理，没有先验证 | 库的用法（理解错误） | 探针实测：不会一起调度；但以前调用的状态值会保留（合并型 `nodes` 留着旧 attempt 的 b、c 两条记录，普通字段留着旧值）。保留删检查点，理由改成后者，注释和 D-094 同步 | –（探针输出见证据） |
+| 临时探针里"另一个运行正在跑"的场景没测到：第二个运行在页面渲染前就跑完了 | 第二个运行用同一个 brief，网关的磁盘缓存直接回答了 ideate，被扣住的 FakeLLM 回答根本没被调用 | 测试设计 | 第二个运行换一个 brief 后重探：Start 与等待中运行的 Choose 都禁用并写明原因，页面不阻塞 | –（临时探针；运行器层面的"忙"由 `test_follow_hands_over_each_event_while_the_run_goes_on` 覆盖） |
+| --auto 规则一个想法都没选出（NoIdeaPicked）时，"从断点继续"会按记录的设置再用同一规则，必然再失败；页面给的下一步是错的 | 只考虑了"按原设置继续"一种继续 | 我们的设计缺口 | 这种失败改为 "Continue and choose the idea yourself"：同样的设置但不带规则，运行停下等人选（attempt 的 command 记为 "web app: continue, a person picks the idea"）；探针里继续选 I2 后完成，idea.json 带"不得声称新颖"的警告 | `test_when_the_auto_rule_picks_no_idea_a_person_can_continue_and_choose` |
+| 继续运行期间，运行标题下仍是上一次 attempt 的红色失败框（按钮禁用） | 失败框按 manifest 画，新 attempt 跑到那一步之前状态不变 | 我们的问题（界面） | 运行中改为一行说明 "Stage X failed in an earlier attempt; the run goes on." | 失败续跑测试（结束后无失败框） |
+| `test_the_event_tail_returns_only_complete_lines` 报 ValidationError | 测试数据的 run_id 不是合法格式 | 测试的 bug | 换成合法的 run_id | 同一测试 |
+
+**证据**
+- 示例运行的敏感内容扫描（`uv run python build/scratch12b/scan_examples.py runs/20261203-235357-dev-01-b9fe runs/20261203-235704-dev-01-c743`，只输出类别、位置和打码片段；脚本用后已删）：`== 20261203-235357-dev-01-b9fe: 41 files`、`== 20261203-235704-dev-01-c743: 52 files`、`total findings: 0; personal values checked: ['env USERNAME', 'hostname', 'user profile path tail']`。先在一个合成文件上验证扫描器：密钥、邮箱、盘符路径、`.env` 赋值与变量名、仓库目录名、用户名、用户目录名 8 处全部检出。
+- 逐字节复制核对（`build/scratch12b/verify_copy.py`，逐文件 SHA-256，用后已删；全部测试跑完后又核对一次，结果相同）：`20261203-235357-dev-01-b9fe: 41 files, 547453 bytes, identical file list: True, differing files: []`、`20261203-235704-dev-01-c743: 52 files, 723697 bytes, identical file list: True, differing files: []`、`ALL BYTE-IDENTICAL`。
+- `git check-ignore -v`：`runs/…/manifest.json` → `.gitignore:19:/runs/`；`examples/runs/…` → 不再被忽略；`git check-attr text` → `examples/runs/…: text: unset`；`git status --short -uall examples | wc -l` → 93。
+- 探针（LangGraph 同一线程上的新输入）：`same thread, new input | supersteps of the new input: [['a'], ['b'], ['c']]`（失败节点没有被提前调度）；`same thread | after attempt 4 fails at b: nodes: {'a': 4, 'b': 3, 'c': 3} | picked: by attempt 3` 对比 `delete_thread | after attempt 4 fails at b: nodes: {'a': 4} | picked: None`（不删检查点时旧值会留下）。
+- 新测试单独运行（机器空闲时）：`uv run pytest tests/test_ui_live.py tests/test_ui.py -q` → `30 passed in 23.41s`；8 条新测试各 0.98–2.50 秒，合计约 13 秒。全量运行里（负载较高）各 2.5–4.6 秒。
+- 全量（加 NoIdeaPicked 测试之前那一版）：`uv run pytest -q` → `768 passed in 228.31s`（第一部分结束时 761 条 233 秒）。
+- 最终验收命令（2026-12-04 09:30 前后，最终代码）：
+  1. `uv run pytest -q` → `769 passed in 143.18s (0:02:23)`（第一部分结束时 761 条、233 秒；本部分新增 8 条，第一部分 2 条改了断言。少一条测试的上一版全量是 228 秒，差别主要来自当时机器上同时在跑的探针。仍超过 SPEC §14 的 1 分钟）。
+  2. `uv run ruff check .` → `All checks passed!`
+  3. `uv run ruff format --check .` → `152 files already formatted`
+- `uv run papertrail budget` → `Total spent: $1.166021 of the $10.00 total cap (11.66%)`（与第一部分结束时相同：本部分没有任何真实调用）。
+- 没有运行 `streamlit run`（今晚不启动不会自己结束的进程）。
+- 提交号：见本条所在的提交（"Wire live runs and example runs into the UI"）。
+- 编排者复核（2026-12-04 09:50）：`uv run pytest -q` → `769 passed in 264.36s`（子代理在机器空闲时测得 143 秒；同一套测试两次耗时差近一倍，说明机器负载影响很大，但两次都远超 SPEC §14 的 1 分钟）；`ruff check .` 通过；`ruff format --check .` → `152 files already formatted`。`git check-ignore` 确认 `runs/` 仍被忽略、`examples/runs/` 不再被忽略。两份示例运行与 `runs/` 里的原件逐字节一致（按文件 SHA-256 汇总比较，41 与 52 个文件）；再扫一遍：密钥模式 0、邮箱 0、盘符路径 0、本机用户名 0、`AppData` 0。没有运行 `streamlit run`。
+- 相关运行：`examples/runs/20261203-235357-dev-01-b9fe`、`examples/runs/20261203-235704-dev-01-c743`（来自步骤 11 的验收运行 1、2）。
+
+**人工验收的结论**
+- 未做（夜间无人值守）。第二部分的浏览器清单（`uv run streamlit run app.py`；前两项会真实调用 OpenAI：DEV-01 quick 第一次约 $0.08–0.10，同一 brief 再跑大部分命中缓存）：
+  - [ ] 点示例按钮 → Start run → 能看到逐条进度，标签每秒在走，期间页面不像卡死
+  - [ ] 出现三个候选想法 → 点 "Choose this idea" → 流程继续到终稿，状态框折叠、出现完成提示
+  - [ ] 运行中刷新浏览器 → 仍显示同一个运行，进度接着显示，没有新建运行
+  - [ ] 回放一个示例运行（`examples/runs/`），全程不发任何网络请求
+  - [ ] 把 `.env` 临时改名后重启 → 页面提示无密钥，Start、Choose、Continue 禁用并写明原因，回放仍可用（测完改回来）
+  - [ ] （可选）运行中在终端按 Ctrl+C 停掉应用，再启动并打开该运行 → 提示与 "Continue from the breakpoint" → 已完成的步骤显示 reused
+- 步骤的人工验收（旁观测试）：找一位没看过这个项目的人，不做讲解，从示例按钮开始自己操作 5 分钟，记下卡住的地方和问的问题。未做。
+
+**花费**：本部分 OpenAI 花费 $0（测试全部用 FakeLLM，没有真实调用），累计 $1.166021。
+
+**与规范不一致之处 / 以后再说**
+- 与 SPEC、步骤文件没有发现矛盾。设计取舍见 D-093–D-096。
+- 只有浏览器能验证的：状态框里的行逐条出现、标签每秒变化、刷新后重新跟随、`st.page_link` 与 `st.switch_page` 的跳转和地址栏 `?run=`、陈旧内容是否真的没有出现、真实网络与真实模型下的耗时。AppTest 只能看到每次脚本运行结束时的页面。
+- 以后再说：
+  - 网关的预算警告打印在启动应用的终端里，网页上看不到；可以显示在状态框里。
+  - 一个应用进程同时只跑一个动作（D-093）；多人同时用要排队或放开限制。
+  - 停止应用会中断正在跑的运行（守护线程），之后要"从断点继续"。
+  - 存档说 running 时，页面无法知道是不是另一个进程（例如命令行）正在跑这个运行，只能写出最后一条事件是多久以前；可以加一个带 PID 的锁文件。
+  - 应用重启后的"继续 + 选择"要点两次（D-094）。
+  - 逐步命令做出来的运行（没有 `pipeline.json`）也能"从断点继续"，会按配置的策略跑完整条流水线（与 `papertrail resume` 相同）。
+  - 全量测试仍远超 SPEC §14 的 1 分钟（见证据），留给开发者决定（pytest-xdist 或分组）。
+  - 步骤文件要求的 `docs/img/` 截图需要浏览器，未做。
+
+**教训**
+- 写设计理由之前先用十几行的探针验证：我对 LangGraph 同线程新输入的担心是错的，真正的理由（旧状态值会留下）也是探针测出来的。
+- 新增一个要提交的目录时先跑 `git check-ignore -v`：不带斜杠的目录模式匹配任何层级。
+- 用 FakeLLM 扣住某个回答来制造"正在跑"的状态时，同一 brief 的第二个运行会被网关的磁盘缓存直接回答，扣不住；要换一个 brief。
+
+**步骤 12 总结**（两部分）：`uv run streamlit run app.py` 打开的四页界面现在全部可用。第一部分（上一条）做了只读存档就能用的部分：四页、刷新不丢运行（会话状态 + `?run=`）、点引用看证据、按句子的并排对比、风格诊断图、策略 H 的新增句与 agent 轨迹、过守卫的人工编辑、GPTZero 录入、下载、成本、回放、口令、无密钥横幅，60 条离线测试。第二部分把步骤 11 的图接进来：表单开始运行、后台线程跑、页面逐条跟随、在 pick_idea 暂停并由人选择、失败或中断后"从断点继续"（已完成的步骤复用）、刷新和换页不影响运行，并提交了两个可离线回放的示例运行，8 条离线测试。两部分都没有花 API 费用，都没有在浏览器里看过：浏览器清单（第一部分 9 项、第二部分 6 项）、旁观测试和 `docs/img/` 截图是剩下的人工验收。

@@ -1,17 +1,17 @@
-"""Research page (build step 12; SPEC §12): the brief form with three examples, then for the selected run its
-progress (the event log as a readable list), the sources it selected and the candidate ideas with their
-novelty checks. Live runs (Start, Choose) go through :mod:`papertrail.ui.live`."""
+"""Research page (build step 12; SPEC §12): the brief form with three examples and the Start button, then for
+the selected run its progress (live while it runs, then the event log as a readable list), the sources it
+selected and the candidate ideas with their novelty checks and Choose buttons. Live runs (Start, Choose,
+Continue from the breakpoint) go through :mod:`papertrail.ui.live` and :mod:`papertrail.ui.live_view`
+(D-093, D-094)."""
 
 from __future__ import annotations
-
-from typing import Any
 
 import streamlit as st
 
 from papertrail import config
 from papertrail.nodes.style_loop import STRATEGY_LABELS
-from papertrail.schemas import Idea
-from papertrail.ui import common, data, live, state
+from papertrail.schemas import Brief, Idea
+from papertrail.ui import common, data, live, live_view, state
 
 FIELDS = {
     "area": "brief_area",
@@ -21,6 +21,7 @@ FIELDS = {
     "constraints": "brief_constraints",
     "mode": "brief_mode",
     "strategy": "brief_strategy",
+    "auto": "brief_auto",
 }
 NOVELTY_LABELS = {
     "no_close_match_found": ("no close match found", "green"),
@@ -43,6 +44,7 @@ def _defaults() -> None:
         FIELDS["constraints"]: "",
         FIELDS["mode"]: "quick",
         FIELDS["strategy"]: strategy,
+        FIELDS["auto"]: False,
     }
     for key, value in defaults.items():
         st.session_state.setdefault(key, value)
@@ -117,6 +119,12 @@ def brief_form(status: live.LiveStatus) -> None:
             format_func=lambda s: f"{s}: {STRATEGY_LABELS.get(s, s)}",
         )
         st.text_area("Constraints (optional, one per line)", key=FIELDS["constraints"], height=68)
+        st.checkbox(
+            "Pick the idea automatically (the --auto rule)",
+            key=FIELDS["auto"],
+            help="The rule takes the candidate with the highest novelty score and never one judged 'likely "
+            "already done'. Without it the run pauses after the novelty check and you choose the idea.",
+        )
         check_col, start_col = st.columns(2)
         checked = check_col.form_submit_button("Check the brief")
         started = start_col.form_submit_button(
@@ -141,32 +149,32 @@ def brief_form(status: live.LiveStatus) -> None:
         elif started and status.available and result.brief is not None:
             start_live_run(result.brief)
         else:
-            note = "" if status.available else " Live runs are not connected yet (see the note above)."
+            note = "" if status.available else " Live runs cannot start right now (see the note above)."
             st.success("The brief is complete and valid." + note, icon=":material/check:")
 
 
-def start_live_run(brief: Any) -> None:
-    """Part B: start the run through :func:`papertrail.ui.live.start_run` and stream its events."""
+def start_live_run(brief: Brief) -> None:
+    """Create the run and start the pipeline in a worker thread (:meth:`papertrail.ui.live.LiveRunner.
+    start_run`), then switch the page to the new run (session state and URL): the page follows its progress
+    there, and a refresh keeps the run."""
     request = live.StartRequest(
         brief=brief,
         mode=st.session_state[FIELDS["mode"]],
         strategy=st.session_state[FIELDS["strategy"]],
+        auto=bool(st.session_state[FIELDS["auto"]]),
     )
-    with st.status("Running the pipeline...", expanded=True) as box:
-        try:
-            run_id = live.start_run(request, on_event=lambda event: box.html(common.event_line_html(event)))
-        except Exception as exc:  # noqa: BLE001 - shown as a failure with its next step
-            box.update(label="The run stopped", state="error")
-            common.failure(
-                "Starting the run", f"{type(exc).__name__}: {exc}", "Read the reason, fix it and start again."
-            )
-            return
-        box.update(label=f"Run {run_id} is waiting or finished", state="complete")
-    state.request_run(run_id)
+    try:
+        job = live_view.runner().start_run(request)
+    except Exception as exc:  # noqa: BLE001 - shown as a failure with its next step
+        common.failure(
+            "Starting the run", f"{type(exc).__name__}: {exc}", "Read the reason, fix it and start again."
+        )
+        return
+    state.request_run(job.run_id)
 
 
 # =========================================================================== the selected run
-def run_header(ref: data.RunRef) -> data.RunSummary:
+def run_header(ref: data.RunRef, status: live.LiveStatus) -> data.RunSummary:
     item = state.summary(ref)
     st.subheader(f"Run {ref.run_id}")
     if item.problem:
@@ -193,12 +201,21 @@ def run_header(ref: data.RunRef) -> data.RunSummary:
         st.caption("Brief: " + "; ".join(details))
     if ref.read_only:
         st.caption("An example run from examples/runs/: read-only.")
+    live_now = live_view.running(ref)
     for row in item.failed_stages:
-        common.failure(
-            f"Stage {row.stage}",
-            row.error or "no error text was recorded",
-            data.next_step_for(row.stage, ref.run_id),
+        if live_now:  # the action running now is continuing after this failure
+            st.caption(f":material/history: Stage {row.stage} failed in an earlier attempt; the run goes on.")
+            continue
+        continuable = not ref.read_only and live_view.is_pipeline_stage(ref, row.stage)
+        next_step = (
+            live_view.continue_next_step(ref.run_id)
+            if continuable
+            else data.next_step_for(row.stage, ref.run_id)
         )
+        common.failure(f"Stage {row.stage}", row.error or "no error text was recorded", next_step)
+        if continuable:
+            live_view.continue_button(ref, status, key=f"continue_{row.stage}")
+    live_view.stopped_run_notice(ref, item, status)
     return item
 
 
@@ -219,8 +236,14 @@ def stage_table(item: data.RunSummary) -> None:
         st.dataframe(rows, hide_index=True, width="stretch")
 
 
-def progress(ref: data.RunRef) -> None:
+def progress(ref: data.RunRef, live_now: bool = False) -> None:
     st.markdown("#### Progress")
+    if live_now:
+        st.caption(
+            "The run is running in this app: its progress streams into the box above, line by line. The full "
+            "event list of the run appears here when it pauses or ends."
+        )
+        return
     events = state.events(ref)
     if not events:
         st.info("This run has no events yet.")
@@ -283,7 +306,25 @@ def sources(ref: data.RunRef) -> None:
                 )
 
 
-def idea_card(idea: Idea, view: data.IdeasView, status: live.LiveStatus, waiting: list[str] | None) -> None:
+def choose_blocker(ref: data.RunRef, status: live.LiveStatus, waiting: list[str] | None) -> str | None:
+    """Why the Choose buttons of this run are off, or None when they work."""
+    if ref.read_only:
+        return "Example runs in examples/runs/ are read-only."
+    if live_view.running(ref):
+        return "The run is running; wait until it pauses for the choice."
+    if not status.available:
+        return status.reason
+    if waiting is None:
+        return (
+            "This run is not waiting for a choice in this app. If it stopped before the choice, press "
+            f"{live_view.CONTINUE_LABEL} above to bring the question back."
+        )
+    return None
+
+
+def idea_card(
+    idea: Idea, view: data.IdeasView, ref: data.RunRef, blocker: str | None, waiting: list[str] | None
+) -> None:
     chosen = view.choice is not None and view.choice.idea.id == idea.id
     with st.container(border=True):
         head = f"**{idea.id}. {common.md_escape(idea.title)}**"
@@ -330,19 +371,18 @@ def idea_card(idea: Idea, view: data.IdeasView, status: live.LiveStatus, waiting
             for warning in view.choice.warnings:
                 st.warning(warning)
         elif view.choice is None:
-            can_choose = status.available and waiting is not None and idea.id in waiting
+            can_choose = blocker is None and waiting is not None and idea.id in waiting
             st.button(
                 "Choose this idea",
                 key=f"choose_{idea.id}",
+                type="primary" if can_choose else "secondary",
                 disabled=not can_choose,
-                help=None if can_choose else (status.reason or "This run is not waiting for a choice."),
-                on_click=_choose if can_choose else None,
-                args=(idea.id,) if can_choose else None,
+                help="The run goes on with this idea: plan, draft, fact-check, revise and finalize."
+                if can_choose
+                else (blocker or "This idea is not one of the options the run waits for."),
+                on_click=live_view.ask if can_choose else None,
+                args=("choose", ref.run_id, idea.id) if can_choose else None,
             )
-
-
-def _choose(idea_id: str) -> None:
-    st.session_state["_choose_idea"] = idea_id
 
 
 def ideas(ref: data.RunRef, status: live.LiveStatus) -> None:
@@ -351,29 +391,19 @@ def ideas(ref: data.RunRef, status: live.LiveStatus) -> None:
     if view is None:
         st.info("No ideas yet: the ideate step has not run for this run.")
         return
-    waiting: list[str] | None = None
-    if view.choice is None and status.available:
-        with common.guarded("Asking whether the run waits for a choice", "Reload the page."):
-            waiting = live.pending_choice(ref.run_id)
-    chosen = st.session_state.pop("_choose_idea", None)
-    if chosen and status.available:
-        with st.status(f"Continuing with idea {chosen}...", expanded=True) as box:
-            try:
-                live.choose_idea(ref.run_id, chosen, on_event=lambda e: box.html(common.event_line_html(e)))
-            except Exception as exc:  # noqa: BLE001 - shown as a failure with its next step
-                box.update(state="error")
-                common.failure(
-                    "Continuing with the chosen idea", f"{type(exc).__name__}: {exc}", "Choose again."
-                )
-            else:
-                box.update(state="complete")
-    if view.choice is None:
+    waiting = live_view.runner().pending_choice(ref.run_id) if view.choice is None else None
+    blocker = choose_blocker(ref, status, waiting)
+    if view.choice is None and waiting is not None:
         st.info(
-            "No idea has been chosen for this run yet."
-            + ("" if status.available else " Choosing from the browser needs a live run; see the note above.")
+            "**The run is waiting for your choice.** Read the candidates below (claim, gap, novelty check, "
+            "closest prior work) and press **Choose this idea** on one of them; the run then goes on to the "
+            "final draft.",
+            icon=":material/pause_circle:",
         )
+    elif view.choice is None:
+        st.info("No idea has been chosen for this run yet." + (f" {blocker}" if blocker else ""))
     for idea in view.ideas:
-        idea_card(idea, view, status, waiting)
+        idea_card(idea, view, ref, blocker, waiting)
 
 
 def render() -> None:
@@ -382,18 +412,22 @@ def render() -> None:
     st.caption(
         "First half: from a brief to real papers, verbatim evidence and three ideas checked for novelty."
     )
-    status = live.live_status(state.missing_keys())
+    ref = state.current_ref()
+    live_view.handle_request(ref, on_research_page=True)  # a Choose or Continue click starts its action
+    status = live_view.status()
     brief_form(status)
     st.divider()
-    ref = state.current_ref()
     if ref is None:
         common.no_run_selected("its progress, sources and ideas")
         return
-    item = run_header(ref)
+    item = run_header(ref, status)
+    live_slot = st.container()  # the live progress box goes here, under the header (live_view.panel)
     stage_table(item)
+    live_now = live_view.running(ref)
     with common.guarded("Reading the run's events", "Check events.jsonl of the run."):
-        progress(ref)
+        progress(ref, live_now)
     with common.guarded("Reading the run's sources", "Check sources.json and evidence.json of the run."):
         sources(ref)
     with common.guarded("Reading the run's ideas", "Check ideas.json and idea.json of the run."):
         ideas(ref, status)
+    live_view.panel(ref, live_slot, drawn_live=live_now)  # last: follows a running action, then reruns

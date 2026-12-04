@@ -1,0 +1,116 @@
+[
+  {
+    "key": "S01",
+    "source_db": "arxiv",
+    "external_id": "2210.00883",
+    "doi": null,
+    "arxiv_id": "2210.00883",
+    "title": "Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach",
+    "authors": [
+      "Federico D'Amario",
+      "Milos Ciganovic"
+    ],
+    "year": 2022,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2210.00883",
+    "pdf_url": "https://arxiv.org/pdf/2210.00883v1",
+    "abstract": "Cryptocurrencies have become a trendy topic recently, primarily due to their disruptive potential and reports of unprecedented returns. In addition, academics increasingly acknowledge the predictive power of Social Media in many fields and, more specifically, for financial markets and economics. In this paper, we leverage the predictive power of Twitter and Reddit sentiment together with Google Trends indexes and volume to forecast the log returns of ten cryptocurrencies. Specifically, we consider $Bitcoin$, $Ethereum$, $Tether$, $Binance Coin$, $Litecoin$, $Enjin Coin$, $Horizen$, $Namecoin$, $Peercoin$, and $Feathercoin$. We evaluate the performance of LASSO-VAR using daily data from January 2018 to January 2022. In a 30 days recursive forecast, we can retrieve the correct direction of the actual series more than 50% of the time. We compare this result with the main benchmarks, and we see a 10% improvement in Mean Directional Accuracy (MDA). The use of sentiment and attention variables as predictors increase significantly the forecast accuracy in terms of MDA but not in terms of Root Mean Squared Errors. We perform a Granger causality test using a post-double LASSO selection for high-dimensional VARs. Results show no \"causality\" from Social Media sentiment to cryptocurrencies returns",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:54:54.995349Z",
+    "selected_reason": "The abstract says it forecasts cryptocurrency log returns using a LASSO-VAR and sentiment approach, making it directly relevant to short-horizon direction and return prediction."
+  },
+  {
+    "key": "S02",
+    "source_db": "arxiv",
+    "external_id": "2201.02729",
+    "doi": null,
+    "arxiv_id": "2201.02729",
+    "title": "Bitcoin Price Predictive Modeling Using Expert Correction",
+    "authors": [
+      "Bohdan M. Pavlyshenko"
+    ],
+    "year": 2022,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2201.02729",
+    "pdf_url": "https://arxiv.org/pdf/2201.02729v1",
+    "abstract": "The paper studies the linear model for Bitcoin price which includes regression features based on Bitcoin currency statistics, mining processes, Google search trends, Wikipedia pages visits. The pattern of deviation of regression model prediction from real prices is simpler comparing to price time series. It is assumed that this pattern can be predicted by an experienced expert. In such a way, using the combination of the regression model and expert correction, one can receive better results than with either regression model or expert opinion only. It is shown that Bayesian approach makes it possible to utilize the probabilistic approach using distributions with fat tails and take into account the outliers in Bitcoin price time series.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:54:49.621937Z",
+    "selected_reason": "This paper studies a Bitcoin price model with regression features from currency statistics, mining processes, Google search trends, and Wikipedia visits, which fits feature-based forecasting for Bitcoin."
+  },
+  {
+    "key": "S03",
+    "source_db": "arxiv",
+    "external_id": "2006.14473",
+    "doi": null,
+    "arxiv_id": "2006.14473",
+    "title": "Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis",
+    "authors": [
+      "S M Raju",
+      "Ali Mohammad Tarif"
+    ],
+    "year": 2020,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2006.14473",
+    "pdf_url": "https://arxiv.org/pdf/2006.14473v1",
+    "abstract": "Bitcoin is the first digital decentralized cryptocurrency that has shown a significant increase in market capitalization in recent years. The objective of this paper is to determine the predictable price direction of Bitcoin in USD by machine learning techniques and sentiment analysis. Twitter and Reddit have attracted a great deal of attention from researchers to study public sentiment. We have applied sentiment analysis and supervised machine learning principles to the extracted tweets from Twitter and Reddit posts, and we analyze the correlation between bitcoin price movements and sentiments in tweets. We explored several algorithms of machine learning using supervised learning to develop a prediction model and provide informative analysis of future market prices. Due to the difficulty of evaluating the exact nature of a Time Series(ARIMA) model, it is often very difficult to produce appropriate forecasts. Then we continue to implement Recurrent Neural Networks (RNN) with long short-term memory cells (LSTM). Thus, we analyzed the time series model prediction of bitcoin prices with greater efficiency using long short-term memory (LSTM) techniques and compared the predictability of bitcoin price and sentiment analysis of bitcoin tweets to the standard method (ARIMA). The RMSE (Root-mean-square error) of LSTM are 198.448 (single feature) and 197.515 (multi-feature) whereas the ARIMA model RMSE is 209.263 which shows that LSTM with multi feature shows the more accurate result.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:54:49.621937Z",
+    "selected_reason": "The abstract presents real-time Bitcoin price prediction using machine learning techniques and public sentiment analysis, a concrete hybrid forecasting setup for the task."
+  },
+  {
+    "key": "S04",
+    "source_db": "arxiv",
+    "external_id": "2410.14532",
+    "doi": null,
+    "arxiv_id": "2410.14532",
+    "title": "Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning",
+    "authors": [
+      "Arthur Emanuel de Oliveira Carosia"
+    ],
+    "year": 2024,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2410.14532",
+    "pdf_url": "https://arxiv.org/pdf/2410.14532v1",
+    "abstract": "Cryptocurrencies have gained significant attention in recent years due to their decentralized nature and potential for financial innovation. Thus, the ability to accurately predict its price has become a subject of great interest for investors, traders, and researchers. Some works in the literature show how Bitcoin's market sentiment correlates with its price fluctuations in the market. However, papers that consider the sentiment of the market associated with financial Technical Analysis indicators in order to predict Bitcoin's price are still scarce. In this paper, we present a novel approach for predicting Bitcoin price movements by combining the Fear & Greedy Index, a measure of market sentiment, Technical Analysis indicators, and the potential of Machine Learning algorithms. This work represents a preliminary study on the importance of sentiment metrics in cryptocurrency forecasting. Our initial experiments demonstrate promising results considering investment returns, surpassing the Buy & Hold baseline, and offering valuable insights about the combination of indicators of sentiment and market in a cryptocurrency prediction model.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:54:51.988325Z",
+    "selected_reason": "It explicitly proposes using sentiment and technical analysis with machine learning to predict Bitcoin, matching the short-horizon forecasting brief and providing recent work."
+  },
+  {
+    "key": "S05",
+    "source_db": "arxiv",
+    "external_id": "2309.10546",
+    "doi": null,
+    "arxiv_id": "2309.10546",
+    "title": "Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies",
+    "authors": [
+      "Jakub Michańków",
+      "Paweł Sakowski",
+      "Robert Ślepaczuk"
+    ],
+    "year": 2023,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2309.10546",
+    "pdf_url": "https://arxiv.org/pdf/2309.10546v1",
+    "abstract": "This paper investigates the issue of an adequate loss function in the optimization of machine learning models used in the forecasting of financial time series for the purpose of algorithmic investment strategies (AIS) construction. We propose the Mean Absolute Directional Loss (MADL) function, solving important problems of classical forecast error functions in extracting information from forecasts to create efficient buy/sell signals in algorithmic investment strategies. Finally, based on the data from two different asset classes (cryptocurrencies: Bitcoin and commodities: Crude Oil), we show that the new loss function enables us to select better hyperparameters for the LSTM model and obtain more efficient investment strategies, with regard to risk-adjusted return metrics on the out-of-sample data.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "live",
+    "retrieved_at": "2026-12-03T23:54:54.995349Z",
+    "selected_reason": "Although methodological and not Bitcoin-specific in the title, the abstract frames a new loss function for machine learning models used in financial time series forecasting and algorithmic investment strategies, which is useful as an evaluation-oriented critique of forecasting objectives."
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "task_id": "DEV-01",
+  "area": "Short-horizon Bitcoin return and price-direction forecasting with machine learning",
+  "given_idea": null,
+  "target_venue": "ICAIF",
+  "year_from": 2018,
+  "constraints": [
+    "Public data only",
+    "Feasible for one graduate student"
+  ],
+  "user_results": null,
+  "notes": "Default demo task. The venue is a preference; the system must relax it and say so if it yields too few papers."
+}

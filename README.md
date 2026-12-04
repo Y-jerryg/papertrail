@@ -22,7 +22,7 @@ uv sync
 Copy-Item .env.example .env      # then put your own OPENAI_API_KEY into .env
 uv run papertrail doctor          # checks Python, packages, folders and which keys are set
 uv run papertrail run --brief eval/tasks/dev/DEV-01.yaml --mode quick --auto
-uv run streamlit run app.py       # web UI (step 12)
+uv run streamlit run app.py       # web UI (see "Web UI" below)
 ```
 
 `doctor` never prints key values; it only says whether each key is set.
@@ -69,9 +69,48 @@ basis of the UI and of replay), `calls.jsonl` (every model call with its cost), 
 The stages can also be run one by one: `papertrail scout`, `ideate`, `draft`, `revise`, `scan` (see
 `uv run papertrail --help`).
 
-## Running without an API key (replay) *(planned)*
+## Web UI
 
-Archived runs in `examples/runs/` can be replayed step by step in the UI without network access or keys.
+```powershell
+uv run streamlit run app.py      # then open http://localhost:8501 (another port: add --server.port 8502)
+```
+
+The sidebar picks the run that every page shows; the run id is also in the page address, so a refresh keeps
+it. Four pages:
+
+- **Research**: the brief form (three example buttons fill it), **Start run** (mode quick or full, revision
+  strategy O or H, and whether the --auto rule or you pick the idea), the run's progress line by line while it
+  runs, the sources with their evidence quotes, and the candidate ideas with their novelty checks and a
+  **Choose this idea** button when the run waits for you.
+- **Draft & Revise**: the six sections of any version; click a citation number to see the evidence quote, the
+  source and the support-audit verdict; versions side by side with the accepted and rejected edits and why;
+  the style-diagnostics charts; strategy H's added sentences and agent traces; a guarded hand edit of one
+  paragraph.
+- **Evaluation**: GPTZero scores before and after revision (full text and each section, with word counts and
+  source mode), the units still to scan, and a form to enter a manual scan with its screenshot.
+- **Runs & Export**: the run history, downloads (`final.md`, `final_numbered.md`, any version), cost by step
+  and model, and **replay** of an archived run.
+
+A run started in the browser is the same pipeline as `papertrail run` (same archive, same costs; one live run
+at a time per app). It keeps running when you switch pages or refresh; the Research page follows it again.
+Stopping the app (Ctrl+C in its terminal) stops the run too; continue it later from the breakpoint.
+When a step fails, the page says which step, why and what to do next, and offers **Continue from the
+breakpoint**: the run goes on from where it stopped and every finished step is reused from the archive, so
+nothing is paid twice (the same as `papertrail resume`).
+
+### Without an API key: replay
+
+Without `OPENAI_API_KEY` the app says so at the top and switches the live buttons off; everything archived
+still works. `examples/runs/` holds two complete runs that come with the repository, both DEV-01 in quick
+mode: `20261203-235357-dev-01-b9fe` (strategy O) and `20261203-235704-dev-01-c743` (strategy H). They are
+read-only in the app. On **Runs & Export**, under **Replay a run**, pick one and press **Start the replay**:
+the events come back in their original order, at their original pace (long gaps shortened) or faster, read
+from the run folder alone, without network access or a key.
+
+### Passcode
+
+Set `APP_PASSCODE` in `.env` and the app asks for it before showing anything (needed whenever the app can be
+reached from other machines). The passcode is never displayed.
 
 ## Repository map
 
@@ -82,6 +121,7 @@ Archived runs in `examples/runs/` can be replayed step by step in the UI without
 | `reference/` | verified reference implementations and golden tests that the package ports |
 | `docs/` | spec, build steps, development log, decisions, blockers |
 | `eval/` | development and held-out tasks, evaluation protocol, failure log |
+| `examples/runs/` | two complete example runs (read-only in the UI, replayable without a key) |
 | `runs/`, `cache/`, `ledger/` | run archives, HTTP/LLM caches and the cost ledger (all git-ignored) |
 
 ## Development

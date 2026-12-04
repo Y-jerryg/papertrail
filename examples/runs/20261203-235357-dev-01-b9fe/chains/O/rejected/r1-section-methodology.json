@@ -1,0 +1,86 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "section:methodology",
+  "kind": "section",
+  "section": "methodology",
+  "reason_codes": [
+    "no_gain"
+  ],
+  "reasons": [
+    "no_gain: the weighted style score of the methodology section does not fall (3.5 -> 6)"
+  ],
+  "original": "We frame the problem as supervised short-horizon Bitcoin direction forecasting from public market data. The input set, referred to throughout as Bitcoin OHLCV Features, will combine raw OHLCV information with lagged returns, realized volatility measures, trading volume summaries, and a small collection of standard technical indicators. The target will be the next-period direction of the return, encoded so that the model learns to distinguish upward from downward moves rather than to fit the exact price level. This setup matches the decision problem faced by a directional trader, while keeping the inputs limited to publicly available variables and avoiding sentiment or private information. We assume that these features are observable at prediction time, that they can be aligned without look-ahead bias, and that missing observations will be handled by standard time-series preprocessing.\n\nThe supervised forecaster used in the study, the Bitcoin Direction Model, will be trained under two alternative objectives while keeping the architecture, feature set, and optimization budget fixed. One version will use Standard Loss, implemented as either MSE for a regression-style target or cross-entropy for a binary classification target, depending on the output layer used in the specific experiment. The comparison version will use Directional Loss, defined to reward correct directional decisions more directly than Standard Loss, for example by penalizing wrong-sign predictions more heavily or by emphasizing margin around the sign threshold. The purpose of holding the model family constant is to isolate the effect of the loss function itself, rather than confounding it with changes in capacity, regularization, or data representation. We assume both objectives can be optimized with the same training procedure and that early stopping based on validation performance will be applied in the same way for both.\n\nTo preserve a realistic evaluation protocol, we will split the sample chronologically into training, validation, and test segments, with the final held-out evaluation split ordered by time and reserved as the Out-of-Sample Test Set. All preprocessing choices, threshold settings, and hyperparameters will be selected only on past data, and the test set will be touched once at the end. We will also compare the two neural objectives against a matched set of simpler baselines, including logistic regression and a tree-based classifier, using the same splits and the same predictive target. These baselines provide a reference for whether any gain comes from the loss design or merely from using a more flexible model class.\n\nEvaluation will focus on both prediction quality and trading utility. The primary decision rule will be a simple Direction-Based Trading Strategy, either long/flat or long/short, triggered by the predicted sign of the next return, with transaction costs deducted when positions change. We will assess whether Directional Loss improves Directional Accuracy, AUROC, and F1 on unseen Bitcoin data, and whether those gains translate into higher Net Return After Costs. The main hypothesis is that aligning training with the directional decision task will produce more consistent sign prediction and more useful trading outcomes than Standard Loss on the same out-of-sample market regime.",
+  "candidate": "We frame the problem as supervised short-horizon Bitcoin direction forecasting from public market data. The input set, referred to throughout as Bitcoin OHLCV Features, will combine raw OHLCV information with lagged returns, realized volatility measures, trading volume summaries, and a small collection of standard technical indicators. The target will be the next-period direction of the return, encoded so that the model learns to distinguish upward from downward moves rather than to fit the exact price level. This setup matches the decision problem faced by a directional trader, while keeping the inputs limited to publicly available variables and avoiding sentiment or private information. We assume that these features are observable at prediction time, that they can be aligned without look-ahead bias, and that missing observations will be handled by standard time-series preprocessing.\n\nThe supervised forecaster used in the study, the Bitcoin Direction Model, will be trained under two alternative objectives while keeping the model design and optimization budget fixed. One version will use Standard Loss, implemented as either MSE for a regression-style target or cross-entropy for a binary classification target, depending on the output layer used in the specific experiment. The comparison version will use Directional Loss, defined to reward correct directional decisions more directly than Standard Loss, for example by penalizing wrong-sign predictions more heavily or by emphasizing margin around the sign threshold. The purpose of holding the model family constant is to isolate the effect of the loss function itself, rather than confounding it with changes in capacity, regularization, or data representation. We assume both objectives can be optimized with the same training procedure and that early stopping based on validation performance will be applied in the same way for both.\n\nTo preserve a realistic evaluation protocol, we will split the sample chronologically into training, validation, and test segments. The final held-out evaluation split will be ordered by time and reserved as the Out-of-Sample Test Set. All preprocessing choices, threshold settings, and hyperparameters will be selected only on past data, and the test set will be touched once at the end. We will also compare the two neural objectives against a matched set of simpler baselines, including logistic regression and a tree-based classifier, using the same splits and the same predictive target. These baselines provide a reference for whether any gain comes from the loss design or merely from using a more flexible model class.\n\nEvaluation will focus on both prediction quality and trading utility. The primary decision rule will be a simple Direction-Based Trading Strategy, either long/flat or long/short, triggered by the predicted sign of the next return, with transaction costs deducted when positions change. We will assess whether Directional Loss improves Directional Accuracy, AUROC, and F1 on unseen Bitcoin data, and whether those gains translate into higher Net Return After Costs. The main hypothesis is that aligning training with the directional decision task will produce more consistent sign prediction and more useful trading outcomes than Standard Loss on the same out-of-sample market regime.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.23",
+      "hint": "Mix short and long sentences; do not pad or split artificially."
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "triad",
+      "rule": "triad_weak",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 0,
+      "match": "the architecture, feature set, and optimization budget",
+      "hint": "Keep a list of three only if all three items are factual and needed."
+    },
+    {
+      "category": "triad",
+      "rule": "triad_weak",
+      "weight": 0.5,
+      "paragraph": 2,
+      "sentence": 0,
+      "match": "into training, validation, and test segments",
+      "hint": "Keep a list of three only if all three items are factual and needed."
+    },
+    {
+      "category": "triad",
+      "rule": "triad_weak",
+      "weight": 0.5,
+      "paragraph": 2,
+      "sentence": 1,
+      "match": "preprocessing choices, threshold settings, and hyperparameters will",
+      "hint": "Keep a list of three only if all three items are factual and needed."
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 498,
+        "words_after": 498,
+        "length_ratio": 1.0,
+        "fk_before": 17.47,
+        "fk_after": 16.86
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 3.5,
+      "section_weighted_after": 6.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 3.5,
+  "style_after": 6.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "47d862210a51afbc24adb3198e25b11121dbbc708cfa0380f5dea23cd3e271df",
+    "cache_hit": false,
+    "cost_usd": 0.0037215
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "chain": "H",
+  "strategy": "H",
+  "round": 1,
+  "parent_id": "v0",
+  "sections": {
+    "introduction": {
+      "support_audit": [],
+      "support_batches": [],
+      "deleted_sentences": [],
+      "revision_audit": null,
+      "revision_audit_call": null
+    },
+    "related_work": {
+      "support_audit": [],
+      "support_batches": [],
+      "deleted_sentences": [],
+      "revision_audit": {
+        "auditor": "revision",
+        "target": "section:related_work",
+        "verdict": "fail",
+        "issues": [
+          "The revision omits the original claim that the authors “do not tie the comparison to a single architecture such as Informer; instead, we use a simpler supervised forecaster,” replacing it with a more general statement. This means not every original claim is preserved."
+        ],
+        "reason": null,
+        "checks": {
+          "claims_preserved": false,
+          "citation_attachment_ok": true,
+          "no_uncited_new_facts": true,
+          "no_off_topic_additions": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit_h@v3"
+      },
+      "revision_audit_call": {
+        "prompt": "revision_audit_h@v3",
+        "cache_key": "2a3e78c7b831f2df9285c9c63e28bc75b0a682f40d3c5594da8f00a96c32f1f2",
+        "cache_hit": false,
+        "cost_usd": 0.0007176
+      }
+    },
+    "methodology": {
+      "support_audit": [],
+      "support_batches": [],
+      "deleted_sentences": [],
+      "revision_audit": {
+        "auditor": "revision",
+        "target": "section:methodology",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "claims_preserved": true,
+          "citation_attachment_ok": true,
+          "no_uncited_new_facts": true,
+          "no_off_topic_additions": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit_h@v3"
+      },
+      "revision_audit_call": {
+        "prompt": "revision_audit_h@v3",
+        "cache_key": "a279334ab2c157bc2d0d52ac3bf4fe44e209a90207cd87e6245f4009c66245a9",
+        "cache_hit": false,
+        "cost_usd": 0.00056895
+      }
+    },
+    "experiments": {
+      "support_audit": [],
+      "support_batches": [],
+      "deleted_sentences": [],
+      "revision_audit": {
+        "auditor": "revision",
+        "target": "section:experiments",
+        "verdict": "fail",
+        "issues": [
+          "The revision removes the original claim that the matched comparison uses the same split, features, and horizon: it now states only the same split and horizon (features requirement dropped)."
+        ],
+        "reason": null,
+        "checks": {
+          "claims_preserved": false,
+          "citation_attachment_ok": true,
+          "no_uncited_new_facts": true,
+          "no_off_topic_additions": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit_h@v3"
+      },
+      "revision_audit_call": {
+        "prompt": "revision_audit_h@v3",
+        "cache_key": "ea2f1b30d2e1658d564523198cf9d60d7b7316112f6b9dd26c9d37c57b0393d7",
+        "cache_hit": false,
+        "cost_usd": 0.0005138
+      }
+    },
+    "conclusion": {
+      "support_audit": [],
+      "support_batches": [],
+      "deleted_sentences": [],
+      "revision_audit": {
+        "auditor": "revision",
+        "target": "section:conclusion",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "claims_preserved": true,
+          "citation_attachment_ok": true,
+          "no_uncited_new_facts": true,
+          "no_off_topic_additions": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit_h@v3"
+      },
+      "revision_audit_call": {
+        "prompt": "revision_audit_h@v3",
+        "cache_key": "172e3474404a816347d3cbb9465ca27b4557bb9c7373ec4bb33d8e12d4ba70da",
+        "cache_hit": false,
+        "cost_usd": 0.0004553
+      }
+    }
+  },
+  "evidence_usage": {}
+}

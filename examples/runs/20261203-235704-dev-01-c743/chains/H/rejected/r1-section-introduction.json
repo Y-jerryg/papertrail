@@ -1,0 +1,71 @@
+{
+  "chain": "H",
+  "strategy": "H",
+  "round": 1,
+  "target": "section:introduction",
+  "kind": "section",
+  "section": "introduction",
+  "reason_codes": [
+    "unchanged"
+  ],
+  "reasons": [
+    "unchanged: the text is the original section"
+  ],
+  "original": "Training loss matters when a forecasting model is used to generate trades, because the objective that optimizes price-error may not be the one that best supports buy and sell decisions. One study on algorithmic investment strategy construction argues that choosing an adequate loss function is central to the forecasting problem, and it proposes MADL to address shortcomings of classical forecast-error objectives when forecasts must be translated into efficient trading signals [@S05]. That line of work suggests that optimizing for prediction error alone can be misaligned with the directional decisions that drive a trading rule [@S05]. Related Bitcoin forecasting studies have reported useful directional or investment results, including a recursive return-forecasting setup that retrieved the correct direction more than half of the time, a comparison in which LSTM outperformed ARIMA in RMSE on cryptocurrency returns, and a market-and-sentiment study whose initial experiments surpassed Buy & Hold on investment returns [@S01; @S03; @S04]. Even so, those studies mainly emphasize forecast accuracy or strategy performance, such as directional accuracy, RMSE, and investment returns [@S01; @S03; @S04].\n\nWe study whether training the same Bitcoin forecaster with a directional objective improves short-horizon sign prediction and trading utility relative to standard regression or classification losses. The comparison is designed to isolate the effect of the loss function rather than the effect of a different architecture, dataset, or feature pipeline. Accordingly, the paper will compare a Bitcoin Direction Model trained with Directional Loss against a matched version trained with Standard Loss under the same architecture, the same time-ordered split, and the same Bitcoin OHLCV Features. The target setting is short-horizon Bitcoin direction forecasting from public market data, using lagged returns, volatility, volume, and technical indicators. If the directional objective is useful, we expect it to improve Directional Accuracy, AUROC, and F1 for the up and down classes, and to translate into better net return after costs under a simple Direction-Based Trading Strategy on the Out-of-Sample Test Set.",
+  "submitted": "Training loss matters when a forecasting model is used to generate trades, because the objective that optimizes price-error may not be the one that best supports buy and sell decisions. One study on algorithmic investment strategy construction argues that choosing an adequate loss function is central to the forecasting problem, and it proposes MADL to address shortcomings of classical forecast-error objectives when forecasts must be translated into efficient trading signals [@S05]. That line of work suggests that optimizing for prediction error alone can be misaligned with the directional decisions that drive a trading rule [@S05]. Related Bitcoin forecasting studies have reported useful directional or investment results, including a recursive return-forecasting setup that retrieved the correct direction more than half of the time, a comparison in which LSTM outperformed ARIMA in RMSE on cryptocurrency returns, and a market-and-sentiment study whose initial experiments surpassed Buy & Hold on investment returns [@S01; @S03; @S04]. Even so, those studies mainly emphasize forecast accuracy or strategy performance, such as directional accuracy, RMSE, and investment returns [@S01; @S03; @S04].\n\nWe study whether training the same Bitcoin forecaster with a directional objective improves short-horizon sign prediction and trading utility relative to standard regression or classification losses. The comparison is designed to isolate the effect of the loss function rather than the effect of a different architecture, dataset, or feature pipeline. Accordingly, the paper will compare a Bitcoin Direction Model trained with Directional Loss against a matched version trained with Standard Loss under the same architecture, the same time-ordered split, and the same Bitcoin OHLCV Features. The target setting is short-horizon Bitcoin direction forecasting from public market data, using lagged returns, volatility, volume, and technical indicators. If the directional objective is useful, we expect it to improve Directional Accuracy, AUROC, and F1 for the up and down classes, and to translate into better net return after costs under a simple Direction-Based Trading Strategy on the Out-of-Sample Test Set.",
+  "after_deletions": null,
+  "deleted_sentences": [],
+  "checks": [
+    {
+      "step": "deterministic checks of the submission",
+      "passed": false,
+      "reason_codes": [
+        "unchanged"
+      ],
+      "problems": [
+        "unchanged: the text is the original section"
+      ],
+      "soft_flags": [],
+      "quality_guard": {
+        "passed": true,
+        "hard": [],
+        "soft": [],
+        "metrics": {
+          "new_cited_sentences": [],
+          "words_before": 311,
+          "words_after": 311,
+          "length_ratio": 1.0,
+          "fk_before": 20.06,
+          "fk_after": 20.06
+        }
+      },
+      "citation_check": [],
+      "changed_cited_sentences": [],
+      "added_sentences": []
+    }
+  ],
+  "revision_audit": null,
+  "agent": {
+    "submitted": true,
+    "failure": null,
+    "failure_kind": null,
+    "model_turns": 3,
+    "tool_calls": 3,
+    "tool_counts": {
+      "lint_style": 1,
+      "check_draft": 1,
+      "submit_section": 1
+    },
+    "counted_tool_calls": 2,
+    "refused_tool_calls": 0,
+    "stopped_by_code_after_submission": true,
+    "evidence_returned": {},
+    "cost_usd": 0.023449,
+    "cache_hits": 0,
+    "elapsed_s": 7.187,
+    "trace_file": "chains/H/agent_traces/introduction.jsonl",
+    "messages_file": "chains/H/agent_messages/r1-introduction.json"
+  },
+  "style_before": 0.0,
+  "style_after": 0.0
+}

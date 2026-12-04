@@ -1,0 +1,177 @@
+{
+  "stage_version": 1,
+  "prompts": {
+    "section_write": "section_write@v2",
+    "section_specific": "section_specific@v1",
+    "abstract_write": "abstract_write@v1",
+    "text_retry": "text_retry@v1"
+  },
+  "model": "openai:gpt-5.4-mini",
+  "tolerance": 0.15,
+  "text_sha256": "2dbfd239becf3ea8ff77f405bc9023724e85dd3542944958258ac36c9a75dc74",
+  "words_total": 1938,
+  "sections": {
+    "abstract": {
+      "words": 168,
+      "budget": [
+        150,
+        200
+      ],
+      "within_budget": true,
+      "within_tolerance": true,
+      "rewritten": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "abstract_write@v1",
+          "cache_key": "4f6bb376fce016a7215813594c5620b3bdc80a94575a1acaf52c270dc08df40b",
+          "cache_hit": false,
+          "cost_usd": 0.00294075,
+          "problems": [],
+          "reply": "Forecasting Bitcoin for trading requires a loss function that supports directional decisions, not only low price error. However, existing work leaves open whether a loss based on directional decisions improves short-horizon Bitcoin forecasting when compared under a matched experimental design that holds the model, features, and data split fixed. This paper proposes a controlled comparison of a Bitcoin Direction Model trained with Directional Loss against the same Bitcoin Direction Model trained with Standard Loss, using Bitcoin OHLCV Features as public market inputs. The target is next-period direction, so the study focuses on whether aligning training with buy-and-sell decisions improves sign prediction and trading utility. Performance will be evaluated on an Out-of-Sample Test Set using Directional Accuracy, AUROC, and F1, together with a simple Direction-Based Trading Strategy that converts predicted direction into trades. Economic usefulness will be assessed with Net Return After Costs, while the time-ordered split is used to preserve a realistic forecasting protocol. The design isolates the effect of the training objective from architecture and data choices."
+        }
+      ],
+      "warnings": [],
+      "evidence_ids": []
+    },
+    "introduction": {
+      "words": 320,
+      "budget": [
+        350,
+        450
+      ],
+      "within_budget": false,
+      "within_tolerance": true,
+      "rewritten": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "section_write@v2",
+          "cache_key": "0c9503b3fc6a7bc82d77a1bd3978453dba009560e8a3313d37a40f1e26c3d284",
+          "cache_hit": false,
+          "cost_usd": 0.004008,
+          "problems": [],
+          "reply": "Training loss matters when a forecasting model is used to generate trades, because the objective that optimizes price-error may not be the one that best supports buy and sell decisions. One study on algorithmic investment strategy construction argues that choosing an adequate loss function is central to the forecasting problem, and it proposes MADL to address shortcomings of classical forecast-error objectives when forecasts must be translated into efficient trading signals [@S05]. That line of work suggests that optimizing for prediction error alone can be misaligned with the directional decisions that drive a trading rule [@S05]. Related Bitcoin forecasting studies have reported useful directional or investment results, including a recursive return-forecasting setup that retrieved the correct direction more than half of the time, a comparison in which LSTM outperformed ARIMA in RMSE on cryptocurrency returns, and a market-and-sentiment study whose initial experiments surpassed Buy & Hold on investment returns [@S01; @S03; @S04]. Even so, those studies mainly emphasize forecast accuracy or strategy performance, rather than a controlled comparison between directional-loss training and standard loss training under a matched experimental design [@S01; @S03; @S04].  \n\nWe study whether training the same Bitcoin forecaster with a directional objective improves short-horizon sign prediction and trading utility relative to standard regression or classification losses. The comparison is designed to isolate the effect of the loss function rather than the effect of a different architecture, dataset, or feature pipeline. Accordingly, the paper will compare a Bitcoin Direction Model trained with Directional Loss against a matched version trained with Standard Loss under the same architecture, the same time-ordered split, and the same Bitcoin OHLCV Features. The target setting is short-horizon Bitcoin direction forecasting from public market data, using lagged returns, volatility, volume, and technical indicators. If the directional objective is useful, we expect it to improve Directional Accuracy, AUROC, and F1 for the up and down classes, and to translate into better net return after costs under a simple Direction-Based Trading Strategy on the Out-of-Sample Test Set."
+        }
+      ],
+      "warnings": [],
+      "evidence_ids": [
+        "E05-1",
+        "E05-2",
+        "E01-3",
+        "E03-4",
+        "E04-4",
+        "E05-3"
+      ]
+    },
+    "related_work": {
+      "words": 423,
+      "budget": [
+        350,
+        450
+      ],
+      "within_budget": true,
+      "within_tolerance": true,
+      "rewritten": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "section_write@v2",
+          "cache_key": "29ff06880ff9b0a24bdf7b02135795e492d015343fd4cb08a8478379026674e3",
+          "cache_hit": false,
+          "cost_usd": 0.00475275,
+          "problems": [],
+          "reply": "Recent work on loss design for trading-oriented forecasting has argued that the usual forecast-error objective is not always well aligned with the task of converting predictions into buy and sell signals. One study proposed Mean Absolute Directional Loss to address problems with classical forecast-error functions in extracting useful directional information, and it evaluated the idea on Bitcoin and crude oil with out-of-sample, risk-adjusted return metrics [@S05]. That line of work established that the choice of loss can matter for downstream investment utility, but it left open whether the same effect appears when the comparison is restricted to a single forecasting problem and a matched model family. Our study differs by focusing specifically on short-horizon Bitcoin forecasting and by comparing directional-loss training directly against standard loss training within the same model family.\n\nA second strand of work examined high-frequency Bitcoin trading with the Informer architecture and compared several objectives, including RMSE, GMADL, and quantile loss [@S11]. In that setting, the authors reported that the RMSE-trained model deteriorated as data frequency increased, while the GMADL variant benefited from higher-frequency inputs and produced trading results that could outperform Buy & Hold [@S11]. This established that directional objectives can be competitive in a high-frequency trading setup, but it still leaves open how much of the observed benefit comes from the loss itself versus the chosen architecture and market frequency. We do not tie the comparison to a single architecture such as Informer; instead, we use a simpler supervised forecaster so the effect of the directional objective can be isolated more clearly.\n\nA third relevant approach used LASSO-VAR together with sentiment, Google Trends, and volume to forecast daily cryptocurrency log returns [@S01]. That study evaluated daily data over multiple years and reported that the model recovered the correct direction in recursive forecasting more than half of the time [@S01]. This work shows that daily cryptocurrency direction can be forecast with a multivariate system enriched by alternative information sources, but it does not isolate the role of the loss function in directional decision quality. Unlike sentiment-heavy multivariate return models, our setup centers on market-structure features and evaluates whether the loss function alone can improve directional decisions and trading utility.\n\nTaken together, these studies motivate a controlled comparison between a directional objective and a standard objective. They also suggest that gains in directional performance may depend on frequency, architecture, and the mix of input variables. Our paper therefore studies whether a matched directional-loss model can improve short-horizon Bitcoin sign prediction and trading outcomes relative to a standard-loss counterpart under the same data split and feature set."
+        }
+      ],
+      "warnings": [],
+      "evidence_ids": [
+        "E05-1",
+        "E05-2",
+        "E05-3",
+        "E11-1",
+        "E11-2",
+        "E11-3",
+        "E11-4",
+        "E01-1",
+        "E01-2",
+        "E01-3"
+      ]
+    },
+    "methodology": {
+      "words": 498,
+      "budget": [
+        350,
+        450
+      ],
+      "within_budget": false,
+      "within_tolerance": true,
+      "rewritten": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "section_write@v2",
+          "cache_key": "9339af7d66bbb949b6601758276b30590689a2f4b3b3236b857329c8f192c517",
+          "cache_hit": false,
+          "cost_usd": 0.00432375,
+          "problems": [],
+          "reply": "We frame the problem as supervised short-horizon Bitcoin direction forecasting from public market data. The input set, referred to throughout as Bitcoin OHLCV Features, will combine raw OHLCV information with lagged returns, realized volatility measures, trading volume summaries, and a small collection of standard technical indicators. The target will be the next-period direction of the return, encoded so that the model learns to distinguish upward from downward moves rather than to fit the exact price level. This setup matches the decision problem faced by a directional trader, while keeping the inputs limited to publicly available variables and avoiding sentiment or private information. We assume that these features are observable at prediction time, that they can be aligned without look-ahead bias, and that missing observations will be handled by standard time-series preprocessing.\n\nThe supervised forecaster used in the study, the Bitcoin Direction Model, will be trained under two alternative objectives while keeping the architecture, feature set, and optimization budget fixed. One version will use Standard Loss, implemented as either MSE for a regression-style target or cross-entropy for a binary classification target, depending on the output layer used in the specific experiment. The comparison version will use Directional Loss, defined to reward correct directional decisions more directly than Standard Loss, for example by penalizing wrong-sign predictions more heavily or by emphasizing margin around the sign threshold. The purpose of holding the model family constant is to isolate the effect of the loss function itself, rather than confounding it with changes in capacity, regularization, or data representation. We assume both objectives can be optimized with the same training procedure and that early stopping based on validation performance will be applied in the same way for both.\n\nTo preserve a realistic evaluation protocol, we will split the sample chronologically into training, validation, and test segments, with the final held-out evaluation split ordered by time and reserved as the Out-of-Sample Test Set. All preprocessing choices, threshold settings, and hyperparameters will be selected only on past data, and the test set will be touched once at the end. We will also compare the two neural objectives against a matched set of simpler baselines, including logistic regression and a tree-based classifier, using the same splits and the same predictive target. These baselines provide a reference for whether any gain comes from the loss design or merely from using a more flexible model class.\n\nEvaluation will focus on both prediction quality and trading utility. The primary decision rule will be a simple Direction-Based Trading Strategy, either long/flat or long/short, triggered by the predicted sign of the next return, with transaction costs deducted when positions change. We will assess whether Directional Loss improves Directional Accuracy, AUROC, and F1 on unseen Bitcoin data, and whether those gains translate into higher Net Return After Costs. The main hypothesis is that aligning training with the directional decision task will produce more consistent sign prediction and more useful trading outcomes than Standard Loss on the same out-of-sample market regime."
+        }
+      ],
+      "warnings": [],
+      "evidence_ids": []
+    },
+    "experiments": {
+      "words": 388,
+      "budget": [
+        300,
+        400
+      ],
+      "within_budget": true,
+      "within_tolerance": true,
+      "rewritten": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "section_write@v2",
+          "cache_key": "3527ba0c83d57ecb24dd16ad90e36b5b7497e58a19f935badf4e6c61de2c58e7",
+          "cache_hit": false,
+          "cost_usd": 0.00367125,
+          "problems": [],
+          "reply": "We will evaluate all models on an Out-of-Sample Test Set that is separated from training and validation data by time, so that no information from later periods can enter model selection or reporting. For each forecast horizon, we will convert model outputs into directional predictions and compare them against the realized sign of the future return. The primary directional metrics will be Directional Accuracy, AUROC, and F1 for the up and down classes, since together they capture overall hit rate, ranking quality, and balance across both directions. If a model produces probabilities rather than only class labels, we will also examine calibration to determine whether predicted directional confidence matches realized frequencies. This will help distinguish a model that is merely sharp from one that is also trustworthy for decision making.\n\nTo assess economic usefulness, we will apply a simple Direction-Based Trading Strategy driven by each model’s predicted direction. The trading rule will be intentionally minimal so that performance reflects forecasting quality rather than portfolio engineering: when the model predicts an upward move, the strategy will take the long side; when it predicts a downward move, it will take the opposite or flat position according to the chosen setup. We will include transaction costs in every backtest and report Net Return After Costs as the main trading outcome. In addition, we will examine risk-adjusted trading performance so that any gains are interpreted in relation to their variability and not only by cumulative profit.\n\nWe will compare the Bitcoin Direction Model trained with Directional Loss against the same architecture trained with Standard Loss, and we will evaluate both against the non-neural baselines under the same split, features, and horizon. This matched comparison is intended to isolate the effect of the training objective from the effect of the model class or the data partition. If Directional Loss is useful, we expect it to improve Directional Accuracy, AUROC, and F1 more consistently than it improves ordinary forecast-error measures, because its objective is aligned with the sign decision itself. We also expect any practical advantage to appear most clearly in Net Return After Costs and related risk-adjusted measures rather than in raw price-error metrics. If the directional model improves prediction scores but fails to improve trading outcomes after costs, that would indicate that better sign classification is not enough to produce economic value."
+        }
+      ],
+      "warnings": [],
+      "evidence_ids": []
+    },
+    "conclusion": {
+      "words": 141,
+      "budget": [
+        120,
+        180
+      ],
+      "within_budget": true,
+      "within_tolerance": true,
+      "rewritten": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "section_write@v2",
+          "cache_key": "7489a7d6bd9d665706bd158c1b37d9f0c8e013b6e876b4b428fbd5d941d1f195",
+          "cache_hit": false,
+          "cost_usd": 0.00231,
+          "problems": [],
+          "reply": "In the conclusion, we will assess whether training the Bitcoin Direction Model with Directional Loss offers a practical advantage for short-horizon Bitcoin decision making relative to Standard Loss. The discussion will treat any lack of improvement after transaction costs as informative rather than disappointing, and will interpret it as evidence that the directional signal may be weak, that the chosen horizon may be poorly matched to the market dynamics, or that the loss function may not align well with the prediction task. We will also separate predictive quality from trading utility, so that gains in Directional Accuracy are not taken as sufficient proof of economic value. Finally, we will emphasize that any benefit may depend strongly on the forecast horizon and the directional threshold used to convert predictions into trades, which can affect stability across splits in the Out-of-Sample Test Set."
+        }
+      ],
+      "warnings": [],
+      "evidence_ids": []
+    }
+  },
+  "totals": {
+    "cost_usd": 0.022007,
+    "model_calls": 6,
+    "cache_hits": 0,
+    "elapsed_s": 11.14
+  }
+}

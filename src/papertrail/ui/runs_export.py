@@ -11,7 +11,7 @@ from typing import Any
 import streamlit as st
 
 from papertrail.nodes import run_data
-from papertrail.ui import common, data, state
+from papertrail.ui import common, data, live_view, state
 
 OPEN_KEY = "open_run_pick"
 REPLAY_KEY = "replay_run"
@@ -249,6 +249,7 @@ def render() -> None:
         common.no_run_selected("its downloads and costs")
     else:
         st.markdown(f"**Selected run:** `{ref.run_id}`")
+        live_view.notice(ref)
         with common.guarded("Preparing the downloads", "Check the run's versions."):
             downloads(ref)
         with common.guarded("Reading the run's costs", "Check calls.jsonl of the run."):

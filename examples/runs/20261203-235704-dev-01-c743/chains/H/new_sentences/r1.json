@@ -1,0 +1,11 @@
+{
+  "chain": "H",
+  "round": 1,
+  "version_id": "H-v1",
+  "parent_id": "v0",
+  "note": "Per accepted section: every cited sentence that is not in the parent word for word (kind 'reworded', or 'added' when most of its content words are new) with its sources and support verdict, and every added sentence without a citation.",
+  "sections": {
+    "methodology": [],
+    "conclusion": []
+  }
+}
