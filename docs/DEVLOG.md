@@ -1724,3 +1724,69 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 - 写图之前先用十几行的探针脚本把 interrupt、出错后续跑、Mermaid 的真实行为跑一遍：文档里没写的细节（`tasks[0].error` 是字符串、`metadata` 会画进方框、`path_map` 的键成为边的标签）都在这一步就确定了。
 - 用"让真实阶段函数一路跑出已知的 v0"的办法写端到端测试，后半段可以直接复用前面步骤已经验证过的夹具，不用另造一套。
 - 同一 brief 重跑几乎全部命中缓存：验收用的重复题目量出的时间和花费不能当作冷启动的数字，要另用新题目测。
+
+## [2026-12-04 08:55] 步骤 12（第一部分）：界面——基于存档的四个页面、回放、口令、人工编辑（与步骤 11 并行）
+
+> 步骤 12 分两部分：第一部分（本条）是不依赖图 API、全部从运行存档读取的页面；第二部分在步骤 11 完成后接上实时运行（开始、流式进度、选想法的中断、从断点继续）并复制示例运行。
+
+**做了什么**
+- `uv run streamlit run app.py` 的四页界面：Research、Draft & Revise、Evaluation、Runs & Export，全部从运行存档读取；`runs/` 与 `examples/runs/`（只读）里的运行都能打开。当前运行同时在 `st.session_state["run_id"]`（侧栏选择器）和地址栏 `?run=` 里，刷新后仍是同一个运行（D-084）。
+- Research：brief 表单（领域、可选想法、目标 venue、年份下限、quick/full、下半场流程 O/H）、三个示例按钮（DEV-01、DEV-02、DEV-04）、人能看懂的校验提示；所选运行的阶段表、按节点分段折叠的进度列表（错误段自动展开）、来源表（标题、链接、年份、venue、类型、入选理由、证据数）与证据原文、想法卡片（主张、空白及其证据、查新结论、可辩护分、最接近的工作及标题、已选标记）。
+- Draft & Revise：版本下拉框（v0、每条链的每个版本含试运行链与未接受版本、人工编辑）；带引用的句子编号，点段落下的小按钮，右侧显示被引来源、证据引句与转述、支持度审计结论（D-085）；按句子的并排对比（默认与 v0 比），每节列出被接受/被拒绝的修改及原因，被拒候选折叠显示（D-086）；每条链的密度折线、分类柱状图和每轮表（"style diagnostics (density per 1,000 words)"，注明不是 AI 概率）；H 版本新增句（绿）、改写句（蓝）高亮和 agent 工具调用轨迹；人工编辑一段（守卫 + 同一修改审计，通过写 `human-v<k>`，D-088）。
+- Evaluation：GPTZero 前后对比表（全文 + 六节、词数、来源模式、日期、检测器版本、pending / rescan needed）与主指标；待扫描单元（可复制文本、导出按钮）；人工录入表单（三个概率、类别、日期、截图上传到 `eval/gptzero/<run_id>/<单元>.png`），经 `scans.import_manual_score` 写入（D-091）；基线区注明步骤 13 才有。
+- Runs & Export：历史运行表、打开运行、下载（finalize 的 `final.md` / `final_numbered.md`、最终版本、最新人工编辑、任意版本，D-092）、按节点与模型的成本；回放（原节奏，间隔上限 2 秒；2x/5x/20x/即时），只读存档、不联网、无需密钥（D-090）。
+- 无密钥横幅、`APP_PASSCODE` 口令（`hmac.compare_digest`，值永不显示）、每个失败显示"哪一步、为什么、下一步"；实时运行的接缝在 `src/papertrail/ui/live.py`，第二部分接线前按钮禁用并说明原因。
+- 新增 60 条离线测试：AppTest 冒烟 22、界面数据 26、人工编辑 11、真实存档 1（DEV-01 不在本机时跳过）。
+
+**怎么做的**
+- 先读已安装的 Streamlit 1.66.1 源码（`st.navigation` / `st.Page`、换页时 query params 的处理、`st.cache_data` 的参数哈希、`st.container(horizontal=True)`、`st.html`、AppTest 的 `switch_page` / 表单 / 文件上传），没有凭记忆写 API。
+- 结构：`app.py` → `ui/shell.py`；页面入口是 `ui/pages/*.py` 文件页（AppTest 只能按文件切页），渲染逻辑在 `ui/research.py` 等；`ui/data.py` 不依赖 Streamlit；`ui/state.py` 管会话、URL、缓存、密钥、口令；`ui/common.py` 是失败框、进度列表与 HTML。
+- 缓存键用运行目录的"戳"（文件数、最新修改时间、总字节），D-087。
+- 人工编辑：`nodes/human_edit.py`，复用 `revision.review_candidate`（strategy="human_edit"）与 `audit_candidates`；存档放在链 `chains/human/`。
+- `config.py` 只加了 `examples_runs_dir()`。与步骤 11 并行，提交时编排者把这一处从步骤 11 的提交里拆出来。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 缓存函数的戳参数起名 `_stamp`，存档变了缓存也不会更新 | `st.cache_data` 不把 `_` 开头的参数放进缓存键（读源码发现） | 库的用法 | 改名 `stamp_key` | 录入后表格立即更新（test_ui）、`test_the_folder_stamp_changes_when_a_file_is_written` |
+| Research 页运行时报 AttributeError | 页面函数 `render()` 与共享模块 `render` 同名 | 我们的 bug | 共享模块改名为 `ui/common.py` | 四页冒烟测试 |
+| AppTest 中口令输对仍停在口令页；GPTZero 录入导入到了默认单元 | AppTest 中表单内控件的值只在提交时发送，中间多跑一次 `run()` 会丢掉暂存值 | 库的用法 | 测试里设好全部表单控件再点提交 | 口令测试、录入测试 |
+| H 版本的引用测试点了按钮没有效果 | 对上一次运行的控件对象 `click()` 会丢失 | 库的用法 | 每次 run 后按 key 重新取控件 | `test_a_reworded_sentence_explains_which_version_introduced_it` |
+| 本机 26 个运行试跑时，步骤 04 的 4 个旧运行在 Research 页报 `FileNotFoundError evidence.json` | 运行停在 read 之前，代码把"还没有证据"当成错误 | 我们的 bug | 没有 `evidence.json` 时证据为空，页面写 "No evidence yet" | `test_a_run_stopped_before_the_read_step_shows_its_sources_without_evidence` |
+| 运行目录的戳每次约 20 ms，一页算十几次 | `Path.rglob` + 每个文件再 stat | 我们的设计 | 改 `os.scandir`（约 5 ms），1 秒内复用，写入后失效 | 戳测试 |
+| `final.md` 的下载标签写成"编号引用" | 没先核对步骤 11 的产物 | 我们的 bug | 两个文件各一个下载按钮、标签如实 | 在真实运行上核对 |
+| 不合格的 manifest 会让侧栏崩溃 | 只接住了 OSError/ValueError，没接 `ArchiveError` | 我们的 bug | 同时接住 `ArchiveError`；侧栏包失败框 | `test_a_run_whose_manifest_cannot_be_read_still_gets_a_history_row` |
+| 同一处已接受的人工修改再提交会生成内容相同的新版本 | 没有查重 | 我们的 bug | 新结果 `already_saved`，返回原版本 | `test_the_same_accepted_edit_submitted_again_points_to_the_saved_version` |
+| GPTZero 录入成功后上方表格仍显示 pending | 表格在同一次运行里先于录入渲染 | 我们的 bug | 提示存进会话后 `st.rerun()` | 录入测试检查表格已更新 |
+
+**证据**
+- 子代理：`uv run pytest -q --basetemp=build/pytest-tmp-12` → `761 passed in 216.53s`（含当时步骤 11 的测试）；只跑界面的 4 个测试文件 → `60 passed in 46.32s`；`ruff check .` 通过；22 个文件 `ruff format --check` 通过。真实存档测试在 DEV-01 的副本上渲染四页并核对内容；另用临时脚本把本机 26 个运行逐一渲染四页，修复后全部无异常（脚本与副本已删除）。
+- 编排者复核（2026-12-04 08:21，完整工作区）：`uv run pytest -q` → `761 passed in 233.11s`；`ruff check .` 通过；`ruff format --check .` → `138 files already formatted`。没有运行 `streamlit run`（今晚不启动不会自己结束的进程）。
+- 提交号：见本条所在的提交（"Add Streamlit UI pages and replay"）。
+- 相关运行：runs/20261203-195706-dev-01-b224（只读取副本）
+
+**人工验收的结论**
+- 未做（夜间无人值守）。第一部分对应的浏览器清单（需要 `uv run streamlit run app.py`）：
+  - [ ] 正文里点一句带引用的话 → 右侧出现证据原文和链接
+  - [ ] 切到并排对比 → 看得到被接受和被拒绝的修改及原因
+  - [ ] 分数折线和分项图显示正常
+  - [ ] 人工改一段：故意改掉一个数字 → 被守卫拒绝并说明原因；正常改写 → 通过（需要密钥，一次 judge 调用）
+  - [ ] Evaluation 页能录入一个单元的 GPTZero 数值
+  - [ ] 刷新浏览器 → 仍显示同一个运行
+  - [ ] 回放一个示例运行，全程不发任何网络请求
+  - [ ] 把 `.env` 临时改名后重启 → 页面提示无密钥，回放仍可用（测完改回来）
+  - [ ] 输入一个明显不合法的 brief（空领域）→ 得到人能看懂的提示
+
+**花费**：本部分 OpenAI 花费 $0（测试用 FakeLLM），累计 $1.166021。
+
+**与规范不一致之处 / 以后再说**
+- SPEC §5 需补 `chains/human/`（`edits.json`、versions、audit、rejected、scores）；SPEC §12 需提到人工编辑的存档。
+- 全量 pytest 已超过 SPEC §14 的 1 分钟（见步骤 11 条目的编排者复核）。
+- `scan` 的可选版本不列出 `human-v<k>`，扫描人工版本要显式写版本号。
+- 侧栏会列出全部本地运行（含试运行），以后可加过滤。
+- 步骤文件要求的 `docs/img/` 截图需要浏览器，未做。
+- 视觉效果、浏览器地址栏的 `?run=`、回放节奏、文件上传控件都只在 AppTest 里模拟过，没在浏览器里看过。
+
+**教训**
+- 先读安装版本的源码，再写 Streamlit 和 AppTest 代码：缓存参数和表单暂存这两个坑都是在源码里看到的。
+- 在全部真实存档上扫一遍能发现测试夹具覆盖不到的旧格式运行。

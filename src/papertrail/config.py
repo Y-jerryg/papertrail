@@ -72,6 +72,12 @@ def failures_file() -> Path:
     return project_root() / "eval" / "failures.jsonl"
 
 
+def examples_runs_dir() -> Path:
+    """``examples/runs/``: curated runs committed to the repository, viewable and replayable without a key
+    (step 12). Follows PAPERTRAIL_HOME so that tests never read the repository's copies."""
+    return project_root() / "examples" / "runs"
+
+
 RUNTIME_DIRS = ("runs", "cache", "ledger")
 
 
