@@ -16,7 +16,7 @@ import streamlit as st
 from papertrail import scans
 from papertrail.store import RunStore, atomic_write_bytes
 from papertrail.tools import detector
-from papertrail.ui import common, data, live_view, state, wording
+from papertrail.ui import common, data, live_view, state, strip, wording
 
 BEFORE_KEY = "eval_before"
 AFTER_KEY = "eval_after"
@@ -257,6 +257,7 @@ def render() -> None:
     if ref is None:
         common.no_run_selected("its GPTZero scores")
         return
+    strip.header(ref, page="evaluation")
     catalog: data.VersionCatalog | None = None
     with common.guarded("Reading the run's versions", "Check versions/ and chains/ of the run folder."):
         catalog = state.catalog(ref)

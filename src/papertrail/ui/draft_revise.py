@@ -15,7 +15,7 @@ from papertrail.llm import LLMError
 from papertrail.nodes import human_edit
 from papertrail.nodes.humanizer import section_results
 from papertrail.schemas import BODY_SECTION_NAMES, SECTION_NAMES, SECTION_TITLES, DraftVersion
-from papertrail.ui import common, data, live_view, state, wording
+from papertrail.ui import common, data, live_view, state, strip, wording
 
 VERSION_KEY = "version_pick"
 PENDING_VERSION = "_pending_version"
@@ -522,6 +522,7 @@ def render() -> None:
     if ref is None:
         common.no_run_selected("its draft and revisions")
         return
+    strip.header(ref, page="draft")
     catalog: data.VersionCatalog | None = None
     with common.guarded("Reading the run's versions", "Check versions/ and chains/ of the run folder."):
         catalog = state.catalog(ref)

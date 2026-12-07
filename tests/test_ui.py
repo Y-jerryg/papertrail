@@ -121,7 +121,7 @@ def test_the_run_is_kept_in_the_url_so_a_refresh_shows_the_same_run(archive):
     assert at.query_params["run"] == archive.run_id
     refreshed = app(archive)  # a refresh: a new session that only has the URL
     assert refreshed.session_state[state.RUN_KEY] == archive.run_id
-    assert f"Run {archive.run_id}" in texts(refreshed)
+    assert archive.run_id in [code.value for code in refreshed.code]  # the paper's id, under its title
 
 
 def test_an_unknown_run_in_the_url_is_reported_not_guessed(archive):

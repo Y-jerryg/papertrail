@@ -27,7 +27,7 @@ import streamlit as st
 from papertrail import config
 from papertrail.llm import LLMGateway
 from papertrail.schemas import DraftVersion, Event, Evidence, Source
-from papertrail.ui import data, live
+from papertrail.ui import data, live, progress
 
 RUN_KEY = "run_id"
 RUN_PARAM = "run"
@@ -195,6 +195,34 @@ def summary(ref: data.RunRef) -> data.RunSummary:
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
+def _paper_progress(root: str, origin: str, stamp_key: tuple[int, int, int]) -> progress.Progress:
+    ref = _ref(root, origin)
+    return progress.compute(ref, data.run_summary(ref))
+
+
+def paper_progress(ref: data.RunRef) -> progress.Progress:
+    """The five steps of the paper (build step 12B, part B), computed from its archive and cached by the
+    folder's stamp (file count, newest modification time, size): an unchanged paper is computed once, and a
+    refresh shows the same strip."""
+    return _paper_progress(str(ref.root), ref.origin, stamp(ref))
+
+
+def estimate(mode: str) -> progress.Estimate:
+    """What past finished papers of this depth took (medians; none: only the configured targets are shown)."""
+    return progress.estimate(run_summaries(), mode)
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def _title(root: str, origin: str, stamp_key: tuple[int, int, int]) -> str | None:
+    return data.plan_title(_ref(root, origin).store())
+
+
+def title(ref: data.RunRef) -> str | None:
+    """The paper's title from its plan, or None before the plan exists."""
+    return _title(str(ref.root), ref.origin, stamp(ref))
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
 def _events(root: str, origin: str, stamp_key: tuple[int, int, int]) -> list[Event]:
     return data.read_events(_ref(root, origin).store())
 
@@ -280,6 +308,7 @@ __all__ = [
     "calls",
     "catalog",
     "current_ref",
+    "estimate",
     "events",
     "ideas",
     "init_run_from_url",
@@ -289,6 +318,7 @@ __all__ = [
     "literature",
     "load_environment",
     "missing_keys",
+    "paper_progress",
     "passcode_gate",
     "run_summaries",
     "select_run",
@@ -297,6 +327,7 @@ __all__ = [
     "summary",
     "support",
     "sync_url",
+    "title",
     "version",
     "versions",
 ]

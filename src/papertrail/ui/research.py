@@ -11,7 +11,7 @@ import streamlit as st
 from papertrail import config
 from papertrail.nodes.style_loop import STRATEGY_LABELS
 from papertrail.schemas import Brief, Idea
-from papertrail.ui import common, data, live, live_view, state, wording
+from papertrail.ui import common, data, live, live_view, state, strip, wording
 
 FIELDS = {
     "area": "brief_area",
@@ -175,20 +175,9 @@ def start_live_run(brief: Brief) -> None:
 
 # =========================================================================== the selected run
 def run_header(ref: data.RunRef, status: live.LiveStatus) -> data.RunSummary:
-    item = state.summary(ref)
-    st.subheader(f"Run {ref.run_id}")
+    item = strip.header(ref, page="research")
     if item.problem:
-        common.failure(
-            "Reading the run's manifest",
-            item.problem,
-            "Check the run folder; the other pages may still work.",
-        )
         return item
-    cols = st.columns(4)
-    cols[0].metric("Status", item.status or "?")
-    cols[1].metric("Mode", item.mode or "?")
-    cols[2].metric("Cost", f"${item.cost_usd:.4f}" if item.cost_usd is not None else "?")
-    cols[3].metric("Task", item.task_id or "-")
     st.markdown(f"**Area:** {common.md_escape(item.topic)}")
     if item.given_idea:
         st.markdown(f"**Idea given by the user:** {common.md_escape(item.given_idea)}")

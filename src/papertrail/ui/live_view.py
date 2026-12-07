@@ -17,7 +17,7 @@ import streamlit as st
 
 from papertrail.schemas import Event
 from papertrail.store import ArchiveError
-from papertrail.ui import common, data, live, state
+from papertrail.ui import common, data, live, state, wording
 from papertrail.ui.shell import PAGE_FILES
 
 REQUEST_KEY = "_live_request"
@@ -33,6 +33,7 @@ PERSON_PICKS_HELP = (
     "must not claim novelty."
 )
 NO_IDEA_PICKED = "NoIdeaPicked"
+FOLLOW_LABEL = f"Follow it on the {wording.PAGE_START} page"
 
 
 def runner() -> live.LiveRunner:
@@ -272,13 +273,12 @@ def notice(ref: data.RunRef | None) -> None:
         "drawn.",
         icon=":material/sync:",
     )
-    st.page_link(
-        PAGE_FILES["research"], label="Follow it on the Research page", icon=":material/travel_explore:"
-    )
+    st.page_link(PAGE_FILES["research"], label=FOLLOW_LABEL, icon=":material/play_circle:")
 
 
 __all__ = [
     "CONTINUE_LABEL",
+    "FOLLOW_LABEL",
     "PERSON_PICKS_LABEL",
     "REQUEST_KEY",
     "ask",

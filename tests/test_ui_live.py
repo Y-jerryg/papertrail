@@ -24,7 +24,7 @@ from papertrail.graph import read_pipeline
 from papertrail.nodes import run_data
 from papertrail.schemas import Event
 from papertrail.store import RunStore
-from papertrail.ui import live, state, wording
+from papertrail.ui import live, live_view, state, wording
 from tests.test_graph import (
     BRIEF,
     EXPECTED_O,
@@ -252,7 +252,7 @@ def test_a_refresh_follows_the_running_run_and_a_restart_continues_it_from_the_a
     other.switch_page(PAGES["draft"]).run()
     assert_clean(other)
     assert "This run is running in this app" in texts(other)
-    assert [link.value for link in other.page_link] == ["Follow it on the Research page"]
+    assert live_view.FOLLOW_LABEL in [link.label for link in other.page_link]
     assert job.running
     follow = runner.follow
 
