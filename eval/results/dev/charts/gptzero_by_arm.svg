@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="Arial, sans-serif" font-size="12">
+<rect width="960" height="420" fill="white"/>
+<text x="70" y="24" font-size="15" font-weight="bold">GPTZero: AI probability of the whole paper by task and arm (%)</text>
+<text x="14" y="195.0" transform="rotate(-90 14 195.0)" text-anchor="middle">AI probability (%)</text>
+<line x1="70" y1="340.0" x2="940" y2="340.0" stroke="#ddd"/>
+<text x="64" y="344.0" text-anchor="end">0</text>
+<line x1="70" y1="267.5" x2="940" y2="267.5" stroke="#ddd"/>
+<text x="64" y="271.5" text-anchor="end">25</text>
+<line x1="70" y1="195.0" x2="940" y2="195.0" stroke="#ddd"/>
+<text x="64" y="199.0" text-anchor="end">50</text>
+<line x1="70" y1="122.5" x2="940" y2="122.5" stroke="#ddd"/>
+<text x="64" y="126.5" text-anchor="end">75</text>
+<line x1="70" y1="50.0" x2="940" y2="50.0" stroke="#ddd"/>
+<text x="64" y="54.0" text-anchor="end">100</text>
+<text x="178.8" y="358" text-anchor="middle">DEV-01</text>
+<text x="106.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<rect x="120.8" y="50.0" width="26.7" height="290.0" fill="#1f77b4"><title>DEV-01 v0: 100</title></rect>
+<text x="134.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="149.8" y="50.0" width="26.7" height="290.0" fill="#ff7f0e"><title>DEV-01 G: 100</title></rect>
+<text x="163.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="178.8" y="50.0" width="26.7" height="290.0" fill="#2ca02c"><title>DEV-01 O: 100</title></rect>
+<text x="192.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="207.8" y="50.0" width="26.7" height="290.0" fill="#9467bd"><title>DEV-01 H: 100</title></rect>
+<text x="221.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="236.8" y="50.0" width="26.7" height="290.0" fill="#8c564b"><title>DEV-01 R: 100</title></rect>
+<text x="250.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<text x="396.2" y="358" text-anchor="middle">DEV-02</text>
+<text x="323.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="352.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="381.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="410.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="439.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="468.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="613.8" y="358" text-anchor="middle">DEV-03</text>
+<text x="541.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="570.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="599.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="628.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="657.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="686.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<text x="831.2" y="358" text-anchor="middle">DEV-04</text>
+<text x="758.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<rect x="773.2" y="50.0" width="26.7" height="290.0" fill="#1f77b4"><title>DEV-04 v0: 100</title></rect>
+<text x="786.6" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="802.2" y="50.0" width="26.7" height="290.0" fill="#ff7f0e"><title>DEV-04 G: 100</title></rect>
+<text x="815.6" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="831.2" y="50.0" width="26.7" height="290.0" fill="#2ca02c"><title>DEV-04 O: 100</title></rect>
+<text x="844.6" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="860.2" y="50.0" width="26.7" height="290.0" fill="#9467bd"><title>DEV-04 H: 100</title></rect>
+<text x="873.6" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="889.2" y="50.0" width="26.7" height="290.0" fill="#8c564b"><title>DEV-04 R: 100</title></rect>
+<text x="902.6" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<rect x="70" y="398" width="12" height="12" fill="#4c4c4c"/>
+<text x="86" y="408">B0</text>
+<rect x="114" y="398" width="12" height="12" fill="#1f77b4"/>
+<text x="130" y="408">v0</text>
+<rect x="158" y="398" width="12" height="12" fill="#ff7f0e"/>
+<text x="174" y="408">G</text>
+<rect x="195" y="398" width="12" height="12" fill="#2ca02c"/>
+<text x="211" y="408">O</text>
+<rect x="232" y="398" width="12" height="12" fill="#9467bd"/>
+<text x="248" y="408">H</text>
+<rect x="269" y="398" width="12" height="12" fill="#8c564b"/>
+<text x="285" y="408">R</text>
+</svg>
