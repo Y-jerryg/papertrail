@@ -5,13 +5,13 @@
 > 各条目里"开跑前已经知道的事"是为了如实交代：预期是 12/07 写定的，但构建代理在开跑正式实验之前，已经在验收运行里看到过一部分数字。
 
 ## E0 试扫（2026-12-07）
-- 状态：进行中。U1、U2 已导出（`eval/results/pilot/U1.txt`、`U2.txt`）；扫描与 U3、U4 待用户。结果模板在 `eval/results/pilot/E0.md`。
+- 状态：进行中。U1、U2 已导出并在 2026-12-08 00:24 用官方 API 扫完；U3、U4 待用户。结果在 `eval/results/pilot/E0.md`。
 - 事先写下的预期：（原文在 `eval/results/pilot/E0.md`，2026-12-07 写定）U1 的 ai 概率在 90% 以上。U2 与 U1 相差不超过 10 个百分点。U3 的 ai 概率在 20% 以下。U4 的 ai 概率比 U1 至少低 30 个百分点。
-- 做法：见 `eval/results/pilot/E0.md` 的导出记录。
-- 结果：待填。
-- 与预期对照：待填。
+- 做法：见 `eval/results/pilot/E0.md` 的导出记录和 API 扫描记录。与计划的偏离：计划是人工扫描；用户当晚提供了 API 密钥，U1、U2 改走官方 API（没有截图，证据是原始返回）。
+- 结果：U1 ai 100.0% / mixed 0.0% / human 0.0%；U2 ai 100.0% / mixed 0.0% / human 0.0%（`runs/20261204-064358-deep-reinforcement-673d/scores/gptzero/v0__introduction.json`、`G1-v1__introduction.json`；模型版本 2026-11-04-base）。U3、U4 待填。
+- 与预期对照：U1 在 90% 以上，成立；U2 与 U1 相差不超过 10 个百分点，成立（相差 0）。U3、U4 待填。
 - 结论与下一步：待顾问按 `eval/EXPERIMENTS.md` E0 的判定规则给出。
-- 花费：API $0.015402（G 一轮）；GPTZero 词数待填。
+- 花费：API $0.015402（G 一轮）；GPTZero 650 词（U1 326、U2 324，官方 API）。
 
 ## E3 开发集全量对比与定版（2026-12-08）
 - 状态：计划。
