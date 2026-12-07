@@ -1965,3 +1965,35 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 - 断言 schema 的样子之前，先打印网关实际发出去的 schema：键的顺序就是模型的生成顺序。
 - 在 PowerShell 里给 git 传多行提交信息，用 `-m @'…'@`，不要用 `-F -`。
 - 要可重放的演示路径，先排除含失败检索的路径：失败的检索不进缓存，重跑时会走别的路。
+
+---
+
+## [2026-12-07 23:10] 第二部分夜间构建 · 第 0 项：导出 E0 试扫的 U1、U2
+
+> 12/07 夜间无人值守，做法见 `docs/build/OVERNIGHT_PART2.md`。今晚的计划写进 DEVLOG 后直接动手，不等确认（用户当晚特意放开的例外）。验收命令的原样输出在 `build/acceptance/part2/`（被 git 忽略）。
+
+**计划**：对运行 `20261204-064358-deep-reinforcement-673d` 跑一轮 G（链名 `G1`），用 `scan export` 导出 v0 与 G1-v1 的扫描单元，把两份 Introduction 的纯文本复制到 `eval/results/pilot/U1.txt`、`U2.txt`，核对哈希。
+
+**做了什么**
+- `U1.txt`（v0 的 Introduction，326 词）和 `U2.txt`（G 改一轮后的 Introduction，324 词）已在 `eval/results/pilot/`，都是 `scan_text@v1` 规则的纯文本。
+- `eval/results/pilot/E0.md` 填了两个词数，加了一节导出记录。
+- 登记一条失败案例 `F-20261207-150531-f002`（构建代理发现，待人核实）。
+
+**怎么做的**
+- `uv run papertrail revise --run-id 20261204-064358-deep-reinforcement-673d --strategy G --rounds 1 --chain G1`：六节候选全部通过守卫与审计；版本 G1-v1 的 D 从 11.78 升到 12.64（+7.2%），未达增益规则，链按 `plateau` 停止，版本以 `accepted=false` 存档。
+- `uv run papertrail scan export --run-id … --versions v0,G1-v1 --tier full --chain G1`：导出 14 个单元。
+- 复制两份 Introduction 并用 SHA-256 核对副本与导出文件一致（U1 `df446b79…47454`，U2 `ecd539d5…4b994`）。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| G 把 Introduction 里三句"计划要做"改成像已经在做（"We propose to treat …" → "In this paper, we therefore treat …" 等），守卫和审计都放行 | 未查。计划写成已做的守卫只认特定的完成式写法；现在时在论文里有歧义 | 待定（守卫漏放的候选案例） | 今晚不改：守卫和审计的严格度只有用户能动。已登记失败案例，E0.md 里写明解读 U1/U2 差异时要注意 | 无 |
+
+**证据**
+- `build/acceptance/part2/0_E0_revise_G1.txt`、`0_E0_scan_export.txt`。
+- 相关运行：`runs/20261204-064358-deep-reinforcement-673d/chains/G1`。
+
+**花费**：本项 $0.015402（7 次调用），累计 $1.662565。
+
+**与规范不一致之处 / 以后再说**
+- G 又一次把 D 改差（11.78 → 12.64），与 DEV-01 上 6.90 → 8.43 的方向一致；这是 E1 预期的一部分，留给 E1 正式记录。
