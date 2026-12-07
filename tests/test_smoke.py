@@ -53,8 +53,9 @@ def test_env_file_is_read_from_project_root_with_utf8(tmp_path, monkeypatch):
 
 
 def test_planned_command_exits_non_zero(capsys):
-    # `run` was the example until step 11 implemented it; `baseline` (step 13) is still a placeholder.
-    assert cli.main(["baseline", "--brief", "x.yaml"]) != 0
+    # `run` was the example until step 11 implemented it and `baseline` until step 13 did; `calibrate-style`
+    # (step 08's deferred calibration) is still a placeholder.
+    assert cli.main(["calibrate-style", "--anything"]) != 0
     assert "not implemented yet" in capsys.readouterr().err
 
 

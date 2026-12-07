@@ -13,10 +13,6 @@ from collections.abc import Callable, Sequence
 # Commands registered as placeholders until their build step implements them.
 PLANNED_COMMANDS: dict[str, tuple[str, str]] = {
     "calibrate-style": ("08", "calibrate style rules on human reference paragraphs (deferred)"),
-    "baseline": ("13", "B0 baseline: same model, brief only, one call"),
-    "eval": ("13", "evaluation runs and reports"),
-    "study": ("13", "human study material and scoring"),
-    "failures": ("13", "append an entry to eval/failures.jsonl"),
 }
 # SPEC §11 also lists an optional `demo-run-dir` (a demo run folder built from fake data). It was not
 # built in step 02: fake data in src/ would break the "no fake data outside tests" rule (DEVLOG step 02).
@@ -288,6 +284,10 @@ def build_parser() -> argparse.ArgumentParser:
     from papertrail.refs_command import add_refs_parser  # light module: the checks load on use
 
     add_refs_parser(sub)
+
+    from papertrail.evalkit.commands import add_eval_parsers  # baseline, eval, study, failures (step 13)
+
+    add_eval_parsers(sub)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")
