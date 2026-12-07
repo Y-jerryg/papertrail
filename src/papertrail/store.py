@@ -390,6 +390,20 @@ def new_run_id(label: str, *, now: datetime | None = None) -> str:
     return f"{moment.astimezone(UTC):%Y%m%d-%H%M%S}-{slugify(label)}-{secrets.token_hex(2)}"
 
 
+def _without_extended_prefix(path: Path) -> Path:
+    r"""``path`` without the Windows extended-length prefix ``\\?\``. ``Path.resolve()`` of a file that does
+    not exist yet can come back with that prefix when another thread creates the file's folder between the two
+    probes ``os.path.realpath`` makes (the errors differ, so it keeps the prefixed form). It is the same
+    path, but it does not compare as inside the run folder: the first strategy-R chain that wrote its claim
+    cards from three threads failed with "points outside run" (run 20261207-162355-dev-01-8e63, chain R5)."""
+    text = str(path)
+    if text.startswith("\\\\?\\UNC\\"):
+        return Path("\\\\" + text[8:])
+    if text.startswith("\\\\?\\"):
+        return Path(text[4:])
+    return path
+
+
 # --------------------------------------------------------------------------- the store
 @dataclass(frozen=True)
 class ReuseCheck:
@@ -473,7 +487,7 @@ class RunStore:
     # ------------------------------------------------------------- paths
     def path(self, *parts: str | Path) -> Path:
         """Absolute path of a file in this run; refuses paths that would leave the run folder."""
-        target = self.root.joinpath(*parts).resolve()
+        target = _without_extended_prefix(self.root.joinpath(*parts).resolve())
         if not target.is_relative_to(self.root):
             raise ArchiveError(f"{'/'.join(str(part) for part in parts)!r} points outside run {self.run_id}")
         return target

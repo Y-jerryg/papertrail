@@ -482,3 +482,25 @@ def test_a_finished_stage_must_name_existing_outputs(run):
         run.stage_done("plan", input_hash=digest, outputs=["plan.json"])
     with pytest.raises(st.ArchiveError, match="must name the files"):
         run.stage_done("plan", input_hash=digest, outputs=[])
+
+
+def test_a_resolved_path_with_the_windows_extended_prefix_is_still_inside_the_run(run, monkeypatch):
+    """Step 09C, chain R5 of run ...-8e63: three threads wrote claim cards into a folder none of them had
+    created yet, one resolve() came back with the extended-length prefix and the archive refused it as
+    outside the run."""
+    assert st._without_extended_prefix(Path("\\\\?\\D:\\runs\\x\\a.json")) == Path("D:\\runs\\x\\a.json")
+    assert st._without_extended_prefix(Path("\\\\?\\UNC\\server\\share\\a.json")) == Path(
+        "\\\\server\\share\\a.json"
+    )
+    plain = Path("D:\\runs\\x\\a.json")
+    assert st._without_extended_prefix(plain) == plain
+    real_resolve = Path.resolve
+
+    def prefixed(self, *args, **kwargs):
+        resolved = real_resolve(self, *args, **kwargs)
+        return Path("\\\\?\\" + str(resolved)) if os.name == "nt" and self.name == "cards.json" else resolved
+
+    monkeypatch.setattr(Path, "resolve", prefixed)
+    assert run.path("chains/R/cards/r1/cards.json").is_relative_to(run.root)
+    with pytest.raises(st.ArchiveError, match="points outside"):
+        run.path("..", "elsewhere.json")  # a real escape is still refused
