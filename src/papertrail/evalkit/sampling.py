@@ -273,8 +273,9 @@ def build_samples(
             if support_arm == "v0":
                 version = run_data.read_v0(store)
             else:
+                chain_name = str(record.get("chain") or support_arm)
                 version = read_chain_version(
-                    store, support_arm, read_loop_report(store, support_arm).final_version_id
+                    store, chain_name, read_loop_report(store, chain_name).final_version_id
                 )
             population = cited_sentences(store, version)
             chosen = sample_items(population, config.AUDIT_SAMPLE_MAX, "support", task_id, support_arm)
@@ -364,7 +365,7 @@ def build_samples(
                 skipped.append(f"{task_id}: arm {chain} is {record.get('status', 'not run')}; no edit sample")
                 continue
             store = RunStore.open(record["run_id"], runs_dir=runs_dir)
-            population = accepted_edits(store, chain)
+            population = accepted_edits(store, str(record.get("chain") or chain))
             chosen = sample_items(population, config.EDIT_SAMPLE_SIZE, "edits", task_id, chain)
             info["edits"][chain] = {"accepted_edits": len(population), "sampled": len(chosen)}
             for number, item in enumerate(chosen, start=1):

@@ -179,3 +179,24 @@ def test_gptzero_scores_enter_the_rows_and_a_mock_score_raises(tmp_path):
     write_record(system, "v0/abstract", detector="mock", source_mode="mock")
     with pytest.raises(ContractViolation, match="mock detector"):
         metrics.collect_rows("dev", result.state)
+
+
+def test_a_rerun_arm_goes_into_another_chain_and_the_earlier_result_is_kept(tmp_path):
+    """After the audit pair-id fix (D-105) the arms O and G were run again as chains O-fix and G-fix in the
+    same system runs: the archived chains stay, the state file keeps the earlier result, and the metrics read
+    the chain the state names."""
+    first, deps, _fake, _text = run_offline(tmp_path, arms="B0,v0,O")
+    before = dict(first.state["tasks"]["DEV-01"]["arms"]["O"])
+    assert before["chain"] == "O" and before["status"] == "done"
+    again = runner.run_eval(
+        "dev", only=["DEV-01"], arms="O", deps=deps, out=io.StringIO(), chains={"O": "O-fix"}
+    )
+    record = again.state["tasks"]["DEV-01"]["arms"]["O"]
+    assert record["chain"] == "O-fix" and record["status"] == "done" and record["run_id"] == before["run_id"]
+    (earlier,) = record["earlier"]
+    assert earlier["chain"] == "O" and earlier["final_version_id"] == before["final_version_id"]
+    store = RunStore.open(record["run_id"], runs_dir=deps.pipeline.runs_dir)
+    assert store.exists("chains/O/loop_report.json") and store.exists("chains/O-fix/loop_report.json")
+    rows = {row["arm"]: row for row in metrics.collect_rows("dev", again.state)}
+    assert rows["O"]["status"] == "done" and rows["O"]["version_id"] == record["final_version_id"]
+    assert record["final_version_id"] in ("v0",) or record["final_version_id"].startswith("O-fix-v")

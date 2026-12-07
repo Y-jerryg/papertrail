@@ -307,13 +307,56 @@ def _run_v0(task: TaskFile, record: dict[str, Any], deps: EvalDeps, say: Callabl
     return store
 
 
+RESULT_KEYS = (
+    "chain",
+    "strategy",
+    "rounds_requested",
+    "rounds_run",
+    "stop_reason",
+    "final_version_id",
+    "density_v0",
+    "density_final",
+    "cost_usd",
+    "elapsed_s",
+    "status",
+    "error",
+    "started_at",
+    "finished_at",
+)
+
+
+def arm_chain(record: Mapping[str, Any], arm: str) -> str:
+    """The chain folder that holds an arm's revision chain: named after the arm unless the run was started
+    with ``--chains ARM=NAME`` (a rerun under changed code never replaces an archived chain)."""
+    return str(record.get("chain") or arm)
+
+
 def _run_chain(
-    arm: str, store: RunStore, record: dict[str, Any], deps: EvalDeps, say: Callable[[str], None]
+    arm: str,
+    store: RunStore,
+    record: dict[str, Any],
+    deps: EvalDeps,
+    say: Callable[[str], None],
+    chain: str | None = None,
 ) -> None:
     rounds = config.EVAL_ARM_ROUNDS[arm]
-    record.update({"chain": arm, "strategy": arm, "rounds_requested": rounds, "run_id": store.run_id})
+    chain = chain or arm_chain(record, arm)
+    if record.get("chain") not in (None, chain) and record.get("rounds_run") is not None:
+        # the arm was run before as another chain: keep that result in the record, never overwrite it
+        earlier = {key: record[key] for key in RESULT_KEYS if key in record}
+        record["earlier"] = [*record.get("earlier", []), earlier]
+        for key in (
+            "rounds_run",
+            "stop_reason",
+            "final_version_id",
+            "density_final",
+            "cost_usd",
+            "elapsed_s",
+        ):
+            record.pop(key, None)
+    record.update({"chain": chain, "strategy": arm, "rounds_requested": rounds, "run_id": store.run_id})
     result = run_revision_chain(
-        store, deps.pipeline.gateway, arm, rounds, chain=arm, options=deps.pipeline.revision_options
+        store, deps.pipeline.gateway, arm, rounds, chain=chain, options=deps.pipeline.revision_options
     )
     report = result.report
     record.update(
@@ -329,7 +372,7 @@ def _run_chain(
     )
     store.update_manifest(status="interrupted")
     say(
-        f"    {arm:<3} chain {arm}: {len(report.rounds)} round(s), stop {report.stop_reason}, final "
+        f"    {arm:<3} chain {chain}: {len(report.rounds)} round(s), stop {report.stop_reason}, final "
         f"{report.final_version_id}, D {report.start.density:.2f} -> {report.final.density:.2f}"
         + (" (reused)" if result.reused else "")
     )
@@ -361,6 +404,7 @@ def run_eval(
     arms: str | Sequence[str] | None = None,
     deps: EvalDeps | None = None,
     out: TextIO | None = None,
+    chains: Mapping[str, str] | None = None,
 ) -> EvalRunResult:
     """Run the arms on every task of the split (module docstring). Raises :class:`EvalInputError` for
     unusable input (unknown split or task, no task file, unknown arm, a held-out run without pre-registered
@@ -416,7 +460,7 @@ def run_eval(
                                 f"not run: the system run of {task.task_id} has no frozen v0 (see arm v0)"
                             )
                         system_store = RunStore.open(v0_record["run_id"], runs_dir=deps.pipeline.runs_dir)
-                    _run_chain(arm, system_store, record, deps, say)
+                    _run_chain(arm, system_store, record, deps, say, (chains or {}).get(arm))
                 record["status"] = "done"
             except KeyboardInterrupt:
                 record.update({"status": "failed", "error": "stopped by the user (Ctrl+C)"})

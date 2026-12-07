@@ -281,8 +281,9 @@ def _system_row(
         row["cost_usd"], row["elapsed_s"] = record.get("cost_usd"), record.get("elapsed_s")
         row["run_cost_usd"], row["run_elapsed_s"] = row["cost_usd"], row["elapsed_s"]
     else:
-        report = read_loop_report(store, arm)
-        version = read_chain_version(store, arm, report.final_version_id)
+        chain = str(record.get("chain") or arm)  # a rerun arm lives in another chain (eval run --chains)
+        report = read_loop_report(store, chain)
+        version = read_chain_version(store, chain, report.final_version_id)
         row["chain"] = chain_counts(report)
         row["cost_usd"], row["elapsed_s"] = record.get("cost_usd"), record.get("elapsed_s")
         if None not in (row["cost_usd"], v0_record.get("cost_usd")):

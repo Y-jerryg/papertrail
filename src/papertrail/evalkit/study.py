@@ -190,11 +190,14 @@ def human_paragraphs(
 
 
 # =========================================================================== generated units
-def changed_units(store: RunStore, task_id: str, arm: str) -> tuple[list[dict[str, Any]], list[str]]:
+def changed_units(
+    store: RunStore, task_id: str, arm: str, chain: str | None = None
+) -> tuple[list[dict[str, Any]], list[str]]:
     """The content units of one system run: paragraphs of the study sections whose text differs between v0
     and the arm's final version and whose two versions are both usable as study items."""
     v0 = run_data.read_v0(store)
-    final = read_chain_version(store, arm, read_loop_report(store, arm).final_version_id)
+    chain = chain or arm  # a rerun arm lives in another chain (eval run --chains)
+    final = read_chain_version(store, chain, read_loop_report(store, chain).final_version_id)
     units: list[dict[str, Any]] = []
     left_out: list[str] = []
     for name in config.STUDY_SECTIONS:
@@ -380,7 +383,7 @@ def build_study(
             )
             continue
         store = RunStore.open(record["run_id"], runs_dir=runs_dir)
-        found, skipped = changed_units(store, task_id, chosen_arm)
+        found, skipped = changed_units(store, task_id, chosen_arm, record.get("chain"))
         units.extend(found)
         left_out.extend(skipped)
     rng = random.Random(f"{config.STUDY_SEED}:{split}:{chosen_arm}")

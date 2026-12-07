@@ -136,8 +136,19 @@ def run_eval_command(
             deps = deps or runner.EvalDeps()
             if getattr(args, "no_citation_check", False):
                 deps.citation_check = False
+            chains: dict[str, str] = {}
+            for item in _split_list(getattr(args, "chains", None)) or []:
+                arm, _, name = item.partition("=")
+                if arm.strip() not in config.EVAL_CHAIN_ARMS or not name.strip():
+                    print(
+                        "error: eval run: --chains takes ARM=NAME pairs for the arms "
+                        f"{', '.join(config.EVAL_CHAIN_ARMS)}, got {item!r}",
+                        file=err,
+                    )
+                    return 2
+                chains[arm.strip()] = name.strip()
             result = runner.run_eval(
-                args.split, only=_split_list(args.only), arms=args.arms, deps=deps, out=out
+                args.split, only=_split_list(args.only), arms=args.arms, deps=deps, out=out, chains=chains
             )
             return 1 if result.failed else 0
         if args.action == "audit-sample":
@@ -412,6 +423,12 @@ def add_eval_parsers(sub: Any) -> None:
         "eval/PREREGISTRATION.md)",
     )
     run.add_argument("--no-citation-check", action="store_true", help="skip the baseline's citation screen")
+    run.add_argument(
+        "--chains",
+        help="ARM=NAME pairs, e.g. O=O-fix,G=G-fix: run these arms as chains of another name in the same "
+        "system run (a rerun under changed code never replaces an archived chain; the earlier result stays "
+        "in the state file)",
+    )
     sample = actions.add_parser(
         "audit-sample", help="draw the fixed-seed sheets for the human checks (claim support, accepted edits)"
     )
