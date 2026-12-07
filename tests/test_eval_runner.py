@@ -68,7 +68,7 @@ def test_running_again_reuses_everything_and_calls_no_model(tmp_path):
 
 def test_an_arm_that_fails_is_recorded_and_the_other_arms_still_run(tmp_path):
     # G fails here because its writer call fails (the test backend has no answer for revise_generic); it runs
-    # before O and H, which must still run. R fails too when this build's revision loop does not know it.
+    # before O and H, which must still run. R fails too (no answer for reauthor_cards), after O and H ran.
     result, deps, fake, text = run_offline(tmp_path, arms="B0,v0,G,O,H,R")
     arms = result.state["tasks"]["DEV-01"]["arms"]
     assert arms["G"]["status"] == "failed" and "revise_generic" in arms["G"]["error"]
@@ -81,10 +81,11 @@ def test_an_arm_that_fails_is_recorded_and_the_other_arms_still_run(tmp_path):
     rows = {row["arm"]: row for row in metrics.collect_rows("dev", result.state)}
     assert rows["G"]["status"] == "failed" and rows["G"]["density"] is None and rows["G"]["reason"]
     assert rows["O"]["status"] == "done" and rows["O"]["density"] is not None
-    if (
-        arms["R"]["status"] == "failed"
-    ):  # before step 09C is merged: an unknown strategy is a recorded failure
-        assert "unknown revision strategy 'R'" in arms["R"]["error"] and rows["R"]["status"] == "failed"
+    # R (step 09C) fails for the same kind of reason: the test backend has no answer for its first prompt.
+    # Written before step 09C was merged, this branch expected "unknown revision strategy 'R'".
+    assert arms["R"]["status"] == "failed" and "reauthor_cards" in arms["R"]["error"]
+    assert rows["R"]["status"] == "failed" and rows["R"]["density"] is None and rows["R"]["reason"]
+    assert ("DEV-01", "R") in [(task, arm) for task, arm, _ in result.failed]
 
 
 def test_a_failing_system_run_fails_its_chains_but_not_the_baseline(tmp_path):
