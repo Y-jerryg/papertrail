@@ -209,7 +209,11 @@ def print_r_round(record: RevisionRound, out: TextIO) -> None:
     if record.score_after is not None and record.version_id is not None:
         drop = record.relative_drop
         change = f"{-drop:+.1%}" if drop is not None else "n/a"
-        state = "accepted (D did not rise)" if record.version_accepted else "NOT accepted (D rose)"
+        state = (
+            "accepted (weighted issues did not rise)"
+            if record.version_accepted
+            else "NOT accepted (weighted issues rose)"
+        )
         print(
             f"  {record.version_id}: D {record.score_before.density:.2f} -> {record.score_after.density:.2f} "
             f"({change}); {state}",
@@ -411,8 +415,8 @@ def run_revise_command(
         )
     elif strategy == "R":
         print(
-            "Round acceptance (strategy R): the round's version is accepted when D did not rise; the chain "
-            f"stops when a round gains less than {report.min_gain:.0%}",
+            "Round acceptance (strategy R): the round's version is accepted when the weighted issue count of "
+            f"the full text did not rise; the chain stops when D gains less than {report.min_gain:.0%}",
             file=out,
         )
     else:

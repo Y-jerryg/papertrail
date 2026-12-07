@@ -564,7 +564,7 @@ def test_a_round_without_gain_keeps_its_version_and_stops_the_chain_with_plateau
     assert again.reused and fake.calls == calls
 
 
-def test_a_version_whose_density_rose_is_archived_as_not_accepted_and_logged(refs, monkeypatch):
+def test_a_version_with_more_weighted_issues_is_archived_as_not_accepted_and_logged(refs, monkeypatch):
     store = revisable_store()
 
     def rank_without_the_density_rule(works, blocks, cfg):
@@ -579,11 +579,32 @@ def test_a_version_whose_density_rose_is_archived_as_not_accepted_and_logged(ref
     report = result.report
     (record,) = report.rounds
     assert record.outcome == "plateau" and record.version_accepted is False
-    assert record.score_after.density > record.score_before.density
+    assert record.score_after.weighted_total > record.score_before.weighted_total
     assert report.stop_reason == "plateau" and report.final_version_id == "v0"
     assert not store.read_version("R-v1", folder="chains/R/versions").accepted
     (failure,) = [f for f in failures() if f["type"] == "score_regression"]
-    assert "Strategy R round 1: D rose" in failure["summary"]
+    assert "Strategy R round 1: the weighted issues of the full text rose" in failure["summary"]
+
+
+def test_a_tighter_version_with_no_more_issues_is_kept_although_its_density_rises(refs):
+    """Dev runs of 2026-12-08 (S-005, D-108): on DEV-01 twelve of sixteen paragraphs were accepted, the
+    weighted issues fell from 21.5 to 21.0, the text got 107 words shorter, D rose from 10.59 to 10.91 and
+    the whole version was thrown away. The version rule now compares the weighted issue count."""
+    store = revisable_store()
+    shorter = (
+        "Each model will use the same walk-forward protocol, with hyperparameters tuned inside each "
+        "training window. We will train one model per feature set on daily data."
+    )
+    result = run_r(store, answers(write=writer({"methodology-p1": [shorter]})), refs, rounds=2)
+    report = result.report
+    (record,) = report.rounds
+    assert record.score_after.weighted_total == record.score_before.weighted_total
+    assert record.score_after.words < record.score_before.words
+    assert record.score_after.density > record.score_before.density  # fewer words, the same issues
+    assert record.outcome == "accepted" and record.version_accepted is True
+    # the chain still stops (D did not gain 3%), and this version is the final one
+    assert report.stop_reason == "plateau" and report.final_version_id == "R-v1"
+    assert store.read_version("R-v1", folder="chains/R/versions").accepted
 
 
 def test_round_two_takes_only_flagged_or_unaccepted_paragraphs_and_tells_the_writer_what_to_avoid(refs):
@@ -923,7 +944,7 @@ def test_revise_command_prints_an_r_chain_paragraph_by_paragraph(refs):
     assert code == 0, err.getvalue()
     assert "strategy R (full rewrite of every paragraph from its claim cards" in text
     assert "at most 2 round(s)" in text  # the default of strategy R, whatever the run's mode
-    assert "Round acceptance (strategy R)" in text
+    assert "Round acceptance (strategy R)" in text and "weighted issue count" in text
     assert (
         "introduction-p1    accepted candidate 1 | candidates: 1 accepted; 2 not_audited; 3 not_audited"
         in text

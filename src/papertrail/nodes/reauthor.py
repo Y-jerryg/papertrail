@@ -30,8 +30,12 @@ constraints, two human-written example paragraphs and a choice among several can
    gets its next-ranked one audited in a second call (at most ``config.REAUTHOR_MAX_AUDITS_PER_PARAGRAPH``).
    Any of the five answers false rejects the candidate; no answer after one re-ask rejects it too.
 7. **Version.** Paragraphs are accepted one by one. With at least one accepted paragraph the round writes a
-   version; it is accepted when the full-text density D is not above the previous version's, otherwise it is
-   archived with ``accepted=false`` (outcome ``plateau``, one failure case). The chain then stops with
+   version; it is accepted when the full text's weighted issue count is not above the previous version's,
+   otherwise it is archived with ``accepted=false`` (outcome ``plateau``, one failure case). The count, not
+   the density D: a rewrite that is tighter and has no more issues would otherwise be thrown away whole
+   because D rises with fewer words (dev runs of 2026-12-08, advisor directive S-005; decided after seeing
+   those results and before the freeze, D-108). D is recorded and reported as before. The chain then stops
+   with
    ``plateau`` when the gain was below ``min_gain`` (the version stays accepted), see ``style_loop``.
 
 Everything is anchored on v0: cards are extracted from the v0 paragraphs in every round (the same request,
@@ -1103,7 +1107,7 @@ def run_round(
         )
     version_id = version_id_for(loop.chain, number)
     score, new_reports = score_sections(version_id, sections, loop.cfg)
-    version_accepted = score.density <= parent_score.density + 1e-9
+    version_accepted = score.weighted_total <= parent_score.weighted_total + 1e-9
     version = _write_version(
         loop,
         new_draft_version(
@@ -1133,10 +1137,12 @@ def run_round(
             type="score_regression",
             severity=1,
             summary=(
-                f"Strategy R round {number}: D rose from {parent_score.density:.4f} to {score.density:.4f} "
-                f"with {len(accepted)} accepted paragraph(s) ({', '.join(w.block_id for w in accepted)}) "
-                "although no candidate raised its own section's density when it was ranked; the round's "
-                "version is archived with accepted=false."
+                f"Strategy R round {number}: the weighted issues of the full text rose from "
+                f"{parent_score.weighted_total:g} to {score.weighted_total:g} "
+                f"(D {parent_score.density:.4f} -> "
+                f"{score.density:.4f}) with {len(accepted)} accepted paragraph(s) "
+                f"({', '.join(w.block_id for w in accepted)}) although no candidate raised its own section's "
+                "count when it was ranked; the round's version is archived with accepted=false."
             ),
             detected_by="runtime",
             run_id=store.run_id,

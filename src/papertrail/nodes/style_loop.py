@@ -110,7 +110,8 @@ H_STAGE_VERSION = 1
 # Strategy R (build step 09C) likewise. 2: after the first real runs (advisor directive S-004) candidates are
 # ranked by the section's weighted issue count instead of its density, and the claim cards are checked for
 # protected terms and for planned work recorded as a statement.
-R_STAGE_VERSION = 2
+# 3: a round's version is accepted on the full text's weighted issue count instead of D (S-005, D-108).
+R_STAGE_VERSION = 3
 CHAINS_DIR = "chains"
 LOOP_REPORT_FILE = "loop_report.json"
 STRATEGIES = (*STRATEGY_PROMPT_IDS, "H", "R")  # O and G (step 09), H (step 09B), R (step 09C)
@@ -128,9 +129,10 @@ R_AUDIT_PROMPT_ID = "reauthor_audit"
 R_PROMPT_IDS = (R_CARDS_PROMPT_ID, R_WRITE_PROMPT_ID, R_AUDIT_PROMPT_ID, CHECK_RETRY_PROMPT_ID)
 #: How strategy R decides about a round's version; recorded in the loop report's settings.
 R_ROUND_ACCEPTANCE = (
-    "a round's version is accepted when at least one paragraph was accepted and the full-text density D is "
-    "not above the previous version's; the chain stops with 'plateau' when the gain is below min_gain (that "
-    "version stays accepted) or when D rose (that version is archived with accepted=false)"
+    "a round's version is accepted when at least one paragraph was accepted and the full text's weighted "
+    "issue count is not above the previous version's (D is recorded, not the gate); the chain stops with "
+    "'plateau' when D gained less than min_gain (that version stays accepted) or when the count rose (that "
+    "version is archived with accepted=false)"
 )
 #: Strategies `revise --keep-going` works with (H decides on a version without the gain rule).
 KEEP_GOING_STRATEGIES = ("O", "G", "R")
@@ -272,7 +274,7 @@ def explain_stop(report: LoopReport) -> str:
     if reason == "plateau" and last is not None and last.score_after is not None:
         drop = last.relative_drop or 0.0
         kept = (
-            f"{last.version_id} did not raise D, so it stays the final version"
+            f"{last.version_id} met its strategy's version rule, so it stays the final version"
             if last.version_accepted
             else f"{last.version_id} is archived with accepted=false"
         )
