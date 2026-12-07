@@ -23,6 +23,8 @@ capabilities.json
 
 # --- evaluation material that must stay local ---
 eval/human_refs/local_only/
+# scratch file once used to paste reference paragraphs in (advisor directive S-001, replaced by S-002)
+eval/human_refs/_inbox.txt
 eval/study/responses_raw/
 
 # --- large deliverables ---

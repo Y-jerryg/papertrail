@@ -48,6 +48,14 @@ id,split,source_title,authors,year,venue,doi_or_url,published_date,license,licen
 - `paragraph_locator`：能让别人找到这段的描述，例如 "Section 2, paragraph 3"。
 - `license`：照抄文章页面上的许可名称。
 
+## 校验、署名与策略 R 怎么用这些段落（2026-12-07，步骤 09C）
+
+- 校验：`uv run papertrail refs check`。检查 `MANIFEST.csv` 的列齐全、每个文件存在且是 UTF-8、一个文件一段、词数 80–200（用项目统一的计数器 `text.word_count`，它把 `price/return`、`[5–11]` 这类写法数成两个词，所以可能比按空格数多一两个）、不含 "Table 2" 这类编号指代、发表日期早于 2022-11-01、`calib` 与 `study` 不重叠、文件夹里没有清单外的文件。工具不改任何段落：不合格的列出来，由收集的人换。
+- 署名：`uv run papertrail refs attribution` 从清单生成 [`ATTRIBUTION.md`](ATTRIBUTION.md)（题名、作者、年份、DOI、许可、段落编号）。CC BY 要求署名，清单一改就重新生成。
+- 策略 R（按论断整段重写）每次给写作模型看两段同类的人类段落作为节奏和语域的示范。它只读 `calib/`，只用 `license` 和 `license_checked_on` 都已填写的行；`study/` 留给读者研究和 GPTZero 校准扫描，R 不读。最低要求是 `introduction`、`related_work`、`methodology` 三类各 2 段、来自至少 3 篇论文，不够时 R 报错并说明缺什么，没有"无范例模式"。
+- 长度和编号指代是"收集规则"：违反时校验照常报告，但这段仍然可以当 R 的范例（顾问指令 S-003，DECISIONS D-101）。读者研究出题时的 80–200 词过滤不放宽。文件读不了、许可没填、类别不对、两份重复、发表日期太晚的行，R 一律不用。
+- `license` 与 `license_checked_on` 只由在文章页面上看过许可的人填写。这两列为空的段落不进仓库。
+
 ## 数量
 
 至少 36 段：`calib` 约 20 段，`study` 约 16 段。少于这个数时，在校准报告和评估报告里写明实际数量，并说明阈值和置信区间因此更不稳定。
