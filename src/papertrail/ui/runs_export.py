@@ -434,7 +434,7 @@ def replay() -> None:
         f"{len(events)} recorded events; about {estimate:.0f} s at {speed_name} (pauses longer than "
         f"{MAX_GAP_S:g} s are shortened). Click anything else on the page to stop."
     )
-    clicked = st.button("Replay this paper", key="replay_start", type="primary")
+    clicked = st.button("Replay this paper", key="replay_start")
     if clicked or st.session_state.pop(REPLAY_NOW, False):
         with common.guarded("Replaying the paper", "Check events.jsonl of the paper's folder."):
             run_replay(ref, SPEEDS[str(speed_name)])

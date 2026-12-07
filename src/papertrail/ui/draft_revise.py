@@ -244,7 +244,7 @@ def text_column(
                         key=f"cite_{version.version_id}_{sentence.sid}",
                         on_click=pick_sentence,
                         args=(version.version_id, sentence.sid),
-                        type="primary" if sentence.sid == selected else "secondary",
+                        icon=":material/visibility:" if sentence.sid == selected else None,
                         help=f"Show the evidence for sentence {sentence.number}",
                     )
 

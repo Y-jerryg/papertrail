@@ -75,37 +75,45 @@ The stages can also be run one by one: `papertrail scout`, `ideate`, `draft`, `r
 uv run streamlit run app.py      # then open http://localhost:8501 (another port: add --server.port 8502)
 ```
 
-The sidebar picks the run that every page shows; the run id is also in the page address, so a refresh keeps
-it. Four pages:
+The sidebar picks the paper that every page shows; its ID is also in the page address, so a refresh keeps
+it. With a paper selected, every page starts with the same five-step strip (Brief, Papers & idea, First draft,
+Revision, Evaluation & export: each step done, in progress, waiting for you, not started or failed) and one
+sentence that says what comes next. Four pages:
 
-- **Research**: the brief form (three example buttons fill it), **Start run** (mode quick or full, revision
-  strategy O or H, and whether the --auto rule or you pick the idea), the run's progress line by line while it
-  runs, the sources with their evidence quotes, and the candidate ideas with their novelty checks and a
-  **Choose this idea** button when the run waits for you.
-- **Draft & Revise**: the six sections of any version; click a citation number to see the evidence quote, the
-  source and the support-audit verdict; versions side by side with the accepted and rejected edits and why;
-  the style-diagnostics charts; strategy H's added sentences and agent traces; a guarded hand edit of one
-  paragraph.
-- **Evaluation**: GPTZero scores before and after revision (full text and each section, with word counts and
-  source mode), the units still to scan, and a form to enter a manual scan with its screenshot.
-- **Runs & Export**: the run history, downloads (`final.md`, `final_numbered.md`, any version), cost by step
-  and model, and **replay** of an archived run.
+- **Start**: without a paper, the form (three example buttons fill it): research area, an optional idea of
+  your own, the depth (quick or full, with what past papers of that depth took), how the draft is revised
+  (targeted edits, humanizer agent or full rewrite) and whether PaperTrail or you pick the idea; then
+  **Start drafting**. With a paper selected: its stages with their times while it is written, the idea cards
+  with a **Use this idea** button when the paper waits for you, and the papers it rests on.
+- **Draft & Revise**: a summary card, then four tabs. *Read & check sources*: the six sections of any version,
+  citations as numbered links, and a **Show evidence** button per cited sentence (source, quote, whether the
+  source supports it). *What changed*: the AI-style score per round and why each revision stopped, then
+  versions side by side or inline with the kept and rejected edits and why. *AI-style score*: the six kinds
+  of AI-style writing before and after. *Edit it yourself*: a hand edit of one paragraph through the same
+  checks.
+- **Evaluation**: GPTZero's AI probability of the whole paper before and after, the sections as bars with
+  their word counts, and the scan wizard (one text at a time: copy the text, paste it into GPTZero by hand,
+  type the three numbers, drop the screenshot); the baseline and reader-study results when they exist.
+- **History & export**: every paper with its date, status, revision method, cost and time, with **Open**,
+  **Replay** and **Download** on each row; downloads (`final.md`, `final_numbered.md`, any version) and the
+  cost by step for the selected paper.
 
-A run started in the browser is the same pipeline as `papertrail run` (same archive, same costs; one live run
-at a time per app). It keeps running when you switch pages or refresh; the Research page follows it again.
-Stopping the app (Ctrl+C in its terminal) stops the run too; continue it later from the breakpoint.
-When a step fails, the page says which step, why and what to do next, and offers **Continue from the
-breakpoint**: the run goes on from where it stopped and every finished step is reused from the archive, so
-nothing is paid twice (the same as `papertrail resume`).
+A paper started in the browser is the same pipeline as `papertrail run` (same archive, same costs; one paper
+at a time per app). It keeps being written when you switch pages or refresh; the Start page follows it again.
+Stopping the app (Ctrl+C in its terminal) stops the paper too; resume it later.
+When a step fails, the page says which step, why and what to do next, and offers **Resume this paper**: the
+paper goes on from where it stopped and every finished step is reused from the archive, so nothing is paid
+twice (the same as `papertrail resume`).
 
 ### Without an API key: replay
 
-Without `OPENAI_API_KEY` the app says so at the top and switches the live buttons off; everything archived
-still works. `examples/runs/` holds two complete runs that come with the repository, both DEV-01 in quick
-mode: `20261203-235357-dev-01-b9fe` (strategy O) and `20261203-235704-dev-01-c743` (strategy H). They are
-read-only in the app. On **Runs & Export**, under **Replay a run**, pick one and press **Start the replay**:
-the events come back in their original order, at their original pace (long gaps shortened) or faster, read
-from the run folder alone, without network access or a key.
+Without `OPENAI_API_KEY` the app says so at the top, switches the buttons that write a paper off and offers
+**Replay an example paper**; everything archived still works. `examples/runs/` holds two complete runs that
+come with the repository, both DEV-01 in quick mode: `20261203-235357-dev-01-b9fe` (targeted edits, strategy
+O) and `20261203-235704-dev-01-c743` (humanizer agent, strategy H). They are read-only in the app. On
+**History & export**, press **Replay** on a paper's row (or pick one under **Replay a paper** and press
+**Replay this paper**): its steps come back in their original order, at their original pace (long pauses
+shortened) or faster, read from the run folder alone. A replay calls no model and costs nothing.
 
 ### Passcode
 

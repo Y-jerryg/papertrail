@@ -40,10 +40,6 @@ def archive(_archive_template) -> RunStore:
     return copy_archive(*_archive_template)
 
 
-def page_html(at) -> str:
-    return "".join(h.value for h in at.get("html"))
-
-
 # =========================================================================== C4: comparing, in data
 def test_paragraphs_are_paired_and_words_are_compared():
     runs = data.word_diff("We may use the old split here.", "We use the new split here now.")

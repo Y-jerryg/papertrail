@@ -374,12 +374,8 @@ def _ready(facts: Facts, page: str) -> Guide:
             "Scan the texts",
             PAGE_EVALUATION,
         )
-    if page == PAGE_HISTORY:
-        return Guide(
-            f"The paper is ready ({scanned}). Download it below, or see what the revision changed.",
-            "See what changed",
-            PAGE_DRAFT,
-        )
+    if page == PAGE_HISTORY:  # the page's own Download button is the main action here
+        return Guide(f"The paper is ready ({scanned}). Download it below.")
     return Guide(
         f"The paper is ready. Next: see what the revision changed, then scan its texts ({scanned}) and "
         "download it.",
@@ -395,9 +391,8 @@ def _finished(facts: Facts, page: str) -> Guide:
         return Guide(text, "See the evaluation", PAGE_EVALUATION)
     if page == PAGE_EVALUATION:
         return Guide(f"{what}. Next: download it.", "Download the paper", PAGE_HISTORY)
-    if page == PAGE_HISTORY:
-        text = f"{what}. Download it below, or read it with its sources."
-        return Guide(text, "Read the draft", PAGE_DRAFT)
+    if page == PAGE_HISTORY:  # the page's own Download button is the main action here
+        return Guide(f"{what}. Download it below.")
     text = f"{what}. Next: read it with its sources and see what the revision changed."
     return Guide(text, "Read the draft", PAGE_DRAFT)
 
@@ -487,14 +482,31 @@ def elapsed_seconds(facts: Facts, now: datetime | None = None) -> float:
     return facts.elapsed_s + extra
 
 
-def remaining_text(facts: Facts, est: Estimate, now: datetime | None = None) -> str | None:
-    """ "about 1 min left, based on 3 past runs", or None when there is no past paper to go by."""
+def remaining_after(elapsed_s: float, est: Estimate) -> str | None:
+    """ "about 1 min left, based on 3 past runs" for a paper that has taken ``elapsed_s`` seconds, or None
+    when there is no past paper to go by."""
     if not est.known or est.seconds is None:
         return None
-    left = est.seconds - elapsed_seconds(facts, now)
+    left = est.seconds - elapsed_s
     if left <= 0:
         return f"taking longer than usual, which is {wording.minutes_text(est.seconds)}, {est.basis}"
     return f"{wording.minutes_text(left)} left, {est.basis}"
+
+
+def remaining_text(facts: Facts, est: Estimate, now: datetime | None = None) -> str | None:
+    return remaining_after(elapsed_seconds(facts, now), est)
+
+
+def rows_elapsed(rows: Sequence[data.StageRow], now: datetime | None = None) -> float:
+    """Time the stages took so far, the one that is running included (from the manifest's stage records)."""
+    moment = now or datetime.now(UTC)
+    total = 0.0
+    for row in rows:
+        if row.status == "done":
+            total += row.seconds or 0.0
+        elif row.status == "running" and row.started_at is not None:
+            total += max(0.0, (moment - row.started_at).total_seconds())
+    return total
 
 
 def stage_order(facts: Facts) -> Sequence[str]:
@@ -563,7 +575,9 @@ __all__ = [
     "estimate",
     "guide",
     "read_facts",
+    "remaining_after",
     "remaining_text",
+    "rows_elapsed",
     "scan_counts",
     "stage_lines",
     "stage_order",

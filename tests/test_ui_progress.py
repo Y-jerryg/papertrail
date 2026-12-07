@@ -157,6 +157,7 @@ def test_a_finished_paper_waits_for_its_scans_and_is_done_once_they_are_in():
     assert progress.guide(waiting, page="research").label == "See what changed"
     assert progress.guide(waiting, page="draft").label == "Scan the texts"
     assert progress.guide(waiting, page="evaluation").label is None  # the page's own action is to scan
+    assert progress.guide(waiting, page="runs").label is None  # and there it is the Download button
     done = progress.derive(progress.Facts(**base, scans_total=14, scans_done=14))
     assert states(done) == [DONE] * 5 and done.current is None
     assert progress.guide(done, page="evaluation").label == "Download the paper"
@@ -312,3 +313,18 @@ def test_without_past_papers_only_the_configured_targets_are_shown(examples):
     text = progress.depth_text(full)
     assert f"at most {params.target_minutes:g} min and ${params.target_cost_usd:.2f}" in text
     assert f"${config.run_budget_usd():.2f} per paper" in text and "usually" not in text
+
+
+def test_the_time_left_of_a_running_paper_is_measured_time_against_the_median():
+    now = datetime(2026, 12, 8, 10, 0, 30, tzinfo=UTC)
+    rows = [
+        data.StageRow("scout", "done", None, None, 59.5, None),
+        data.StageRow("read", "running", now - timedelta(seconds=10.5), None, None, None),
+        data.StageRow("ideate", "failed", None, None, None, "an earlier attempt"),
+    ]
+    assert progress.rows_elapsed(rows, now=now) == 70.0  # finished stages and the one that is running
+    past = progress.Estimate("quick", 2, 190.0, 0.08)
+    assert progress.remaining_after(70.0, past) == "about 2 min left, based on 2 past runs"
+    late = progress.remaining_after(400.0, past)
+    assert late == "taking longer than usual, which is about 3 min, based on 2 past runs"
+    assert progress.remaining_after(70.0, progress.Estimate("quick", 0, None, None)) is None

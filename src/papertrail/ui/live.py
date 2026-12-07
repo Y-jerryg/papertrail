@@ -245,7 +245,7 @@ def pipeline_stages(store: RunStore) -> set[str]:
     """The stages a continued pipeline goes through for this run: the nine fixed ones and the revision chain
     of the run's strategy (``pipeline.json``; a run made step by step continues with the configured
     strategy, as ``papertrail resume`` does). A failure of any other stage (a trial chain, a control arm, a
-    hand edit) is not something "Continue from the breakpoint" would repeat."""
+    hand edit) is not something "Resume this paper" would repeat."""
     settings = read_pipeline(store).get("settings") or {}
     strategy = settings.get("strategy")
     if not strategy:

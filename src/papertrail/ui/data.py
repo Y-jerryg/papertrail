@@ -1294,7 +1294,7 @@ class ExampleBrief:
 
 
 def example_briefs() -> list[ExampleBrief]:
-    """The three example briefs of the Research page, from the task files in ``eval/tasks/dev/``."""
+    """The three example briefs of the Start page, from the task files in ``eval/tasks/dev/``."""
     examples = []
     for label, relpath in EXAMPLE_TASKS:
         brief, meta = load_task(config.TASKS_DIR / relpath)

@@ -199,8 +199,12 @@ def stopped_run_notice(ref: data.RunRef, item: data.RunSummary, live_status: liv
 
 
 # =========================================================================== the in-progress view
-def stage_block(ref: data.RunRef, lines: list[str], *, leave_note: bool) -> str:
+def stage_block(lines: list[str], *, leave_note: bool, footer: str = "") -> str:
+    """The in-progress view as Markdown: the heading, one line per stage, an optional line with the time,
+    what is left and the cost so far, and the note that the page can be left."""
     text = f"**{STAGES_HEADING}**\n\n" + "  \n".join(lines)
+    if footer:
+        text += f"\n\n{footer}"
     return text + (f"\n\n{wording.LEAVE_NOTE}" if leave_note else "")
 
 
@@ -218,7 +222,7 @@ def stages(ref: data.RunRef, item: data.RunSummary, prog: progress.Progress) -> 
         with st.expander(f"How long each step took ({total} in all)"):
             st.markdown("  \n".join(lines))
     else:
-        st.markdown(stage_block(ref, lines, leave_note=False))
+        st.markdown(stage_block(lines, leave_note=False))
 
 
 def follow(job: live.Job, slot: Any, ref: data.RunRef) -> None:
@@ -226,7 +230,9 @@ def follow(job: live.Job, slot: Any, ref: data.RunRef) -> None:
     start and end, and every second), one line for what is being done right now, and the events' own messages
     in a collapsed box whose label names the stage and the time so far (it changes every second, so the page
     never looks frozen)."""
-    order = progress.stage_order(progress.read_facts(ref))
+    facts = progress.read_facts(ref)
+    order = progress.stage_order(facts)
+    estimate = state.estimate(facts.mode) if facts.mode else None
     with slot:
         board = st.empty()
         box = st.status(live.progress_label(job, None), expanded=False, state="running")
@@ -234,10 +240,18 @@ def follow(job: live.Job, slot: Any, ref: data.RunRef) -> None:
     doing: list[str | None] = [None]
 
     def draw() -> None:
+        item = data.run_summary(ref)  # read again: the manifest changes as the paper is written
         lines = progress.stage_lines(
-            data.run_summary(ref).stages, order, waiting_idea=False, running_here=True, now_line=doing[0]
+            item.stages, order, waiting_idea=False, running_here=True, now_line=doing[0]
         )
-        board.markdown(stage_block(ref, lines, leave_note=True))
+        spent = progress.rows_elapsed(item.stages)
+        parts = [f"Time so far: {wording.duration(spent)}"]
+        left = progress.remaining_after(spent, estimate) if estimate is not None else None
+        if left:
+            parts.append(left)
+        if item.cost_usd is not None:
+            parts.append(f"spent so far: {wording.money(item.cost_usd)}")
+        board.markdown(stage_block(lines, leave_note=True, footer=" · ".join(parts)))
 
     def show(event: Event) -> None:
         box.html(common.event_line_html(event))
