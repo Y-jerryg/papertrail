@@ -462,16 +462,24 @@ def test_a_related_work_longer_than_the_claim_range_is_a_warning_not_a_failure()
     assert store.read_manifest().stage_status["plan"].status == "done"
 
 
-def test_an_archived_plan_is_reused_after_the_schema_change():
-    """D-097 changed only the reply schema. plan.json keeps its format and the stage keeps its input hash, so
-    an archived run (here an example run made before the change) reuses its plan: no model call."""
+def test_an_archived_run_is_never_replanned_after_the_plan_prompt_changed():
+    """The plan prompt is part of the plan stage's input hash. Step 09C (A3, A4) changed ``plan.md``, so a run
+    archived with the older prompt (here an example run) can no longer reuse its plan stage; because its v0 is
+    frozen, the stage refuses to run again instead of planning anew under a frozen draft: no model call. The
+    archived plan itself stays readable (replay and the revision chains only read it).
+
+    Until step 09C this test asserted that the same example run reused its plan after D-097. That still holds
+    for what D-097 changed (the reply schema is not part of the input hash); it can no longer be shown with a
+    run made under ``plan@v2``."""
     run_id = "20261203-235357-dev-01-b9fe"
     shutil.copytree(config.REPO_ROOT / "examples" / "runs" / run_id, config.runs_dir() / run_id)
     store = RunStore.open(run_id)
+    assert store.read_json(PLAN_REPORT_FILE)["prompt"] != llm.load_prompt("plan").ref
     fake = FakeLLM({})  # no answers: any call would fail the test
-    result = run_plan(store, make_gateway(fake))
-    assert result.reused and fake.calls == 0
-    assert set(result.plan.sections) == set(BODY_SECTION_NAMES)
+    with pytest.raises(run_data.V0FrozenError, match="frozen"):
+        run_plan(store, make_gateway(fake))
+    assert fake.calls == 0
+    assert set(read_plan(store).sections) == set(BODY_SECTION_NAMES)
 
 
 def test_closest_prior_work_missing_from_related_work_is_re_asked_and_then_a_warning():
@@ -846,7 +854,7 @@ def test_draft_command_runs_to_v0_and_then_only_reports_it():
     )
     text = out.getvalue()
     assert code == 0, err.getvalue()
-    assert "Plan (plan@v2" in text and "generated now" in text
+    assert f"Plan ({llm.load_prompt('plan').ref}" in text and "generated now" in text
     assert "Audit verdicts (draft): supported 5, partial 0, unsupported 0, contradicted 0" in text
     assert "Repair round: 0 problem sentence(s): 0 repaired, 0 deleted" in text
     assert "v0 (frozen, strategy draft)" in text and "versions" in text

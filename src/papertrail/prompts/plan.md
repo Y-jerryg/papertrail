@@ -1,9 +1,9 @@
 ---
 id: plan
-version: v2
+version: v3
 role: writer
 output: PlanDraft
-description: plan node (docs/PROMPTS_V1.md section 8). Additions made before the first real run (DEVLOG step 07) - the idea is shown with its novelty check (status, score, rationale, closest prior work with titles), the novelty_claim_forbidden flag and the pick warnings, so that Related Work can position the idea against the closest prior work; a source list (key, year, title); the results the user has actually obtained (observed_system_result is allowed only with them); no novelty claims. Code then checks claim kinds against evidence, the experiments kinds, that every evidence id exists, the claim counts and that the closest prior work is cited in related_work (re-asked once with check_retry; claims still breaking a rule are dropped and recorded). v2 (after the first real run, DEVLOG step 07) - claim texts carry no source keys or evidence ids (the section writers copied 'S01 predicts ...' from the plan into the running text).
+description: plan node (docs/PROMPTS_V1.md section 8). Additions made before the first real run (DEVLOG step 07) - the idea is shown with its novelty check (status, score, rationale, closest prior work with titles), the novelty_claim_forbidden flag and the pick warnings, so that Related Work can position the idea against the closest prior work; a source list (key, year, title); the results the user has actually obtained (observed_system_result is allowed only with them); no novelty claims. Code then checks claim kinds against evidence, the experiments kinds, that every evidence id exists, the claim counts and that the closest prior work is cited in related_work (re-asked once with check_retry; claims still breaking a rule are dropped and recorded). v2 (after the first real run, DEVLOG step 07) - claim texts carry no source keys or evidence ids (the section writers copied 'S01 predicts ...' from the plan into the running text). v3 (step 09C, A3; runs 20261204-045400-dev-01-b801 and ...-3496) - terminology names are written in sentence case, because the plan returned names such as 'Mixed-Feature Model' and 'On-Chain Metrics', and the section writers, told to use the exact names, capitalised these common noun phrases all through v0.
 ---
 Plan a research paper draft for the idea below. The work is proposed, not carried out.
 
@@ -20,7 +20,7 @@ Results the user has actually obtained: {user_results}
 
 Return:
 - title
-- terminology: canonical names for the method, the datasets and the metrics, to be used identically in every section
+- terminology: canonical names for the method, the datasets and the metrics, to be used identically in every section. Write each name the way it appears in the middle of a sentence: lower case, except proper nouns and acronyms (for example "the proposed model" and "held-out test set", never "The Proposed Model" or "Held-Out Test Set"; "LSTM" and "ImageNet" keep their capitals). A descriptive phrase is not a proper name.
 - protected_terms: names and acronyms that must never be reworded
 - for each section (introduction, related_work, methodology, experiments, conclusion): a one-sentence goal and 4 to 8 claims
 Each claim has: text (one sentence), kind, evidence_ids.
