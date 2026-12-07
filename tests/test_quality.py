@@ -177,3 +177,25 @@ def test_guard_report_serialises_to_strict_json():
     assert data["hard"] == [{"check": "numbers", "missing": ["54.3%"], "added": ["55%"]}]
     assert data["soft"] == [{"check": "negation", "before": 1, "after": 0}]
     assert set(data["metrics"]) == {"words_before", "words_after", "length_ratio", "fk_before", "fk_after"}
+
+
+# ------------------------------------------------------------- regression: step 09C, A1
+def _doubled(after: str) -> list[str]:
+    report = check_revision(after, after)
+    return [w for f in report.hard if f["check"] == "grammar" for w in f.get("doubled_words", [])]
+
+
+def test_a_repeated_word_before_a_hyphenated_compound_is_not_a_doubled_word():
+    """Run 20261204-055302-short-horizon-bitcoin-3496: 'depends on on-chain metrics' was rejected as the
+    doubled word 'on on', because a hyphen counted as the end of the second word."""
+    assert _doubled("The forecast depends on on-chain metrics and on funding rates.") == []
+    assert _doubled("Fees are paid in in-kind transfers.") == []
+
+
+def test_real_doubled_words_are_still_rejected():
+    """The fix is narrow: the guard is not relaxed for true repeats, hyphen nearby or not."""
+    assert _doubled("The forecast depends on on the chain metrics.") == ["on on"]
+    assert _doubled("We rely on on the on-chain data.") == ["on on"]
+    assert _doubled("The the on-chain metrics matter.") == ["The the"]
+    assert _doubled("It relies on on\non-chain data.") == ["on on"]
+    assert _doubled("We note that that is known.") == []  # the reference's allowed repeats stay allowed

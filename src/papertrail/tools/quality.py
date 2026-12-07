@@ -11,8 +11,9 @@ Two modes:
   cites a source whose text contains that number. New cited sentences are returned so that the caller
   can send them to the support audit.
 
-Ported from ``reference/quality_guard.py`` without behaviour changes: names, checks and defaults are the
-same, and the reference golden cases of both modes pass unchanged (``tests/test_quality.py``). The
+Ported from ``reference/quality_guard.py``: names, checks and defaults are the same, and the reference
+golden cases of both modes pass unchanged (``tests/test_quality.py``). One behaviour differs since step
+09C (A1): a repeated word followed by a hyphen is not a doubled word (see ``DOUBLED_WORD_RE``). The
 Flesch-Kincaid grade is still the reference implementation (``papertrail.text.fk_grade``): ``textstat``
 was evaluated in step 09 and not adopted (D-035), because its English syllable counter needs the NLTK
 ``cmudict`` corpus and downloads it on first use, which offline tests and CI cannot do.
@@ -60,7 +61,11 @@ RESULT_CLAIM_RE = re.compile(
     r"\b(?:results|experiments) (?:show|shows|showed|demonstrate|demonstrated|confirm|confirmed)\b",
     re.I,
 )
-DOUBLED_WORD_RE = re.compile(r"\b([A-Za-z]+)\s+\1\b", re.I)
+# A repeated word is a slip ("on on the chain") unless the second one starts a hyphenated compound
+# ("depends on on-chain metrics"): a hyphen right after the repeat is not a word boundary here. This is
+# the one place the port departs from the reference guard (STEP_09C A1: the reference regex rejected a
+# correct candidate in run 20261204-055302-short-horizon-bitcoin-3496).
+DOUBLED_WORD_RE = re.compile(r"\b([A-Za-z]+)\s+\1\b(?!-)", re.I)
 _DOUBLED_OK = {"that", "had", "is"}
 # Invisible characters that can fool a detector but damage the text.
 ZERO_WIDTH = {
