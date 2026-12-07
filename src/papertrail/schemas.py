@@ -864,6 +864,8 @@ class RunManifest(ArchiveModel):
     created_at: UtcDatetime
     brief: Brief
     mode: RunMode
+    # "baseline": a B0 run of `papertrail baseline` (step 13); a manifest without kind is a pipeline run
+    kind: Literal["pipeline", "baseline"] = "pipeline"
     git_commit: GitCommit | None = None
     package_versions: dict[str, str | None] = Field(default_factory=dict)
     config_snapshot: dict[str, Any] = Field(default_factory=dict)
