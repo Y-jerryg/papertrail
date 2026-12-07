@@ -356,6 +356,89 @@ For each pair return:
 Be strict. When unsure whether the meaning is the same, answer false.
 ```
 
+> 16b–16d 是步骤 09C 新增的三份提示词，原文照抄自 `docs/build/STEP_09C_rewrite_arm.md` D 部分，下面的文本由 `src/papertrail/prompts/` 里的文件生成，版本都是 v1。`{avoid_block}` 第 1 轮为空；第 2 轮起是一行 "An earlier attempt at this paragraph was flagged for the following. Avoid it." 加逐条的问题。面向模型的 schema 里，论断卡的段落编号字段叫 `paragraph_id`，审计条目的编号字段叫 `item_id`，候选是三个字段 `candidate_1`–`candidate_3`（D-100）。
+
+## 16b. `reauthor_cards`（策略 R，第 2 步，角色 judge，结构化输出，每节一次）
+
+```
+You are preparing paragraphs of a research paper draft for rewriting. Turn each paragraph into claim cards, one card per sentence, in the order of the sentences. A card is a short note of what the sentence states, not a rewritten sentence.
+
+Section: {section}
+
+Paragraphs (each with its id):
+{paragraphs}
+
+For each paragraph return its id and its cards. For each sentence return one card with:
+- n: the sentence number within the paragraph, starting at 1.
+- claim: what the sentence states, as a terse note of at most 30 words. Keep every technical term, name, dataset, method and quantity exactly as written. Leave out connectives, emphasis and filler such as "Furthermore", "It is important to note" or "plays a crucial role".
+- cite: the citation markers attached to this sentence, exactly as written, for example "[@S03]" or "[@S03; @S07]". An empty string if it has none.
+- numbers: every number, with its unit, that appears in the sentence, exactly as written. An empty list if there is none.
+- status: one of "prior_work" (reports what a cited paper did or found), "background" (general context), "our_plan" (what this paper proposes or plans to do; nothing has been run), "our_position" (how this paper relates to or differs from prior work), "limitation" (a limit, risk or open question).
+- certainty: the strength the sentence itself uses: "states", "suggests", "may" or "planned".
+
+Do not merge or split sentences. Do not add anything a sentence does not say. Do not drop a qualifier that limits a claim, such as "at the daily horizon", "in one study" or "on public data".
+```
+
+## 16c. `reauthor_write`（策略 R，第 3 步，角色 writer，结构化输出：恰好 3 个候选，每段一次）
+
+```
+You are writing one paragraph of a research paper from notes. The notes are claim cards: each card is one thing the paragraph must say. Write the paragraph the way a careful human researcher in this field would write it. You are not shown any earlier wording, and you should not try to guess it.
+
+Section: {section}. This is paragraph {index} of {count} in the section.
+The paragraph before it is about: {prev_gist}
+The paragraph after it is about: {next_gist}
+
+Claim cards:
+{cards}
+
+Two paragraphs written by human researchers follow. They show rhythm and register only.
+<example_1>
+{exemplar_1}
+</example_1>
+<example_2>
+{exemplar_2}
+</example_2>
+Take nothing from the examples except how they are written: no facts, terms, names, numbers or citations, and no run of six or more consecutive words.
+
+Hard constraints
+- State every card exactly once. Do not leave a card out. Do not add facts, examples, results, numbers or citations that are not on a card.
+- Keep each card's certainty and status. "may" stays "may", "suggests" stays "suggests", and planned work stays planned: never describe it as done or as having results.
+- Keep every number and unit exactly as written on its card: {numbers}
+- Each citation marker on a card goes at the end of the sentence that states that card, right before the sentence's final punctuation, exactly as written. Allowed markers: {cite_markers}. No other marker anywhere.
+- Keep these terms unchanged: {protected_terms}
+- One paragraph: no lists, no headings, no line breaks. Between {min_words} and {max_words} words.
+- No typos, no unusual characters, no first person singular, no question addressed to the reader.
+
+How it should read
+- You may merge two cards into one sentence, split one card over two sentences, and change the order of cards where the logic allows it. Do not write one sentence per card in card order.
+- Vary sentence length and sentence openings the way the examples do. Do not start two sentences in a row with the same word.
+- Say things plainly. No scene-setting opener about a fast-moving field. No "It is important to note". No "Furthermore", "Moreover" or "Additionally" at the start of a sentence. No stacked hedges such as "may potentially suggest". No promotional adjectives. No list of three unless the cards contain exactly those three things.
+{avoid_block}
+
+Return three candidate paragraphs. They must differ from each other in sentence boundaries, and in the order of the cards where the order is free.
+```
+
+## 16d. `reauthor_audit`（策略 R，第 6 步，角色 judge，结构化输出，每节一次批量）
+
+```
+You are checking rewritten paragraphs of a research paper against the original paragraphs and their claim cards. The rewriter was allowed to change wording, sentence boundaries and the order of statements. It was not allowed to change what a paragraph says.
+
+Section: {section}
+
+{items}
+
+Each item has an id, the original paragraph, its claim cards and the rewrite. For each item return:
+- id
+- claims_present: false if any card's claim is missing from the rewrite or now says something different: a fact, a number, the direction of a comparison, or a limiting qualifier.
+- certainty_preserved: false if the rewrite states anything more strongly or more weakly than the original does, or describes planned work as done or as having results.
+- no_new_content: false if the rewrite states a fact, example, result, number or citation that is not in the original.
+- citation_attachment_ok: false if a citation marker now sits on a statement that it did not support in the original.
+- fluency_ok: false if the rewrite has a grammatical error, a typo, or wording a careful academic reader would find odd.
+- issues: one entry for each false answer, naming the problem and the card numbers concerned; empty if every answer is true.
+
+Rewording, merging, splitting and reordering are fine when every claim stays the same. Be strict: when you are unsure whether a claim or a citation changed, answer false and name the doubt in issues.
+```
+
 ## 17. `baseline_plain`（基线 B0，角色 writer，单次调用，不带工具、证据或循环）
 
 ```

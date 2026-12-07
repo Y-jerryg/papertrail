@@ -361,6 +361,18 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 - 第 7 条的"超预算"按每节的工具调用预算处理；网关的金额上限（`BudgetExceeded`）照 §6 让整条链失败、可续跑（D-072）。
 - 每轮的版本在至少一节通过全部检查时被接受；D 照常记录，但不作为策略 H 的接受条件（`loop_report.json` 的 `min_gain` 记为 0）；D 上升记一条失败案例（D-070）。默认 1 轮，最多 2 轮。
 
+### 策略 R：按论断整段重写
+
+规范在 `docs/build/STEP_09C_rewrite_arm.md` 的 C、D、G 部分，这里只记实现（步骤 09C；`nodes/reauthor.py`、`human_refs.py`，轮次由 `style_loop.run_revision_chain` 调度；D-100–D-102）：
+
+- 一轮：选工作项（第 1 轮全部段落；之后是仍有加权发现的段落和上一轮没有候选被接受的段落）→ 每节一次 `reauthor_cards` 把 v0 的段落抽成论断卡，代码复核（卡数等于句数、引用标记一致、数字都在卡上），重问一次，仍不过记 `cards_mismatch`、该段保持原文 → 每段一次 `reauthor_write`，恰好 3 个候选，写作模型看不到旧句子 → 确定性检查（格式；`check_quality` 严格模式对照 v0 的段落；`verify_citations` 逐句复查；`guard:exemplar_overlap`：与给它看的范例有 6 个连续词相同即拒）→ 节内逐段把候选放回算节密度，升高的淘汰（`no_gain`），其余按密度排序 → 每节一次批量 `reauthor_audit` 审排第一的候选，不过的段落再审排第二的，每段至多 2 个 → 按段落接受，成版。
+- 一切以 v0 为锚：论断卡、守卫、引用复查、审计都对照 v0 的段落，段落编号逐版不变。
+- 版本的接受：至少一段被接受且全文 D 不高于上一版。D 升高的版本以 `accepted=false` 存档、链以 `plateau` 停；增益不到 `min_gain`（3%）时链也以 `plateau` 停，但这一版保留为终稿。
+- 人类范例：只读 `eval/human_refs/calib/`，只用许可已填写的行，三类各至少 2 段、至少 3 篇，不够就报错；按运行、节、段落、轮次的哈希确定性选 2 段；`uv run papertrail refs check` 校验，`refs attribution` 生成 `ATTRIBUTION.md`。
+- 存档：O 链的全部文件，另有 `cards/r<k>/<section>.json`、`candidates/r<k>/<段落编号>.json`、`audit/reauthor_r<k>.json`；`loop_report.json` 每轮多 `candidates_generated`、`candidates_passed_checks`、`rewrite_ratio`（改写比例只用于报告）。
+- 命令：`revise --strategy R`（1–5 轮，缺省 2）；`run --strategy R`（`min(2, 模式的轮数上限)`）。
+- 首次真实运行（2026-12-08，DEV-01 full）：链能跑完，D 下降，但改写比例约 25%，没有达到步骤 09C 验收的 60%，原因和待定的调整见 DEVLOG 步骤 09C 与 BLOCKERS B-018。
+
 ## 10. GPTZero
 
 - **只在检查点打分**：v0 与最终版；每个版本的扫描单元 = 全文 1 个 + 六节各 1 个 = 7 个，一篇论文前后共 14 个。循环内默认不调用。
@@ -421,6 +433,7 @@ eval run --split dev|heldout [--only <task_id>] [--arms B0,v0,G,O,H,R]
 eval audit-sample | eval audit-import | eval report --split dev|heldout
 study build [--dry-run] | study score
 failures add                             往 eval/failures.jsonl 追加一条
+refs check | refs attribution [--dir <目录>]   校验 eval/human_refs 的清单与文件、报告策略 R 的范例池是否够；生成 ATTRIBUTION.md（步骤 09C）
 demo-run-dir                             （可选）用假数据生成一个演示用运行目录
 ```
 
@@ -443,7 +456,7 @@ demo-run-dir                             （可选）用假数据生成一个演
 
 `.env`（不进 Git）：`OPENAI_API_KEY`（必需）、`S2_API_KEY`（可选）、`GPTZERO_API_KEY`（可选）、`PAPERTRAIL_RUN_BUDGET_USD`（默认 0.60）、`PAPERTRAIL_TOTAL_BUDGET_USD`（默认 10.00）、`PAPERTRAIL_CONTACT`（可选，用于 User-Agent）、`APP_PASSCODE`（可选）。
 
-模型与流程相关的变量：`PAPERTRAIL_WRITER_MODEL`、`PAPERTRAIL_AGENT_MODEL`、`PAPERTRAIL_JUDGE_MODEL`（格式 `提供方:模型名`）；所选提供方自己的密钥变量（例如 `OPENAI_API_KEY` 或 `ANTHROPIC_API_KEY`）；`PAPERTRAIL_STYLE_STRATEGY`（`O` 或 `H`，默认 `O`）；`PAPERTRAIL_AI_STATEMENT`（`0` 或 `1`，默认 `0`）。MVP 阶段用的是开发者个人的 API 密钥与余额，两个预算上限的数值由开发者自己设定。
+模型与流程相关的变量：`PAPERTRAIL_WRITER_MODEL`、`PAPERTRAIL_AGENT_MODEL`、`PAPERTRAIL_JUDGE_MODEL`（格式 `提供方:模型名`）；所选提供方自己的密钥变量（例如 `OPENAI_API_KEY` 或 `ANTHROPIC_API_KEY`）；`PAPERTRAIL_STYLE_STRATEGY`（`O`、`H` 或 `R`，默认 `O`；冻结时按定版规则改默认值）；`PAPERTRAIL_AI_STATEMENT`（`0` 或 `1`，默认 `0`）。MVP 阶段用的是开发者个人的 API 密钥与余额，两个预算上限的数值由开发者自己设定。
 
 模式参数：
 

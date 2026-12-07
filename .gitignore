@@ -26,6 +26,9 @@ eval/human_refs/local_only/
 # scratch file once used to paste reference paragraphs in (advisor directive S-001, replaced by S-002)
 eval/human_refs/_inbox.txt
 eval/study/responses_raw/
+# reader-study answer key (who wrote which paragraph) and trial sheets: never in the repository
+eval/study/private/
+eval/study/dry_run/
 
 # --- large deliverables ---
 deliverables/*.mp4

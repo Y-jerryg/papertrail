@@ -2033,3 +2033,107 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 **与规范不一致之处 / 以后再说**
 - `docs/SPEC.md` §13 的 `PAPERTRAIL_STYLE_STRATEGY`（现在写的是 O 或 H）等步骤 09C 的 E 部分接入 R 时一起改。
 - `eval/human_refs/` 的 12 段和 `MANIFEST.csv` 留到步骤 09C 的 B 部分，跑过校验工具后再提交。
+
+---
+
+## [2026-12-08 00:16] 步骤 09C：冻结前的小修复、策略 R、`revise --keep-going`、人类范例校验（夜间无人值守；含队列第 4 项的真实验收）
+
+**计划**（写完直接动手，不等确认）：A 部分每项单独提交并带回归测试 → B 的校验工具 → schema → `nodes/reauthor.py` → 接入链调度、命令行、流水线图、界面数据层 → 测试 → DEV-01 full 上真实跑 R 两轮和 G 的 `--keep-going` 五轮 → 文档。
+
+**做了什么**
+- A1–A4 修完并各自提交，A5 按步骤文件不改。A3、A4 用新的 DEV-01 运行真实验证。
+- 策略 R 实现并接入：`revise --strategy R`、`run --strategy R`、界面的修改方式选项（界面自动多出 R，文案留给步骤 12B）。
+- `revise --keep-going` 实现；不带开关时存档的字段和输入哈希与改动前相同。
+- `papertrail refs check | attribution`；12 段人类范例和 `ATTRIBUTION.md` 进仓库。
+- R 的首次真实运行：**链能跑完、D 下降，但改写比例约 25%，没有达到验收要求的 60%**。没有放宽任何守卫或审计，原因和待定的调整已交给顾问（Q-003）。
+
+**怎么做的**
+- A1（41addb9）：`tools/quality.py` 的 `DOUBLED_WORD_RE` 加 `(?!-)`。
+- A2（a1b7b88）：`store.RunStore.stage_failed` 写证据文件并追加失败记录；`stage_failure_type` 按异常名分 `infra` / `other`；补记 b542。
+- A3（62acaed，后续 7d9bad3）、A4（00c5abd）：只改 `prompts/plan.md`，v2 → v5。
+- B：`human_refs.py`（校验、范例池、确定性选取、连续 6 词重合、署名文件）、`refs_command.py`。
+- C、D、G：`nodes/reauthor.py`（一轮的七步和全部存档）；三份提示词照抄进 `prompts/` 和 `PROMPTS_V1.md` 16b–16d（文档里的文本由提示词文件生成，保证一致）。
+- E、F：`nodes/style_loop.py`（R 的调度、输入哈希、设置、`_stop_after`、`keep_going`）、`schemas.py`（R 的六个面向模型的 schema；`RevisionRound` 的三个可选字段；`LoopReport.keep_going` 与相应的校验）、`revise_command.py`、`cli.py`、`graph.py`（节点 `style_loop_R`）、`ui/data.py`（把 R 算作主链）、`config.py`。
+- 测试：`tests/test_reauthor.py` 42 条（FakeLLM，零花费），`test_quality.py`、`test_store.py`、`test_draft.py` 各有新增或改写。
+
+**A 部分逐项的根因与修法**
+| 项 | 根因 | 修法 | 验证 |
+|---|---|---|---|
+| A1 | 正则把连字符当成第二个词的词尾，"on on-chain" 被判成叠词 | 第二个词后紧跟连字符时不算 | 新增 2 条测试；仍被拒的例子：`on on the chain`、`on on` 后换行、`The the on-chain` |
+| A2 | 阶段抛错时只写 manifest 和一条事件，不进失败日志；失败的回答只在缓存里 | `stage_failed` 统一写证据文件和一条严重度 3 的记录 | 新增 4 组测试；b542 已补记（`F-20261207-151916-f7b4`，行内注明是事后补记） |
+| A3 | plan 提示词要 "canonical names"，模型把术语写成专名式大写；写作提示词要求照用，于是全文大写。受保护术语本身是小写的，不是来源 | 在 plan 提示词里要求术语按句内写法给出（v3）。v3 的例子又被模型照抄成术语名（见"问题"表），v5 去掉例子 | DEV-01 quick 运行 `…-ce16`：句内多词大写短语由改前（`…-b801`）的 8 个降到 0 |
+| A4 | 三篇最接近的工作各一对论断是 6 条，加上一般定位放不进 8 条 | 只要求最接近的两篇各一对，其余每篇一条 `literature_fact`；代码检查不变 | `…-ce16`（quick）、`…-f175`（full）的 plan 一次通过、无警告，Related Work 各 5 条 |
+| A5 | 键按字母序是网关生成 schema 的方式，改了会让全部结构化调用的缓存失效 | 不改，记为已知局限 | — |
+
+A3 的同一段对比（Introduction 最后一段，改前是 12/04 的 `…-b801`，改后是 `…-ce16`；两次的想法相同，plan 是重新生成的，所以内容不逐句对应）：
+> 改前：… The main comparison will be between the **Technical-Only Baseline** and the **Mixed-Feature Model**, where the latter augments price-based technical indicators with **Public Microstructure Features** and **On-Chain Metrics**. …
+>
+> 改后：… We will compare a technical-only feature set against a mixed feature set that includes funding rates, open interest, and a small set of public on-chain metrics under identical forecasting rules. The forecast task will be next-period direction classification at a next-hour or next-day horizon, and all model development will use walk-forward validation to preserve strict temporal ordering. …
+
+**R 的首次真实运行（DEV-01 full，各 2 轮）**
+| 运行 | plan | 段落 | 第 1 轮接受 | 第 2 轮接受 | D：v0 → R-v1 → R-v2 | 改写比例（终稿） | 候选：写出 / 过确定性检查 | 调用 | 花费 | 耗时 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `20261207-160150-dev-01-2ac0` | v4 | 17 | 2 | 2 | 9.74 → 8.38 → 6.65 | 25.3% | 51/20，48/15 | 52（6 次缓存） | $0.1066 | 75 秒 |
+| `20261207-160906-dev-01-f175` | v5 | 16 | 2 | 3 | 10.59 → 9.17 → 7.83 | 24.7% | 48/22，48/22 | 52（7 次缓存） | $0.1046 | 63 秒 |
+
+- 拒绝原因（按段落计，一个段落可以有多个原因），2ac0 第 1 轮 / f175 第 1 轮：`guard:terms` 7 / 6，`guard:length` 6 / 5，`guard:readability` 5 / 2，`no_gain` 5 / 6，`audit:certainty` 2 / 1，`citation_check` 1 / 1。
+- full 模式整次运行的花费和时间（验收第 6 条）：f175 的 v0 阶段 $0.0384（上游全部命中缓存；12/04 实测不命中缓存时 full 的上游约 $0.10），加 R 两轮 $0.1046，合计远低于 $0.60；时间上 v0 约 1 分钟加 R 约 1 分钟，低于 10 分钟。所以不需要做"候选数降到 2"的对比。
+- 终稿的 D 不高于 v0（验收第 4 条）：成立，两次都下降约 26–32%。但要注意 D 的下降主要来自少数几段，不是全文改写。
+- `lint` 终稿：`runs/…-2ac0/chains/R/versions/R-v2.md` 密度 6.65，输出在 `build/acceptance/part2/4_R_lint_Rv2.txt`。
+
+**`--keep-going` 的真实运行**（`…-f175`，`revise --strategy G --rounds 5 --keep-going --chain G5`）：5 轮都有分数，D 为 10.59 → 10.60 → 10.61 → 10.54 → 10.78 → 10.80，每一版都记为未达标，终稿仍是 v0；每轮 6 节里 3–4 节通过、2–3 节被拒（`guard:terms`、`citation_check`）；$0.0477，37 秒。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| R 的改写比例只有 25%，验收线是 60% | 四个原因叠加：(1) 论断卡丢掉或改写受保护术语（"decision probability" 7 个候选缺、"next-day direction" 4 个、一串缩写 3 个），写作模型只看卡片；(2) 卡片的 claim 限 30 词，候选普遍只有原段的 58–74%，过不了长度守卫的 0.75；(3) 候选更短、或一卡一句句长接近，节密度升高被淘汰；(4) v0 的 FK 年级 18–21，写得更简单就超过"变化不超过 3 个年级" | 规范与提示词的设计（1–3）；守卫的既有设定（4） | 未修。没有放宽守卫。选项 P1–P6 写在 Q-003，等顾问；60 分钟无答复时做不改提示词原文的 P1（提示词里的词数区间取得比守卫窄）、P2（卡片复核加"受保护术语必须在卡上"）、P6（our_plan 的卡 certainty 必须是 planned）。已记 BLOCKERS B-018、失败案例 `F-20261207-161525-8e44` | 待定 |
+| R 被接受的 5 段里有 3 段把"计划要做"写成了现在时，1 段出现 "is also shown to depend on"，审计答 certainty_preserved = true | 这些句子的论断卡 status 是 our_plan，certainty 却是 "states"，claim 里没有 "will"；写作模型看不到原句；审计模型放行 | 审计漏放（卡片抽错在先） | 未修，已登记失败案例 `F-20261207-161525-4c7b`（构建代理发现，待人核实），选项 P6 | 待定 |
+| plan@v3 加的例子被模型照抄：full 运行 `…-2ac0` 的术语里出现 "the predictive model"、"the trading rule"、"held-out test set" | 我在 A3 的提示词里放了 "the proposed model"、"held-out test set" 两个例子；带冠词的术语名成了受保护术语，候选写成 "a predictive model" 或句首大写就被术语守卫拒掉 | 我们的 bug（提示词） | plan@v5：不给例子、禁止带冠词（7d9bad3）。`…-b14b`、`…-f175` 的术语全部小写无冠词 | 无（提示词行为，靠真实运行验证） |
+| full 运行里 plan 仍然重问：`terminology names the concept(s) … more than once` | 模型把多个指标都归到同一个 concept（"evaluation metric" 出现 7 次），代码只留第一个名字，其余被丢掉。12/04 就有这个现象，不是 A4 引入的 | 提示词 | 第一次只加 "Name each concept once"，无效（`…-b14b` 两次回答都重复）；第二次写明"几个指标、模型、数据集是几个 concept，各自用区别性的描述"，`…-f175` 一次通过、无警告。两次修完，没有第三次 | 无 |
+| A4 的验收"plan 一次通过"在 quick 上成立，在第一次 full 运行上不成立 | 见上一行：重问来自另一条软规则 | — | 如实记录：`…-ce16`（quick，v4）和 `…-f175`（full，v5）一次通过；`…-2ac0`（full，v4）和 `…-b14b`（full，v5 初稿）有重问 | — |
+| 自动隔离的 git worktree 被工具拒绝，留下一个空的 worktree 和分支 | 工具比较路径时盘符大小写不一致（`d:\` 与 `D:/`） | 环境 | 确认空壳没有改动后删除，在会话的暂存目录手工建 worktree（分支 `part2-step13`），分身只在那里工作 | — |
+| `refs check` 报 `calib/H004` 201 词 | 项目的计数器把 `price/return` 数成两个词；清单里的 200 是按空白切分数的 | 数据 | 不改段落。范例池不因收集规则排除（D-101，顾问 S-003 同意）；记 BLOCKERS B-017 | `test_refs_check_reports_every_problem_without_changing_a_file` |
+| 写 R 的测试时发现：词里夹着数字（"h00110"）会被守卫的数字正则从第二位数字起认成一个数 | `NUMBER_RE` 的后顾只看紧邻的前一个字符 | 既有行为 | 不改（守卫的严格度不动），测试里的假文本改用纯字母。真实文本里像 "H001" 这样的写法会受影响，记在"以后再说" | — |
+| `git commit -m` 的 here-string 里有双引号时，PowerShell 把消息拆成了多个参数 | PowerShell 5.1 向原生程序传参时对内嵌双引号的处理 | 环境 | 提交信息里不用双引号 | — |
+
+**证据**（原样输出在 `build/acceptance/part2/`，被 git 忽略）
+- `uv run pytest -q`：`851 passed in 315.31s`（合入步骤 13 之前，`2_pytest_ruff_after_R.txt`）；`uv run ruff check .`：`All checks passed!`；`ruff format --check`：`185 files already formatted`。
+- `uv run papertrail refs check`：12 行、calib 6、study 6、3 篇；问题只有 H004 的 201 词；`Strategy R: the pool meets its minimum.`（`2_B_refs_check.txt`）。
+- R：`4_R_revise_R.txt`（2ac0）、`4c_revise_R.txt`（f175）；被接受段落的并排文本 `4c_R_accepted_pairs.txt`。
+- G5：`4c_revise_G5.txt`。
+- A3、A4：`2_A3A4_draft.txt`、`4c_draft.txt`。
+- 提交：41addb9（A1）、a1b7b88（A2）、62acaed（A3）、00c5abd（A4）、15f5d99（R、keep-going、refs）、3b5b693（范例数据）、7d9bad3（plan@v5）。
+- 相关运行：`…-ce16`（quick，A3/A4）、`…-2ac0`、`…-b14b`、`…-f175`（full）。
+
+**验收逐条**
+1. R 链跑完，`loop_report.json` 与 O 链同结构并多出 F、G 部分的字段，每个被拒候选都有原因：通过。
+2. 终稿改写比例不低于 60%：**未通过**，实际 25.3% 和 24.7%，原因见上。
+3. 被接受段落的数字集合与引用标记集合与原段相同：通过（代码里有断言，测试覆盖）。
+4. 终稿 D 不高于 v0：通过。
+5. 抄范例连续 6 词的候选被 `exemplar_overlap` 拒；`calib/` 不足时报错写明缺什么：通过（测试）。真实运行里没有候选触发 `exemplar_overlap`。
+6. 花费、调用、耗时写进 DEVLOG；full 整次运行在 0.60 美元和 10 分钟内：通过。
+7. `--keep-going` 的 G 链 5 轮都有分数；不带开关的回归测试通过：通过。
+8. Draft & Revise 页能选中 R 的版本并显示前后对比；原有界面测试全部通过：通过（`test_the_draft_page_shows_an_r_version_with_its_accepted_and_rejected_paragraphs`，界面代码没有为 R 加特判）。
+
+**人工验收的结论**
+- 待你：步骤文件要求从 R 的终稿随机挑 5 个被接受的段落逐段看。f175 一共只有 5 个被接受的段落，我（构建代理）先读了一遍，结论不能代替人：
+  - 意思变了没有：5 段里 3 段把将来时改成了现在时（计划读起来像在做），其中 conclusion-p1 还写了 "is also shown to depend on"，算意思变了；abstract-p1 和第 2 轮的 experiments-p3 没有发现问题。
+  - 读起来是否更自然：abstract-p1 把前两句并成了一个很长的句子，谈不上更自然；methodology-p3、experiments-p3 更紧凑。
+  - 有没有别扭的句子：conclusion-p1 的 "If classification-only performance holds" 别扭。
+- 请你看 `build/acceptance/part2/4c_R_accepted_pairs.txt` 核实，并决定 B-018。
+
+**花费**：本步骤（含第 4 项）OpenAI 花费 $0.4351：`…-ce16` $0.0402；`…-2ac0` v0 $0.0518、R $0.1066；`…-b14b` $0.0458；`…-f175` v0 $0.0384、R $0.1046、G5 $0.0477。累计 $2.0976。
+
+**与规范不一致之处 / 以后再说**
+- 验收第 2 条未达到（B-018）。
+- `STEP_09C` 第 5 步用"节密度"淘汰候选，更短的候选在同样的发现下密度更高，会被系统性淘汰（Q-003 的 P4）。
+- 可读性守卫的 ±3 个年级对"写得更简单"也生效；v0 的 FK 年级在 18–21，这本身说明初稿偏难读。守卫只有用户能动。
+- R 的审计放行了"计划写成现在时"；G 也有同样的问题（`F-20261207-150531-f002`）。现有的确定性守卫只认 "we show / results show" 一类的结果句式。
+- `NUMBER_RE` 会把夹在词里的数字（"H001" 的 "01"）认成数。
+- A2 没有处理"ideate 里来源不可用、改用 arXiv 不记失败"（12/04 记的另一件事），步骤文件的 A2 没有列它。
+- 写作模型基本是把论断卡逐条连成句子；`reauthor_write` 里"不要一卡一句"的要求没有被遵守，三个候选之间差别也小。可以试给三个候选不同的范例对（步骤文件的常见问题里有这一条），今晚没做。
+
+**教训**
+- 提示词里的例子会被当成答案：要规则不要例子，非给不可就给一眼看得出不属于本题的例子，并在下一次真实运行里查它有没有漏进输出。
+- 新的一条臂先在一个任务上真实跑一遍再排实验：FakeLLM 的测试全绿，真实的拒绝分布是另一回事。
+- 以 v0 为锚的设计让"意思不漂移"有了保证，但也让每一轮都受 v0 的长度和可读性约束；v0 偏长偏难时，R 能动的空间很小。
