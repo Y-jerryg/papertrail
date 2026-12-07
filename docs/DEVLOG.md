@@ -2261,3 +2261,96 @@ A3 的同一段对比（Introduction 最后一段，改前是 12/04 的 `…-b80
 **教训**
 - 评估工具第一次真实运行就暴露了两个会让基线"显得更差"的错误。凡是对比基线的数字，先怀疑对自己有利的那一侧。
 - 把"预期先写、后跑"落实成提交顺序：记录本的预期提交（d13448c）早于任何 E3 的运行。
+
+---
+
+## [2026-12-08 02:03] 步骤 12B：界面的可用性改造（A、B、C、D 部分；夜间无人值守；实现由分身在独立 worktree 完成，主会话合入并验收）
+
+**计划**：分身在 worktree（分支 `part2-step12b`，基点 77567ec）里按 A → B → C4 → C5 → C1–C3 → C6–C7 的顺序做，只用回放、示例运行和构造的存档，不产生任何 API 调用；每部分一个 `UI-only:` 提交。主会话拣入 main、跑全量测试、在本机跑分身跑不了的那条真实存档测试，再用一次 quick 真实运行走通界面。E（可用性测试）和 F（P1）不做：E 要人，F 是有余力才做。
+
+**做了什么**
+- **A 用词**：新模块 `ui/wording.py`，界面上所有来自代码的词（原因编码、停止原因、每轮结果、策略名、阶段名、状态、判定、问题类别、版本号）都经它转成句子；未知编码原样显示。页名改为 Start、Draft & Revise、Evaluation、History & export（文件名不变）。
+- **B 进度条**：`ui/progress.py`（不依赖 Streamlit，只读存档算五步的状态、"下一步是什么"那句话、历史估计）和 `ui/strip.py`（画出来）。选中一篇论文后四个页面顶部都有。
+- **C1 Start**：没有论文和有论文两种状态；示例按钮填表；深度选项旁边是"usually about N min and $X (based on N past runs)"。**C2 进行中**：阶段清单、当前在做什么、已用时间和花费。**C3 想法卡片**：新意、可辩护性、"Suggested"徽标、"Use this idea"。
+- **C4 Draft & Revise**：带编号的引用链接和出处面板；修改前后的词级差异（删除线 / 下划线）；摘要卡（改了多少句、保留了多少数字和引用、多少处通过了意思检查）；被拒的修改连同原因的句子；并排与 Inline 两种视图。
+- **C5 Evaluation**：头条数字加扫描向导（逐个文本：复制文本 → 填三个数和判定 → 传截图 → 下一个）；旧的导入表单留在 Details 里。
+- **C6 History & export**：按题名列出论文，打开 / 回放 / 下载；**C7 全局**：没有密钥时的横幅带"回放示例"按钮，空状态给下一步，时间显示本地时间。
+- **D**：没有加流水线功能、主题、自定义组件、部署；提示词、阈值、守卫没有动。改动只在 `src/papertrail/ui/`（17 个文件）、`tests/`（8 个文件）和 `README.md` 的 Web UI 一节。
+- 设计取舍记在 DECISIONS D-109。
+
+**怎么做的**
+- 分身的 7 个提交拣入 main：4e65bab → 1f2731f、6ed2f9f → e6612c7、06e59ce → b653061、8286b67 → 9a52ef0、8c95331 → 6d19da9、a29193e → c65e5fd、5157ab2 → 6b3350b。没有冲突（`tests/test_reauthor.py` 自动合并）。
+- 没有新增依赖。
+- 验收第 4 条的做法：浏览器我用不了，所以写了一个不进仓库的脚本，用 Streamlit 自带的 `AppTest` 在同一进程里打开 `app.py`，按示例按钮、按 Start、等它停在选想法、按第一个"Use this idea"、等它跑完，再依次打开另外三页并取 History 页的下载内容。走的是界面真正的代码路径和真实的模型网关；没有经过浏览器渲染。演示部署用的口令门在这个进程里关掉了（进程环境变量 `APP_PASSCODE` 置空，`.env` 没有读也没有改；界面测试也是这么做的）。
+
+**逐项状态**（部分完成的三项都是"不写自定义组件"和"只改界面"的直接后果）
+| 项 | 状态 | 说明 |
+|---|---|---|
+| A、B、C1、C3、C6、C7、D | 完成 | |
+| C2 进行中 | 部分 | 没有实时的"第 n 次重试 / 共 m 次"：流水线不为每次重试发事件。现在的做法是检索前说明"最多重试 N 次，之后改用 arXiv"，放弃后说明原因。要实时计数得在 `tools/literature.py` 加事件，不是界面改动 |
+| C4 Draft & Revise | 完成，两处限制 | 窄屏不会自动退回 Inline（Python 侧看不到视口宽度；列会自己堆叠，切换只要点一下）；"Copy"是弹出层里的代码块加它自带的复制图标 |
+| C5 Evaluation | 完成，多一个必填项 | 向导多了"GPTZero's verdict"单选（现有导入函数要求 `predicted_class`，不从数字推） |
+| E 可用性测试、F P1 | 没做 | E 要两位没用过界面的队友；F 按步骤文件是有余力才做 |
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 两篇题名相同的论文在选择框里变成一个选项，第二篇选不中，回放测试把第一篇放了两遍 | 两个示例运行题名相同；Streamlit 的选择框按显示文字对应选项 | 我们的 bug | `wording.distinct_labels`：题名相同时加时间，还相同再加运行编号末四位 | `test_two_papers_with_the_same_title_stay_two_choices` |
+| 一次全量测试里出现两条莫名的失败 | 分身在全量测试还在跑时又起了一次 pytest，两边共用 `build/pytest-tmp` | 环境（操作失误） | 单独重跑全绿。同一个检出里不同时跑两个 pytest | 无 |
+| 测试里进度条显示的是旧状态 | `state.stamp` 在 1 秒内复用，应用之外在这一秒里改的存档看不到 | 测试的写法 | 测试改为调用 `state.invalidate`；应用自己写存档之后本来就会调 | 相关测试 |
+| 多步的向导测试意外存下一次扫描 | `AppTest` 会把上传的文件带到后续的重跑里 | 库的行为 | 拆成三个参数化的会话 | `tests/test_ui_pages.py` |
+| "首屏不出现原始版本号"的检查把论文正文里的 "v0.21" 当成了版本号 | 正则的前瞻太松 | 我们的 bug（测试工具） | 收紧 `tests/ui_screen.py` 的前瞻 | `test_the_check_itself_finds_what_it_looks_for` |
+| 分身的 worktree 里 `tests/test_ui_real_archive.py` 被跳过（真实运行不在 worktree 里），它改了其中三处查找却没法跑 | `runs/` 不进 Git | 环境 | 合入后在主检出里跑：全量 1060 条里它没有被跳过并且通过 | 同一条 |
+
+**证据**
+- 合入后（6b3350b）：`uv run pytest -q` → `1060 passed in 239.48s (0:03:59)`（没有跳过的；合入前 main 是 953）；`uv run ruff check .` → `All checks passed!`；`uv run ruff format --check .` → `230 files already formatted`。原样输出在 `build/acceptance/part2/7_pytest_after_ui_merge.txt`。
+- 验收 1（新增测试覆盖）：进度条五种状态（手工构造的事实、测试存档、由它构造出的等待 / 失败 / 进行中 / 未开始、两个示例运行）；原因编码从各模块常量和守卫源码里枚举，每个都有句子（分身报告是 34 个；我没有另外数过，只确认了这些测试在 main 上通过）；扫描向导存下一次带截图的人工扫描并从"Text 2 of 9"前进到"Text 3 of 9"；Start 页两种状态的切换。
+- 验收 2（首屏没有开发者用语）：`--auto`、`breakpoint`、`chain`、`scan_text@`、`class_probabilities`、`report.json`、原始版本号、"UTC"；在测试存档的四个页面、两个示例运行回放之后、没有选论文时检查，都写成了测试（`tests/test_ui_examples.py`、`tests/ui_screen.py`）。进行中 / 等待 / 失败这三种**实时**状态的首屏没有自动检查，在下面的人工清单里。
+- 验收 3（终稿哈希不变）：`examples/runs/` 在这 7 个提交里没有任何文件改动（`git diff --stat 781989d 6b3350b` 只列出界面、测试和 README）；另有测试把两个示例的终稿版本号、`text_sha256`、`final.md` / `final_numbered.md` / 下载内容的 SHA-256 钉在改造前（77567ec）的值上，并检查回放和阅读之后示例目录里每个文件的哈希不变。现在还没有冻结，这一条按顾问 S-005 的要求提前核对。
+- 验收 4（一次 quick 真实运行从开始到下载）：运行 `20261207-180044-short-horizon-bitcoin-fed6`，示例 DEV-01，quick，策略 O（默认）。运行前在 STATUS 里写了预计 0.06–0.20 美元。关键输出（`build/acceptance/part2/7_ui_real_quick_run.txt`）：
+
+  ``text
+  page title: Start
+  mode: quick | strategy: O
+  depth options: ['Quick: usually about 1 min and $0.064 (based on 14 past runs)', 'Full: usually about 2 min and $0.062 (based on 4 past runs)']
+  outcome: ... Start drafting: paused after 2 s. Waiting for you: choose an idea.
+  manifest status: interrupted
+  choose buttons: ['choose_I1', 'choose_I2', 'choose_I3']
+  outcome: ... Use idea 1: finished in 59 s. Final version: Targeted edits, round 1 (final). Stopped: round limit reached.
+  manifest status: completed | final.md: True
+  [draft_revise] exceptions/errors: 0      version shown: O-v1
+  [evaluation] exceptions/errors: 0
+  [runs_export] exceptions/errors: 0
+  download name: 20261207-180044-short-horizon-bitcoin-fed6-final_numbered.md | words: 2179
+  download equals final_numbered.md: True
+  ``
+
+  要如实说明的两点：(1) 检索和出想法这两步命中了缓存（同一份示例 brief 以前跑过），所以 2 秒就停在选想法；规划、写作、核对、修改是真实调用（规划提示词今晚改过版），59 秒。(2) 这是 `AppTest` 驱动的，不是浏览器：每秒刷新的阶段清单、按钮的观感、下载按钮真的点下去，都没有人看过。
+- 这次真实运行往 `eval/failures.jsonl` 写了 6 条（2 条"成稿前修掉的不被支持的句子"，3 条审计因意思改变拒绝的修改，1 条守卫因多出引用键拒绝的修改），随本条一起提交。
+- 验收 5、6（可用性测试、六张截图）：没做，要人。
+
+**人工检查清单（还开着）**
+- [ ] 在浏览器里看四个页面，浅色和深色各一遍：删除线和下划线、徽标、进度条的链接和按钮、弹出层里的复制、论文编号和向导文本上的复制图标、窄窗口下列的堆叠。
+- [ ] 一次真实运行时盯着看：阶段清单每秒更新、"now"那一行、已用 / 剩余 / 花费、停在想法处、"Use this idea"、结束；进行中、等待、失败三种状态的首屏有没有开发者用语。
+- [ ] Semantic Scholar 返回 429 时的重试说明和改用 arXiv 的那句话。
+- [ ] 扫描向导配一张真实的 GPTZero 截图；再试一次日期早于打开向导的扫描（应当被拒并给出看得懂的原因）。
+- [ ] 一篇有平台期版本、失败的修改和手工编辑的论文（真实的 DEV-01 运行 `…-b224` 有）：标签、"did not meet the improvement rule"、多轮的分数图。
+- [ ] 六张截图交给顾问；E 部分的可用性测试和结果表；一位队友的 5 分钟走查。
+
+**没修的问题和原因**
+- 历史估计偏低：命中缓存的重跑也被算作"过去的运行"（本机显示 quick 约 1 分钟、0.064 美元，full 约 2 分钟、0.062 美元，full 比 quick 还便宜显然不对）。区分缓存重放要读账本，不是纯界面改动；记在下面"以后再说"。演示前要么修，要么在演示机上清掉重放的运行。
+- `data.round_rows`、`data.history_rows` 仍然产出原始编码和编号：首屏不用它们（一个只喂 Details 里的表，一个只有旧测试在用）。
+- 失败框里的"原因"是流水线自己的报错原文，可能含 `NoIdeaPicked` 或命令提示；首屏检查不覆盖实时运行失败的情形。
+- 分步做出来、清单还写着 running 的论文，进度条说"就绪"，旁边仍是旧的"不是这个界面在写，请恢复"提示，两句话不一致。
+
+**教训**
+- 选择框的显示文字必须唯一，值唯一不够。
+- 界面测试按键和常量找控件，这次改了几乎全部文案，旧测试只需要换常量。
+- 分身在看不到真实存档的 worktree 里改了依赖真实存档的测试：合入后第一件事是在主检出里跑它。
+
+**花费**：分身 0 美元；验收第 4 条的真实运行 0.075929 美元（账本 3.407606 → 3.483535）。
+
+**以后再说**
+- 历史估计排除命中缓存的运行（或只取账本里实际付费的调用）。
+- 文献检索每次重试发一个进度事件，界面才能显示实时的重试计数。
+- F 部分（导出报告用的 Markdown 片段、花费汇总图、快捷键）。
