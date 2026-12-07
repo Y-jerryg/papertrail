@@ -1,0 +1,20 @@
+{
+  "id": "H101",
+  "split": "study",
+  "section_type": "related_work",
+  "source_title": "Price Movement Prediction of Cryptocurrencies Using Sentiment Analysis and Machine Learning",
+  "year": "2019",
+  "text_rule": "human_ref_text@v1",
+  "text_sha256": "cfe46987f99638582378fd83dba11a84c3012b60a5560736b5da3a02aaf7a85e",
+  "words": 102,
+  "ai": 0.00036279267370347427,
+  "human": 0.9996372073262965,
+  "mixed": 0.0,
+  "predicted_class": "human",
+  "confidence_category": "high",
+  "document_classification": "HUMAN_ONLY",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-07T17:13:38.634399Z",
+  "raw_path": "raw/H101-20261207T171338634399Z.json"
+}

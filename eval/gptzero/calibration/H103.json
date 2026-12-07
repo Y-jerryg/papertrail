@@ -1,0 +1,20 @@
+{
+  "id": "H103",
+  "split": "study",
+  "section_type": "methodology",
+  "source_title": "A Comparative Study of Bitcoin Price Prediction Using Deep Learning",
+  "year": "2019",
+  "text_rule": "human_ref_text@v1",
+  "text_sha256": "9671149cf8f2ac355c22228bfb33ac9c025bd7cf2bb50310127a354eb039d1b4",
+  "words": 88,
+  "ai": 0.0008045350342412653,
+  "human": 0.9991954649657587,
+  "mixed": 0.0,
+  "predicted_class": "human",
+  "confidence_category": "high",
+  "document_classification": "HUMAN_ONLY",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-07T17:13:40.780314Z",
+  "raw_path": "raw/H103-20261207T171340780314Z.json"
+}

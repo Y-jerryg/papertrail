@@ -393,7 +393,7 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 - **人工录入**：百分数（98、98%）或 0–1 小数；三者之和须在录入精度的舍入范围内等于 1（整数百分数允许 99–101），存 0–1 小数并记 `values.precision`；扫描日期不能在未来、不能早于导出；截图必须按单元命名保存且是 PNG/JPEG；导出时记下的哈希、文本文件的当前哈希、由版本重算的当前哈希三者一致才接受，否则提示 "text changed, export again"；同一文本已有不同分数时要 `--replace`，旧记录移到 `scores/gptzero/replaced/`，不删除。
 - **API**：只解析上面确认过的字段（`version` 先看 `documents[0]`，再看顶层），原始返回先存再解析；无密钥时退出并说明人工路线；单条命令默认最多发 5,000 词（`--max-words`）；已有有效分数或与已发送单元文本相同的单元不再发送。第一次真实返回在 2026-12-08（运行 `20261204-064358-deep-reinforcement-673d` 的 `v0/introduction`，模型版本 `2026-11-04-base`，`neatVersion` 5.0b）：上面确认过的字段都在，解析无误（`version` 在 `documents[0]` 和顶层都有）。返回里另有而目前不解析、只留在原始 JSON 里的：`documents[0].sentences[]`（逐句的 `generated_prob`、`class_probabilities{human,ai,paraphrased}`、`highlight_sentence_for_ai`）、`paragraphs[]`（逐段的 `completely_generated_prob`）、`subclass.ai`（`pure_ai` 与 `ai_paraphrased` 的概率）、`confidence_score`、`result_message`、`writing_stats`。
 - **mock**：只在测试里构造；读取分数时一律经过 `reportable_scores`，遇到即抛错。
-- **校准扫描**（人类参考段落）推迟：还没有人类参考段落（步骤 08 的校准已推迟，D-022 第 5 条）。
+- **校准扫描**（人类参考段落，2026-12-08 实现）：`scan calibration [--ids H101,...] [--max-words N]` 只读 `eval/human_refs/study/` 里可用且许可已填写的段落，走官方 API，一段一次请求；发送的文本按 `human_ref_text@v1` 去掉方括号数字引用标号；原始返回存 `eval/gptzero/calibration/raw/`，解析后的记录和 `summary.md` 在同一目录；同一文本已有分数的段落不再发送。这些分数不属于任何运行，不进前后对比表。
 
 ## 11. 命令行（`uv run papertrail ...`）
 

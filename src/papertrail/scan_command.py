@@ -423,6 +423,67 @@ def run_scan_api(
     return _run("api", err, body)
 
 
+# =========================================================================== calibration (human paragraphs)
+def run_scan_calibration(
+    *,
+    ids: str | None = None,
+    max_words: int | None = None,
+    out: TextIO | None = None,
+    err: TextIO | None = None,
+    client: Any = None,
+    refs_dir: Any = None,
+    folder: Any = None,
+) -> int:
+    """GPTZero calibration scan of the study paragraphs of eval/human_refs (PROTOCOL section 5, item 4).
+    Returns 0, 2 without a key or with unusable ids, 1 when the API or its answer fails."""
+    from papertrail import calibration_scan as calibration
+    from papertrail import config
+    from papertrail.tools.detector import DetectorError, GPTZeroClient
+
+    out, err = _streams(out, err)
+    key = config.gptzero_api_key()
+    if client is None and key is None:
+        print(
+            f"error: scan calibration: {config.GPTZERO_KEY_VAR} is not set. Calibration scans go through the "
+            "official API only; by hand, scan the paragraphs on the GPTZero website with your own account "
+            "and note the three numbers.",
+            file=err,
+        )
+        return 2
+    try:
+        items = calibration.select_items(refs_dir, [i.strip() for i in ids.split(",")] if ids else None)
+    except calibration.CalibrationError as exc:
+        print(f"error: scan calibration: {exc}", file=err)
+        return 2
+    target = folder or calibration.calibration_dir()
+    print(
+        f"GPTZero calibration scan of {len(items)} human study paragraph(s) (text rule "
+        f"{calibration.TEXT_RULE}); records in {target}",
+        file=out,
+    )
+    own_client = client is None
+    api_client = client if client is not None else GPTZeroClient(str(key))
+    try:
+        calibration.run_calibration(
+            api_client,
+            items,
+            max_words=calibration.DEFAULT_MAX_WORDS if max_words is None else max_words,
+            folder=target,
+            progress=lambda line: print(line, file=out),
+        )
+    except calibration.CalibrationError as exc:
+        print(f"error: scan calibration: {exc}", file=err)
+        return 2
+    except DetectorError as exc:
+        print(f"error: scan calibration: {exc}", file=err)
+        return 1
+    finally:
+        if own_client:
+            api_client.close()
+    print(f"Summary: {target / 'summary.md'}", file=out)
+    return 0
+
+
 # =========================================================================== report
 def run_scan_report(
     run_id: str,
@@ -483,6 +544,8 @@ def _dispatch(args: argparse.Namespace) -> int:
 
     config.load_env()  # GPTZERO_API_KEY and PAPERTRAIL_STYLE_STRATEGY come from .env
     action = args.scan_action
+    if action == "calibration":
+        return run_scan_calibration(ids=args.ids, max_words=args.max_words)
     if action == "plan":
         return run_scan_plan(args.run_id, versions=args.versions, tier=args.tier, chain=args.chain)
     if action == "export":
@@ -595,6 +658,17 @@ def add_scan_parser(sub: Any) -> argparse.ArgumentParser:
     )
     api.set_defaults(func=_dispatch)
 
+    calibration = actions.add_parser(
+        "calibration",
+        help="score human reference paragraphs (eval/human_refs/study) through the GPTZero API: what the "
+        "detector says about human text on the same subject",
+    )
+    calibration.add_argument("--ids", help="comma-separated paragraph ids, e.g. H101,H102 (default: all)")
+    calibration.add_argument(
+        "--max-words", type=int, default=None, help="refuse to send more words than this (default 1,500)"
+    )
+    calibration.set_defaults(func=_dispatch)
+
     report = actions.add_parser(
         "report", help="before/after table (full + six sections); pending and rescan-needed units are shown"
     )
@@ -610,6 +684,7 @@ def add_scan_parser(sub: Any) -> argparse.ArgumentParser:
 __all__ = [
     "add_scan_parser",
     "run_scan_api",
+    "run_scan_calibration",
     "run_scan_export",
     "run_scan_import",
     "run_scan_plan",

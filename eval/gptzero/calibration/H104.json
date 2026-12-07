@@ -1,0 +1,20 @@
+{
+  "id": "H104",
+  "split": "study",
+  "section_type": "introduction",
+  "source_title": "A Gated Recurrent Unit Approach to Bitcoin Price Prediction",
+  "year": "2020",
+  "text_rule": "human_ref_text@v1",
+  "text_sha256": "b828563a53c32bb9d83161b1acfc332b9b192de7fc6309f829451bcc96694871",
+  "words": 130,
+  "ai": 2.6703448376304433e-05,
+  "human": 0.9999732965516237,
+  "mixed": 0.0,
+  "predicted_class": "human",
+  "confidence_category": "high",
+  "document_classification": "HUMAN_ONLY",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-07T17:13:41.524438Z",
+  "raw_path": "raw/H104-20261207T171341524438Z.json"
+}

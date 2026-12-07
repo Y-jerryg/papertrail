@@ -1,0 +1,7 @@
+id,section_type,words,ai,human,mixed,predicted_class,detector_version,scanned_at,source_title
+H101,related_work,102,0.00036279267370347427,0.9996372073262965,0.0,human,2026-11-04-base,2026-12-07T17:13:38.634399Z,Price Movement Prediction of Cryptocurrencies Using Sentiment Analysis and Machine Learning
+H102,introduction,102,0.00018824722455919768,0.9998117527754409,0.0,human,2026-11-04-base,2026-12-07T17:13:40.090061Z,Price Movement Prediction of Cryptocurrencies Using Sentiment Analysis and Machine Learning
+H103,methodology,88,0.0008045350342412653,0.9991954649657587,0.0,human,2026-11-04-base,2026-12-07T17:13:40.780314Z,A Comparative Study of Bitcoin Price Prediction Using Deep Learning
+H104,introduction,130,2.6703448376304433e-05,0.9999732965516237,0.0,human,2026-11-04-base,2026-12-07T17:13:41.524438Z,A Gated Recurrent Unit Approach to Bitcoin Price Prediction
+H105,related_work,79,1.1666047935718061e-05,0.9999883339520643,0.0,human,2026-11-04-base,2026-12-07T17:13:42.177073Z,Price Movement Prediction of Cryptocurrencies Using Sentiment Analysis and Machine Learning
+H106,methodology,87,0.011586980858434678,0.9884130191415652,0.0,human,2026-11-04-base,2026-12-07T17:13:42.965835Z,Price Movement Prediction of Cryptocurrencies Using Sentiment Analysis and Machine Learning
