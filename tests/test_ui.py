@@ -18,7 +18,18 @@ from streamlit.testing.v1 import AppTest
 from papertrail import config, scans
 from papertrail.nodes import human_edit
 from papertrail.store import RunStore
-from papertrail.ui import data, draft_revise, evaluation, live, progress, research, state, wording
+from papertrail.ui import (
+    common,
+    data,
+    draft_revise,
+    evaluation,
+    live,
+    progress,
+    research,
+    shell,
+    state,
+    wording,
+)
 from tests.fake_llm import FakeLLM
 from tests.test_draft import make_gateway
 from tests.test_revise import auditor
@@ -112,7 +123,8 @@ def test_without_a_run_every_page_says_how_to_pick_one(archive):
     for name in ("draft", "evaluation", "runs"):
         page(at, name)
         assert not at.exception
-        assert any("Pick a run in the sidebar" in el.value for el in at.info)
+        assert any(common.NO_PAPER_TEXT in el.value for el in at.info)  # what is missing ...
+        assert common.START_LINK_LABEL in [link.label for link in at.page_link]  # ... and a next step
     page(at, "research")  # the Start page without a paper is the form itself (step 12B, C1)
     assert not at.exception
     assert [s.value for s in at.subheader] == [wording.START_HEADING]
@@ -139,7 +151,9 @@ def test_an_unknown_run_in_the_url_is_reported_not_guessed(archive):
 def test_without_a_key_a_banner_says_so_and_the_live_start_is_disabled(archive):
     at = app(archive)
     banner = at.warning[0].value
-    assert "No OPENAI_API_KEY found" in banner and "replay" in banner
+    assert wording.NO_KEY_TEXT in banner and "OPENAI_API_KEY" in banner
+    replay = at.button(key=shell.BANNER_REPLAY_KEY)
+    assert replay.label == wording.REPLAY_EXAMPLE_LABEL and replay.disabled  # no example in this home
     start = at.button(key=research.START_KEY)
     assert start.label == wording.START_LABEL and start.disabled
     assert "Starting a paper needs OPENAI_API_KEY: add it to .env and restart the app" in texts(at)
@@ -149,7 +163,8 @@ def test_without_a_key_a_banner_says_so_and_the_live_start_is_disabled(archive):
 def test_with_a_key_there_is_no_banner_and_start_is_enabled(archive, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
     at = app(archive)
-    assert not any("No OPENAI_API_KEY" in w.value for w in at.warning)
+    assert not any(wording.NO_KEY_TEXT in w.value for w in at.warning)
+    assert not [b for b in at.button if b.key == shell.BANNER_REPLAY_KEY]
     assert not at.button(key=research.START_KEY).disabled  # part B wired live runs in (papertrail.ui.live)
     assert "test-key-not-real" not in texts(at)
 
@@ -225,7 +240,7 @@ def test_a_citation_click_shows_the_evidence_the_source_and_the_audit_verdict(ar
     at = page(app(archive), "draft")
     at.selectbox(key="version_pick").set_value("v0").run()
     cite = next(b for b in at.button if b.key and b.key.startswith("cite_v0_introduction-p1"))
-    assert cite.label == "Evidence 1" and cite.help == "Show the evidence for sentence 1"
+    assert cite.label == "Show evidence 1" and cite.help == "Show the evidence for sentence 1"
     cite.click().run()
     assert_clean(at)
     shown = texts(at)
@@ -407,11 +422,21 @@ def test_a_bad_manual_scan_is_refused_and_nothing_is_saved(archive):
 def test_the_runs_page_lists_runs_offers_downloads_and_costs(archive):
     at = page(app(archive), "runs")
     assert_clean(at)
-    history = at.dataframe[0].value
+    history = at.dataframe[0].value  # under Details: every paper with its identifiers
     assert archive.run_id in list(history["Run"])
-    downloads = {d.label for d in at.download_button}
-    assert "Download the final version (O-v1) as Markdown" in downloads
-    costs = at.dataframe[1].value
+    title = data.plan_title(archive)
+    assert f"**{title}**" in texts(at).replace("\\", "")  # the list itself names the paper by its title
+    labels = {b.key: b.label for b in at.button if b.key}
+    assert labels[f"open_{archive.run_id}"] == wording.OPEN_LABEL
+    assert labels[f"replay_{archive.run_id}"] == wording.REPLAY_LABEL
+    downloads = {d.key: d.label for d in at.download_button}
+    assert downloads[f"download_row_{archive.run_id}"] == wording.DOWNLOAD_LABEL
+    final = "Download the final version as Markdown (Targeted edits, round 1)"
+    assert downloads["download_final_version"] == final
+    by_step = next(d.value for d in at.dataframe if "Step" in d.value.columns)
+    revising = {wording.stage_name(f"style_loop/{s}", detailed=True) for s in ("O", "H")}
+    assert revising <= set(by_step["Step"])  # the steps under their plain names
+    costs = next(d.value for d in at.dataframe if "Node" in d.value.columns)  # under Details
     assert {"style_loop/O", "style_loop/H"} <= set(costs["Node"])
 
 
@@ -424,7 +449,9 @@ def test_a_replay_shows_every_event_without_network_or_key(archive):
     events = archive.read_events()
     assert any(f"Replay finished: {len(events)} events" in s.value for s in at.success)
     assert len(at.status) >= 3
-    assert any("Chain O: D" in c.value for c in at.caption)
+    result = f"{wording.strategy_name('O')}: {wording.STYLE_SCORE_NAME} "
+    assert any(result in c.value for s in at.status for c in s.caption)  # what the step produced
+    assert wording.REPLAY_NOTE in [c.value for c in at.caption]  # no model is called, nothing is spent
 
 
 def test_example_runs_are_listed_replayable_and_read_only(archive):

@@ -14,7 +14,7 @@ from streamlit.testing.v1 import AppTest
 
 from papertrail import config
 from papertrail.store import RunStore
-from papertrail.ui import data, draft_revise, state, wording
+from papertrail.ui import data, draft_revise, research, state, wording
 
 REAL_RUN = "20261203-195706-dev-01-b224"
 SOURCE = config.REPO_ROOT / "runs" / REAL_RUN
@@ -43,8 +43,9 @@ def test_every_page_renders_on_a_copy_of_the_real_dev01_run(monkeypatch):
     at.run()
     assert_clean(at)
     assert at.title[0].value == wording.PAGE_START
-    assert len(at.dataframe[-1].value) == len(data.source_rows(store))  # the sources table
-    assert sum("**Claim:**" in m.value for m in at.markdown) == len(data.ideas_view(store).ideas)
+    sources = next(d.value for d in at.dataframe if "Why it was chosen" in d.value.columns)
+    assert len(sources) == len(data.source_rows(store))  # the table of the papers
+    assert sum(research.NEW_LABEL in m.value for m in at.markdown) == len(data.ideas_view(store).ideas)
 
     at.switch_page("src/papertrail/ui/pages/draft_revise.py").run()
     assert_clean(at)

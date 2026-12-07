@@ -113,8 +113,8 @@ FORBIDDEN_WORDS = ("--auto", "breakpoint", "scan_text@", "class_probabilities", 
 #: "chain" as a word of the interface ("chain O", "revision chain"); "blockchain" and "on-chain" in a paper's
 #: own text are not that word.
 CHAIN_RE = re.compile(r"(?<![\w-])chains?\b", re.IGNORECASE)
-#: Raw version ids: v0, O-v1, H-v2, human-v3, R5-v1.
-VERSION_ID_RE = re.compile(r"(?<![\w-])(?:v0|[A-Za-z][A-Za-z0-9]*-v[1-9]\d*)(?![\w-])")
+#: Raw version ids: v0, O-v1, H-v2, human-v3, R5-v1 (not "v0.21", a software version in a paper's text).
+VERSION_ID_RE = re.compile(r"(?<![\w-])(?:v0|[A-Za-z][A-Za-z0-9]*-v[1-9]\d*)(?![\w-]|\.\d)")
 
 
 def forbidden_on(texts: list[str]) -> list[str]:

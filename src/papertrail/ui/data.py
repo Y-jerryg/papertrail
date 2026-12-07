@@ -198,10 +198,17 @@ class RunSummary:
     stages: tuple[StageRow, ...] = ()
     problem: str | None = None  # the manifest could not be read
     brief: Brief | None = None
+    title: str | None = None  # the paper's title, once it is planned
+    strategy: str | None = None  # the revision of the paper's pipeline (report.json, else pipeline.json)
 
     @property
     def topic(self) -> str:
         return self.area or "(unknown topic)"
+
+    @property
+    def name(self) -> str:
+        """What the paper is called in lists: its title, or its research area before it has one."""
+        return self.title or self.topic
 
     @property
     def failed_stages(self) -> list[StageRow]:
@@ -241,6 +248,28 @@ def chain_sort_key(chain: str) -> tuple[int, str]:
     if chain == HUMAN_CHAIN:
         return 9, chain
     return 5, chain
+
+
+def _json_field(path: Path, *names: str) -> str | None:
+    """A string field of a JSON file (``names``: the path of keys), or None when the file or the field is
+    missing or unreadable. For optional facts of a list row: nothing is guessed."""
+    if not path.is_file():
+        return None
+    try:
+        value: Any = json.loads(path.read_bytes().decode("utf-8-sig"))
+    except (OSError, ValueError):
+        return None
+    for name in names:
+        value = value.get(name) if isinstance(value, dict) else None
+    return value if isinstance(value, str) and value else None
+
+
+def run_strategy(root: Path) -> str | None:
+    """The revision of the paper's pipeline: what finalize recorded (``report.json``), else the setting the
+    paper was started with (``pipeline.json``); None for a paper made step by step."""
+    return _json_field(root / FINALIZE_REPORT_FILE, "strategy") or _json_field(
+        root / "pipeline.json", "settings", "strategy"
+    )
 
 
 def run_summary(ref: RunRef) -> RunSummary:
@@ -293,6 +322,8 @@ def run_summary(ref: RunRef) -> RunSummary:
         has_final_md=has_final,
         stages=tuple(rows),
         brief=manifest.brief,
+        title=_json_field(root / PLAN_FILE, "title"),
+        strategy=run_strategy(root),
     )
 
 

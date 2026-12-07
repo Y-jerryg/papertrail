@@ -398,9 +398,10 @@ REVISING = "Revising"
 _CHAIN_STAGE_RE = re.compile(r"style_loop[/_](?P<chain>.+)")
 
 
-def stage_name(stage: str, *, waiting: bool = False) -> str:
+def stage_name(stage: str, *, waiting: bool = False, detailed: bool = False) -> str:
     """A stage (manifest stage ``style_loop/O`` or graph node ``style_loop_O`` alike) in words; an unknown
-    stage is shown as it is. ``waiting``: the idea stage while the paper waits for a person."""
+    stage is shown as it is. ``waiting``: the idea stage while the paper waits for a person. ``detailed``:
+    name the revision method too ("Revising: Targeted edits"), for lists that hold several revisions."""
     if stage == "pick_idea" and waiting:
         return WAITING_FOR_IDEA
     if stage in STAGE_NAMES:
@@ -412,7 +413,7 @@ def stage_name(stage: str, *, waiting: bool = False) -> str:
     if chain == HUMAN_CHAIN:
         return STAGE_NAMES["human_edit"]
     if chain in config.STYLE_STRATEGIES:
-        return REVISING
+        return f"{REVISING}: {STRATEGY_NAMES[chain]}" if detailed else REVISING
     if chain in STRATEGY_NAMES:
         return f"{REVISING} ({STRATEGY_NAMES[chain]})"
     return f"{REVISING} (experiment {chain})"
@@ -768,6 +769,17 @@ def local_clock(moment: datetime) -> str:
 
 def utc_time(moment: datetime | None) -> str:
     return "time unknown" if moment is None else f"{moment:%Y-%m-%d %H:%M:%S} UTC"
+
+
+def distinct_labels(labels: Mapping[str, str]) -> dict[str, str]:
+    """Labels of a picker, made distinct: two papers with the same title and start would otherwise be one
+    choice, so a label that occurs twice gets the end of its paper's ID."""
+    counts: dict[str, int] = {}
+    for label in labels.values():
+        counts[label] = counts.get(label, 0) + 1
+    return {
+        key: label if counts[label] == 1 else f"{label} · ID …{key[-4:]}" for key, label in labels.items()
+    }
 
 
 def plural(count: int, word: str, plural_word: str | None = None) -> str:

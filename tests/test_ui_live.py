@@ -363,8 +363,8 @@ def test_the_example_runs_are_listed_read_only_and_replay_without_network_or_key
         shutil.copytree(REPO_EXAMPLES / run_id, config.examples_runs_dir() / run_id)
     at = app(EXAMPLES[1])
     assert_clean(at)
-    assert "No OPENAI_API_KEY found" in at.warning[0].value  # no key in tests: the banner, and replay works
-    assert "examples/runs (read-only)" in "\n".join(c.value for c in at.sidebar.caption)
+    assert wording.NO_KEY_TEXT in at.warning[0].value  # no key in tests: the banner, and replay works
+    assert "example, read-only" in " ".join(c.value for c in at.sidebar.caption)
     assert "This is an example paper that comes with PaperTrail" in texts(at)
     assert not [b for b in at.button if b.key and b.key.startswith(("choose_", "continue_"))]
     at.switch_page(PAGES["draft"]).run()

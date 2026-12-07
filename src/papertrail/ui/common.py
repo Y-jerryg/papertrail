@@ -65,12 +65,26 @@ def guarded(step: str, next_step: str) -> Iterator[None]:
         failure(step, f"{type(exc).__name__}: {exc}", next_step)
 
 
+NO_PAPER_TEXT = "No paper is selected"
+START_LINK_LABEL = "Start a paper"
+
+
+def start_link(label: str = START_LINK_LABEL) -> None:
+    """The next step of an empty state: a link to the Start page."""
+    from papertrail.ui.shell import PAGE_FILES  # the shell imports this module
+
+    st.page_link(PAGE_FILES["research"], label=label, icon=":material/play_circle:")
+
+
 def no_run_selected(what: str) -> None:
+    """The empty state of a page that shows one paper: what is missing, and the next step."""
     st.info(
-        f"Pick a run in the sidebar to see {what}. Runs come from `runs/` (made on this machine) and "
-        "`examples/runs/` (example runs that come with the repository).",
+        f"**{NO_PAPER_TEXT}**, so there is nothing to show here yet. This page shows {what}. Choose a paper "
+        "in the sidebar on the left (the examples that come with PaperTrail are listed there too), or "
+        "start one.",
         icon=":material/arrow_back:",
     )
+    start_link()
 
 
 # =========================================================================== events
@@ -265,6 +279,7 @@ __all__ = [
     "guarded",
     "md_escape",
     "no_run_selected",
+    "start_link",
     "paragraph_html",
     "plain_paragraph_html",
     "sentence_span",

@@ -240,7 +240,7 @@ def text_column(
             with st.container(horizontal=True, gap="small"):
                 for sentence in cited:
                     st.button(
-                        f"Evidence {sentence.number}",
+                        f"Show evidence {sentence.number}",
                         key=f"cite_{version.version_id}_{sentence.sid}",
                         on_click=pick_sentence,
                         args=(version.version_id, sentence.sid),
@@ -270,8 +270,8 @@ def evidence_panel(
     picked = st.session_state.get(SENTENCE_KEY)
     if not picked or picked[0] != version.version_id:
         st.info(
-            "Press an **Evidence** button under a paragraph to see the source of that sentence: the paper, "
-            "the quote it rests on and whether the source supports it.",
+            "Press a **Show evidence** button under a paragraph to see the source of that sentence: the "
+            "paper, the quote it rests on and whether the source supports it.",
             icon=":material/touch_app:",
         )
         return
@@ -279,7 +279,7 @@ def evidence_panel(
         (s for items in paragraphs.values() for p in items for s in p.sentences if s.sid == picked[1]), None
     )
     if sentence is None:
-        st.info("The sentence you picked is not in this version. Press an Evidence button of this version.")
+        st.info("The sentence you picked is not in this version. Press a “Show evidence” button here.")
         return
     st.markdown(f"**Sentence {sentence.number}** · {SECTION_TITLES[sentence.section]}")
     st.html(common.sentence_span(sentence.text, background=common.SELECTED_BG, numbers=numbers, urls=urls))
@@ -363,8 +363,8 @@ def read_tab(
     cited = sum(1 for items in paragraphs.values() for p in items for s in p.sentences if s.number)
     caption = (
         f"{wording.plural(cited, 'cited sentence')}. A small raised number marks a cited sentence: press "
-        "“Evidence” with that number under its paragraph to see the source text. A number in brackets is a "
-        "link to the cited paper."
+        "“Show evidence” with that number under its paragraph to see the source text. A number in brackets "
+        "is a link to the cited paper."
     )
     if highlights:
         caption += " " + H_LEGEND
@@ -947,7 +947,7 @@ def render() -> None:
     live_view.handle_request(ref, on_research_page=False)  # a Resume click starts it, then shows Start
     live_view.notice(ref)
     if ref is None:
-        common.no_run_selected("its draft and revisions")
+        common.no_run_selected("a paper's draft with its sources, what the revision changed and why")
         return
     strip.header(ref, page="draft")
     catalog: data.VersionCatalog | None = None
@@ -964,6 +964,7 @@ def render() -> None:
             "This paper has no draft yet. The first draft appears here once it is written and its cited "
             f"sentences are checked; the {wording.PAGE_START} page shows how far the paper is."
         )
+        common.start_link("See how far the paper is")
         return
     with common.guarded("Summing up the paper", "Reload the page; the tabs below still work."):
         summary_card(ref, catalog)

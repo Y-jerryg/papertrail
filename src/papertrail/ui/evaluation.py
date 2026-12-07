@@ -691,7 +691,7 @@ def render() -> None:
     ref = state.current_ref()
     live_view.notice(ref)
     if ref is None:
-        common.no_run_selected("its GPTZero scores")
+        common.no_run_selected("what an outside detector, a plain model and readers say about a paper")
         return
     strip.header(ref, page="evaluation")
     catalog: data.VersionCatalog | None = None
@@ -704,6 +704,7 @@ def render() -> None:
             "This paper has no draft yet, so there is nothing to scan. The first draft appears once it is "
             f"written and checked; the {wording.PAGE_START} page shows how far the paper is."
         )
+        common.start_link("See how far the paper is")
         return
     store = ref.store()
     before, after, after_default, how = chosen_versions(store, catalog)
