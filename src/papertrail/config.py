@@ -660,3 +660,81 @@ def gptzero_evidence_dir() -> Path:
     """``eval/gptzero/``: screenshots of manual GPTZero scans, ``<run_id>/<unit file name>.png`` (step 10).
     Follows PAPERTRAIL_HOME so that tests never write into the repository."""
     return project_root() / "eval" / "gptzero"
+
+
+# =========================================================================== evaluation tooling (step 13)
+# Everything below belongs to `papertrail baseline | eval | study | failures` (docs/build/STEP_13,
+# eval/PROTOCOL.md v1.1, eval/EXPERIMENTS.md). Nothing here changes what the drafting pipeline does.
+EVAL_RUN_MODE = "full"  # every evaluation run (B0 and the system run to v0) uses the full mode
+# The arms of eval/PROTOCOL.md section 3. B0 and v0 are runs, the others revision chains from the same v0.
+EVAL_ARMS: tuple[str, ...] = ("B0", "v0", "G", "O", "H", "R")
+EVAL_CHAIN_ARMS: tuple[str, ...] = ("G", "O", "H", "R")
+# The automatic arms a freeze can select (G is a control, not a candidate).
+EVAL_CANDIDATE_ARMS: tuple[str, ...] = ("O", "H", "R")
+EVAL_ARM_ROUNDS: dict[str, int] = {"G": 2, "O": 2, "H": 1, "R": 2}  # eval/EXPERIMENTS.md E3
+EVAL_SPLITS: tuple[str, ...] = ("dev", "heldout")
+
+# B0 (PROTOCOL section 3): one writer call with the baseline_plain prompt (docs/PROMPTS_V1.md section 17).
+BASELINE_PROMPT_ID = "baseline_plain"
+# One call writes the six sections and the reference list, so it gets more room than a section writer.
+BASELINE_MAX_OUTPUT_TOKENS = 8000
+BASELINE_WORDS_ROUND_TO = 100  # "about N words": the midpoints of SECTION_WORD_BUDGETS, rounded
+# Citation-existence screen of the baseline's reference list (M2, baseline side). Similarity is between the
+# normalised titles (0-1). At or above FOUND with no contradiction from year or first author: found; a
+# contradiction, or a similarity in [SUSPECTED, FOUND): suspected; below: not found. A screen, not a verdict:
+# the report shows the human-reviewed counts next to these.
+BASELINE_TITLE_FOUND = 0.90
+BASELINE_TITLE_SUSPECTED = 0.75
+BASELINE_SEARCH_LIMIT = 5
+BASELINE_YEAR_TOLERANCE = 1
+
+# Human spot checks (PROTOCOL section 4, M3 and M7b). Fixed seeds: sample first, look afterwards.
+EVAL_SAMPLE_SEED = 20261207
+AUDIT_SAMPLE_MAX = 10  # cited sentences per system final draft
+AUDIT_SAMPLE_MIN = 6  # fewer cited sentences than this is reported next to the sample
+AUDIT_SAMPLE_BASELINE = 3  # cited sentences per baseline draft
+EDIT_SAMPLE_SIZE = 5  # accepted edits per paper for M7(b)
+HUMAN_SUPPORT_VERDICTS: tuple[str, ...] = ("supported", "partial", "unsupported")
+HUMAN_EDIT_VERDICTS: tuple[str, ...] = ("same", "changed", "unsure")
+
+# Reader study (PROTOCOL section 6).
+STUDY_SEED = 20261207
+STUDY_READERS = 3
+STUDY_UNITS = 16  # generated content units (each has an A0 and an A1 version)
+STUDY_HUMAN_PARAGRAPHS = 8
+STUDY_WORD_RANGE: tuple[int, int] = (80, 200)
+STUDY_SECTIONS: tuple[str, ...] = ("introduction", "related_work", "methodology")
+STUDY_RECENT_YEAR = 2022  # a paragraph that mentions this year or a later one is flagged (possible cue)
+HUMAN_REF_SECTION_TYPES: tuple[str, ...] = ("introduction", "related_work", "methodology")
+
+# E6 (eval/EXPERIMENTS.md): below this many scanned units, or with ai probabilities this close together, the
+# rank correlation says nothing and the report prints "cannot be judged" instead of a coefficient.
+E6_MIN_SCANNED_UNITS = 5
+E6_MIN_AI_RANGE = 0.05
+
+
+def eval_dir() -> Path:
+    """``eval/`` for evaluation data that tools write (results, study sheets). Follows PAPERTRAIL_HOME so
+    that tests never write into the repository."""
+    return project_root() / "eval"
+
+
+def eval_results_dir(split: str | None = None) -> Path:
+    """``eval/results/`` or ``eval/results/<split>/``."""
+    base = eval_dir() / "results"
+    return base / split if split else base
+
+
+def human_refs_dir() -> Path:
+    """``eval/human_refs/``: MANIFEST.csv and the calib/ and study/ paragraphs (eval/human_refs/README.md)."""
+    return eval_dir() / "human_refs"
+
+
+def study_dir() -> Path:
+    """``eval/study/``: reader sheets, the private answer key, returned answers, scores."""
+    return eval_dir() / "study"
+
+
+def preregistration_file() -> Path:
+    """``eval/PREREGISTRATION.md``: written before the freeze tag; names the held-out arms."""
+    return eval_dir() / "PREREGISTRATION.md"
