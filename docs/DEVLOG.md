@@ -1997,3 +1997,39 @@ H 这次没有新增任何句子（三个被接受的节、两个被回滚的节
 
 **与规范不一致之处 / 以后再说**
 - G 又一次把 D 改差（11.78 → 12.64），与 DEV-01 上 6.90 → 8.43 的方向一致；这是 E1 预期的一部分，留给 E1 正式记录。
+
+---
+
+## [2026-12-07 23:10] 第二部分夜间构建 · 第 1 项：文档同步（`PART2_PLAN.md` 第 3 节）
+
+**计划**：按第 3 节的 7 项逐项改；`CLAUDE.md` 只写建议稿不改；记 DECISIONS；一次提交。
+
+**做了什么**（改动摘要）
+- `.gitignore`：`build/` 改成 `/build/`（D-099）。确认：`git check-ignore docs/build/PART2_PLAN.md` 不再命中（退出码 1）；`build/handoff/STATUS.md` 和 `build/acceptance/part2/` 仍被 `/build/` 忽略。意外发现：`git ls-files docs/build` 原来是空的，`docs/build/` 下 23 个步骤文件此前从未进过仓库，这次一起提交。
+- `docs/SPEC.md`：§9 策略阶梯加 R、S4 并入 R、S3 标为不做；§9 和 §11 加 `revise --keep-going`、`--strategy R`、`eval run --arms`；§10 加"账号一次扫不下全文时的口径"；§12 指向 `STEP_12B`；§16 的优先级指向 `PART2_PLAN.md`。
+- `eval/PROTOCOL.md` 升到 v1.1（D-098）：对照臂 B0、v0、G、O、H、R，HE 只做演示任务；GPTZero 默认 lite；读者研究的 A1 取冻结时选定的那条臂的终稿；文首有修订说明。
+- `STEP_13`–`STEP_17`：页首"第二部分（暂缓）"提示框换成一行入口说明；`STEP_13` 的对照臂补 H、R，`eval run` 加 `--arms`，`eval report` 加 E6 的两张表；`STEP_14` 的平台期实验、"往前一步"、定版改为以 `eval/EXPERIMENTS.md` 为准；`STEP_15` 的臂按预注册。`STEP_16`、`STEP_17` 的日期与 `PART2_PLAN.md` 第 4 节一致，只换了提示框。
+- `docs/BLOCKERS.md`：B-015、B-016 写上 `STEP_09C` A4、A5 的处理；B-002 改为"额度待用户确认，默认 lite，队友分摊"，并记下 12/07 晚 `GPTZERO_API_KEY` 已设置；B-006、B-007、B-008、B-014 更新状态；第二部分那张表的标题不再写"暂缓"。
+- `docs/BUILD_GUIDE.md`：文件表和步骤清单补上 09C、12B、`PART2_PLAN.md`、`eval/EXPERIMENTS.md`。
+- 新文件第一次进仓库：`docs/build/` 全部、`docs/research/ai-detection-evasion-review.md`、`eval/EXPERIMENTS.md`。
+
+**`CLAUDE.md` "当前阶段"一段的建议稿（没有改文件，等用户确认）**
+> 当前阶段是第二部分：实验、评估与交付，入口是 `docs/build/PART2_PLAN.md`。MVP（步骤 00–12 加 09B）已完成。下半场有 O、H、R 三条流程，默认用哪条在冻结时按 `eval/EXPERIMENTS.md` 的定版规则决定。
+
+另外两处用户可能想一起改的（同样没动）：权威顺序一句可加上 `PART2_PLAN.md`（它自己写的顺序是 COURSE_FACTS > SPEC > PART2_PLAN > STEP_13–17）；红线 5 里"课程发的全队密钥（共 16 美元）现在不要用"和"MVP 阶段"的说法是否随 B-014 更新。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 用 PowerShell here-string 做多行替换，第一处就报"找不到" | 文件是 CRLF 换行，here-string 里的换行与之不匹配 | 环境 | 脚本在写入前就抛错，没有写入任何内容；改为逐处单行编辑 | 无（文档） |
+| STATUS 第 0 项完成那一行写的时间是 23:10，实际完成时系统时钟是 23:06 | 时间是手写的估计，没有取系统时钟 | 我们的 bug | 之后的 STATUS 行和 DEVLOG 标题一律用 `Get-Date` 取时间；那一行按"只追加"不回改，在下一行注明 | 无 |
+
+**证据**
+- `git check-ignore -v` 的输出见上；`git status` 能看到 `docs/build/`。
+- 没有代码改动，本项不重跑测试（下一项步骤 09C 的每个提交都会跑）。
+
+**花费**：本项 $0，累计 $1.662565。
+
+**与规范不一致之处 / 以后再说**
+- `docs/SPEC.md` §13 的 `PAPERTRAIL_STYLE_STRATEGY`（现在写的是 O 或 H）等步骤 09C 的 E 部分接入 R 时一起改。
+- `eval/human_refs/` 的 12 段和 `MANIFEST.csv` 留到步骤 09C 的 B 部分，跑过校验工具后再提交。

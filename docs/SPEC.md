@@ -324,6 +324,7 @@ pipeline.json                                 # 步骤 11（D-079）：图层的
 - 第 4 步之前另有确定性检查：格式（段落工作项与摘要仍是一段，无列表、标题、段内换行）、原文未变、`verify_citations` 的逐句复查（比原文多出错误或警告即拒绝）、策略 O 段落工作项中未被点名的句子至少一半原样保留；守卫参数见 D-063。同一条链里拒绝过的同一处修改再出现时直接拒绝，不再送审计（D-063 第 7 条）。
 - 停止原因另有 `no_work_items`（linter 已经没有可改的发现）；平台期包括 D 上升（D-062）。
 - 命令：`revise --run-id <id> --strategy O|G --rounds N [--chain <名字>]`；同一条链输入相同时复用或续跑，输入不同时拒绝并提示另起一条链（D-061）。
+- `revise --keep-going`（2026-12-07，`STEP_09C` F 部分，只给平台期实验用）：带这个开关时，链不因 `plateau` 或某一版没达到增益规则而停，最新一版无论是否达标都作为下一轮的输入，每一版仍照规则记录是否达标；仍然停止的情况是到 `--rounds`、`no_work_items`、`no_accepted_changes`、错误。`loop_report.json` 记 `keep_going: true`，`final_version_id` 仍指向最后一个达标的版本。流水线（`run`、界面）不用这个开关，策略 H 不支持；不带开关时行为与原来完全一致。
 
 **策略阶梯**（同一份 v0 出发，便于对比）：
 
@@ -333,8 +334,9 @@ pipeline.json                                 # 步骤 11（D-079）：图层的
 | G | 通用提示词"改得更像人写的"，整节重写，无定位信息 | P1（评估对照臂，课程原话里"提示写得像人"的那种做法） |
 | H | humanizer 重写 agent：每节一个工具调用型 agent，系统提示词是我们的包装说明加上开源 humanizer 技能的原文；它可以从本次运行的证据里取有出处的细节；提交后走增量守卫、支持度审计、修改审计。详见下面的"策略 H" | P0（下半场的第二条流程） |
 | O | 上面的定向修改循环 | P0（下半场的第一条流程） |
-| S3 | 检测器反馈：只改 GPTZero 标出的句子 | P2 |
-| S4 | 范例引导：给 2 段人类参考段落作风格范例，并检查与范例无 6 词以上重合 | P2 |
+| R | 按论断整段重写：每段先抽成论断卡，写作模型只看论断卡和两段人类范例（看不到旧句子），每段 3 个候选，过全部硬守卫和 `exemplar_overlap` 后按节密度择优，再过审计。定义、算法和三份提示词见 `docs/build/STEP_09C_rewrite_arm.md`（2026-12-07 新增） | P0（下半场的第三条流程；默认用哪条在冻结时按 `eval/EXPERIMENTS.md` 的定版规则决定） |
+| S3 | 检测器反馈：只改 GPTZero 标出的句子 | 不做（2026-12-07）：公开研究显示提示词和指令模型改写对当前的商业检测器基本无效，GPTZero 把"AI 改写过的 AI 文本"单独当作一类来学，理由见 `docs/research/ai-detection-evasion-review.md` |
+| S4 | 范例引导：给 2 段人类参考段落作风格范例，并检查与范例无 6 词以上重合 | 并入 R（2026-12-07）：R 的写作提示词带两段人类范例，`exemplar_overlap` 就是这里的 6 词检查 |
 | human_edit | 界面里人工改某一段，走同一套守卫 | P1 |
 
 G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本身就是要报告的发现）。
@@ -368,6 +370,7 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 - **返回字段以首次真实返回为准**：已从官方文档确认的字段有 `documents[].predicted_class`、`class_probabilities{human,ai,mixed}`、`confidence_category`、`document_classification`、`highlight_sentence_for_ai`、`version`；其余一律先存原始 JSON 再决定怎么解析，解析不了要报错而不是填默认值。
 - **扫描预算分级**：`scan plan` 先打印单元数和总词数。额度够 → 全部留出集论文 14 单元；额度紧 → 演示论文 14 单元 + 其余论文只扫 v0 与最终版全文；另留 3–5 段人类参考文本做校准扫描（检验检测器在同题材人类文本上的误报）。
 - **合规**：GPTZero 服务条款禁止用脚本/机器人访问网站、禁止自动化或虚假注册账号。人工扫描只能真人手动操作真实账号。
+- **账号一次扫不下全文时的口径**（2026-12-07，出处是 `eval/EXPERIMENTS.md` 末尾）：全文单元改成扫六节，主指标改为"六节 `ai` 概率按词数加权的平均"，这一改动要写进预注册文件；并且至少对演示任务用能扫全文的账号补一次真正的全文扫描，报告两种口径相差多少。
 
 实现（步骤 10；`tools/detector.py`、`scans.py`、`scan_command.py`；理由见 DECISIONS 中步骤 10 的条目）：
 
@@ -399,10 +402,11 @@ run --brief <file> --mode quick|full [--strategy O|H] [--auto] [--run-id <id>] [
 resume --run-id <id>                                     用 pipeline.json 里的设置继续；已完成的阶段全部复用
 lint --file <path.md>
 calibrate-style                          用人类参考段落和开发集 v0 校准风格规则
-revise --run-id <id> --strategy G|H|O|S3|S4 --rounds N [--chain <名字>]
+revise --run-id <id> --strategy G|H|O|R --rounds N [--chain <名字>] [--keep-going]
                                                          从该运行的 v0 跑一条修改链，存于 chains/<名字>/（缺省名字为策略字母）；
                                                          步骤 09 实现了 O 与 G（D-061），步骤 09B 实现了 H（1–2 轮，缺省 1 轮；
-                                                         打印每节结果和同一 v0 上 O 与 H 的对比表），S3/S4 为 P2
+                                                         打印每节结果和同一 v0 上 O 与 H 的对比表）；步骤 09C 加入 R（1–5 轮，
+                                                         缺省 2 轮）和只给实验用的 --keep-going（§9）；S3 不做，S4 并入 R
 scan plan|export|report --run-id <id> [--versions v0,final] [--tier full|lite] [--chain <名字>]
                                                          单元表与词数 / 导出待粘贴的文本与待办清单 / 修改前后对比表（步骤 10，§10）
 scan import --run-id <id> --unit <单元> --ai A --human H --mixed M --predicted-class ai|human|mixed
@@ -412,7 +416,8 @@ scan import --run-id <id> --from-csv runs/<id>/scans/todo.csv [--replace]
 scan api --run-id <id> (--units <单元,...> | --versions v0,final [--tier] [--chain]) [--max-words N] [--replace]
                                                          有 GPTZERO_API_KEY 时走官方 API；没有则提示人工路线
 baseline --brief <file>                  B0：同一模型、只给 brief、一次调用
-eval run --split dev|heldout [--only <task_id>]
+eval run --split dev|heldout [--only <task_id>] [--arms B0,v0,G,O,H,R]
+                                                         --arms 缺省：开发集跑全部臂，留出集按预注册文件（步骤 13）
 eval audit-sample | eval audit-import | eval report --split dev|heldout
 study build [--dry-run] | study score
 failures add                             往 eval/failures.jsonl 追加一条
@@ -431,6 +436,8 @@ demo-run-dir                             （可选）用假数据生成一个演
 | Runs & Export | 历史运行列表；导出 Markdown；成本与耗时；**回放模式**（无密钥也能逐步重放一份已存档运行） |
 
 硬要求：长任务期间页面不能像卡死；刷新页面后能凭 `run_id` 恢复显示；所有错误给出人能看懂的原因和下一步；如果部署到公网，必须有访问口令。
+
+可用性改造（2026-12-07）：页名、用词、五步进度条、各页的布局、扫描向导和可用性测试的要求见 `docs/build/STEP_12B_ui_ux.md`。它只改界面，不改变任何生成结果；上表的"必须有"仍然成立，页名以 `STEP_12B` 的 A 部分为准（Research 改叫 Start，Runs & Export 改叫 History & export）。修改方式的选项在步骤 09C 之后是 O、H、R 三个。
 
 ## 13. 配置与环境变量
 
@@ -467,7 +474,8 @@ demo-run-dir                             （可选）用假数据生成一个演
 
 ## 16. 优先级与砍需求顺序
 
-- **P0（MVP）**：§8 全流程、策略 O、策略 H、`lint_style`（先用初值，论文方向确定后再校准）、`check_quality`（严格与增量两种模式）、GPTZero 手动导入、CLI、界面四页的必须项、存档与回放、DEVLOG。
+- **第二部分（2026-12-07 启用，入口是 `docs/build/PART2_PLAN.md`）**，按它的阶段表执行。P0：策略 R、冻结前的小修复、`revise --keep-going`（步骤 09C）；评估工具链、基线、G 臂、人类研究工具（步骤 13）；开发集实验 E1、E2、E3、E6 与定版、预注册、冻结（`eval/EXPERIMENTS.md`、步骤 14）；留出集评估（步骤 15）；界面的可用性改造 A–E 部分（步骤 12B）；交付物与彩排（步骤 16、17）。P1：步骤 12B 的 F 部分、E2 的 W 臂、E6 的第 2 项、E9 基座模型小试（12/11 之后，限时）。不做：S3（理由见 §9）；S4 已并入 R。时间不够时的砍法以 `PART2_PLAN.md` 第 8 节为准，下面三条是 12/03 的原始分级，与它不一致的地方以它为准。
+- **P0（MVP，已完成）**：§8 全流程、策略 O、策略 H、`lint_style`（先用初值，论文方向确定后再校准）、`check_quality`（严格与增量两种模式）、GPTZero 手动导入、CLI、界面四页的必须项、存档与回放、DEVLOG。
 - **P1（MVP 之后，与小组商量评估安排后启用）**：评估工具链、G 臂、基线、风格规则校准、人类研究工具、平台期实验、GPTZero API 模式、`human_edit`。
-- **P2（有余力才做）**：S3、S4、全文 PDF 阅读（用 `pypdf`）、`SqliteSaver`、自建检测器对比、公网部署。
+- **P2（有余力才做）**：全文 PDF 阅读（用 `pypdf`）、`SqliteSaver`、公网部署。（2026-12-07：S3 不做，S4 并入 R；自建检测器对比成为 `eval/EXPERIMENTS.md` 的 E6。）
 - 进度落后时按 P2 → P1 中的 `human_edit` → G 臂的轮数 → full 模式的顺序砍，**不砍**：证据核对、守卫、存档、诚实的评估记录。

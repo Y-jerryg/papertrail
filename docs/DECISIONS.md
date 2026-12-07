@@ -997,3 +997,22 @@
   - 已有运行：plan 的输入哈希不含 schema，`plan.md` 与 `STAGE_VERSION` 都没变，已有运行续跑时照常复用存档里的 plan，不会触发 `V0FrozenError`（测试用一个示例运行验证：复用、零调用）。`examples/runs` 不受影响。旧运行 `plan_report.json` 的 attempts 里留着旧的列表形状，只有 plan 节点写它，没有代码读它。
   - 检查与测试：D-060 第 2 点的"结构问题"一类不再存在。`check_plan_draft` 的缺节/重复检查、`plan_from_draft` 的"节出现两次"检查及其测试删除，由 schema 层面的测试取代：五个字段必填且只有这五个，缺节或多出一节通不过校验，重复键被解析拒绝，键按字母排序后正好是论文顺序。"缺节重问后失败"的测试改为"缺节的回答在 schema 层被拒（网关重问一次后失败）"。守卫从事后检查挪进了 schema，没有放宽。
   - 遗留（记入 BLOCKERS，冻结前决定）：4–8 条上限与逐篇成对论断的冲突仍在，现在表现为软警告和一次重问；所有结构化回答的键序都是字母序，没有经过设计。
+
+## D-098 第二部分启用时的文档同步；`eval/PROTOCOL.md` 升到 v1.1（2026-12-07，生效）
+- 背景：步骤 13–17 原先标为"第二部分（暂缓）"。12/07 用户和顾问写了 `docs/build/PART2_PLAN.md`，它的第 3 节要求把旧文件同步过来。同步发生在冻结标签之前，也在任何留出任务、任何 GPTZero 分数出现之前。
+- 选项：A 只加新文件，旧文件不动，靠权威顺序解决冲突 / B 逐项改旧文件，让它们与新计划一致。
+- 决定：B，按 `PART2_PLAN.md` 第 3 节逐项执行：
+  1. `docs/SPEC.md`：§9 策略阶梯加 R（定义指向 `STEP_09C`），S4 并入 R，S3 标为不做（理由指向综述）；§9、§11 加 `revise --keep-going` 和 `eval run --arms`；§10 加"账号一次扫不下全文时的口径"；§12 指向 `STEP_12B`；§16 的优先级指向 `PART2_PLAN.md`。
+  2. `eval/PROTOCOL.md` v1.1：对照臂 B0、v0、G、O、H、R，HE 只做演示任务；GPTZero 默认级别 lite，各级内容按"选定臂"重写；读者研究的 A1 改为冻结时选定的那条臂的终稿。文首有修订说明。
+  3. `STEP_13`–`STEP_17`：页首的"暂缓"提示框换成一行入口说明；对照臂补 R；`eval run` 加 `--arms`；`eval report` 加 E6 的两张表；步骤 14 的平台期实验和"往前一步"改为以 `eval/EXPERIMENTS.md` 的 E1、E2、E3 为准。
+  4. `docs/BLOCKERS.md`、`docs/BUILD_GUIDE.md`：状态和步骤索引。
+  5. `CLAUDE.md` 的"当前阶段"一段不改，只写建议稿给用户（见 DEVLOG 同日条目）。
+- 理由：协议允许冻结前修改并要求记入 DECISIONS；两处口径不一致的文档比一处改过的文档更容易让人在冻结后做错事。
+- 影响：没有代码改动。PROTOCOL 的主指标（全文 `ai` 概率，v0 对终稿配对）、读者研究的题量和计分、诚实规则、不可降级项都没有变。`STEP_13` 的 `--arms` 和 E6 两张表由步骤 13 实现。
+
+## D-099 `.gitignore` 的 `build/` 锚定到仓库根目录（2026-12-07，生效）
+- 背景：`.gitignore` 第 13 行的 `build/` 没有锚定，`git check-ignore -v docs/build/PART2_PLAN.md` 命中它，`git ls-files docs/build` 是空的：`docs/build/` 下的全部步骤文件（`STEP_00`–`STEP_17`、`STEP_09B` 和 12/07 的四个新文件）从来没有进过仓库，而 `CLAUDE.md`、`BUILD_GUIDE.md` 都把它们当作仓库的一部分来引用。
+- 选项：A 改成 `/build/` / B 保留 `build/` 再加一条 `!docs/build/`。
+- 决定：A。
+- 理由：这条规则本来要忽略的只是根目录下 Python 打包产生的 `build/`；A 把意图直接写出来，B 多一条例外规则。D-095 对 `/runs/` 做过同样的修正。
+- 影响：`docs/build/` 下 23 个文件第一次进仓库。根目录的 `build/`（`build/handoff/`、`build/acceptance/`）仍被忽略，已用 `git check-ignore -v` 确认。
