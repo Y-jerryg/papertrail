@@ -157,6 +157,10 @@ Each claim has: text (one sentence), kind, evidence_ids.
 Do not include results of our own method anywhere. Do not include a claim that needs evidence you were not given.
 ```
 
+> 上面是 12/03 的初版。运行时用的是 `src/papertrail/prompts/plan.md`，每次改动记在它文件头的 description 里。步骤 09C 的两处改动：
+> - v3（A3）：`terminology` 一行加了 "Write each name the way it appears in the middle of a sentence: lower case, except proper nouns and acronyms (…). A descriptive phrase is not a proper name."，因为 plan 把普通名词短语写成了标题式大写（"Mixed-Feature Model"、"On-Chain Metrics"），写作模型照抄进 v0。
+> - v4（A4，B-015）：Related Work 的定位要求由"最接近的工作逐篇写一对论断"改为"最接近的两篇各写一对，其余每篇只写一条 `literature_fact`"，让它放得进每节 4–8 条。
+
 ## 9. `section_write`（角色 writer，纯文本输出）
 
 ```
