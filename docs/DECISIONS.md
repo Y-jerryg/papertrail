@@ -1058,3 +1058,20 @@
 - A4（B-015）"每节 4–8 条"与"最接近的工作逐篇写一对论断"冲突：采用 BLOCKERS 里记录的"成对论断只要求前两篇"，并取改动最小的做法：只改提示词一句（最接近的两篇各写一对，其余每篇一条 `literature_fact`），代码里"每篇最接近的工作都要在 Related Work 被引用"的检查不变，条数上限不变。不选放宽 Related Work 上限（要同时改提示词、配置和检查）和维持现状（冲突还在）。
 - A5（B-016）结构化回答的键按字母序：冻结前不改。schema 是缓存键的一部分，改了会让所有结构化调用的缓存失效并改变已经验证过的行为。记为已知局限；新 schema 的字段命名不迁就字母序。
 - 影响：plan 提示词从 v2 变到 v5，plan 阶段的输入哈希随之改变：12/04 的旧运行续跑到 plan 时会报 `V0FrozenError`（已冻结的不重做），回放、`revise`、`scan` 只读存档，不受影响；`examples/runs/` 不受影响。
+
+## D-104 评估工具（步骤 13）的实现取舍（2026-12-08，生效）
+- 背景：步骤 13 由一个分身在独立 worktree 里实现并做单元测试（零真实调用），主会话拣入后做真实验收。下面是对 `STEP_13`、`eval/PROTOCOL.md` 的解释和偏离。
+- 决定：
+  1. **系统运行到 v0。** `eval run` 直接调用各阶段函数（intake 到 verify，用 `--auto` 规则选想法），不走 LangGraph 流水线，所以这些运行没有 `pipeline.json` 和 `final.md`。这样 v0 不依附于任何一条臂。
+  2. **各臂是同一个系统运行里的链**，链名就是臂的字母：G 2 轮、O 2 轮、H 1 轮、R 2 轮（`config.EVAL_ARM_ROUNDS`），都用 full 模式。只要了链的臂会自动补上 v0。一条臂失败不影响其余的臂，失败计入结果并写入 `eval/failures.jsonl`（stage `eval_run`）。
+  3. **留出集的臂来自预注册文件。** `eval/PREREGISTRATION.md` 里要有 `heldout_arms: B0, v0, R, G` 和 `selected_arm: R` 这样的行；缺文件或缺行就报错。
+  4. **B0。** 提示词变量：字数取各节预算中点之和取整到百位（1900）；没有目标会议时写 "not specified"；constraints 和起始年份不传（`baseline_plain` 没有这两个槽位）；输出上限 8000 token。六节齐全时另存一份 `versions/v0.json`（去掉它自己的引用标记，规则 `baseline_markers@v1`，不含参考文献表），这样现有的 lint 和 scan 可以直接用；`baseline.md` 保留原文；结构不完整的回答不生成版本，也就没有风格、可读性和扫描数。
+  5. **B0 的切节。** Markdown 的层级就是层级：`## Methodology` 下面的 `###` 是它的小节，不管小节标题像不像别的章节名；一个章节只以嵌套标题出现时仍然算它存在（对基线从宽）。真实运行里第一份基线的 methodology 被记成 0 词，就是没有按层级归并造成的，已修（dcc3371）。
+  6. **B0 的引用初筛。** 标题相似度 ≥ 0.90 且年份（±1）与第一作者不矛盾记 found；≥ 0.75 或有矛盾记 suspected；另有 unparsed 和 unchecked。**只有每个服务都作答了才会记 not_found**：某个服务不可用而其余服务查不到时记 unchecked（真实运行里 Semantic Scholar 返回 429 之后，arXiv 把 5 篇真实存在的期刊论文和专著"查无"，已修）。自动结论只是初筛，报告以人工复核的计数为准，两个数都给。
+  7. **抽样。** 支持度抽样的版本是 `--arm`，否则是预注册的 `selected_arm`，否则 v0；自动审计的结论放在 `support_key.json`，不出现在给人填的表里（先抽后看）。M3a 只在抽到的句子与被审计过的 v0 句子措辞相同时计算。修改抽样只取已接受轮次里被接受的修改。种子固定为 `config.EVAL_SAMPLE_SEED`。
+  8. **读者研究。** `study build --dry-run` 写到 `eval/study/dry_run/`、缺省用开发集；正式出题需要 `--arm` 或 `selected_arm`，可用的人类段落少于 8 段就拒绝；只用许可已填写的行；从不读 `calib/`；80–200 词的过滤不放宽。答案表在 `eval/study/private/`，已加进 `.gitignore`。
+  9. **E6。** 表 1：v0 的段落对全部人类参考段落（calib 加 study），按段落的 D 算 AUC，报告两边的样本量。表 2：已扫描单元少于 5 个或 AI 概率的极差不到 5 个百分点时写"无法判断"，不报系数。
+  10. **花费口径。** v0 的花费是该运行 `calls.jsonl` 里不属于任何链的调用之和；链的花费取 `loop_report.totals`；后来复用的部分保留第一次的数。
+  11. **平台期汇总**（步骤 13 之外，E1 需要）：`eval plateau` 读指定链的逐轮记录，写 `eval/results/plateau/`（77567ec）。
+  12. 图表是手写的 SVG，没有新增依赖。`RunManifest` 加了一个字段 `kind`（`pipeline` 或 `baseline`，缺省 `pipeline`），旧的 manifest 照常读。
+- 影响：`eval run` 把 v0 和四条链放在同一个运行里，会碰到每个运行 0.60 美元的上限；实验命令按 `OVERNIGHT_PART2.md` 把 `PAPERTRAIL_RUN_BUDGET_USD` 对单条命令临时设为 3，总上限不变，流水线的默认值不变。
