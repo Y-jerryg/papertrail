@@ -11,7 +11,7 @@ from typing import Any
 import streamlit as st
 
 from papertrail.nodes import run_data
-from papertrail.ui import common, data, live_view, state
+from papertrail.ui import common, data, live_view, state, wording
 
 OPEN_KEY = "open_run_pick"
 REPLAY_KEY = "replay_run"
@@ -241,7 +241,7 @@ def replay() -> None:
 # =========================================================================== the page
 def render() -> None:
     """The page (``ui/pages/runs_export.py`` calls this)."""
-    st.title("Runs & Export")
+    st.title(wording.PAGE_HISTORY)
     with common.guarded("Listing the runs", "Check the runs/ and examples/runs/ folders."):
         history()
     ref = state.current_ref()

@@ -24,7 +24,7 @@ from papertrail.graph import read_pipeline
 from papertrail.nodes import run_data
 from papertrail.schemas import Event
 from papertrail.store import RunStore
-from papertrail.ui import live, state
+from papertrail.ui import live, state, wording
 from tests.test_graph import (
     BRIEF,
     EXPECTED_O,
@@ -198,7 +198,7 @@ def test_a_failed_step_is_continued_from_the_breakpoint_and_the_finished_steps_a
     calls = len(live_env.fake.requests)
     at.button(key="continue_chain_O").click().run()
     assert_clean(at)
-    assert at.title[0].value == "Research"
+    assert at.title[0].value == wording.PAGE_START
     box = last_action(at)
     assert "Continue from the breakpoint: completed in " in box.label and "final version O-v1" in box.label
     attempts = read_pipeline(store)["attempts"]

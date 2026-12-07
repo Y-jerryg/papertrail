@@ -16,7 +16,7 @@ import streamlit as st
 from papertrail import scans
 from papertrail.store import RunStore, atomic_write_bytes
 from papertrail.tools import detector
-from papertrail.ui import common, data, live_view, state
+from papertrail.ui import common, data, live_view, state, wording
 
 BEFORE_KEY = "eval_before"
 AFTER_KEY = "eval_after"
@@ -246,7 +246,7 @@ def show_flash() -> None:
 # =========================================================================== the page
 def render() -> None:
     """The page (``ui/pages/evaluation.py`` calls this)."""
-    st.title("Evaluation")
+    st.title(wording.PAGE_EVALUATION)
     st.caption(
         "Does the revision read less like LLM output to a detector? GPTZero scores of the first draft and "
         "the final version, for the full text and each section, entered from manual scans (or the "

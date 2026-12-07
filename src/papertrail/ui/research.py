@@ -11,7 +11,7 @@ import streamlit as st
 from papertrail import config
 from papertrail.nodes.style_loop import STRATEGY_LABELS
 from papertrail.schemas import Brief, Idea
-from papertrail.ui import common, data, live, live_view, state
+from papertrail.ui import common, data, live, live_view, state, wording
 
 FIELDS = {
     "area": "brief_area",
@@ -408,7 +408,7 @@ def ideas(ref: data.RunRef, status: live.LiveStatus) -> None:
 
 def render() -> None:
     """The page (``ui/pages/research.py`` calls this)."""
-    st.title("Research")
+    st.title(wording.PAGE_START)
     st.caption(
         "First half: from a brief to real papers, verbatim evidence and three ideas checked for novelty."
     )

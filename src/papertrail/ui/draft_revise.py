@@ -15,7 +15,7 @@ from papertrail.llm import LLMError
 from papertrail.nodes import human_edit
 from papertrail.nodes.humanizer import section_results
 from papertrail.schemas import BODY_SECTION_NAMES, SECTION_NAMES, SECTION_TITLES, DraftVersion
-from papertrail.ui import common, data, live_view, state
+from papertrail.ui import common, data, live_view, state, wording
 
 VERSION_KEY = "version_pick"
 PENDING_VERSION = "_pending_version"
@@ -511,7 +511,7 @@ def history(ref: data.RunRef) -> None:
 # =========================================================================== the page
 def render() -> None:
     """The page (``ui/pages/draft_revise.py`` calls this)."""
-    st.title("Draft & Revise")
+    st.title(wording.PAGE_DRAFT)
     st.caption(
         "Second half: the fact-checked first draft (v0) and its revisions. Every claim keeps its "
         "evidence; every edit was accepted or rejected for a recorded reason."

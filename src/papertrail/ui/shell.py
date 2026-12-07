@@ -7,7 +7,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from papertrail.ui import common, data, state
+from papertrail.ui import common, data, state, wording
 
 PAGES_DIR = Path(__file__).resolve().parent / "pages"
 PAGE_FILES = {
@@ -88,12 +88,17 @@ def main() -> None:
         no_key_banner(missing)
     sidebar()
     pages = [
-        st.Page(PAGE_FILES["research"], title="Research", icon=":material/travel_explore:", default=True),
-        st.Page(PAGE_FILES["draft"], title="Draft & Revise", icon=":material/edit_note:", url_path="draft"),
         st.Page(
-            PAGE_FILES["evaluation"], title="Evaluation", icon=":material/fact_check:", url_path="evaluation"
+            PAGE_FILES["research"], title=wording.PAGE_START, icon=":material/play_circle:", default=True
         ),
-        st.Page(PAGE_FILES["runs"], title="Runs & Export", icon=":material/history:", url_path="runs"),
+        st.Page(PAGE_FILES["draft"], title=wording.PAGE_DRAFT, icon=":material/edit_note:", url_path="draft"),
+        st.Page(
+            PAGE_FILES["evaluation"],
+            title=wording.PAGE_EVALUATION,
+            icon=":material/fact_check:",
+            url_path="evaluation",
+        ),
+        st.Page(PAGE_FILES["runs"], title=wording.PAGE_HISTORY, icon=":material/history:", url_path="runs"),
     ]
     st.navigation(pages).run()
 

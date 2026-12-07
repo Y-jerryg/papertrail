@@ -18,7 +18,7 @@ from streamlit.testing.v1 import AppTest
 from papertrail import config, scans
 from papertrail.nodes import human_edit
 from papertrail.store import RunStore
-from papertrail.ui import live, state
+from papertrail.ui import live, state, wording
 from tests.fake_llm import FakeLLM
 from tests.test_draft import make_gateway
 from tests.test_revise import auditor
@@ -95,12 +95,13 @@ def button(at: AppTest, label: str):
 def test_every_page_renders_on_a_small_archive(archive):
     at = app(archive)
     assert_clean(at)
-    assert at.title[0].value == "Research"
+    assert at.title[0].value == wording.PAGE_START == "Start"
     assert at.session_state[state.RUN_KEY] == archive.run_id
-    for name, title in (("draft", "Draft & Revise"), ("evaluation", "Evaluation"), ("runs", "Runs & Export")):
+    for name in ("draft", "evaluation", "runs"):
         page(at, name)
         assert_clean(at)
-        assert at.title[0].value == title
+        assert at.title[0].value == wording.PAGE_TITLES[name]
+    assert wording.PAGE_TITLES["runs"] == "History & export"
     page(at, "research")
     assert_clean(at)
 
@@ -162,7 +163,7 @@ def test_the_passcode_gate_asks_first_and_never_shows_the_passcode(archive, monk
     at.text_input(key="passcode_input").input("letmein-42")
     button(at, "Enter").click().run()
     assert not at.exception
-    assert at.title[0].value == "Research"
+    assert at.title[0].value == wording.PAGE_START
     assert "letmein-42" not in texts(at)
 
 

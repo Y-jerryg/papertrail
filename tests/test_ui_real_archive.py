@@ -14,7 +14,7 @@ from streamlit.testing.v1 import AppTest
 
 from papertrail import config
 from papertrail.store import RunStore
-from papertrail.ui import data, state
+from papertrail.ui import data, state, wording
 
 REAL_RUN = "20261203-195706-dev-01-b224"
 SOURCE = config.REPO_ROOT / "runs" / REAL_RUN
@@ -42,7 +42,7 @@ def test_every_page_renders_on_a_copy_of_the_real_dev01_run(monkeypatch):
     at.query_params["run"] = REAL_RUN
     at.run()
     assert_clean(at)
-    assert at.title[0].value == "Research"
+    assert at.title[0].value == wording.PAGE_START
     assert len(at.dataframe[-1].value) == len(data.source_rows(store))  # the sources table
     assert sum("**Claim:**" in m.value for m in at.markdown) == len(data.ideas_view(store).ideas)
 
