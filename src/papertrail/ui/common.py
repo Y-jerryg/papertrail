@@ -1,6 +1,8 @@
 """Shared Streamlit pieces of the four pages (build step 12): failure boxes ("which step, why, what next"),
-the progress list of a run's events, and text rendered as escaped HTML (sentences with highlights, the
-side-by-side comparison). Plain layout; colours are translucent so that light and dark themes both work."""
+the progress list of a run's events, and text rendered as escaped HTML (sentences with highlights and
+numbered citation links, the word-by-word comparison). Plain layout; colours are translucent so that light and
+dark themes both work, and no meaning is carried by colour alone (step 12B): changed words also get an
+underline or a strike-through, states a symbol and words."""
 
 from __future__ import annotations
 
@@ -12,7 +14,8 @@ import streamlit as st
 
 from papertrail.llm import redact
 from papertrail.schemas import Event
-from papertrail.ui import data
+from papertrail.text import CITE_KEY_RE, CITE_RE
+from papertrail.ui import data, wording
 
 EVENT_ICONS = {"start": "▶", "progress": "·", "end": "✓", "error": "✗", "interrupt": "⏸"}
 GROUP_ICONS = {
@@ -22,6 +25,7 @@ GROUP_ICONS = {
     "running": ":material/pending:",
 }
 VERDICT_COLORS = {"supported": "green", "partial": "orange", "unsupported": "red", "contradicted": "red"}
+VERDICT_SYMBOLS = {"supported": "✓", "partial": "◐", "unsupported": "✕", "contradicted": "✕"}
 #: Backgrounds of highlighted text (translucent: readable on light and dark themes).
 SELECTED_BG = "rgba(255, 196, 0, 0.38)"
 ADDED_BG = "rgba(46, 160, 67, 0.28)"
@@ -99,35 +103,113 @@ def event_groups(groups: Sequence[data.EventGroup], *, expanded_errors: bool = T
 
 
 # =========================================================================== text
-def sentence_span(
-    text: str, *, background: str | None = None, number: int = 0, title: str | None = None
+def cited_text_html(
+    text: str, numbers: Mapping[str, int] | None = None, urls: Mapping[str, str] | None = None
 ) -> str:
+    """Escaped text whose citation markers are numbered links to the cited papers (``[@S03; @S01]`` ->
+    ``[1, 2]``, each number a link). A key without a number is shown as its marker says (never dropped); a
+    key without a link is a plain number."""
+    numbers, urls = numbers or {}, urls or {}
+    parts: list[str] = []
+    last = 0
+    for match in CITE_RE.finditer(text):
+        parts.append(esc(text[last : match.start()]))
+        last = match.end()
+        keys = CITE_KEY_RE.findall(match.group(0))
+        if any(key not in numbers for key in keys):
+            parts.append(esc(match.group(0)))
+            continue
+        links = []
+        for key in sorted(dict.fromkeys(keys), key=lambda k: numbers[k]):
+            number = numbers[key]
+            url = urls.get(key)
+            links.append(
+                f"<a href='{esc(url)}' target='_blank' rel='noopener'>{number}</a>" if url else str(number)
+            )
+        parts.append("[" + ", ".join(links) + "]")
+    parts.append(esc(text[last:]))
+    return "".join(parts)
+
+
+def sentence_span(
+    text: str,
+    *,
+    background: str | None = None,
+    number: int = 0,
+    title: str | None = None,
+    decoration: str | None = None,
+    numbers: Mapping[str, int] | None = None,
+    urls: Mapping[str, str] | None = None,
+) -> str:
+    """One sentence: a raised number in front of a cited one (the number of its "Evidence" button), its
+    citation markers as numbered links, and an optional background with a text decoration (never colour
+    alone)."""
     style = f"background:{background};border-radius:3px;padding:0 2px;" if background else ""
+    if decoration:
+        style += f"text-decoration:{decoration};text-underline-offset:3px;"
     tip = f" title='{esc(title)}'" if title else ""
-    mark = f"<sup style='font-weight:600;opacity:.85'>[{number}]</sup>" if number else ""
-    return f"<span style='{style}'{tip}>{mark}{esc(text)}</span>"
+    mark = f"<sup style='font-weight:700;opacity:.8'>{number}</sup> " if number else ""
+    return f"<span style='{style}'{tip}>{mark}{cited_text_html(text, numbers, urls)}</span>"
 
 
 def paragraph_html(
     sentences: Sequence[data.SentenceView],
     *,
     selected: str | None = None,
-    highlights: Mapping[str, tuple[str, str]] | None = None,
+    highlights: Mapping[str, tuple[str, str, str]] | None = None,
+    numbers: Mapping[str, int] | None = None,
+    urls: Mapping[str, str] | None = None,
 ) -> str:
     """One paragraph as HTML: cited sentences carry their number; ``selected`` is highlighted; ``highlights``
-    maps normalised sentence text to (background colour, tooltip)."""
+    maps normalised sentence text to (background colour, text decoration, tooltip)."""
     parts = []
     for sentence in sentences:
-        background = None
-        title = None
+        background = decoration = title = None
         if highlights:
             found = highlights.get(data.norm(sentence.text))
             if found:
-                background, title = found
+                background, decoration, title = found
         if sentence.sid == selected:
-            background, title = SELECTED_BG, "selected sentence"
-        parts.append(sentence_span(sentence.text, background=background, number=sentence.number, title=title))
+            background, decoration, title = SELECTED_BG, "underline dotted", "selected sentence"
+        parts.append(
+            sentence_span(
+                sentence.text,
+                background=background,
+                number=sentence.number,
+                title=title,
+                decoration=decoration,
+                numbers=numbers,
+                urls=urls,
+            )
+        )
     return f"<p style='line-height:1.6;margin:0 0 .4rem 0'>{' '.join(parts)}</p>"
+
+
+def word_diff_html(runs: Sequence[tuple[str, str]], *, side: str = "inline", muted: bool = False) -> str:
+    """A word-by-word comparison (:func:`papertrail.ui.data.word_diff`) as HTML. ``side``: "before" shows
+    what stayed and what was removed, "after" what stayed and what was added, "inline" all three. Removed
+    words have a background and a strike-through, added words a background and an underline."""
+    parts = []
+    for op, text in runs:
+        if op == "same":
+            parts.append(esc(text))
+        elif op == "removed" and side in ("before", "inline"):
+            parts.append(
+                f"<del style='background:{REMOVED_BG};text-decoration:line-through;border-radius:3px;"
+                f"padding:0 2px'>{esc(text)}</del>"
+            )
+        elif op == "added" and side in ("after", "inline"):
+            parts.append(
+                f"<ins style='background:{ADDED_BG};text-decoration:underline;text-underline-offset:3px;"
+                f"border-radius:3px;padding:0 2px'>{esc(text)}</ins>"
+            )
+    opacity = "opacity:.6;" if muted else ""
+    return f"<p style='line-height:1.6;margin:0 0 .4rem 0;{opacity}'>{' '.join(parts)}</p>"
+
+
+def plain_paragraph_html(text: str, *, muted: bool = False) -> str:
+    opacity = "opacity:.6;" if muted else ""
+    return f"<p style='line-height:1.6;margin:0 0 .4rem 0;{opacity}'>{esc(text)}</p>"
 
 
 def diff_html(rows: Sequence[data.DiffRow]) -> str:
@@ -160,10 +242,12 @@ def diff_html(rows: Sequence[data.DiffRow]) -> str:
 
 
 def verdict_badge(verdict: str | None) -> str:
+    """A verdict of the source check as a badge: a symbol and words (the colour only repeats them)."""
     if not verdict:
-        return ":gray-badge[no verdict]"
+        return ":gray-badge[No verdict]"
     color = VERDICT_COLORS.get(verdict, "gray")
-    return f":{color}-badge[{md_escape(verdict)}]"
+    symbol = VERDICT_SYMBOLS.get(verdict, "?")
+    return f":{color}-badge[{symbol} {md_escape(wording.support_verdict(verdict))}]"
 
 
 __all__ = [
@@ -171,6 +255,7 @@ __all__ = [
     "REMOVED_BG",
     "REWORDED_BG",
     "SELECTED_BG",
+    "cited_text_html",
     "diff_html",
     "esc",
     "event_groups",
@@ -181,6 +266,8 @@ __all__ = [
     "md_escape",
     "no_run_selected",
     "paragraph_html",
+    "plain_paragraph_html",
     "sentence_span",
     "verdict_badge",
+    "word_diff_html",
 ]

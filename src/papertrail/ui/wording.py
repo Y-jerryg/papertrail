@@ -320,8 +320,18 @@ def explained_reasons(codes: Sequence[str], messages: Sequence[str]) -> list[tup
     return rows
 
 
-#: The prose the pipeline records for an accepted edit; anything else is shown as recorded.
+#: What is said of an edit that was kept.
 ACCEPTED_TEXT = "Passed every check."
+_AUDIT_DETAIL_RE = re.compile(r"(?P<check>[a-z_]+) is false(?: \((?P<issues>.*)\))?", re.DOTALL)
+
+
+def finding_text(detail: str) -> str:
+    """What exactly a check found, without the name of the record's field: the meaning check's "<field> is
+    false (<what it saw>)" becomes "<what it saw>"; anything else is kept as recorded."""
+    match = _AUDIT_DETAIL_RE.fullmatch(detail.strip())
+    if match is None:
+        return detail.strip()
+    return (match["issues"] or "").strip()
 
 
 # =========================================================================== why a revision stopped

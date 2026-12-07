@@ -13,6 +13,7 @@ from __future__ import annotations
 import difflib
 import json
 import os
+import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -23,6 +24,7 @@ from typing import Any, Literal
 from pydantic import ValidationError
 
 from papertrail import config
+from papertrail.export import citation_order, numbered_text
 from papertrail.nodes import run_data
 from papertrail.nodes.human_edit import CHAIN as HUMAN_CHAIN
 from papertrail.nodes.human_edit import chain_of
@@ -51,7 +53,9 @@ from papertrail.schemas import (
     load_task,
 )
 from papertrail.store import CALLS_FILE, MANIFEST_FILE, ArchiveError, RunStore
-from papertrail.text import cite_keys, split_paragraphs, split_sentences
+from papertrail.text import cite_keys, split_paragraphs, split_sentences, strip_citations, word_count
+from papertrail.tools.quality import NUMBER_RE
+from papertrail.ui import wording
 
 ORIGIN_RUNS = "runs"
 ORIGIN_EXAMPLES = "examples"
@@ -519,18 +523,14 @@ class VersionInfo:
 
     @property
     def label(self) -> str:
-        if self.chain is None:
-            return f"v0: first draft after fact-checking ({self.strategy})"
-        if self.chain == HUMAN_CHAIN:
-            what = f"human edit of {self.parent_id}"
-        else:
-            what = f"chain {self.chain}, round {self.round}"
-        flags = []
-        if not self.accepted:
-            flags.append("not accepted")
-        if self.chain_final:
-            flags.append("final of its chain")
-        return f"{self.version_id}: {what}" + (f" ({', '.join(flags)})" if flags else "")
+        """What the version is called on the pages (:func:`papertrail.ui.wording.version_label`)."""
+        return wording.version_label(
+            self.version_id, strategy=self.strategy, accepted=self.accepted, final=self.chain_final
+        )
+
+    @property
+    def short_label(self) -> str:
+        return wording.short_version_label(self.version_id, strategy=self.strategy)
 
 
 @dataclass(frozen=True)
@@ -544,6 +544,17 @@ class VersionCatalog:
 
     def get(self, version_id: str) -> VersionInfo | None:
         return next((v for v in self.versions if v.version_id == version_id), None)
+
+    def label(self, version_id: str | None) -> str:
+        """The page's name of a version; an id that is not archived is named from the id alone."""
+        if not version_id:
+            return "no version"
+        info = self.get(version_id)
+        return info.label if info is not None else wording.version_label(version_id)
+
+    def short_label(self, version_id: str) -> str:
+        info = self.get(version_id)
+        return info.short_label if info is not None else wording.short_version_label(version_id)
 
 
 def loop_reports(store: RunStore) -> tuple[dict[str, LoopReport], list[str]]:
@@ -613,18 +624,21 @@ def version_catalog(store: RunStore) -> VersionCatalog:
     return VersionCatalog(tuple(versions), reports, tuple(problems))
 
 
-def final_version_id(store: RunStore, catalog: VersionCatalog) -> tuple[str | None, str]:
-    """The version the pipeline counts as final, and how that was decided: ``report.json`` (finalize, step
+def final_choice(store: RunStore, catalog: VersionCatalog) -> tuple[str | None, str | None, str]:
+    """(final version id, the chain it belongs to, how that was decided): ``report.json`` (finalize, step
     11) first, then the finished chain of the configured strategy, then the only finished main chain;
-    otherwise v0. Human edits are never "final" by themselves."""
+    otherwise v0. Human edits are never "final" by themselves. The chain is None when no revision is behind
+    the choice."""
     if store.exists(FINALIZE_REPORT_FILE):
         try:
             data = store.read_json(FINALIZE_REPORT_FILE)
         except (OSError, ValueError, ArchiveError) as exc:
-            return None, f"{FINALIZE_REPORT_FILE} cannot be read ({exc})"
+            return None, None, f"{FINALIZE_REPORT_FILE} cannot be read ({exc})"
         final = data.get("final_version_id") if isinstance(data, dict) else None
         if isinstance(final, str) and catalog.get(final) is not None:
-            return final, f"{FINALIZE_REPORT_FILE} (written by finalize) names {final}"
+            chain = data.get("chain")
+            known = chain if isinstance(chain, str) and chain in catalog.reports else None
+            return final, known, f"{FINALIZE_REPORT_FILE} (written by finalize) names {final}"
     try:
         strategy = config.style_strategy()
     except ValueError:
@@ -632,14 +646,22 @@ def final_version_id(store: RunStore, catalog: VersionCatalog) -> tuple[str | No
     done = {c: r for c, r in catalog.reports.items() if r.status == "done" and c in ("O", "H", "R", "G")}
     if strategy in done:
         report = done[strategy]
-        return report.final_version_id, f"final version of chain {strategy} (the configured strategy)"
+        how = f"final version of chain {strategy} (the configured strategy)"
+        return report.final_version_id, strategy, how
     main = [c for c in done if c in config.STYLE_STRATEGIES]
     if len(main) == 1:
         report = done[main[0]]
-        return report.final_version_id, f"final version of chain {main[0]} (the only finished main chain)"
+        how = f"final version of chain {main[0]} (the only finished main chain)"
+        return report.final_version_id, main[0], how
     if catalog.get("v0") is not None:
-        return "v0", "no finished revision chain yet: v0"
-    return None, "the run has no draft yet"
+        return "v0", None, "no finished revision chain yet: v0"
+    return None, None, "the run has no draft yet"
+
+
+def final_version_id(store: RunStore, catalog: VersionCatalog) -> tuple[str | None, str]:
+    """The version the pipeline counts as final, and how that was decided (:func:`final_choice`)."""
+    final, _chain, how = final_choice(store, catalog)
+    return final, how
 
 
 def latest_hand_edit_id(catalog: VersionCatalog) -> str | None:
@@ -712,6 +734,9 @@ class SupportInfo:
     reason: str | None
     where: str
     spot_check: bool = False
+    chain: str | None = None  # the revision whose check judged this wording; None: the first draft's check
+    round: int | None = None
+    repaired: bool = False  # the sentence was repaired during the first draft's source check
 
 
 def support_index(store: RunStore) -> dict[str, SupportInfo]:
@@ -728,7 +753,11 @@ def support_index(store: RunStore) -> dict[str, SupportInfo]:
             index.setdefault(
                 norm(entry.get("text", "")),
                 SupportInfo(
-                    entry.get("verdict", "?"), entry.get("reason"), label, bool(entry.get("spot_check"))
+                    entry.get("verdict", "?"),
+                    entry.get("reason"),
+                    label,
+                    bool(entry.get("spot_check")),
+                    repaired=origin == "repair",
                 ),
             )
     folder = store.path(CHAINS_DIR)
@@ -757,6 +786,8 @@ def support_index(store: RunStore) -> dict[str, SupportInfo]:
                                 f"support audit of chain {chain_folder.name}, round {round_number} "
                                 "(strategy H)",
                                 record.get("verdict") == "partial",
+                                chain=chain_folder.name,
+                                round=round_number if isinstance(round_number, int) else None,
                             ),
                         )
     return index
@@ -930,6 +961,17 @@ class DecisionView:
     candidate: str | None = None
     original: str | None = None
     rejected_file: str | None = None
+    meaning_check: str | None = None  # verdict of the meaning check on record ("pass", "fail"), if any
+
+
+def meaning_verdict(guard: Mapping[str, Any] | None) -> str | None:
+    """The verdict of the meaning check recorded with a decision: ``audit`` (targeted edits, generic and full
+    rewrites, hand edits) or ``revision_audit`` (the humanizer agent); None when none was recorded."""
+    for name in ("audit", "revision_audit"):
+        record = (guard or {}).get(name)
+        if isinstance(record, Mapping) and isinstance(record.get("verdict"), str):
+            return str(record["verdict"])
+    return None
 
 
 def section_of_target(target: str) -> str:
@@ -978,6 +1020,7 @@ def chain_decisions(
                     candidate=candidate,
                     original=original,
                     rejected_file=relpath,
+                    meaning_check=meaning_verdict(decision.guard),
                 )
             )
     return result
@@ -1018,6 +1061,7 @@ def edits_between(
                     accepted=decision.accepted,
                     reasons=tuple(decision.reasons),
                     codes=tuple((decision.guard or {}).get("reason_codes", [])),
+                    meaning_check=meaning_verdict(decision.guard),
                 )
             )
     return result
@@ -1275,6 +1319,318 @@ def check_brief(
     return BriefCheck(brief, [])
 
 
+# =========================================================================== step 12B: what changed, in words
+#: A citation marker with what may be glued to it, or any other run of non-space characters.
+_TOKEN_RE = re.compile(r"\S+")
+
+
+def citation_numbers(*versions: DraftVersion | None) -> dict[str, int]:
+    """Source key -> its number, in order of first appearance in the given versions (the later versions only
+    add keys the earlier ones do not cite). With one version this is the numbering of the exported paper."""
+    order: dict[str, None] = {}
+    for version in versions:
+        if version is not None:
+            for key in citation_order(version.sections):
+                order.setdefault(key, None)
+    return {key: number for number, key in enumerate(order, start=1)}
+
+
+def with_numbers(text: str, numbers: Mapping[str, int]) -> str:
+    """``text`` with its citation markers as numbers (``[@S03; @S01]`` -> ``[1, 2]``). A key without a number
+    keeps its marker (it is shown as it is, never dropped)."""
+    known = {key: number for key, number in numbers.items()}
+    missing = [key for key in cite_keys(text) if key not in known]
+    if missing:
+        return text
+    return numbered_text(text, known)
+
+
+@dataclass(frozen=True)
+class ParagraphPair:
+    """One paragraph before and after: unchanged, changed, only in the earlier or only in the later version.
+    ``number`` is its place in the later version's section (in the earlier one's for a removed paragraph)."""
+
+    section: str
+    number: int
+    kind: DiffKind
+    before: str | None
+    after: str | None
+
+    @property
+    def title(self) -> str:
+        return f"{wording.section_title(self.section)}, paragraph {self.number}"
+
+
+def _blocks(version: DraftVersion | None, name: str) -> list[str]:
+    section = version.section(name) if version is not None else None
+    return [block.text for block in section.blocks] if section is not None else []
+
+
+def paragraph_pairs(
+    before: DraftVersion | None, after: DraftVersion | None, name: str
+) -> list[ParagraphPair]:
+    """The paragraphs of one section paired between two versions (whitespace aside): equal paragraphs stay
+    together; between them, changed paragraphs are paired in order and the rest is removed or added."""
+    old, new = _blocks(before, name), _blocks(after, name)
+    matcher = difflib.SequenceMatcher(a=[norm(p) for p in old], b=[norm(p) for p in new], autojunk=False)
+    pairs: list[ParagraphPair] = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            pairs.extend(
+                ParagraphPair(name, j + 1, "same", old[i], new[j])
+                for i, j in zip(range(i1, i2), range(j1, j2), strict=True)
+            )
+            continue
+        paired = min(i2 - i1, j2 - j1)
+        pairs.extend(
+            ParagraphPair(name, j1 + k + 1, "changed", old[i1 + k], new[j1 + k]) for k in range(paired)
+        )
+        pairs.extend(ParagraphPair(name, i + 1, "removed", old[i], None) for i in range(i1 + paired, i2))
+        pairs.extend(ParagraphPair(name, j + 1, "added", None, new[j]) for j in range(j1 + paired, j2))
+    return pairs
+
+
+WordOp = Literal["same", "removed", "added"]
+
+
+def word_diff(before: str, after: str) -> list[tuple[WordOp, str]]:
+    """Word-by-word comparison of two texts: runs of words that stayed, were removed or were added, in
+    reading order (a replaced run is its removed words followed by the added ones)."""
+    old, new = _TOKEN_RE.findall(before), _TOKEN_RE.findall(after)
+    matcher = difflib.SequenceMatcher(a=old, b=new, autojunk=False)
+    runs: list[tuple[WordOp, str]] = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            runs.append(("same", " ".join(old[i1:i2])))
+            continue
+        if i2 > i1:
+            runs.append(("removed", " ".join(old[i1:i2])))
+        if j2 > j1:
+            runs.append(("added", " ".join(new[j1:j2])))
+    return runs
+
+
+def _table_cell(text: str) -> str:
+    return " ".join(text.split()).replace("|", "\\|")
+
+
+def pair_markdown(pair: ParagraphPair, before_label: str, after_label: str) -> str:
+    """One paragraph before and after as a Markdown table with two columns, for a report."""
+    return (
+        f"**{pair.title}**\n\n"
+        f"| Before: {_table_cell(before_label)} | After: {_table_cell(after_label)} |\n"
+        "|---|---|\n"
+        f"| {_table_cell(pair.before or '(no such paragraph)')} "
+        f"| {_table_cell(pair.after or '(no such paragraph)')} |\n"
+    )
+
+
+def number_counts(text: str) -> Counter[str]:
+    """The numbers of a text as the quality guard counts them (citation markers left out, thousands separators
+    dropped)."""
+    return Counter(n.replace(",", "") for n in NUMBER_RE.findall(strip_citations(text)))
+
+
+def version_text(version: DraftVersion) -> str:
+    return "\n\n".join(section.text for section in version.sections)
+
+
+def version_words(version: DraftVersion) -> int:
+    """Words of a version, counted like the style score counts them (citation markers left out)."""
+    return sum(word_count(section.text) for section in version.sections)
+
+
+@dataclass(frozen=True)
+class PaperSummary:
+    """The numbers of the summary card on Draft & Revise; every one is read or counted from the archive."""
+
+    draft_words: int
+    cited_sentences: int | None  # cited sentences of the first draft that were checked; None: no record
+    verdicts: Mapping[str, int] | None
+    final_id: str | None
+    chain: str | None  # the revision behind the final version; None: none ran
+    strategy: str | None
+    rounds: int
+    stop_reason: str | None
+    min_gain: float | None
+    sentences_total: int  # sentences of the final version
+    sentences_rewritten: int  # of them, sentences that are not in the first draft
+    score_before: float | None
+    score_after: float | None
+    numbers_dropped: int  # numbers of the first draft that the final version no longer has
+    citations_dropped: int
+    accepted_edits: int
+    meaning_passed: int  # accepted edits whose meaning check is on record as passed
+    rejected_edits: int
+
+
+def support_summary(store: RunStore) -> tuple[int | None, dict[str, int] | None]:
+    """(cited sentences of the first draft that were checked, verdict -> count) from the support audit's own
+    summary; (None, None) when the audit has no record."""
+    if not store.exists(SUPPORT_AUDIT_FILE):
+        return None, None
+    try:
+        summary = store.read_json(SUPPORT_AUDIT_FILE).get("summary")
+    except (OSError, ValueError, AttributeError):
+        return None, None
+    if isinstance(summary, dict) and isinstance(summary.get("v0_verdicts"), dict):
+        verdicts = {str(k): int(v) for k, v in summary["v0_verdicts"].items()}
+        count = summary.get("v0_cited_sentences")
+        return (int(count) if isinstance(count, int) else sum(verdicts.values())), verdicts
+    entries = store.read_json(SUPPORT_AUDIT_FILE).get("v0_sentences")
+    if not isinstance(entries, list):
+        return None, None
+    counted = Counter(str(entry.get("verdict", "?")) for entry in entries if isinstance(entry, dict))
+    return len(entries), dict(counted)
+
+
+def paper_summary(
+    store: RunStore, catalog: VersionCatalog, versions: Mapping[str, DraftVersion]
+) -> PaperSummary | None:
+    """The summary of the paper: its first draft, the revision behind its final version and the checks on
+    the edits that were kept. ``versions`` holds v0 and the final version (:func:`final_choice`). None without
+    a first draft."""
+    v0 = versions.get("v0")
+    if v0 is None:
+        return None
+    final_id, chain, _how = final_choice(store, catalog)
+    final = versions.get(final_id) if final_id else None
+    if final is None:
+        final_id, final = "v0", v0
+    report = catalog.reports.get(chain) if chain else None
+    checked, verdicts = support_summary(store)
+    rows = [
+        row
+        for name in dict.fromkeys(s.name for s in (*v0.sections, *final.sections))
+        for row in sentence_diff(
+            (v0.section(name).text if v0.section(name) else ""),
+            (final.section(name).text if final.section(name) else ""),
+        )
+    ]
+    # Edits of the rounds up to the final version count as kept; a rejected edit of any round is a rejection.
+    decisions = chain_decisions(store, report) if report is not None else []
+    info = catalog.get(final_id) if final_id else None
+    kept_rounds = info.round if info is not None and info.chain == chain else 0
+    accepted = [d for d in decisions if d.accepted and d.round <= kept_rounds]
+    numbers_gone = number_counts(version_text(v0)) - number_counts(version_text(final))
+    cites_gone = Counter(cite_keys(version_text(v0))) - Counter(cite_keys(version_text(final)))
+    return PaperSummary(
+        draft_words=version_words(v0),
+        cited_sentences=checked,
+        verdicts=verdicts,
+        final_id=final_id,
+        chain=chain,
+        strategy=report.strategy if report is not None else None,
+        rounds=len(report.rounds) if report is not None else 0,
+        stop_reason=report.stop_reason if report is not None else None,
+        min_gain=report.min_gain if report is not None else None,
+        sentences_total=sum(1 for row in rows if row.after is not None),
+        sentences_rewritten=sum(1 for row in rows if row.kind in ("changed", "added")),
+        score_before=report.start.density if report is not None else None,
+        score_after=report.final.density if report is not None else None,
+        numbers_dropped=sum(numbers_gone.values()),
+        citations_dropped=sum(cites_gone.values()),
+        accepted_edits=len(accepted),
+        meaning_passed=sum(1 for d in accepted if d.meaning_check == "pass"),
+        rejected_edits=sum(1 for d in decisions if not d.accepted),
+    )
+
+
+def score_lines(catalog: VersionCatalog) -> tuple[dict[str, list[Any]], list[dict[str, Any]]]:
+    """The AI-style score of every revision, round by round: (chart data: "Round" and one column per
+    revision, padded with None; one summary per revision: its name, the values in order, whether each round's
+    version was kept, the stop reason and the improvement rule)."""
+    summaries: list[dict[str, Any]] = []
+    for chain, report in catalog.reports.items():
+        points = chain_series(report)
+        name = wording.strategy_name(report.strategy)
+        if chain != report.strategy:
+            name += f" (experiment {chain})"
+        summaries.append(
+            {
+                "chain": chain,
+                "name": name,
+                "points": points,
+                "status": report.status,
+                "stop_reason": report.stop_reason,
+                "min_gain": report.min_gain,
+            }
+        )
+    longest = max((len(item["points"]) for item in summaries), default=0)
+    chart: dict[str, list[Any]] = {"Round": list(range(longest))}
+    for item in summaries:
+        by_round = {point["Round"]: round(point["D"], 2) for point in item["points"]}
+        chart[item["name"]] = [by_round.get(number) for number in range(longest)]
+    return chart, summaries
+
+
+@dataclass(frozen=True)
+class StyleExample:
+    """One flagged pattern of a version: where it is, what was flagged and the linter's hint."""
+
+    section: str
+    category: str
+    match: str
+    hint: str
+    weight: float
+
+
+def style_score_file(chain: str, version_id: str) -> str:
+    return f"{CHAINS_DIR}/{chain}/scores/style_{version_id}.json"
+
+
+def style_examples(store: RunStore, chain: str, version_id: str) -> list[StyleExample]:
+    """The flagged patterns of a version as its revision recorded them (``chains/<chain>/scores/``); an empty
+    list when that file does not exist."""
+    relpath = style_score_file(chain, version_id)
+    if not store.exists(relpath):
+        return []
+    try:
+        findings = store.read_json(relpath).get("findings")
+    except (OSError, ValueError, AttributeError):
+        return []
+    examples: list[StyleExample] = []
+    for section, items in (findings or {}).items() if isinstance(findings, dict) else ():
+        for item in items if isinstance(items, list) else ():
+            if isinstance(item, dict) and float(item.get("weight") or 0) > 0:
+                examples.append(
+                    StyleExample(
+                        section=str(section),
+                        category=str(item.get("category", "")),
+                        match=str(item.get("match", "")),
+                        hint=str(item.get("hint", "")),
+                        weight=float(item.get("weight") or 0),
+                    )
+                )
+    return examples
+
+
+def category_rates(score: Any) -> dict[str, float]:
+    """Flagged patterns per 1,000 words by symptom class (they add up to the version's AI-style score)."""
+    words = score.words or 0
+    if not words:
+        return {}
+    return {name: 1000 * float(value) / words for name, value in score.by_category.items()}
+
+
+def claim_cards(store: RunStore, block_id: str) -> list[dict[str, Any]]:
+    """The claim cards of a paragraph of the first draft, when a full rewrite listed them
+    (``chains/<chain>/candidates/r<k>/<paragraph>.json``, the latest round of the first such revision)."""
+    folder = store.path(CHAINS_DIR)
+    if not folder.is_dir():
+        return []
+    for chain_folder in sorted(folder.iterdir(), key=lambda p: chain_sort_key(p.name)):
+        rounds = sorted((chain_folder / "candidates").glob(f"r*/{block_id}.json"), reverse=True)
+        for path in rounds:
+            try:
+                cards = json.loads(path.read_bytes().decode("utf-8-sig")).get("cards")
+            except (OSError, ValueError, AttributeError):
+                continue
+            if isinstance(cards, list) and cards:
+                return [card for card in cards if isinstance(card, dict)]
+    return []
+
+
 __all__ = [
     "EXAMPLE_TASKS",
     "FINALIZE_FILES",
@@ -1290,26 +1646,33 @@ __all__ = [
     "IdeasView",
     "NewSentence",
     "Origin",
+    "PaperSummary",
+    "ParagraphPair",
     "ParagraphView",
     "RunRef",
     "RunSummary",
     "SentenceView",
     "SourceRow",
     "StageRow",
+    "StyleExample",
     "SupportInfo",
     "VersionCatalog",
     "VersionInfo",
     "agent_trace",
     "ancestry",
+    "category_rates",
     "category_table",
     "chain_decisions",
     "chain_names",
     "chain_series",
     "check_brief",
+    "citation_numbers",
     "cited_sources",
+    "claim_cards",
     "cost_rows",
     "edits_between",
     "example_briefs",
+    "final_choice",
     "final_version_id",
     "find_run",
     "folder_stamp",
@@ -1317,8 +1680,13 @@ __all__ = [
     "history_rows",
     "ideas_view",
     "latest_hand_edit_id",
+    "meaning_verdict",
     "new_sentences",
     "next_step_for",
+    "number_counts",
+    "pair_markdown",
+    "paper_summary",
+    "paragraph_pairs",
     "plan_title",
     "read_calls",
     "read_events",
@@ -1328,13 +1696,20 @@ __all__ = [
     "run_folders",
     "run_summary",
     "runs_stamp",
+    "score_lines",
     "sentence_diff",
     "sentence_origin",
     "source_rows",
     "sources_and_evidence",
+    "style_examples",
     "support_index",
+    "support_summary",
     "trace_rows",
     "version_catalog",
     "version_markdown_for_download",
     "version_paragraphs",
+    "version_text",
+    "version_words",
+    "with_numbers",
+    "word_diff",
 ]

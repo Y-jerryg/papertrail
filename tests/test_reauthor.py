@@ -988,7 +988,7 @@ def test_the_ui_data_layer_needs_no_special_case_for_an_r_chain(refs):
     assert catalog.problems == () and catalog.ids() == ["v0", "R-v1"]
     info = catalog.get("R-v1")
     assert info.strategy == "R" and info.chain == "R" and info.chain_final and info.accepted
-    assert info.label == "R-v1: chain R, round 1 (final of its chain)"
+    assert info.label == "Full rewrite, round 1 (final)"  # named by what it is (papertrail.ui.wording)
     report = catalog.reports["R"]
     versions = {vid: data.read_version(store, vid) for vid in catalog.ids()}
     edits = data.edits_between(store, catalog, versions, "v0", "R-v1")
@@ -1010,7 +1010,7 @@ def test_the_ui_data_layer_needs_no_special_case_for_an_r_chain(refs):
 
 
 def test_the_draft_page_shows_an_r_version_with_its_accepted_and_rejected_paragraphs(refs, monkeypatch):
-    from papertrail.ui import state
+    from papertrail.ui import state, wording
     from tests.test_ui import app, assert_clean, page, texts
 
     monkeypatch.delenv(config.STYLE_STRATEGY_VAR, raising=False)
@@ -1021,7 +1021,21 @@ def test_the_draft_page_shows_an_r_version_with_its_accepted_and_rejected_paragr
     assert_clean(at)
     assert at.selectbox(key="compare_before").value == "v0"
     shown = texts(at)
-    assert ":green-badge[accepted] **abstract-p1 (chain R, round 1)**" in shown
-    assert ":red-badge[rejected] **introduction-p1 (chain R, round 1)**" in shown
-    rejected = next(e for e in at.expander if e.label.startswith("Rejected candidate for introduction-p1"))
-    assert "numbers changed" in "\n".join(m.value for m in rejected.markdown)  # the guard's reason is shown
+    assert at.selectbox(key="version_pick").format_func("R-v1") == "Full rewrite, round 1 (final)"
+    assert f"✓ **Kept** · {wording.target_label('abstract-p1')} · round 1" in shown
+    why = wording.REASON_TEXT["guard:numbers"]
+    assert f"✕ **Rejected** · {wording.target_label('introduction-p1')} · round 1: {why}" in shown
+    rejected = next(
+        e for e in at.expander if e.label == wording.rejected_expander_label("introduction-p1", 1)
+    )
+    reasons = "\n".join(m.value for m in rejected.markdown).replace("\\", "")
+    assert why in reasons and "numbers changed" in reasons  # the sentence, and what the guard found
+    # step 12B: the claim cards of the full rewrite stand next to the box of a hand edit
+    from papertrail.ui import data
+
+    cards = data.claim_cards(store, "abstract-p1")
+    assert cards and {"n", "claim", "cite", "numbers"} <= set(cards[0])
+    at.selectbox(key="edit_block").set_value("abstract-p1").run()
+    assert_clean(at)
+    shown = texts(at).replace("\\", "")
+    assert "**What this paragraph claims**" in shown and str(cards[0]["claim"]) in shown

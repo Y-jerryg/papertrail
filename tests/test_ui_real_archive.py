@@ -14,7 +14,7 @@ from streamlit.testing.v1 import AppTest
 
 from papertrail import config
 from papertrail.store import RunStore
-from papertrail.ui import data, state, wording
+from papertrail.ui import data, draft_revise, state, wording
 
 REAL_RUN = "20261203-195706-dev-01-b224"
 SOURCE = config.REPO_ROOT / "runs" / REAL_RUN
@@ -52,7 +52,7 @@ def test_every_page_renders_on_a_copy_of_the_real_dev01_run(monkeypatch):
     cite = next(b for b in at.button if b.key and b.key.startswith(f"cite_{final}_"))
     at.button(key=cite.key).click().run()
     assert_clean(at)
-    assert any("**Support audit:**" in m.value for m in at.markdown)
+    assert any(f"**{draft_revise.SUPPORT_HEADING}**" in m.value for m in at.markdown)
     # one version of each kind renders: v0, an H version (agent traces), one that was not accepted
     kinds = {"v0": "v0"}
     for info in catalog.versions:

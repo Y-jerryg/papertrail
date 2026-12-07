@@ -18,7 +18,7 @@ from streamlit.testing.v1 import AppTest
 from papertrail import config, scans
 from papertrail.nodes import human_edit
 from papertrail.store import RunStore
-from papertrail.ui import live, state, wording
+from papertrail.ui import data, draft_revise, live, state, wording
 from tests.fake_llm import FakeLLM
 from tests.test_draft import make_gateway
 from tests.test_revise import auditor
@@ -210,32 +210,47 @@ def test_a_citation_click_shows_the_evidence_the_source_and_the_audit_verdict(ar
     at = page(app(archive), "draft")
     at.selectbox(key="version_pick").set_value("v0").run()
     cite = next(b for b in at.button if b.key and b.key.startswith("cite_v0_introduction-p1"))
+    assert cite.label == "Evidence 1" and cite.help == "Show the evidence for sentence 1"
     cite.click().run()
     assert_clean(at)
     shown = texts(at)
     assert "reach an accuracy of 54.3% on 1,000 test days" in shown.replace("\\", "")
     assert "Paper 1 on Bitcoin direction" in shown
-    assert ":green-badge[supported]" in shown and SUPPORT_REASON in shown.replace("\\", "")
+    assert f"**{draft_revise.SUPPORT_HEADING}**" in shown
+    assert f"✓ {wording.support_verdict('supported')}" in shown and SUPPORT_REASON in shown.replace("\\", "")
     picked = at.session_state["_sentence_pick"]
     assert picked[0] == "v0"
-    assert CITED_INTRO.split(" [@")[0][:30] in "".join(h.value for h in at.get("html"))
+    page_html = "".join(h.value for h in at.get("html"))
+    assert CITED_INTRO.split(" [@")[0][:30] in page_html
+    # the citation marker is a numbered link to the cited paper, not the archive's key
+    assert "[@S01]" not in page_html and "target='_blank' rel='noopener'>1</a>]" in page_html
 
 
 def test_a_reworded_sentence_explains_which_version_introduced_it(archive):
     at = page(app(archive), "draft")
     at.selectbox(key="version_pick").set_value("H-v1").run()
     assert_clean(at)
-    assert any(tab.label == "Strategy H: agent traces" for tab in at.tabs)
-    assert "Green: sentences strategy H added" in texts(at)
-    key = next(b.key for b in at.button if b.key and "A survey of 40 papers" in (b.help or ""))
-    at.button(key=key).click().run()
+    assert any(e.label == wording.AGENT_DETAILS_LABEL for e in at.expander)  # the agent's tool calls
+    assert draft_revise.H_LEGEND in texts(at)
+    paragraphs = data.version_paragraphs(data.read_version(archive, "H-v1"))
+    added = next(
+        s
+        for items in paragraphs.values()
+        for p in items
+        for s in p.sentences
+        if "A survey of 40 papers" in s.text
+    )
+    at.button(key=f"cite_H-v1_{added.sid}").click().run()
     shown = texts(at)
-    assert "support audit of chain H, round 1 (strategy H)" in shown  # judged inside chain H, not in v0
-    assert "Strategy H added this sentence in round 1" in shown
-    # a sentence that O reworded has no support verdict of its own: the page says which version introduced it
+    agent = wording.strategy_name("H")
+    assert f"Checked when the {agent} added or reworded it in round 1." in shown  # judged in that revision
+    record = "support audit of chain H, round 1 (strategy H)"  # the record's own words, under Details
+    assert record in shown.replace("\\", "")
+    assert f"The {agent} added this sentence in round 1." in shown
+    # a sentence the targeted edits left alone keeps the verdict of the first draft's check
     at.selectbox(key="version_pick").set_value("O-v1").run()
     at.button(key="cite_O-v1_introduction-p1-s2").click().run()
-    assert "support audit of v0" in texts(at)  # unchanged wording: v0's verdict still applies
+    assert "Checked with the first draft." in texts(at) and "support audit of v0" in texts(at)
 
 
 def test_the_comparison_lists_accepted_and_rejected_edits_with_reasons(archive):
@@ -243,14 +258,16 @@ def test_the_comparison_lists_accepted_and_rejected_edits_with_reasons(archive):
     at.selectbox(key="version_pick").set_value("O-v1").run()
     assert at.selectbox(key="compare_before").value == "v0"
     shown = texts(at)
-    assert ":green-badge[accepted] **introduction-p1 (chain O, round 1)**" in shown
-    assert ":red-badge[rejected] **section:related_work (chain O, round 1)**" in shown
+    assert f"✓ **Kept** · {wording.target_label('introduction-p1')} · round 1" in shown
+    why = wording.REASON_TEXT["audit:meaning"]
+    assert f"✕ **Rejected** · {wording.target_label('section:related_work')} · round 1: {why}" in shown
     rejected = next(
-        e for e in at.expander if e.label.startswith("Rejected candidate for section:related_work")
+        e for e in at.expander if e.label == wording.rejected_expander_label("section:related_work", 1)
     )
-    assert "audit" in "\n".join(m.value for m in rejected.markdown)
-    assert "density per 1,000 words" in shown.lower()
-    assert "AI probability" not in shown.replace("not an AI probability", "")
+    assert why in "\n".join(m.value for m in rejected.markdown)  # the reason as a sentence, not a code
+    assert "Sentiment" in "".join(h.value for h in rejected.get("html"))  # the rejected text itself
+    assert wording.STYLE_SCORE_NOTE in shown and "per 1,000 words" in wording.STYLE_SCORE_NOTE
+    assert "AI probability" not in shown and "not an AI detector" in shown
 
 
 def test_a_hand_edit_that_changes_a_number_is_refused_with_its_reason(archive):
@@ -261,8 +278,10 @@ def test_a_hand_edit_that_changes_a_number_is_refused_with_its_reason(archive):
     area.input(area.value.replace("54.3%", "55.3%")).run()
     at.button(key="edit_submit").click().run()
     assert not at.exception
-    refusal = next(e.value for e in at.error if "Rejected" in e.value)
-    assert "numbers changed" in refusal.replace("\\", "")
+    refusal = next(e.value for e in at.error if wording.edit_outcome("rejected") in e.value)
+    assert wording.REASON_TEXT["guard:numbers"] in refusal  # the reason as a sentence
+    found = refusal.replace("\\", "")
+    assert "numbers changed" in found and "54.3%" in found  # and what exactly the check found
     assert not archive.exists("chains/human/versions")
 
 
@@ -282,9 +301,10 @@ def test_a_harmless_hand_edit_is_audited_and_saved_as_a_new_version(archive, mon
     ).run()
     at.button(key="edit_submit").click().run()
     assert_clean(at)
-    assert any("saved as **human-v1**" in s.value for s in at.success)
+    saved_as = wording.version_label("human-v1")
+    assert any(f"**Saved as {saved_as}.**" in s.value for s in at.success)
     assert [r.prompt_id for r in fake.requests] == ["revision_audit"]
-    button(at, "Show human-v1").click().run()
+    at.button(key="show_human-v1").click().run()
     assert at.selectbox(key="version_pick").value == "human-v1"
     assert human_edit.edit_attempts(archive)[0]["outcome"] == "accepted"
 
@@ -302,8 +322,8 @@ def test_without_a_key_a_hand_edit_that_passes_the_guard_is_not_saved(archive):
     ).run()
     at.button(key="edit_submit").click().run()
     assert not at.exception
-    note = next(w.value for w in at.warning if "Not saved" in w.value)
-    assert "revision audit could not run" in note
+    note = next(w.value for w in at.warning if wording.edit_outcome("audit_unavailable") in w.value)
+    assert wording.EDIT_NO_MODEL in note and "no API key was found" in note
     assert not archive.exists("chains/human")
 
 
@@ -391,7 +411,7 @@ def test_example_runs_are_listed_replayable_and_read_only(archive):
     assert at.session_state[state.RUN_KEY] == archive.run_id
     assert "read-only" in "\n".join(c.value for c in at.sidebar.caption)
     page(at, "draft")
-    assert any("examples/runs/: it is read-only" in i.value for i in at.info)
+    assert any(i.value == draft_revise.READ_ONLY_EDIT for i in at.info)
     page(at, "evaluation")
     assert any("read-only" in i.value for i in at.info)
     page(at, "runs")

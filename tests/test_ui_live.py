@@ -353,7 +353,7 @@ def test_the_example_runs_are_listed_read_only_and_replay_without_network_or_key
     at.switch_page(PAGES["draft"]).run()
     assert_clean(at)
     assert at.selectbox(key="version_pick").value == "H-v1"
-    assert any(tab.label == "Strategy H: agent traces" for tab in at.tabs)
+    assert any(e.label == wording.AGENT_DETAILS_LABEL for e in at.expander)
     at.switch_page(PAGES["runs"]).run()
     for run_id in EXAMPLES:
         at.selectbox(key="replay_run").set_value(run_id).run()

@@ -1,9 +1,24 @@
-"""Draft & Revise page (build step 12; SPEC §12): the six sections of any version with a citation button per
-cited sentence (the evidence, source and support-audit verdict appear on the right), the side-by-side
-comparison of two versions by sentence with the accepted and rejected edits and their reasons, the style
-diagnostics of every revision chain, the strategy-H additions and agent traces, and the guarded hand edit of
-one paragraph (:mod:`papertrail.nodes.human_edit`). A failed revision chain of the run's pipeline has a
-"Continue from the breakpoint" button; its progress is followed on the Research page (D-094)."""
+"""Draft & Revise page (build steps 12 and 12B; SPEC §12).
+
+Under the paper's head and progress strip: a summary card (the first draft, the revision behind the final
+version, the checks on the edits that were kept; every number is read or counted from the archive), the
+version picker, and four tabs:
+
+- **Read & check sources**: the six sections of the chosen version. Citation markers are numbered links to the
+  cited papers; every cited sentence has an "Evidence n" button that shows, on the right, the source's title
+  and year, the quote the sentence rests on and whether the source supports it.
+- **What changed**: the AI-style score of every revision round by round (the line chart, the values and why
+  each revision stopped), then the chosen version against an earlier one, paragraph by paragraph, side by
+  side or inline, with the words that changed marked; the edits that were kept and the ones that were
+  rejected, each with its reason as a sentence; and a Markdown copy of any before/after pair for a report.
+- **AI-style score**: the six symptom classes under the course's names, before and after, with flagged
+  examples from the text.
+- **Edit it yourself**: change one paragraph by hand; it goes through the same checks, and the result is told
+  in sentences (:mod:`papertrail.nodes.human_edit`).
+
+Identifiers (version ids, source keys, file names) are under "Details". A failed revision of the paper's
+pipeline has a "Resume this paper" button; its progress is followed on the Start page (D-094).
+"""
 
 from __future__ import annotations
 
@@ -21,9 +36,91 @@ VERSION_KEY = "version_pick"
 PENDING_VERSION = "_pending_version"
 SENTENCE_KEY = "_sentence_pick"
 COMPARE_KEY = "compare_before"
+VIEW_KEY = "compare_view"
+FILTER_KEY = "compare_filter"
 CHAIN_KEY = "diagnostics_chain"
 EDIT_BLOCK_KEY = "edit_block"
 EDIT_RESULT = "_edit_result"
+SUPPORT_HEADING = "Does the source support the sentence?"
+H_LEGEND = (
+    f"Green and underlined: sentences the {wording.strategy_name('H')} added. Blue with a dotted underline: "
+    "cited sentences it reworded."
+)
+READ_ONLY_EDIT = "This example paper is read-only. To edit a paragraph by hand, start a paper of your own."
+#: At most this many flagged examples per symptom class and version on the AI-style score tab.
+EXAMPLES_SHOWN = 3
+
+
+# =========================================================================== summary card
+def summary_versions(ref: data.RunRef, catalog: data.VersionCatalog) -> dict[str, DraftVersion]:
+    final_id, _chain, _how = data.final_choice(ref.store(), catalog)
+    wanted = [vid for vid in dict.fromkeys(("v0", final_id)) if vid and catalog.get(vid) is not None]
+    return state.versions(ref, wanted)
+
+
+def first_draft_line(summary: data.PaperSummary) -> str:
+    line = f"**First draft:** {summary.draft_words:,} words"
+    if summary.cited_sentences is None:
+        return line + " · the check of its cited sentences left no record"
+    counts = wording.support_counts(dict(summary.verdicts or {}))
+    checked = wording.plural(summary.cited_sentences, "cited sentence")
+    return f"{line} · {checked} checked against their sources" + (f" ({counts})" if counts else "")
+
+
+def revision_line(summary: data.PaperSummary) -> str:
+    if summary.chain is None or summary.strategy is None:
+        return "**Revision:** none has finished yet; the first draft stands."
+    head = f"**Revision ({wording.strategy_name(summary.strategy)}, {wording.rounds_text(summary.rounds)}):**"
+    before, after = summary.score_before, summary.score_after
+    if summary.final_id == "v0":
+        score = f" · {wording.STYLE_SCORE_NAME} {before:.1f} (unchanged)" if before is not None else ""
+        return f"{head} no edit was kept, so the first draft stands{score}"
+    rewritten = f"{summary.sentences_rewritten} of {wording.plural(summary.sentences_total, 'sentence')}"
+    score = ""
+    if before is not None and after is not None:
+        score = f" · {wording.STYLE_SCORE_NAME} {before:.1f} → {after:.1f}"
+    return f"{head} {rewritten} rewritten{score}"
+
+
+def checks_line(summary: data.PaperSummary) -> str:
+    """Numbers and citations are compared between the first draft and the final version; the meaning check is
+    read from the record of every edit that was kept."""
+    if summary.chain is None:
+        return ""
+    if summary.numbers_dropped:
+        parts = [f"✕ {wording.plural(summary.numbers_dropped, 'number')} of the first draft missing"]
+    else:
+        parts = ["numbers kept ✓"]
+    if summary.citations_dropped:
+        parts.append(f"✕ {wording.plural(summary.citations_dropped, 'citation')} of the first draft missing")
+    else:
+        parts.append("citations kept ✓")
+    if summary.accepted_edits and summary.meaning_passed == summary.accepted_edits:
+        parts.append("meaning check passed ✓")
+    elif summary.accepted_edits:
+        parts.append(
+            f"meaning check on record as passed for {summary.meaning_passed} of "
+            f"{wording.plural(summary.accepted_edits, 'kept edit')}"
+        )
+    line = "**Checks on accepted edits:** " + "  ".join(parts)
+    if summary.rejected_edits:
+        line += (
+            f" · {wording.plural(summary.rejected_edits, 'edit')} rejected (see why under "
+            f"“{wording.TAB_CHANGED}” → “{wording.FILTER_REJECTED}”)"
+        )
+    return line
+
+
+def summary_card(ref: data.RunRef, catalog: data.VersionCatalog) -> None:
+    summary = data.paper_summary(ref.store(), catalog, summary_versions(ref, catalog))
+    if summary is None:
+        return
+    with st.container(border=True):
+        st.markdown(first_draft_line(summary))
+        st.markdown(revision_line(summary))
+        checks = checks_line(summary)
+        if checks:
+            st.markdown(checks)
 
 
 # =========================================================================== version picker
@@ -32,70 +129,98 @@ def show_version(version_id: str) -> None:
     st.session_state[PENDING_VERSION] = version_id
 
 
-def version_picker(ref: data.RunRef, catalog: data.VersionCatalog) -> str:
+def version_picker(ref: data.RunRef, catalog: data.VersionCatalog) -> tuple[str, str | None, str]:
+    """The picker; returns (chosen version id, the paper's final version id, how that one was decided)."""
     ids = catalog.ids()
-    store = ref.store()
-    default, how = data.final_version_id(store, catalog)
+    default, how = data.final_version_id(ref.store(), catalog)
     pending = st.session_state.pop(PENDING_VERSION, None)
     if pending in ids:
         st.session_state[VERSION_KEY] = pending
     elif st.session_state.get(VERSION_KEY) not in ids:
         st.session_state[VERSION_KEY] = default if default in ids else ids[0]
-    labels = {v.version_id: v.label for v in catalog.versions}
     chosen = st.selectbox(
         "Version",
         ids,
         key=VERSION_KEY,
-        format_func=lambda vid: labels.get(vid, vid),
-        help="v0 is the fact-checked first draft; <chain>-v<k> is round k of a revision chain; human-v<k> "
-        "is a hand edit. Versions are never changed once written.",
+        format_func=catalog.label,
+        help="Every version is kept exactly as it was written. The first draft is the checked starting "
+        "point; every round of a revision and every edit of yours is a version of its own.",
     )
-    if default:
-        st.caption(f"Final version of the run: **{default}** ({how}).")
-    return str(chosen)
+    return str(chosen), default, how
 
 
-def version_summary(info: data.VersionInfo, version: DraftVersion) -> None:
-    words = sum(len(section.text.split()) for section in version.sections)
-    parts = [
-        f"strategy `{info.strategy}`",
-        f"parent `{info.parent_id}`" if info.parent_id else "no parent",
-        "accepted" if info.accepted else ":red-badge[not accepted]",
-        f"written {info.created_at:%Y-%m-%d %H:%M} UTC",
-        f"about {words} words",
-    ]
-    st.markdown(" · ".join(parts))
+def version_line(
+    info: data.VersionInfo, version: DraftVersion, catalog: data.VersionCatalog, final_id: str | None
+) -> None:
+    words = f"{data.version_words(version):,} words"
+    when = wording.local_time(info.created_at)
+    if info.parent_id is None:
+        parts = ["The checked starting point of every revision", when, words]
+    else:
+        kept = "Accepted" if info.accepted else "Not kept (it did not meet the improvement rule)"
+        parts = [f"Based on: {catalog.short_label(info.parent_id)}", kept, when, words]
+    if final_id == info.version_id:
+        parts.append("this is the paper's final version")
+    st.caption(" · ".join(parts))
     if not info.accepted:
         st.caption(
-            "This version was archived for the record but not accepted (for example a round whose density "
-            "did not fall by the required 3 %); the chain kept its parent."
+            "This version is kept for the record only: its AI-style score did not improve enough, so the "
+            "revision went on from the version before it."
         )
 
 
-# =========================================================================== reading with citations
+def version_details(
+    info: data.VersionInfo, catalog: data.VersionCatalog, final_id: str | None, how: str
+) -> None:
+    with st.expander(f"{wording.DETAILS}: identifiers of this version"):
+        st.markdown(
+            f"Version id `{info.version_id}` · made by `{info.strategy}` · based on "
+            f"`{info.parent_id or 'nothing'}` · written {wording.utc_time(info.created_at)}"
+        )
+        if final_id:
+            st.markdown(f"Final version of the paper: `{final_id}` ({common.md_escape(how)}).")
+        st.dataframe(
+            [
+                {
+                    "Version id": v.version_id,
+                    "Shown as": v.label,
+                    "Written (UTC)": wording.utc_time(v.created_at),
+                }
+                for v in catalog.versions
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+
+
+# =========================================================================== reading with sources
 def pick_sentence(version_id: str, sid: str) -> None:
     st.session_state[SENTENCE_KEY] = (version_id, sid)
 
 
-def h_highlights(ref: data.RunRef, info: data.VersionInfo) -> dict[str, tuple[str, str]]:
-    """Strategy-H versions: added sentences green, reworded cited sentences blue (normalised text ->
-    style)."""
+def h_highlights(ref: data.RunRef, info: data.VersionInfo) -> dict[str, tuple[str, str, str]]:
+    """Versions of the humanizer agent: added sentences green and underlined, reworded cited sentences blue
+    with a dotted underline (normalised text -> background, text decoration, tooltip)."""
     if info.strategy != "H" or info.chain is None:
         return {}
+    name = wording.strategy_name("H")
     marks = {}
     for text, entry in data.new_sentences(ref.store(), info.chain, info.round).items():
-        color = common.ADDED_BG if entry.kind == "added" else common.REWORDED_BG
-        tip = f"{entry.kind} by strategy H (chain {entry.chain}, round {entry.round})"
+        added = entry.kind == "added"
+        tip = f"{'Added' if added else 'Reworded'} by the {name} in round {entry.round}"
         if entry.keys:
-            tip += f"; cites {', '.join(entry.keys)}; support audit: {entry.verdict}"
-        marks[text] = (color, tip)
+            tip += f"; source check: {wording.support_verdict(entry.verdict)}"
+        color = common.ADDED_BG if added else common.REWORDED_BG
+        marks[text] = (color, "underline" if added else "underline dotted", tip)
     return marks
 
 
 def text_column(
     version: DraftVersion,
     paragraphs: dict[str, list[data.ParagraphView]],
-    highlights: dict[str, tuple[str, str]],
+    highlights: dict[str, tuple[str, str, str]],
+    numbers: dict[str, int],
+    urls: dict[str, str],
 ) -> None:
     picked = st.session_state.get(SENTENCE_KEY)
     selected = picked[1] if picked and picked[0] == version.version_id else None
@@ -104,20 +229,34 @@ def text_column(
             continue
         st.markdown(f"##### {SECTION_TITLES[name]}")
         for paragraph in paragraphs[name]:
-            st.html(common.paragraph_html(paragraph.sentences, selected=selected, highlights=highlights))
+            st.html(
+                common.paragraph_html(
+                    paragraph.sentences, selected=selected, highlights=highlights, numbers=numbers, urls=urls
+                )
+            )
             cited = [s for s in paragraph.sentences if s.number]
             if not cited:
                 continue
             with st.container(horizontal=True, gap="small"):
                 for sentence in cited:
                     st.button(
-                        f"[{sentence.number}]",
+                        f"Evidence {sentence.number}",
                         key=f"cite_{version.version_id}_{sentence.sid}",
                         on_click=pick_sentence,
                         args=(version.version_id, sentence.sid),
                         type="primary" if sentence.sid == selected else "secondary",
-                        help=f"Show the evidence for: {sentence.text[:140]}",
+                        help=f"Show the evidence for sentence {sentence.number}",
                     )
+
+
+def support_origin(support: data.SupportInfo) -> str:
+    """Where a verdict of the source check comes from, in words."""
+    if support.chain is None:
+        text = "Checked with the first draft"
+        return text + (" (the sentence was repaired during that check)." if support.repaired else ".")
+    who = wording.strategy_name(support.chain) if support.chain in wording.STRATEGY_NAMES else "a revision"
+    when = f" in round {support.round}" if support.round else ""
+    return f"Checked when the {who} added or reworded it{when}."
 
 
 def evidence_panel(
@@ -125,12 +264,14 @@ def evidence_panel(
     catalog: data.VersionCatalog,
     version: DraftVersion,
     paragraphs: dict[str, list[data.ParagraphView]],
+    numbers: dict[str, int],
+    urls: dict[str, str],
 ) -> None:
     picked = st.session_state.get(SENTENCE_KEY)
     if not picked or picked[0] != version.version_id:
         st.info(
-            "Click a citation number such as **[1]** under a paragraph to see the evidence quote, the "
-            "source and the support-audit verdict of that sentence.",
+            "Press an **Evidence** button under a paragraph to see the source of that sentence: the paper, "
+            "the quote it rests on and whether the source supports it.",
             icon=":material/touch_app:",
         )
         return
@@ -138,45 +279,53 @@ def evidence_panel(
         (s for items in paragraphs.values() for p in items for s in p.sentences if s.sid == picked[1]), None
     )
     if sentence is None:
-        st.info("The selected sentence is not in this version; click a citation number.")
+        st.info("The sentence you picked is not in this version. Press an Evidence button of this version.")
         return
-    st.markdown(f"**Sentence [{sentence.number}]** ({SECTION_TITLES[sentence.section]}, `{sentence.sid}`)")
-    st.html(common.sentence_span(sentence.text, background=common.SELECTED_BG))
+    st.markdown(f"**Sentence {sentence.number}** · {SECTION_TITLES[sentence.section]}")
+    st.html(common.sentence_span(sentence.text, background=common.SELECTED_BG, numbers=numbers, urls=urls))
     sources, evidence = state.literature(ref)
-    st.markdown("**Cited sources and their evidence**")
-    for cited in data.cited_sources(sentence.keys, sources, evidence):
+    cited_sources = data.cited_sources(sentence.keys, sources, evidence)
+    for cited in cited_sources:
         if cited.title is None:
-            st.error(f"{cited.key} is not a source of this run.")
+            st.error(f"The citation {cited.key} does not match any source of this paper.")
             continue
         meta = ", ".join(str(part) for part in (cited.year, cited.venue) if part)
+        number = numbers.get(cited.key)
         st.markdown(
-            f"**{cited.key}** [{common.md_escape(cited.title)}]({cited.url})"
+            (f"**[{number}]** " if number else "")
+            + f"[{common.md_escape(cited.title)}]({cited.url})"
             + (f" ({common.md_escape(meta)})" if meta else "")
         )
         if not cited.evidence:
-            st.caption("No verified evidence for this source (no abstract was read).")
+            st.caption("No quote was taken from this source (its abstract could not be read).")
         for item in cited.evidence:
             st.markdown(
-                f"- `{item.id}` ({item.kind}): “{common.md_escape(item.quote)}”  \n  *Paraphrase:* "
-                f"{common.md_escape(item.paraphrase)}"
+                f"> “{common.md_escape(item.quote)}”\n>\n> *In short:* {common.md_escape(item.paraphrase)}"
             )
     support = state.support(ref).get(data.norm(sentence.text))
     info = catalog.get(version.version_id)
     if support is not None:
-        spot = " · flagged for a spot check" if support.spot_check else ""
-        st.markdown(f"**Support audit:** {common.verdict_badge(support.verdict)}{spot}")
+        spot = " · worth a second look by a person" if support.spot_check else ""
+        st.markdown(f"**{SUPPORT_HEADING}** {common.verdict_badge(support.verdict)}{spot}")
         if support.reason:
             st.markdown(common.md_escape(support.reason))
-        st.caption(f"From the {support.where}.")
+        st.caption(support_origin(support))
     else:
         explain_unaudited(ref, catalog, version, sentence)
+    added = None
     if info is not None and info.strategy == "H" and info.chain:
-        entry = data.new_sentences(ref.store(), info.chain, info.round).get(data.norm(sentence.text))
-        if entry is not None:
-            st.caption(
-                f"Strategy H {entry.kind} this sentence in round {entry.round}"
-                + (f"; it most likely draws on {', '.join(entry.evidence)}." if entry.evidence else ".")
-            )
+        added = data.new_sentences(ref.store(), info.chain, info.round).get(data.norm(sentence.text))
+        if added is not None:
+            st.caption(f"The {wording.strategy_name('H')} {added.kind} this sentence in round {added.round}.")
+    with st.expander(f"{wording.DETAILS}: identifiers of this sentence"):
+        st.markdown(f"Sentence id `{sentence.sid}` · cites {', '.join(f'`{k}`' for k in sentence.keys)}")
+        for cited in cited_sources:
+            for item in cited.evidence:
+                st.markdown(f"- `{item.id}` ({item.kind}) from `{cited.key}`")
+        if support is not None:
+            st.markdown(f"Verdict from the {common.md_escape(support.where)}.")
+        if added is not None and added.evidence:
+            st.markdown(f"Most likely draws on {', '.join(f'`{e}`' for e in added.evidence)}.")
 
 
 def explain_unaudited(
@@ -186,18 +335,20 @@ def explain_unaudited(
         ref, [vid for vid in data.ancestry(catalog, version.version_id) if catalog.get(vid)]
     )
     origin = data.sentence_origin(versions, catalog, version.version_id, sentence)
-    st.markdown("**Support audit:** :gray-badge[no verdict for this wording]")
+    st.markdown(f"**{SUPPORT_HEADING}** :gray-badge[No verdict for this wording]")
     if origin is None or origin.version_id == "v0":
-        st.caption("No support-audit record was found for this exact wording.")
+        st.caption("The source check left no record for this exact wording.")
         return
     text = (
-        f"This wording was introduced by **{origin.version_id}** (strategy {origin.strategy}). The "
-        "support audit judged the earlier wording; this one passed the guard's citation re-check"
+        f"This wording comes from **{catalog.short_label(origin.version_id)}**. The source check judged the "
+        "earlier wording; this one passed the re-check of its citation"
     )
     audit = (origin.decision.guard or {}).get("audit") if origin.decision is not None else None
     if isinstance(audit, dict) and audit.get("checks"):
-        checks = ", ".join(f"{name} {'yes' if ok else 'no'}" for name, ok in audit["checks"].items())
-        text += f" and the revision audit ({checks})"
+        checks = ", ".join(
+            f"{wording.audit_check_name(name)} {'✓' if ok else '✕'}" for name, ok in audit["checks"].items()
+        )
+        text += f" and the meaning check ({checks})"
     st.markdown(text + ".")
 
 
@@ -206,91 +357,364 @@ def read_tab(
 ) -> None:
     paragraphs = data.version_paragraphs(version)
     highlights = h_highlights(ref, info)
+    sources, _evidence = state.literature(ref)
+    numbers = data.citation_numbers(version)
+    urls = {source.key: source.url for source in sources}
     cited = sum(1 for items in paragraphs.values() for p in items for s in p.sentences if s.number)
-    caption = f"{cited} cited sentences. Click a number under a paragraph to see its evidence on the right."
+    caption = (
+        f"{wording.plural(cited, 'cited sentence')}. A small raised number marks a cited sentence: press "
+        "“Evidence” with that number under its paragraph to see the source text. A number in brackets is a "
+        "link to the cited paper."
+    )
     if highlights:
-        caption += " Green: sentences strategy H added; blue: cited sentences it reworded."
+        caption += " " + H_LEGEND
     st.caption(caption)
     left, right = st.columns([3, 2], gap="medium")
     with left, st.container(height=720):
-        text_column(version, paragraphs, highlights)
+        text_column(version, paragraphs, highlights, numbers, urls)
     with right:
-        evidence_panel(ref, catalog, version, paragraphs)
+        evidence_panel(ref, catalog, version, paragraphs, numbers, urls)
 
 
-# =========================================================================== comparing two versions
+# =========================================================================== what changed
+def score_chart(catalog: data.VersionCatalog) -> None:
+    """The AI-style score of every revision round by round: the line chart, then the values and the reason
+    each revision stopped, in words."""
+    chart, summaries = data.score_lines(catalog)
+    st.markdown(f"**{wording.STYLE_SCORE_NAME} per round** (round 0 is the first draft)")
+    if not summaries:
+        st.info("No revision has run for this paper yet, so there is no score per round to show.")
+        return
+    st.line_chart(
+        chart,
+        x="Round",
+        y=[item["name"] for item in summaries],
+        x_label="Round",
+        y_label="Flagged patterns per 1,000 words",
+        height=260,
+    )
+    for item in summaries:
+        values = " → ".join(
+            f"{point['D']:.2f}" + ("" if point["Accepted"] else " (not kept)") for point in item["points"]
+        )
+        if item["status"] == "done":
+            stop = wording.stop_text(item["stop_reason"], min_gain=item["min_gain"])
+        elif item["status"] == "failed":
+            stop = f"Stopped with a problem (see the “{wording.TAB_SCORE}” tab)."
+        else:
+            stop = "Not finished."
+        st.markdown(f"**{item['name']}:** {values}. {stop}")
+    st.caption(wording.STYLE_SCORE_NOTE)
+
+
+def decision_where(decision: data.DecisionView) -> str:
+    return f"{wording.target_label(decision.target)} · round {decision.round}"
+
+
 def decision_line(decision: data.DecisionView) -> str:
-    where = f"{decision.target} (chain {decision.chain}, round {decision.round})"
+    """One edit in a sentence: kept, or rejected with its reasons."""
     if decision.accepted:
-        return f":green-badge[accepted] **{where}**: {common.md_escape('; '.join(decision.reasons))}"
-    return f":red-badge[rejected] **{where}**: {common.md_escape(', '.join(decision.codes) or 'see reasons')}"
+        return f"✓ **Kept** · {decision_where(decision)}: {wording.ACCEPTED_TEXT}"
+    return f"✕ **Rejected** · {decision_where(decision)}: {wording.reasons_line(decision.codes)}"
+
+
+def rejected_edit(decision: data.DecisionView, numbers: dict[str, int]) -> None:
+    """A rejected edit: the sentence with its reasons, and (to open) what each check found and the text that
+    was turned down, compared with the text it would have replaced."""
+    st.markdown(decision_line(decision))
+    with st.expander(wording.rejected_expander_label(decision.target, decision.round)):
+        for sentence, detail in wording.explained_reasons(decision.codes, decision.reasons):
+            found = wording.finding_text(detail)
+            st.markdown(f"- {sentence}" + (f" {common.md_escape(found)}" if found else ""))
+        if decision.candidate is None:
+            st.caption("The rejected text was not kept in the record.")
+            return
+        runs = data.word_diff(
+            data.with_numbers(decision.original or "", numbers),
+            data.with_numbers(decision.candidate, numbers),
+        )
+        st.caption("The rejected text against the text it would have replaced:")
+        st.html(common.word_diff_html(runs, side="inline"))
+        st.caption(f"{wording.DETAILS}: kept in the record as {decision.rejected_file}.")
+
+
+def pair_block(
+    pair: data.ParagraphPair,
+    *,
+    view: str,
+    numbers: dict[str, int],
+    before_label: str,
+    after_label: str,
+    key: str,
+) -> None:
+    """One paragraph before and after."""
+    before = data.with_numbers(pair.before, numbers) if pair.before is not None else None
+    after = data.with_numbers(pair.after, numbers) if pair.after is not None else None
+    state_words = {
+        "same": "unchanged",
+        "changed": "changed",
+        "removed": "only in the earlier version",
+        "added": "new in this version",
+    }[pair.kind]
+    st.markdown(f"**{pair.title}** · {state_words}")
+    if pair.kind == "same":
+        st.html(common.plain_paragraph_html(after or "", muted=True))
+        return
+    runs = data.word_diff(before or "", after or "")
+    if view == wording.VIEW_INLINE:
+        st.html(common.word_diff_html(runs, side="inline"))
+    else:
+        left, right = st.columns(2)
+        left.html(common.word_diff_html(runs, side="before") if before is not None else "<p>(not there)</p>")
+        right.html(common.word_diff_html(runs, side="after") if after is not None else "<p>(not there)</p>")
+    with st.popover(wording.COPY_PAIR_LABEL, key=f"copy_{key}"):
+        st.caption("Use the copy button at the top right of the box.")
+        st.code(
+            data.pair_markdown(
+                data.ParagraphPair(pair.section, pair.number, pair.kind, before, after),
+                before_label,
+                after_label,
+            ),
+            language="markdown",
+            wrap_lines=True,
+        )
+
+
+def agent_details(ref: data.RunRef, version: DraftVersion, info: data.VersionInfo) -> None:
+    """What the humanizer agent did (collapsed): the outcome per section, its tool calls and the sentences it
+    added or reworded."""
+    if info.chain is None:
+        return
+    store = ref.store()
+    with st.expander(wording.AGENT_DETAILS_LABEL):
+        st.markdown(
+            "Every body section had its own agent session; the checks after it decided whether the "
+            "rewrite of that section was kept."
+        )
+        rows = section_results(version.block_decisions)
+        st.dataframe(
+            [
+                {
+                    "Section": wording.section_title(row["target"].split(":", 1)[-1]),
+                    "Kept": "yes" if row["accepted"] else "no, the first draft's text stays",
+                    "Why": wording.ACCEPTED_TEXT
+                    if row["accepted"]
+                    else wording.reasons_line(row["reason_codes"]),
+                    "Added": row["added"],
+                    "Reworded": row["reworded"],
+                    "Deleted": row["deleted"],
+                    "Tool calls": row["tool_calls"],
+                    "Turns": row["model_turns"],
+                    "Cost (USD)": row["cost_usd"],
+                }
+                for row in rows
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+        for name in BODY_SECTION_NAMES:
+            lines = data.agent_trace(store, info.chain, name)
+            if not lines:
+                continue
+            calls = sum(1 for line in lines if line.get("type") == "tool")
+            st.markdown(f"**{SECTION_TITLES[name]}**: {wording.plural(calls, 'tool call')}")
+            st.dataframe(data.trace_rows(lines), hide_index=True, width="stretch")
+        news = data.new_sentences(store, info.chain, info.round)
+        if news:
+            st.markdown(f"**Sentences added or reworded ({len(news)})**")
+            for entry in news.values():
+                st.markdown(
+                    f"- **{entry.kind}** in round {entry.round}, cites "
+                    f"{', '.join(entry.keys) or 'nothing'}, source check: "
+                    f"{wording.support_verdict(entry.verdict)}: {common.md_escape(entry.text)}"
+                )
+
+
+def round_details(catalog: data.VersionCatalog, chain: str, *, key: str) -> None:
+    report = catalog.reports.get(chain)
+    if report is None:
+        return
+    with st.expander(f"{wording.DETAILS}: every round of this revision in numbers", key=key):
+        rows = []
+        for record in report.rounds:
+            rows.append(
+                {
+                    "Round": record.round,
+                    "Started from": catalog.short_label(record.parent_id),
+                    "Result": wording.outcome_text(record.outcome),
+                    "Score before": round(record.score_before.density, 2),
+                    "Score after": round(record.score_after.density, 2) if record.score_after else None,
+                    "Change": f"{-record.relative_drop:+.1%}" if record.relative_drop is not None else "",
+                    "Edits tried": record.candidates,
+                    "Kept": record.accepted,
+                    "Rejected": record.rejected,
+                    "Why rejected": "; ".join(
+                        f"{wording.reason_text(code)} x{count}"
+                        for code, count in record.rejection_reasons.items()
+                    ),
+                    "Version id": record.version_id or "",
+                    "Cost (USD)": record.cost_usd,
+                    "Model calls": record.model_calls,
+                }
+            )
+        st.dataframe(rows, hide_index=True, width="stretch")
+        if report.strategy in ("H", "R"):
+            st.caption(str(report.settings.get("round_acceptance", "")))
+
+
+def compare_controls(
+    catalog: data.VersionCatalog, version_id: str, info: data.VersionInfo
+) -> tuple[str, str, str]:
+    others = [vid for vid in catalog.ids() if vid != version_id]
+    if st.session_state.get(COMPARE_KEY) not in others:
+        start = "v0" if "v0" in others else info.parent_id
+        st.session_state[COMPARE_KEY] = start if start in others else others[0]
+    st.session_state.setdefault(VIEW_KEY, wording.VIEW_SIDE_BY_SIDE)
+    st.session_state.setdefault(FILTER_KEY, wording.FILTER_ALL)
+    left, middle, right = st.columns([3, 2, 3])
+    before_id = left.selectbox(
+        "Compare with (the earlier version)",
+        others,
+        key=COMPARE_KEY,
+        format_func=catalog.label,
+        help="Starts at the first draft, so every round that led to this version is included.",
+    )
+    view = middle.radio(
+        "View",
+        [wording.VIEW_SIDE_BY_SIDE, wording.VIEW_INLINE],
+        key=VIEW_KEY,
+        horizontal=True,
+        help="Side by side pairs each paragraph; on a narrow screen the two columns stack, and Inline "
+        "shows both in one text.",
+    )
+    shown = right.radio(
+        "Show",
+        [wording.FILTER_ALL, wording.FILTER_CHANGED, wording.FILTER_REJECTED],
+        key=FILTER_KEY,
+        horizontal=True,
+    )
+    return str(before_id), str(view), str(shown)
 
 
 def compare_tab(
     ref: data.RunRef, catalog: data.VersionCatalog, version: DraftVersion, info: data.VersionInfo
 ) -> None:
-    others = [vid for vid in catalog.ids() if vid != version.version_id]
-    if not others:
-        st.info("This run has only one version; there is nothing to compare yet.")
+    score_chart(catalog)
+    st.divider()
+    if len(catalog.versions) < 2:
+        st.info("This paper has only its first draft, so there is nothing to compare yet.")
         return
-    if st.session_state.get(COMPARE_KEY) not in others:
-        start = "v0" if "v0" in others else info.parent_id
-        st.session_state[COMPARE_KEY] = start if start in others else others[0]
-    before_id = st.selectbox(
-        "Compare with (before)",
-        others,
-        key=COMPARE_KEY,
-        help="Defaults to v0, so every round that led to this version is listed.",
-    )
+    if info.version_id == "v0":
+        final_id, _how = data.final_version_id(ref.store(), catalog)
+        st.info(
+            "You are reading the first draft. Choose a later version in the “Version” box above to see what "
+            "it changed."
+        )
+        if final_id and final_id != "v0":
+            st.button(
+                f"Show {catalog.label(final_id)}",
+                key="compare_show_final",
+                on_click=show_version,
+                args=(final_id,),
+            )
+        return
+    before_id, view, shown = compare_controls(catalog, version.version_id, info)
     before = state.version(ref, before_id)
     path = data.ancestry(catalog, version.version_id)
     versions = state.versions(ref, [vid for vid in path if catalog.get(vid)])
     decisions = data.edits_between(ref.store(), catalog, versions, before_id, version.version_id)
+    numbers = data.citation_numbers(version, before)
+    before_label, after_label = catalog.label(before_id), catalog.label(version.version_id)
     if before_id not in path:
         st.caption(
-            f"{before_id} is not an ancestor of {version.version_id}: the decisions listed are those that "
-            f"made {version.version_id} from v0."
+            f"{before_label} is not an earlier stage of {after_label}: the edits listed below are the ones "
+            f"that made {after_label} from the first draft."
         )
-    st.caption(
-        "By sentence: grey = unchanged, red = only in the earlier version, green = new in this version. "
-        "Under each section: the edits the guard and the audits accepted or rejected, with their reasons."
-    )
-    for name in SECTION_NAMES:
-        old, new = before.section(name), version.section(name)
-        rows = data.sentence_diff(old.text if old else "", new.text if new else "")
-        changed = sum(1 for row in rows if row.kind != "same")
-        mine = [d for d in decisions if d.section == name]
-        title = SECTION_TITLES[name]
-        if changed:
-            st.markdown(f"##### {title}: {changed} of {len(rows)} sentence(s) differ")
-            st.html(common.diff_html(rows))
-        else:
-            with st.expander(f"{title}: unchanged ({len(rows)} sentences)"):
-                st.html(common.diff_html(rows))
-        for decision in mine:
-            st.markdown(decision_line(decision))
-            if not decision.accepted:
-                with st.expander(
-                    f"Rejected candidate for {decision.target} (round {decision.round}): reasons and text"
-                ):
-                    for reason in decision.reasons:
-                        st.markdown(f"- {common.md_escape(reason)}")
-                    if decision.candidate is not None:
-                        st.html(
-                            common.diff_html(data.sentence_diff(decision.original or "", decision.candidate))
-                        )
-                        st.caption(f"Archived in {decision.rejected_file}.")
+    rejected = [d for d in decisions if not d.accepted]
+    if shown == wording.FILTER_REJECTED:
+        if not rejected:
+            st.success("No edit was rejected on the way to this version.")
+        for decision in rejected:
+            rejected_edit(decision, numbers)
+    else:
+        st.caption(
+            f"Before: {before_label}. After: {after_label}. Removed words have a red background and are "
+            "struck through; added words have a green background and are underlined."
+        )
+        for name in SECTION_NAMES:
+            pairs = data.paragraph_pairs(before, version, name)
+            changed = [pair for pair in pairs if pair.kind != "same"]
+            mine = [d for d in decisions if d.section == name]
+            title = SECTION_TITLES[name]
+            if not changed:
+                if shown == wording.FILTER_ALL:
+                    st.markdown(f"##### {title}: unchanged")
+                    for decision in (d for d in mine if not d.accepted):
+                        rejected_edit(decision, numbers)
+                continue
+            st.markdown(f"##### {title}: {len(changed)} of {wording.plural(len(pairs), 'paragraph')} changed")
+            for pair in pairs if shown == wording.FILTER_ALL else changed:
+                pair_block(
+                    pair,
+                    view=view,
+                    numbers=numbers,
+                    before_label=before_label,
+                    after_label=after_label,
+                    key=f"{name}_{pair.kind}_{pair.number}",
+                )
+            for decision in mine:
+                if decision.accepted:
+                    st.caption(decision_line(decision))
+                elif shown == wording.FILTER_ALL:
+                    rejected_edit(decision, numbers)
+    if info.strategy == "H":
+        agent_details(ref, version, info)
+    if info.chain is not None:
+        round_details(catalog, info.chain, key="rounds_changed")
 
 
-# =========================================================================== style diagnostics
-def diagnostics_tab(ref: data.RunRef, catalog: data.VersionCatalog, info: data.VersionInfo) -> None:
+# =========================================================================== AI-style score
+def chain_label(catalog: data.VersionCatalog, chain: str) -> str:
+    report = catalog.reports[chain]
+    name = wording.strategy_name(report.strategy)
+    return name if chain == report.strategy else f"{name} (experiment {chain})"
+
+
+def examples_column(title: str, examples: list[data.StyleExample]) -> None:
+    st.markdown(f"**{title}**")
+    if not examples:
+        st.caption("Nothing was flagged.")
+        return
+    by_category: dict[str, list[data.StyleExample]] = {}
+    for example in examples:
+        by_category.setdefault(example.category, []).append(example)
+    order = [c for c in wording.CATEGORY_NAMES if c in by_category]
+    order += [c for c in by_category if c not in order]
+    for category in order:
+        items = by_category[category]
+        st.markdown(f"{wording.category_name(category)} ({len(items)})")
+        for example in items[:EXAMPLES_SHOWN]:
+            where = wording.section_title(example.section)
+            hint = f" *{common.md_escape(example.hint)}*" if example.hint else ""
+            st.markdown(f"- {where}: “{common.md_escape(example.match)}”{hint}")
+        if len(items) > EXAMPLES_SHOWN:
+            st.caption(f"and {len(items) - EXAMPLES_SHOWN} more of this kind")
+
+
+def score_tab(ref: data.RunRef, catalog: data.VersionCatalog, info: data.VersionInfo) -> None:
+    st.caption(wording.STYLE_SCORE_NOTE)
     chains = list(catalog.reports)
     if not chains:
-        st.info("No revision chain has run for this run yet.")
+        st.info(
+            "No revision has run for this paper yet. The score is measured when a revision starts: it "
+            "compares the first draft with every round."
+        )
         return
     if st.session_state.get(CHAIN_KEY) not in chains:
         st.session_state[CHAIN_KEY] = info.chain if info.chain in chains else chains[0]
-    chain = st.selectbox("Revision chain", chains, key=CHAIN_KEY)
+    chain = st.selectbox(
+        "Revision", chains, key=CHAIN_KEY, format_func=lambda name: chain_label(catalog, name)
+    )
     report = catalog.reports[chain]
     if report.status == "failed":
         stage = f"style_loop/{chain}"
@@ -300,114 +724,99 @@ def diagnostics_tab(ref: data.RunRef, catalog: data.VersionCatalog, info: data.V
             if continuable
             else data.next_step_for(stage, report.run_id)
         )
-        common.failure(f"Revision chain {chain}", report.error or "no error text was recorded", next_step)
+        common.failure(
+            f"The revision “{chain_label(catalog, chain)}”",
+            report.error or "no error text was recorded",
+            next_step,
+        )
         if continuable:
             live_view.continue_button(
                 ref,
                 live_view.status(),
                 key=f"continue_chain_{chain}",
-                note=" The progress is shown on the Research page.",
+                note=f" The progress is shown on the {wording.PAGE_START} page.",
             )
-    st.markdown(
-        f"**Chain {chain}** (strategy {report.strategy}): {report.status}, stop: "
-        f"{report.stop_reason or '-'}, final version {report.final_version_id}"
+    before_label = catalog.short_label(report.start_version_id)
+    after_label = catalog.short_label(report.final_version_id)
+    same = report.final_version_id == report.start_version_id
+    cols = st.columns(3)
+    cols[0].metric(f"{wording.STYLE_SCORE_NAME}: {before_label}", f"{report.start.density:.2f}")
+    if same:
+        cols[1].metric(f"{wording.STYLE_SCORE_NAME}: after the revision", "unchanged")
+    else:
+        cols[1].metric(
+            f"{wording.STYLE_SCORE_NAME}: {after_label}",
+            f"{report.final.density:.2f}",
+            delta=f"{report.final.density - report.start.density:+.2f}",
+            delta_color="inverse",
+        )
+    stop = wording.stop_text(report.stop_reason, min_gain=report.min_gain) if report.status == "done" else ""
+    cols[2].markdown(f"{wording.rounds_text(len(report.rounds)).capitalize()} so far. {stop}")
+    before_rates, after_rates = data.category_rates(report.start), data.category_rates(report.final)
+    categories = [c for c in wording.COURSE_CATEGORIES if c in before_rates or c in after_rates]
+    categories += [
+        c
+        for c in {**before_rates, **after_rates}
+        if c not in categories and (before_rates.get(c) or after_rates.get(c))
+    ]
+    st.markdown("**The six kinds of AI-style writing, per 1,000 words**")
+    table = {
+        "Kind": [wording.category_name(c) for c in categories],
+        f"Before: {before_label}": [round(before_rates.get(c, 0.0), 2) for c in categories],
+    }
+    if not same:
+        table[f"After: {after_label}"] = [round(after_rates.get(c, 0.0), 2) for c in categories]
+    st.bar_chart(
+        table,
+        x="Kind",
+        y=[column for column in table if column != "Kind"],
+        stack=False,
+        sort=False,
+        y_label="Flagged patterns per 1,000 words",
+        height=320,
     )
-    st.markdown(f"#### {data.STYLE_LABEL.capitalize()}")
-    st.caption(
-        "D = 1,000 x (sum of the weights of the linter's findings) / words; lower means fewer flagged "
-        "patterns. It is PaperTrail's own style linter, not an AI probability and not a GPTZero score."
-    )
-    series = data.chain_series(report)
+    st.markdown("**Flagged examples from the text**")
+    store = ref.store()
     left, right = st.columns(2)
     with left:
-        st.markdown("Density per round (round 0 = v0)")
-        st.line_chart(
-            {"Round": [p["Round"] for p in series], "D": [round(p["D"], 3) for p in series]},
-            x="Round",
-            y="D",
-            x_label="Round",
-            y_label="Density per 1,000 words",
-        )
-        not_accepted = [p["Version"] for p in series if not p["Accepted"]]
-        if not_accepted:
-            st.caption(f"Not accepted (kept for the record): {', '.join(not_accepted)}.")
+        examples_column(f"Before: {before_label}", data.style_examples(store, chain, report.start_version_id))
     with right:
-        table = data.category_table(report)
-        st.markdown("Weighted findings by category")
-        st.bar_chart(
-            table,
-            x="Category",
-            y=[c for c in table if c != "Category"],
-            stack=False,
-            y_label="Weighted findings",
-        )
-    st.dataframe(data.round_rows(report), hide_index=True, width="stretch")
-    if report.strategy == "H":
-        st.caption(str(report.settings.get("round_acceptance", "")))
-
-
-# =========================================================================== strategy H
-def traces_tab(ref: data.RunRef, version: DraftVersion, info: data.VersionInfo) -> None:
-    if info.chain is None:
-        return
-    rows = section_results(version.block_decisions)
-    st.markdown(
-        "Every body section had its own agent session; its checks decided whether the rewrite was kept."
-    )
-    st.dataframe(
-        [
-            {
-                "Section": row["target"].split(":", 1)[-1],
-                "Kept": "yes" if row["accepted"] else "rolled back",
-                "Why": "; ".join(row["reasons"])[:300],
-                "Added": row["added"],
-                "Reworded": row["reworded"],
-                "Deleted": row["deleted"],
-                "Tool calls": row["tool_calls"],
-                "Turns": row["model_turns"],
-                "Cost (USD)": row["cost_usd"],
-            }
-            for row in rows
-        ],
-        hide_index=True,
-        width="stretch",
-    )
-    store = ref.store()
-    for name in BODY_SECTION_NAMES:
-        lines = data.agent_trace(store, info.chain, name)
-        if not lines:
-            continue
-        calls = sum(1 for line in lines if line.get("type") == "tool")
-        with st.expander(f"Agent tool calls: {SECTION_TITLES[name]} ({calls} calls)"):
-            st.dataframe(data.trace_rows(lines), hide_index=True, width="stretch")
-    news = data.new_sentences(store, info.chain, info.round)
-    if news:
-        with st.expander(f"Sentences strategy H added or reworded ({len(news)})"):
-            for entry in news.values():
-                st.markdown(
-                    f"- **{entry.kind}** (round {entry.round}, cites "
-                    f"{', '.join(entry.keys) or 'nothing'}, support audit {entry.verdict or '-'}): "
-                    f"{common.md_escape(entry.text)}"
-                )
+        if same:
+            st.markdown("**After the revision**")
+            st.caption("No round of this revision was kept, so the text is the first draft's.")
+        else:
+            examples_column(
+                f"After: {after_label}", data.style_examples(store, chain, report.final_version_id)
+            )
+    round_details(catalog, chain, key="rounds_score")
 
 
 # =========================================================================== hand edits
-def edit_tab(ref: data.RunRef, version: DraftVersion) -> None:
+def cards_column(ref: data.RunRef, block_id: str) -> None:
+    """The claims of the paragraph, when a full rewrite listed them: what an edit has to keep."""
+    st.markdown("**What this paragraph claims** (keep every claim, its citation and its numbers)")
+    for card in data.claim_cards(ref.store(), block_id):
+        extras = [str(card.get("cite") or "").strip(), ", ".join(str(n) for n in card.get("numbers") or [])]
+        tail = " · ".join(part for part in extras if part)
+        st.markdown(
+            f"{card.get('n', '?')}. {common.md_escape(str(card.get('claim', '')))}"
+            + (f" ({common.md_escape(tail)})" if tail else "")
+        )
+
+
+def edit_tab(ref: data.RunRef, version: DraftVersion, catalog: data.VersionCatalog) -> None:
     st.markdown(
-        "Change one paragraph by hand. The new text goes through the same deterministic guard as strategy "
-        "O (numbers, citation keys, protected terms, length, readability, the citation re-check) and the "
-        "same revision audit; if everything passes it is saved as a new version `human-v<k>`, otherwise "
-        "you see why."
+        "Change one paragraph by hand. Your text goes through the same checks as an automatic edit: numbers, "
+        "citations, protected terms, length, grammar and reading level, then a check that the meaning is "
+        "the same. If it passes, it is saved as a new version; if not, you see why."
     )
     if ref.read_only:
-        st.info(
-            "This is an example run from examples/runs/: it is read-only. Hand edits work on runs in runs/."
-        )
+        st.info(READ_ONLY_EDIT)
         return
     if state.missing_keys(("judge",)):
         st.warning(
-            "No API key for the audit model: the deterministic checks still run, but the revision audit "
-            "cannot, so an edit is never saved without a key.",
+            "No API key for the meaning check: the other checks still run, but an edit is only saved after "
+            "the meaning check, so nothing can be saved without a key.",
             icon=":material/key_off:",
         )
     blocks = [(block.id, block.text) for section in version.sections for block in section.blocks]
@@ -418,16 +827,23 @@ def edit_tab(ref: data.RunRef, version: DraftVersion) -> None:
         "Paragraph",
         [b for b, _ in blocks],
         key=EDIT_BLOCK_KEY,
-        format_func=lambda b: f"{b}: {texts[b][:80]}...",
+        format_func=lambda b: f"{wording.target_label(b)}: {texts[b][:70]}...",
     )
-    text = st.text_area(
-        "New text of the paragraph",
-        value=texts[block_id],
-        key=f"edit_text_{version.version_id}_{block_id}",
-        height=220,
-    )
-    if st.button("Check and save as a new version", key="edit_submit", type="primary"):
-        with st.spinner("Checking the edit..."):
+    has_cards = bool(data.claim_cards(ref.store(), block_id))
+    left, right = st.columns([3, 2]) if has_cards else (st.container(), None)
+    with left:
+        text = st.text_area(
+            "New text of the paragraph",
+            value=texts[block_id],
+            key=f"edit_text_{version.version_id}_{block_id}",
+            height=240,
+        )
+        clicked = st.button("Check and save my edit", key="edit_submit", type="primary")
+    if right is not None:
+        with right:
+            cards_column(ref, block_id)
+    if clicked:
+        with st.spinner("Checking your edit..."):
             try:
                 outcome = human_edit.submit_human_edit(
                     ref.store(),
@@ -438,7 +854,7 @@ def edit_tab(ref: data.RunRef, version: DraftVersion) -> None:
                 )
             except LLMError as exc:
                 common.failure(
-                    "The revision audit of your edit",
+                    "The meaning check of your edit",
                     exc,
                     "Check the key and the connection (`uv run papertrail doctor --online`), then submit "
                     "again; nothing was saved.",
@@ -457,54 +873,65 @@ def edit_tab(ref: data.RunRef, version: DraftVersion) -> None:
     outcome = st.session_state.get(EDIT_RESULT)
     if outcome is not None and outcome.base_version_id == version.version_id and outcome.block_id == block_id:
         show_outcome(outcome)
-    history(ref)
+    history(ref, catalog)
+
+
+def outcome_reasons(outcome: human_edit.HumanEditOutcome) -> str:
+    """Why an edit was not saved: each reason as a sentence, with what exactly the check found."""
+    lines = []
+    for sentence, detail in wording.explained_reasons(outcome.reason_codes, outcome.reasons):
+        found = wording.finding_text(detail)
+        lines.append(f"- {sentence}" + (f" ({common.md_escape(found)})" if found else ""))
+    return "\n".join(lines)
 
 
 def show_outcome(outcome: human_edit.HumanEditOutcome) -> None:
-    reasons = "\n".join(f"- {common.md_escape(reason)}" for reason in outcome.reasons)
-    if outcome.status == "accepted" and outcome.version is not None:
-        st.success(
-            f"**Accepted:** saved as **{outcome.version.version_id}** (attempt "
-            f"{outcome.attempt}).\n\n{reasons}"
-        )
+    head = wording.edit_outcome(outcome.status)
+    if outcome.status in ("accepted", "already_saved") and outcome.version is not None:
+        name = wording.version_label(outcome.version.version_id, strategy=outcome.version.strategy)
+        if outcome.status == "accepted":
+            st.success(f"**{head} as {name}.** {wording.EDIT_ACCEPTED}")
+        else:
+            st.info(f"**{head} as {name}.** This exact edit was saved before; nothing new was written.")
         st.button(
-            f"Show {outcome.version.version_id}",
+            f"Show {name}",
             key=f"show_{outcome.version.version_id}",
             on_click=show_version,
             args=(outcome.version.version_id,),
         )
-    elif outcome.status == "already_saved" and outcome.version is not None:
-        st.info(reasons)
-        st.button(
-            f"Show {outcome.version.version_id}",
-            key=f"show_saved_{outcome.version.version_id}",
-            on_click=show_version,
-            args=(outcome.version.version_id,),
-        )
     elif outcome.status == "rejected":
-        st.error(f"**Rejected** (attempt {outcome.attempt}; nothing was saved as a version):\n\n{reasons}")
+        st.error(
+            f"**{head}.** Your edit did not pass, so the paragraph stays as it was:\n\n"
+            f"{outcome_reasons(outcome)}"
+        )
     elif outcome.status == "audit_unavailable":
-        st.warning(f"**Not saved:**\n\n{reasons}")
+        st.warning(f"**{head}.** {wording.EDIT_NO_MODEL}")
+    elif outcome.status == "unchanged":
+        st.info(f"**{head}.** {wording.EDIT_UNCHANGED}")
+    elif outcome.status == "empty":
+        st.info(f"**{head}.** {wording.EDIT_EMPTY}")
     else:
-        st.info(reasons)
+        st.info("\n".join(f"- {common.md_escape(reason)}" for reason in outcome.reasons))
 
 
-def history(ref: data.RunRef) -> None:
+def history(ref: data.RunRef, catalog: data.VersionCatalog) -> None:
     attempts = human_edit.edit_attempts(ref.store())
     if not attempts:
         return
     rows: list[dict[str, Any]] = [
         {
             "Attempt": a.get("attempt"),
-            "Edited version": a.get("base_version_id"),
-            "Paragraph": a.get("target"),
-            "Outcome": a.get("outcome"),
-            "New version": a.get("version_id") or "",
-            "Reasons": "; ".join(a.get("reasons", []))[:300],
+            "Edited version": catalog.short_label(str(a.get("base_version_id"))),
+            "Paragraph": wording.target_label(str(a.get("target"))),
+            "Result": wording.edit_outcome(str(a.get("outcome"))),
+            "Saved as": catalog.short_label(str(a["version_id"])) if a.get("version_id") else "",
+            "Why": wording.reasons_line(a.get("reason_codes") or [])
+            if a.get("outcome") == "rejected"
+            else "",
         }
         for a in reversed(attempts)
     ]
-    with st.expander(f"Earlier hand edits of this run ({len(rows)})"):
+    with st.expander(f"{wording.DETAILS}: your earlier edits of this paper ({len(rows)})"):
         st.dataframe(rows, hide_index=True, width="stretch")
 
 
@@ -513,48 +940,48 @@ def render() -> None:
     """The page (``ui/pages/draft_revise.py`` calls this)."""
     st.title(wording.PAGE_DRAFT)
     st.caption(
-        "Second half: the fact-checked first draft (v0) and its revisions. Every claim keeps its "
-        "evidence; every edit was accepted or rejected for a recorded reason."
+        "The checked first draft and its revisions. Every claim keeps its source; every edit was kept or "
+        "rejected for a reason you can read."
     )
     ref = state.current_ref()
-    live_view.handle_request(ref, on_research_page=False)  # a Continue click starts it, then shows Research
+    live_view.handle_request(ref, on_research_page=False)  # a Resume click starts it, then shows Start
     live_view.notice(ref)
     if ref is None:
         common.no_run_selected("its draft and revisions")
         return
     strip.header(ref, page="draft")
     catalog: data.VersionCatalog | None = None
-    with common.guarded("Reading the run's versions", "Check versions/ and chains/ of the run folder."):
+    with common.guarded("Reading the paper's versions", "Check versions/ and chains/ of the paper's folder."):
         catalog = state.catalog(ref)
     if catalog is None:
         return
     for problem in catalog.problems:
         common.failure(
-            "Reading a revision chain", problem, "That chain is left out below; the others are shown."
+            "Reading a revision", problem, "That revision is left out below; the others are shown."
         )
     if not catalog.versions:
-        st.info(f"Run {ref.run_id} has no draft yet: v0 is written by the draft step.")
+        st.info(
+            "This paper has no draft yet. The first draft appears here once it is written and its cited "
+            f"sentences are checked; the {wording.PAGE_START} page shows how far the paper is."
+        )
         return
-    version_id = version_picker(ref, catalog)
+    with common.guarded("Summing up the paper", "Reload the page; the tabs below still work."):
+        summary_card(ref, catalog)
+    version_id, final_id, how = version_picker(ref, catalog)
     info = catalog.get(version_id)
     version: DraftVersion | None = None
-    with common.guarded(f"Reading version {version_id}", "Pick another version; this file may be damaged."):
+    with common.guarded("Reading the chosen version", "Pick another version; this file may be damaged."):
         version = state.version(ref, version_id)
     if version is None or info is None:
         return
-    version_summary(info, version)
-    names = ["Read and check citations", "Compare versions", "Style diagnostics", "Edit a paragraph"]
-    if info.strategy == "H":
-        names.append("Strategy H: agent traces")
-    tabs = st.tabs(names)
-    with tabs[0], common.guarded("Showing the text and its citations", "Pick another version or reload."):
+    version_line(info, version, catalog, final_id)
+    tabs = st.tabs([wording.TAB_READ, wording.TAB_CHANGED, wording.TAB_SCORE, wording.TAB_EDIT])
+    with tabs[0], common.guarded("Showing the text and its sources", "Pick another version or reload."):
         read_tab(ref, catalog, version, info)
-    with tabs[1], common.guarded("Comparing the versions", "Pick another pair of versions."):
+    with tabs[1], common.guarded("Showing what changed", "Pick another pair of versions."):
         compare_tab(ref, catalog, version, info)
-    with tabs[2], common.guarded("Showing the style diagnostics", "Check the chain's loop_report.json."):
-        diagnostics_tab(ref, catalog, info)
+    with tabs[2], common.guarded("Showing the AI-style score", "Check the revision's record."):
+        score_tab(ref, catalog, info)
     with tabs[3], common.guarded("Preparing the hand edit", "Reload the page."):
-        edit_tab(ref, version)
-    if info.strategy == "H":
-        with tabs[4], common.guarded("Showing the agent traces", "Check the chain's agent_traces/ files."):
-            traces_tab(ref, version, info)
+        edit_tab(ref, version, catalog)
+    version_details(info, catalog, final_id, how)
