@@ -233,8 +233,81 @@ def test_a_service_outage_gives_unchecked_never_not_found():
             "arxiv": lambda title: [paper("Deep learning for bitcoin price prediction")],
         },
     )
-    assert [c.verdict for c in checks] == ["found", "not_found"]
+    # A match from the service that answered counts. Nothing similar there is NOT "not found" while another
+    # service was down (first real baseline, run 20261207-161734-dev-01-5c79: Semantic Scholar answered 429
+    # and five journal papers and books that arXiv does not hold were screened as not_found).
+    assert [c.verdict for c in checks] == ["found", "unchecked"]
     assert checks[0].services == ["arxiv"] and any("semantic_scholar" in note for note in checks[0].notes)
+    assert any("semantic_scholar did not answer" in note for note in checks[1].notes)
+    # With every service answering, nothing similar is "not found".
+    both = baseline.check_references(refs, {"semantic_scholar": lambda title: [], "arxiv": lambda title: []})
+    assert [c.verdict for c in both] == ["not_found", "not_found"]
+
+
+NESTED_REPLY = """# A Title
+
+## Abstract
+
+One paragraph of abstract text here.
+
+## Introduction
+
+Intro text.
+
+## Related Work
+
+Related text.
+
+## Methodology
+
+### Problem formulation
+
+Formulation text.
+
+### Evaluation protocol
+
+Protocol text that belongs to the methodology.
+
+## Experiments
+
+### Baselines
+
+Baseline text.
+
+## Conclusion
+
+Closing text.
+
+## References
+
+[1] A. Author. "A paper title that is long enough." Journal, 2020.
+"""
+
+
+def test_markdown_subsections_belong_to_the_section_above_them():
+    """Run 20261207-161734-dev-01-5c79: '## Methodology' held only '###' subsections and was counted as 0
+    words (structure incomplete), and '### Evaluation protocol' was taken for the experiments section."""
+    structure = baseline.split_baseline(NESTED_REPLY)
+    assert structure.complete and structure.other == []
+    assert structure.sections["methodology"] == [
+        "Formulation text.",
+        "Protocol text that belongs to the methodology.",
+    ]
+    assert structure.sections["experiments"] == ["Baseline text."]
+    nested = [h for h in structure.headings if str(h["section"]).startswith("subsection of")]
+    assert [h["title"] for h in nested] == ["Problem formulation", "Evaluation protocol", "Baselines"]
+    assert len(structure.reference_lines) >= 1
+
+
+def test_a_section_that_only_exists_as_a_nested_heading_is_still_found():
+    reply = NESTED_REPLY.replace("## Related Work\n\nRelated text.\n\n", "").replace(
+        "## Introduction\n\nIntro text.\n",
+        "## Introduction\n\nIntro text.\n\n### Related work\n\nNested related text.\n",
+    )
+    structure = baseline.split_baseline(reply)
+    assert structure.complete
+    assert structure.sections["related_work"] == ["Nested related text."]
+    assert structure.sections["introduction"] == ["Intro text."]
 
 
 # =========================================================================== the stored run

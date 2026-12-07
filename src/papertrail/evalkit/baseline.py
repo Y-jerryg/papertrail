@@ -208,22 +208,43 @@ def split_baseline(text: str) -> BaselineStructure:
     """Find the six sections and the reference list in a baseline reply. Headings may be Markdown (``#``),
     bold lines, or plain lines such as "1. Introduction"; the title wording is matched leniently
     (:func:`section_for`). A heading that is none of the six starts an "other" part when it has the same
-    form as the recognised section headings, and counts as a subsection of the current section otherwise."""
+    form as the recognised section headings, and counts as a subsection of the current section otherwise.
+
+    Markdown levels are a hierarchy: a ``###`` heading under ``## Methodology`` is a subsection of the
+    methodology whatever its title says, also when the title names another section ("### Evaluation").
+    The one exception keeps the split lenient towards the baseline: a nested heading that names one of the six
+    sections starts that section when the reply has no heading for it outside another section. (The first
+    real baseline, run 20261207-161734-dev-01-5c79, put all of its methodology into ``###`` subsections and
+    was reported with a methodology of 0 words.)"""
     lines = textutils.normalize_text(text).split("\n")
     sections: dict[str, list[str]] = {}
     other: list[dict[str, Any]] = []
     headings: list[dict[str, Any]] = []
     reference_lines: list[str] = []
     title: str | None = None
-    # The forms (kind, level) the reply uses for the headings of the six sections: a heading of another title
-    # in one of these forms is a part of its own ("Discussion"), any other heading a subsection.
+    # First pass. The forms (kind, level) the reply uses for the headings of the six sections outside any
+    # other section: a heading of another title in one of these forms is a part of its own ("Discussion"),
+    # any other heading a subsection. ``top_level`` holds the sections that have such a heading.
     forms: set[tuple[str, int]] = set()
+    top_level: set[str] = set()
+    seen_section = False
+    open_level: int | None = None  # the Markdown level of the heading that opened the current part
     for line in lines:
         found = _heading(line)
-        if found is not None and not found.numbered_sub and section_for(found.title) in SECTION_NAMES:
+        if found is None:
+            continue
+        if found.kind == "md" and seen_section and open_level is not None and found.level > open_level:
+            continue  # nested in the part above it
+        name = section_for(found.title)
+        if name in SECTION_NAMES and not found.numbered_sub:
             forms.add((found.kind, found.level))
+            top_level.add(name)
+            seen_section = True
+        if seen_section:
+            open_level = found.level if found.kind == "md" else None
     top_md = min((level for kind, level in forms if kind == "md"), default=None)
     started = False  # a section heading has been seen
+    open_level = None
     current: str | None = None  # a section name, "other", "references" or None (before the first heading)
     paragraph: list[str] = []
 
@@ -261,9 +282,15 @@ def split_baseline(text: str) -> BaselineStructure:
         flush()
         name = section_for(heading.title)
         record = {"title": heading.title, "kind": heading.kind, "level": heading.level, "section": name}
+        nested = heading.kind == "md" and started and open_level is not None and heading.level > open_level
+        if nested and not (name in SECTION_NAMES and name not in top_level and not heading.numbered_sub):
+            record["section"] = f"subsection of {current}" if current else "ignored"
+            headings.append(record)
+            continue
         if name is not None and not heading.numbered_sub:
             started = True
             current = name
+            open_level = heading.level if heading.kind == "md" else None
             headings.append(record)
             continue
         if not started:
@@ -277,6 +304,7 @@ def split_baseline(text: str) -> BaselineStructure:
         shallower = heading.kind == "md" and top_md is not None and heading.level < top_md
         if same_form or shallower:
             current = "other"
+            open_level = heading.level if heading.kind == "md" else None
             other.append({"title": heading.title, "paragraphs": []})
             record["section"] = "other"
         else:
@@ -702,8 +730,10 @@ def check_references(
     references: Sequence[Reference], searchers: Mapping[str, Searcher]
 ) -> list[ReferenceCheck]:
     """Screen every reference with every searcher (service name -> title search). A service that fails once
-    is not asked again and every later row says so; when no service answered for a reference, its verdict is
-    ``unchecked`` (never ``not_found``: a service outage is not evidence that a paper does not exist)."""
+    is not asked again and every later row says so. ``not_found`` needs an answer from every service: when a
+    service did not answer for a reference and the others found nothing like it, the verdict is ``unchecked``
+    (a service outage is not evidence that a paper does not exist; arXiv alone does not hold journal papers
+    and books). A match found by the services that did answer still counts."""
     down: dict[str, str] = {}
     checks: list[ReferenceCheck] = []
     for reference in references:
@@ -729,6 +759,13 @@ def check_references(
             check = ReferenceCheck(reference, "unchecked", notes=["no literature service answered"])
         else:
             check = judge_reference(reference, candidates)
+            silent = [service for service in searchers if service not in answered]
+            if check.verdict == "not_found" and silent:
+                check.verdict = "unchecked"
+                check.notes.append(
+                    f"nothing similar in {', '.join(answered)}, but {', '.join(silent)} did not answer: not "
+                    "evidence that the paper does not exist"
+                )
         check.services = answered
         check.notes.extend(notes)
         checks.append(check)
