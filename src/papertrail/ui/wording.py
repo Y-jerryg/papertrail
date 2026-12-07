@@ -582,6 +582,30 @@ def detector_class(name: str | None) -> str:
     return DETECTOR_CLASSES.get(name, name)
 
 
+#: Arm of the evaluation (``config.EVAL_ARMS``) -> what the draft is.
+BASELINE_ARM = "B0"
+BASELINE_NAME = "Plain model (baseline)"
+
+
+def arm_name(arm: str) -> str:
+    if arm == BASELINE_ARM:
+        return BASELINE_NAME
+    if arm == V0_ID:
+        return FIRST_DRAFT
+    return STRATEGY_NAMES.get(arm, arm)
+
+
+#: Split of the evaluation -> what it is.
+SPLIT_NAMES: dict[str, str] = {
+    "dev": "Development set (used to build the system; not a held-out result)",
+    "heldout": "Held-out set (tasks handed over after the freeze)",
+}
+
+
+def split_name(split: str) -> str:
+    return SPLIT_NAMES.get(split, split)
+
+
 # =========================================================================== numbers and times
 def percent(value: float | None) -> str:
     """A 0-1 probability as a whole percentage ("99%"); "not scanned" when there is none."""

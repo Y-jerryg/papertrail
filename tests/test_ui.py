@@ -18,7 +18,7 @@ from streamlit.testing.v1 import AppTest
 from papertrail import config, scans
 from papertrail.nodes import human_edit
 from papertrail.store import RunStore
-from papertrail.ui import data, draft_revise, live, state, wording
+from papertrail.ui import data, draft_revise, evaluation, live, progress, state, wording
 from tests.fake_llm import FakeLLM
 from tests.test_draft import make_gateway
 from tests.test_revise import auditor
@@ -337,9 +337,17 @@ def test_the_evaluation_table_shows_scores_pending_units_and_no_baseline_yet(arc
     assert full_v0["AI"] == "0.98" and full_v0["Source"] == "manual"
     assert (table["AI"] == "pending").any()
     shown = texts(at)
+    # the conclusion first, in plain figures; the scan commands' own line is under Details
+    assert f"**{wording.MAIN_RESULT}**" in shown
+    figures = {m.label: m.value for m in at.metric}
+    assert figures["Before: First draft"] == "98% AI"
+    assert figures["After: Targeted edits, round 1"] == "not scanned yet"
     assert "Primary metric (full unit, class_probabilities.ai): v0 0.98 -> O-v1 pending" in shown
-    assert "build step 13" in shown
-    assert any(e.label.startswith("O-v1/full") for e in at.expander)
+    total, done = progress.scan_counts(data.find_run(archive.run_id))
+    assert done == 1 and f"**{done} of {total} done**" in shown
+    assert at.button(key="wizard_open").label == wording.SCAN_CONTINUE
+    notes = [i.value for i in at.info]
+    assert evaluation.BASELINE_NOT_RUN in notes and evaluation.READERS_NOT_RUN in notes  # said, not faked
 
 
 def test_a_manual_scan_is_imported_with_its_screenshot_from_the_form(archive):
@@ -351,9 +359,11 @@ def test_a_manual_scan_is_imported_with_its_screenshot_from_the_form(archive):
     at.selectbox(key="eval_class").set_value("human")
     at.date_input(key="eval_day").set_value(date.today())
     at.file_uploader(key="eval_screenshot").upload("scan.png", PNG, "image/png")
-    button(at, "Import the score").click().run()
+    at.button(key="eval_submit").click().run()
     assert_clean(at)
-    assert any("Saved the GPTZero score of O-v1/full" in s.value for s in at.success)
+    name = "Targeted edits, round 1 · Whole paper"
+    assert at.selectbox(key="eval_unit").format_func("O-v1/full") == name
+    assert any(f"Saved the scan of “{name}”: 12% AI." in s.value for s in at.success)
     shot = scans.screenshot_path(archive.run_id, "O-v1", "full")
     assert shot.read_bytes() == PNG
     record = scans.load_scores(archive)[f"{archive.run_id}/O-v1/full"]
@@ -370,9 +380,9 @@ def test_a_bad_manual_scan_is_refused_and_nothing_is_saved(archive):
     at.text_input(key="eval_human").input("5")
     at.text_input(key="eval_mixed").input("2")
     at.file_uploader(key="eval_screenshot").upload("scan.png", PNG, "image/png")
-    button(at, "Import the score").click().run()
+    at.button(key="eval_submit").click().run()
     assert not at.exception
-    failure = next(e.value for e in at.error if "Importing the GPTZero score" in e.value)
+    failure = next(e.value for e in at.error if "Saving the scan of" in e.value)
     assert "must sum to 100" in failure.replace("\\", "") and "What to do next" in failure
     assert not scans.screenshot_path(archive.run_id, "O-v1", "full").exists()
     assert f"{archive.run_id}/O-v1/full" not in scans.load_scores(archive)

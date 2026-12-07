@@ -4,13 +4,17 @@ label typed again here."""
 
 from __future__ import annotations
 
+import json
+import shutil
+from datetime import date
 from pathlib import Path
 
 import pytest
 
-from papertrail import config
+from papertrail import config, scans
 from papertrail.store import RunStore
-from papertrail.ui import common, data, state, wording
+from papertrail.ui import common, data, evaluation, state, wording
+from tests.test_scans import PNG
 from tests.test_ui import app, assert_clean, page, texts
 from tests.ui_archive import copy_archive, isolated_template
 
@@ -213,3 +217,156 @@ def test_a_version_that_missed_the_improvement_rule_says_so(archive):
     info = data.VersionInfo("O-v2", "O", "O", 2, False, "O-v1", data.read_version(archive, "v0").created_at)
     assert info.label == "Targeted edits, round 2 (did not meet the improvement rule)"
     assert data.VersionCatalog((info,), {}).label("H-v9") == "Humanizer agent, round 9"  # named from the id
+
+
+# =========================================================================== C5: evaluation, scan wizard
+def pending(store: RunStore) -> list[scans.UnitStatus]:
+    selection = scans.select_units(store, ["v0", "O-v1"])
+    return [s for s in scans.unit_statuses(store, selection.units_to_scan) if s.state != "scanned"]
+
+
+def fill_scan(at, stem: str, *, ai: str, mixed: str, human: str, verdict: str | None, shot: bytes | None):
+    """Fill the wizard's form (set and submitted in one run: the widgets are inside a form)."""
+    at.text_input(key=f"wiz_ai_{stem}").input(ai)
+    at.text_input(key=f"wiz_mixed_{stem}").input(mixed)
+    at.text_input(key=f"wiz_human_{stem}").input(human)
+    if verdict is not None:
+        at.radio(key=f"wiz_class_{stem}").set_value(verdict)
+    if shot is not None:
+        at.file_uploader(key=f"wiz_shot_{stem}").upload("scan.png", shot, "image/png")
+    return at
+
+
+def test_the_scan_wizard_saves_one_scan_with_its_screenshot_and_moves_to_the_next_text(archive):
+    waiting = pending(archive)
+    first, second = waiting[0].unit, waiting[1].unit
+    assert (first.version_id, first.scope) == ("v0", "abstract")
+    at = page(app(archive), "evaluation")
+    at.button(key="wizard_open").click().run()
+    assert_clean(at)
+    total = len(waiting) + 1  # one text of the archive is scanned already
+    assert f"**Text 2 of {total}** · First draft · Abstract · {first.words:,} words" in texts(at)
+    assert first.text in [c.value for c in at.code]  # the text to copy, exactly the exported text
+    assert wording.SCAN_STEPS in [c.value for c in at.caption]
+    assert at.date_input(key=f"wiz_day_{first.stem}").value == date.today()
+
+    fill_scan(at, first.stem, ai="12", mixed="8", human="80", verdict="human", shot=PNG)
+    at.button(key=f"wiz_save_{first.stem}").click().run()
+    assert_clean(at)
+    assert any("Saved the scan of “First draft · Abstract”: 12% AI." in s.value for s in at.success)
+    shot = scans.screenshot_path(archive.run_id, "v0", "abstract")
+    assert shot.read_bytes() == PNG and shot.parent == config.gptzero_evidence_dir() / archive.run_id
+    assert shot.name == "v0__abstract.png"  # the existing naming rule: <version>__<scope>
+    record = scans.load_scores(archive)[first.unit_id]
+    assert record.source_mode == "manual" and record.text_sha256 == first.text_sha256
+    assert record.values["ai"] == pytest.approx(0.12) and record.values["predicted_class"] == "human"
+    assert record.screenshot_path == scans.project_relative(shot)
+    # the wizard moved on, and the count above went up
+    label = f"First draft · {wording.scope_label(second.scope)}"
+    assert f"**Text 3 of {total}** · {label} · {second.words:,} words" in texts(at)
+    assert f"**2 of {total} done**" in texts(at)
+    assert [s.unit.unit_id for s in pending(archive)] == [s.unit.unit_id for s in waiting[1:]]
+
+
+def test_the_wizard_refuses_numbers_that_do_not_add_up_and_saves_nothing(archive):
+    first = pending(archive)[0].unit
+    at = page(app(archive), "evaluation")
+    at.button(key="wizard_open").click().run()
+    fill_scan(at, first.stem, ai="90", mixed="2", human="5", verdict="ai", shot=PNG)
+    at.button(key=f"wiz_save_{first.stem}").click().run()
+    assert not at.exception
+    failure = next(e.value for e in at.error if "Saving the scan of" in e.value).replace("\\", "")
+    assert "must sum to 100" in failure and "What to do next" in failure and "--ai" not in failure
+    assert first.unit_id not in scans.load_scores(archive)
+    assert not scans.screenshot_path(archive.run_id, first.version_id, first.scope).exists()
+    assert "**Text 2 of" in texts(at)  # still the same text
+
+
+@pytest.mark.parametrize(
+    ("verdict", "shot", "reason"),
+    [
+        (None, PNG, "GPTZero's verdict is not chosen"),
+        ("ai", None, "there is no screenshot"),
+        ("ai", b"GIF89a not a png", "not a PNG or JPEG image"),
+    ],
+)
+def test_the_wizard_asks_for_the_verdict_and_a_real_screenshot(archive, verdict, shot, reason):
+    first = pending(archive)[0].unit
+    at = page(app(archive), "evaluation")
+    at.button(key="wizard_open").click().run()
+    fill_scan(at, first.stem, ai="98", mixed="1", human="1", verdict=verdict, shot=shot)
+    at.button(key=f"wiz_save_{first.stem}").click().run()
+    assert not at.exception
+    failure = next(e.value for e in at.error if "Saving the scan of" in e.value)
+    assert reason in failure and "What to do next" in failure  # what, why, and what to do now
+    assert first.unit_id not in scans.load_scores(archive)
+    assert not list(scans.screenshot_folder(archive.run_id).glob(f"{first.stem}.*"))
+
+
+def test_skipping_moves_on_and_identical_texts_are_explained_not_scanned_twice(archive):
+    waiting = pending(archive)
+    at = page(app(archive), "evaluation")
+    selection = scans.select_units(archive, ["v0", "O-v1"])
+    assert selection.same_text  # the revision left some sections as they were
+    note = next(c.value for c in at.caption if "exactly the same as another one" in c.value)
+    assert note.startswith(f"{len(selection.same_text)} texts skipped")
+    assert "Targeted edits, round 1 · Abstract = First draft · Abstract" in note
+    at.button(key="wizard_open").click().run()
+    for index, status in enumerate(waiting):
+        assert f"**Text {index + 2} of {len(waiting) + 1}**" in texts(at)
+        at.button(key=f"wiz_skip_{status.unit.stem}").click().run()
+        assert_clean(at)
+    assert any(f"You skipped {len(waiting)} texts" in i.value for i in at.info)
+    at.button(key="wizard_restart").click().run()
+    assert f"**Text 2 of {len(waiting) + 1}**" in texts(at)
+    assert not scans.load_scores(archive).keys() - {f"{archive.run_id}/v0/full"}  # skipping saves nothing
+
+
+def test_the_wizard_prepares_texts_that_were_never_exported(archive):
+    shutil.rmtree(archive.path("scans"))
+    first = pending(archive)[0].unit
+    at = page(app(archive), "evaluation")
+    assert not archive.exists(scans.EXPORT_INDEX_FILE)  # looking at the page writes nothing
+    at.button(key="wizard_open").click().run()
+    assert_clean(at)
+    index = scans.read_export_index(archive)
+    assert index is not None and index.units[first.unit_id].text_sha256 == first.text_sha256
+    fill_scan(at, first.stem, ai="0.97", mixed="0.02", human="0.01", verdict="ai", shot=PNG)
+    at.button(key=f"wiz_save_{first.stem}").click().run()
+    assert_clean(at)
+    assert scans.load_scores(archive)[first.unit_id].values["ai"] == pytest.approx(0.97)
+
+
+def test_results_of_the_evaluation_tooling_are_shown_when_they_exist(archive):
+    folder = config.eval_results_dir("dev")
+    folder.mkdir(parents=True)
+    rows = [
+        {"task_id": "DEV-01", "arm": "B0", "status": "done", "run_id": "20261207-000000-dev-01-b0b0"},
+        {"task_id": "DEV-01", "arm": "O", "status": "done", "run_id": archive.run_id},
+    ]
+    rows[0].update(
+        {"words_total": 1800, "density": 12.5, "gptzero": {"full": {"state": "scanned", "ai": 1.0}}}
+    )
+    rows[1].update(
+        {"words_total": 1900, "density": 6.25, "gptzero": {"full": {"state": "pending", "ai": None}}}
+    )
+    payload = {"split": "dev", "arms": ["B0", "O"], "tasks": ["DEV-01"], "rows": rows}
+    (folder / "metrics.json").write_text(json.dumps(payload), encoding="utf-8")
+    study = config.study_dir()
+    study.mkdir(parents=True)
+    judged = {name: {"text": text} for name, text in (("human", "70%"), ("A0", "20%"), ("A1", "35%"))}
+    score = {"readers_scored": 3, "trial": False, "meets_minimum_readers": True, "limits": "small sample"}
+    score["pooled"] = {"judgements": 72, "judged_human": judged, "a1_minus_a0": 0.15}
+    (study / "score.json").write_text(json.dumps(score), encoding="utf-8")
+    at = page(app(archive), "evaluation")
+    assert_clean(at)
+    notes = [i.value for i in at.info]
+    assert evaluation.BASELINE_NOT_RUN not in notes and evaluation.READERS_NOT_RUN not in notes
+    table = next(d.value for d in at.dataframe if "Draft" in d.value.columns)
+    assert list(table["Draft"]) == [wording.BASELINE_NAME, wording.strategy_name("O")]
+    assert list(table["Task"]) == ["DEV-01 (this paper)", "DEV-01 (this paper)"]
+    assert list(table[wording.STYLE_SCORE_NAME]) == [12.5, 6.25]
+    assert list(table["GPTZero: whole paper AI"]) == ["100%", ""]  # an empty cell, never a made-up value
+    readers = next(d.value for d in at.dataframe if "Paragraphs" in d.value.columns)
+    assert list(readers["Judged as written by a person"]) == ["70%", "20%", "35%"]
+    assert "+15.0 percentage points" in texts(at) and "3 readers judged 72 paragraphs." in texts(at)
