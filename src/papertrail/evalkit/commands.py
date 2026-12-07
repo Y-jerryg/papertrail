@@ -230,6 +230,34 @@ def run_eval_command(
                 file=out,
             )
             return 0
+        if args.action == "plateau":
+            from papertrail.evalkit import plateau
+
+            try:
+                built = plateau.build_plateau(
+                    args.split,
+                    runner.read_state(args.split),
+                    tasks=_split_list(args.tasks) or [],
+                    chains=_split_list(args.chains) or [],
+                    runs_dir=getattr(deps, "pipeline", None) and deps.pipeline.runs_dir,
+                )
+            except plateau.PlateauError as exc:
+                print(f"error: eval plateau: {exc}", file=err)
+                return 2
+            print(f"Plateau table (E1) for split {args.split}: {built.folder}", file=out)
+            for chain in built.chains:
+                print(
+                    f"  {chain['task']} {chain['arm']:<4} strategy {chain['strategy']}: "
+                    f"{chain['rounds']} round(s), "
+                    f"stop {chain['stop_reason']}, final {chain['final_version_id']}, D "
+                    f"{chain['d_start']:.2f} -> {chain['d_final']:.2f}"
+                    + (" (keep going)" if chain["keep_going"] else ""),
+                    file=out,
+                )
+            for line in built.missing:
+                print(f"  missing: {line}", file=out)
+            print("Files: " + ", ".join(path.name for path in built.files), file=out)
+            return 0
     except EvalInputError as exc:
         print(f"error: eval {args.action}: {exc}", file=err)
         return 2
@@ -405,6 +433,14 @@ def add_eval_parsers(sub: Any) -> None:
         "report", help="write eval/results/<split>/report.md with every table and chart"
     )
     report.add_argument("--split", choices=config.EVAL_SPLITS, required=True)
+    plateau = actions.add_parser(
+        "plateau",
+        help="the plateau experiment (E1): per-round table and figures of named chains in the tasks' "
+        "system runs, written to eval/results/plateau/",
+    )
+    plateau.add_argument("--split", choices=config.EVAL_SPLITS, default="dev")
+    plateau.add_argument("--tasks", required=True, help="comma-separated task ids, e.g. DEV-01,DEV-04")
+    plateau.add_argument("--chains", required=True, help="comma-separated chain names, e.g. G5,O5,R5")
     evaluation.set_defaults(func=_cmd_eval)
 
     study = sub.add_parser("study", help="reader-study sheets and scoring (human vs generated paragraphs)")
