@@ -100,7 +100,13 @@ def _cmd_revise(args: argparse.Namespace) -> int:
     from papertrail.revise_command import run_revise_command
 
     config.load_env()  # keys, models and caps come from .env
-    return run_revise_command(args.run_id, strategy=args.strategy, rounds=args.rounds, chain=args.chain)
+    return run_revise_command(
+        args.run_id,
+        strategy=args.strategy,
+        rounds=args.rounds,
+        chain=args.chain,
+        keep_going=args.keep_going,
+    )
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
@@ -208,23 +214,31 @@ def build_parser() -> argparse.ArgumentParser:
     revise.add_argument("--run-id", required=True, help="a run whose v0 is frozen (`papertrail draft`)")
     revise.add_argument(
         "--strategy",
-        choices=("O", "G", "H"),
+        choices=("O", "G", "H", "R"),
         required=True,
         help="O: targeted edits of the linter's findings; G: generic 'write like a human' rewrite (control "
-        "arm); H: humanizer rewrite agent with evidence tools, one session per body section (step 09B)",
+        "arm); H: humanizer rewrite agent with evidence tools, one session per body section (step 09B); R: "
+        "full rewrite of every paragraph from its claim cards, with human-written examples (step 09C)",
     )
     revise.add_argument(
         "--rounds",
         type=int,
         default=None,
         help="at most this many rounds (O and G: 1-5, default the run mode's limit, 2 in full mode, 1 in "
-        "quick mode; H: 1-2, default 1)",
+        "quick mode; H: 1-2, default 1; R: 1-5, default 2)",
     )
     revise.add_argument(
         "--chain",
         default=None,
         help="name of the chain folder runs/<id>/chains/<name>/ (default: the strategy letter); a chain made "
         "with other inputs is never replaced, so a changed loop runs as another chain",
+    )
+    revise.add_argument(
+        "--keep-going",
+        action="store_true",
+        help="experiments only (O, G, R): do not stop at a plateau; every round starts from the latest "
+        "version whether or not it met the gain rule, until --rounds. The final version stays the last one "
+        "that met the rule",
     )
     revise.set_defaults(func=_cmd_revise)
 
@@ -239,10 +253,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run.add_argument(
         "--strategy",
-        choices=("O", "H"),
+        choices=("O", "H", "R"),
         default=None,
-        help="revision loop: O targeted edits, H humanizer rewrite agent (default: "
-        "PAPERTRAIL_STYLE_STRATEGY, else O)",
+        help="revision loop: O targeted edits, H humanizer rewrite agent, R full rewrite from claim cards "
+        "(default: PAPERTRAIL_STYLE_STRATEGY, else O)",
     )
     run.add_argument(
         "--auto",
@@ -256,7 +270,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-rounds",
         type=int,
         default=None,
-        help="at most this many revision rounds (O: 1-5, default the mode's limit; H: 1-2, default 1)",
+        help="at most this many revision rounds (O: 1-5, default the mode's limit; H: 1-2, default 1; R: "
+        "1-5, default 2 and never above the mode's limit)",
     )
     run.set_defaults(func=_cmd_run)
 
@@ -269,6 +284,10 @@ def build_parser() -> argparse.ArgumentParser:
     from papertrail.scan_command import add_scan_parser  # light module: the scan code loads on use
 
     add_scan_parser(sub)
+
+    from papertrail.refs_command import add_refs_parser  # light module: the checks load on use
+
+    add_refs_parser(sub)
 
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")

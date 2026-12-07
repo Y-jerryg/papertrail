@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import dataclass
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,9 @@ PRICES_FILE = REPO_ROOT / "config" / "prices.yaml"
 TASKS_DIR = REPO_ROOT / "eval" / "tasks"
 # Prompt files are code (versioned with the repository), so they do not follow PAPERTRAIL_HOME either.
 PROMPTS_DIR = PACKAGE_DIR / "prompts"
+# The human reference paragraphs are repository material too (step 09C, part B): strategy R shows two of
+# the calib paragraphs to the writer, so a clean checkout must carry them. Tests pass their own folder.
+HUMAN_REFS_DIR = REPO_ROOT / "eval" / "human_refs"
 
 APP_NAME = "PaperTrail"
 APP_VERSION = "0.1.0"
@@ -555,6 +559,35 @@ HUMANIZER_SEARCH_RESULTS = 5
 # is "reworded". A heuristic for counting and display only: every changed cited sentence is audited (D-067).
 HUMANIZER_ADDED_MIN_NEW_WORDS = 0.5
 
+# --------------------------------------------------------------------------- strategy R (step 09C)
+# Rewriting every paragraph from its claim cards (docs/build/STEP_09C_rewrite_arm.md, part C). One writer call
+# per paragraph returns this many candidates; after the deterministic checks and the ranking, at most this
+# many candidates of a paragraph are sent to the audit (the best-ranked first).
+REAUTHOR_CANDIDATES = 3
+REAUTHOR_MAX_AUDITS_PER_PARAGRAPH = 2
+# `papertrail revise --strategy R --rounds N`: default 2, experiments up to REVISION_MAX_ROUNDS_LIMIT.
+REAUTHOR_DEFAULT_ROUNDS = 2
+# Human-written example paragraphs shown to the writer per call, and the length of a run of consecutive words
+# (lower case, punctuation removed) a candidate may not share with either of them.
+REAUTHOR_EXEMPLARS = 2
+REAUTHOR_OVERLAP_WORDS = 6
+# Minimum of the exemplar pool (eval/human_refs/calib/, licence filled in): R refuses to run below it.
+REAUTHOR_MIN_EXEMPLARS_PER_TYPE = 2
+REAUTHOR_MIN_EXEMPLAR_PAPERS = 3
+# Which type of human paragraph a section of the paper is shown (the pool has three section types).
+REAUTHOR_EXEMPLAR_TYPE: dict[str, str] = {
+    "abstract": "introduction",
+    "introduction": "introduction",
+    "conclusion": "introduction",
+    "related_work": "related_work",
+    "methodology": "methodology",
+    "experiments": "methodology",
+}
+# Rules of eval/human_refs/README.md that `papertrail refs check` verifies: words per paragraph (counted
+# with text.word_count) and "published before November 2022" (before ChatGPT, so the text is human).
+HUMAN_REFS_WORDS: tuple[int, int] = (80, 200)
+HUMAN_REFS_PUBLISHED_BEFORE = date(2022, 11, 1)
+
 
 def s2_api_key() -> str | None:
     """The Semantic Scholar key from the environment, or None when it is not set."""
@@ -563,7 +596,8 @@ def s2_api_key() -> str | None:
 
 # --------------------------------------------------------------------------- second-half strategy (SPEC §13)
 STYLE_STRATEGY_VAR = "PAPERTRAIL_STYLE_STRATEGY"
-STYLE_STRATEGIES = ("O", "H")  # the two second-half flows; G is a control arm, not a pipeline strategy
+# The second-half flows (R since step 09C); G is a control arm, not a pipeline strategy.
+STYLE_STRATEGIES = ("O", "H", "R")
 DEFAULT_STYLE_STRATEGY = "O"
 
 
@@ -585,6 +619,8 @@ def pipeline_revision_rounds(mode: str, strategy: str) -> int:
     limit = mode_params(mode).max_revision_rounds
     if strategy == "H":
         return min(HUMANIZER_DEFAULT_ROUNDS, limit)
+    if strategy == "R":  # step 09C: 2 rounds by default, never more than the mode's limit
+        return min(REAUTHOR_DEFAULT_ROUNDS, limit)
     return limit
 
 

@@ -15,6 +15,7 @@ graph TD;
 	verify(verify<hr/><small><em>does = check citations, audit support, repair once, freeze v0</em></small>)
 	style_loop_O(style_loop_O<hr/><small><em>does = strategy O: lint, targeted edits, guards and audit, repeat</em></small>)
 	style_loop_H(style_loop_H<hr/><small><em>does = strategy H: humanizer rewrite agent per section, guards and audits</em></small>)
+	style_loop_R(style_loop_R<hr/><small><em>does = strategy R: rewrite each paragraph from claim cards, guards, ranking and audit</em></small>)
 	finalize(finalize<hr/><small><em>does = number citations, build references, write final.md and report.json</em></small>)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> intake;
@@ -27,8 +28,10 @@ graph TD;
 	scout --> read;
 	style_loop_H --> finalize;
 	style_loop_O --> finalize;
+	style_loop_R --> finalize;
 	verify -. &nbsp;H&nbsp; .-> style_loop_H;
 	verify -. &nbsp;O&nbsp; .-> style_loop_O;
+	verify -. &nbsp;R&nbsp; .-> style_loop_R;
 	finalize --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0

@@ -96,6 +96,7 @@ NODE_DESCRIPTIONS: dict[str, str] = {
     "verify": "check citations, audit support, repair once, freeze v0",
     "style_loop_O": "strategy O: lint, targeted edits, guards and audit, repeat",
     "style_loop_H": "strategy H: humanizer rewrite agent per section, guards and audits",
+    "style_loop_R": "strategy R: rewrite each paragraph from claim cards, guards, ranking and audit",
     "finalize": "number citations, build references, write final.md and report.json",
 }
 #: The step number of every node; a run takes one of the two revision loops, so it has STEPS steps.
@@ -110,10 +111,11 @@ NODE_STEP: dict[str, int] = {
     "verify": 8,
     "style_loop_O": 9,
     "style_loop_H": 9,
+    "style_loop_R": 9,
     "finalize": 10,
 }
 STEPS = 10
-STYLE_LOOP_NODES = {"O": "style_loop_O", "H": "style_loop_H"}
+STYLE_LOOP_NODES = {"O": "style_loop_O", "H": "style_loop_H", "R": "style_loop_R"}
 
 
 class PipelineError(RuntimeError):
@@ -669,10 +671,10 @@ def _finalize(deps: PipelineDeps, store: RunStore, state: PipelineState) -> dict
 
 
 def route_after_verify(state: PipelineState) -> str:
-    """The revision loop of the run's strategy (O or H)."""
+    """The revision loop of the run's strategy (O, H or R)."""
     strategy = state.get("strategy")
     if strategy not in STYLE_LOOP_NODES:
-        raise PipelineError(f"unknown strategy {strategy!r}; the pipeline runs O or H")
+        raise PipelineError(f"unknown strategy {strategy!r}; the pipeline runs {', '.join(STYLE_LOOP_NODES)}")
     return str(strategy)
 
 
@@ -698,6 +700,7 @@ def build_graph(deps: PipelineDeps | None = None) -> StateGraph:
         ("verify", _verify, fixed("verify")),
         ("style_loop_O", partial(_style_loop, strategy="O"), chain_of),
         ("style_loop_H", partial(_style_loop, strategy="H"), chain_of),
+        ("style_loop_R", partial(_style_loop, strategy="R"), chain_of),
         ("finalize", _finalize, fixed("finalize")),
     ]
     builder = StateGraph(PipelineState)
@@ -717,6 +720,7 @@ def build_graph(deps: PipelineDeps | None = None) -> StateGraph:
     builder.add_conditional_edges("verify", route_after_verify, dict(STYLE_LOOP_NODES))
     builder.add_edge("style_loop_O", "finalize")
     builder.add_edge("style_loop_H", "finalize")
+    builder.add_edge("style_loop_R", "finalize")
     builder.add_edge("finalize", END)
     return builder
 

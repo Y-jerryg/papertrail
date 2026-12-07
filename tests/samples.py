@@ -438,4 +438,40 @@ def draft_samples() -> list[BaseModel]:
             fluency_ok=True,
             issues=["The added sentence about trading volume has no citation marker."],
         ),
+        *reauthor_draft_samples(),
+    ]
+
+
+def make_card(**overrides: Any) -> s.ClaimCardDraft:
+    data: dict[str, Any] = {
+        "n": 1,
+        "claim": "An LSTM reached 54.3% accuracy on daily Bitcoin direction",
+        "cite": "[@S01]",
+        "numbers": ["54.3%"],
+        "status": "prior_work",
+        "certainty": "states",
+    }
+    return s.ClaimCardDraft(**{**data, **overrides})
+
+
+def reauthor_draft_samples() -> list[BaseModel]:
+    """One sample of every LLM-facing model of strategy R (step 09C)."""
+    card = make_card()
+    paragraph = s.ParagraphCardsDraft(paragraph_id="introduction-p1", cards=[card])
+    verdict = s.ReauthorVerdictDraft(
+        item_id="introduction-p1",
+        claims_present=True,
+        certainty_preserved=False,
+        no_new_content=True,
+        citation_attachment_ok=True,
+        fluency_ok=True,
+        issues=["Card 2 says 'may'; the rewrite states it as a fact."],
+    )
+    return [
+        card,
+        paragraph,
+        s.ReauthorCardsDraft(paragraphs=[paragraph]),
+        s.ReauthorCandidatesDraft(candidate_1="One.", candidate_2="Two.", candidate_3="Three."),
+        verdict,
+        s.ReauthorAuditDraft(items=[verdict]),
     ]

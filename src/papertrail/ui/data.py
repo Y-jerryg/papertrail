@@ -230,8 +230,8 @@ def chain_names(root: Path) -> list[str]:
 
 
 def chain_sort_key(chain: str) -> tuple[int, str]:
-    """Main chains first (O, H, G), then experiments (trial chains), then the human edits."""
-    order = {"O": 0, "H": 1, "G": 2}
+    """Main chains first (O, H, R, G), then experiments (trial chains), then the human edits."""
+    order = {"O": 0, "H": 1, "R": 2, "G": 3}
     if chain in order:
         return order[chain], chain
     if chain == HUMAN_CHAIN:
@@ -321,7 +321,7 @@ def next_step_for(stage: str, run_id: str) -> str:
         chain = stage.split("/", 1)[1]
         if chain == HUMAN_CHAIN:
             return "Fix the edited paragraph and submit it again; the version you edited is unchanged."
-        strategy = chain[0] if chain[:1] in ("O", "G", "H") else "O"
+        strategy = chain[0] if chain[:1] in ("O", "G", "H", "R") else "O"
         extra = "" if chain == strategy else f" --chain {chain}"
         return (
             f"Run `uv run papertrail revise --run-id {run_id} --strategy {strategy}{extra}` again: it "
@@ -629,11 +629,11 @@ def final_version_id(store: RunStore, catalog: VersionCatalog) -> tuple[str | No
         strategy = config.style_strategy()
     except ValueError:
         strategy = config.DEFAULT_STYLE_STRATEGY
-    done = {c: r for c, r in catalog.reports.items() if r.status == "done" and c in ("O", "H", "G")}
+    done = {c: r for c, r in catalog.reports.items() if r.status == "done" and c in ("O", "H", "R", "G")}
     if strategy in done:
         report = done[strategy]
         return report.final_version_id, f"final version of chain {strategy} (the configured strategy)"
-    main = [c for c in done if c in ("O", "H")]
+    main = [c for c in done if c in config.STYLE_STRATEGIES]
     if len(main) == 1:
         report = done[main[0]]
         return report.final_version_id, f"final version of chain {main[0]} (the only finished main chain)"

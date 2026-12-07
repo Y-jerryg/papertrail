@@ -35,6 +35,15 @@ rounds are asked for, in which case it continues from its last accepted version;
 resumes after its last completed round (model calls come from the cache). With other inputs (prompts,
 models, settings, v0, plan or literature changed) it refuses: versions are never replaced; run the changed
 loop as another chain.
+
+Step 09C adds two things. Strategy R (:mod:`papertrail.nodes.reauthor`) rewrites every paragraph from claim
+cards; its round writes a version that is accepted when D did not rise, and the chain stops with ``plateau``
+when an accepted round gained less than ``min_gain`` (that version stays the final one). ``keep_going``
+(``revise --keep-going``, experiments only, strategies O, G and R) keeps a chain running through plateaus:
+the latest version is the input of the next round whether or not it met the gain rule, every version is
+still recorded with ``accepted`` true or false, and ``final_version_id`` stays the last version that met the
+rule. Such a chain stops only at the round limit, with ``no_work_items``, with ``no_accepted_changes`` or on
+an error. The pipeline never uses it, and without it nothing changes.
 """
 
 from __future__ import annotations
@@ -43,11 +52,13 @@ import time
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from papertrail import config
 from papertrail.agents.rewriter import PROMPT_ID as REWRITE_PROMPT_ID
 from papertrail.agents.rewriter import HumanizerSettings, SkillFileError, skill_text
+from papertrail.human_refs import HumanRefsError, RefParagraph, pool_fingerprint, require_exemplar_pool
 from papertrail.llm import LLMGateway, load_prompt
 from papertrail.nodes import run_data
 from papertrail.nodes.checked import CHECK_RETRY_PROMPT_ID, clip, prompt_fingerprints
@@ -92,14 +103,31 @@ STAGE_VERSION = 2
 # Strategy H (build step 09B) has its own stage version, so that changes to it never alter the input hash of
 # the archived O and G chains (and the other way round).
 H_STAGE_VERSION = 1
+# Strategy R (build step 09C) likewise.
+R_STAGE_VERSION = 1
 CHAINS_DIR = "chains"
 LOOP_REPORT_FILE = "loop_report.json"
-STRATEGIES = (*STRATEGY_PROMPT_IDS, "H")  # O and G (step 09), H (step 09B)
+STRATEGIES = (*STRATEGY_PROMPT_IDS, "H", "R")  # O and G (step 09), H (step 09B), R (step 09C)
 STRATEGY_LABELS = {
     "O": "targeted edits of the linter's findings",
     "G": "generic 'write like a human' rewrite of every section (control arm)",
     "H": "humanizer rewrite agent with evidence tools, one session per body section",
+    "R": "full rewrite of every paragraph from its claim cards, guided by human-written examples",
 }
+#: The prompts of a strategy-R chain (step 09C, part D): claim cards, three candidates per paragraph, the
+#: audit, and check_retry (re-asks of the cards and of the audit).
+R_CARDS_PROMPT_ID = "reauthor_cards"
+R_WRITE_PROMPT_ID = "reauthor_write"
+R_AUDIT_PROMPT_ID = "reauthor_audit"
+R_PROMPT_IDS = (R_CARDS_PROMPT_ID, R_WRITE_PROMPT_ID, R_AUDIT_PROMPT_ID, CHECK_RETRY_PROMPT_ID)
+#: How strategy R decides about a round's version; recorded in the loop report's settings.
+R_ROUND_ACCEPTANCE = (
+    "a round's version is accepted when at least one paragraph was accepted and the full-text density D is "
+    "not above the previous version's; the chain stops with 'plateau' when the gain is below min_gain (that "
+    "version stays accepted) or when D rose (that version is archived with accepted=false)"
+)
+#: Strategies `revise --keep-going` works with (H decides on a version without the gain rule).
+KEEP_GOING_STRATEGIES = ("O", "G", "R")
 #: The prompts of a strategy-H chain: the agent's system prompt (wrapper + upstream SKILL.md), the support
 #: audit of new and reworded cited sentences, the H revision audit, and check_retry (support audit re-asks).
 H_PROMPT_IDS = (REWRITE_PROMPT_ID, SUPPORT_AUDIT_PROMPT_ID, H_AUDIT_PROMPT_ID, CHECK_RETRY_PROMPT_ID)
@@ -140,6 +168,9 @@ class RevisionOptions:
     lint_config: Mapping[str, Any] | None = None
     humanizer: HumanizerSettings = field(default_factory=HumanizerSettings)
     agent_model: Callable[[str], Any] | None = None
+    #: Strategy R (step 09C): the folder with the human reference paragraphs (None: ``config.HUMAN_REFS_DIR``,
+    #: the repository's ``eval/human_refs``; tests pass their own).
+    human_refs_dir: Path | None = None
 
 
 @dataclass
@@ -234,10 +265,14 @@ def explain_stop(report: LoopReport) -> str:
         return f"no candidate of round {last.round} passed the checks and the revision audit"
     if reason == "plateau" and last is not None and last.score_after is not None:
         drop = last.relative_drop or 0.0
+        kept = (
+            f"{last.version_id} did not raise D, so it stays the final version"
+            if last.version_accepted
+            else f"{last.version_id} is archived with accepted=false"
+        )
         return (
             f"round {last.round} changed the density by {-drop:+.1%} ({last.score_before.density:.2f} -> "
-            f"{last.score_after.density:.2f}), short of the required -{report.min_gain:.0%}; "
-            f"{last.version_id} is archived with accepted=false"
+            f"{last.score_after.density:.2f}), short of the required -{report.min_gain:.0%}; {kept}"
         )
     if reason == "max_rounds":
         return f"ran the maximum of {report.max_rounds} round(s)"
@@ -250,6 +285,23 @@ def round_accepted(before: float, after: float, min_gain: float) -> bool:
     return after <= before * (1 - min_gain) + 1e-9
 
 
+def _stop_after(record: RevisionRound, strategy: str, min_gain: float, keep_going: bool) -> str | None:
+    """Why the chain stops after ``record``, or None when the next round may run. Without ``keep_going`` any
+    round that was not accepted stops the chain with its outcome, and an accepted round of strategy R whose
+    gain is below ``min_gain`` stops it with ``plateau`` (step 09C, part C, step 8). With ``keep_going`` only
+    ``no_work_items`` and ``no_accepted_changes`` stop it (there is nothing new to read)."""
+    if record.outcome in ("no_work_items", "no_accepted_changes"):
+        return record.outcome
+    if keep_going:
+        return None
+    if record.outcome != "accepted":
+        return record.outcome
+    if strategy == "R" and record.score_after is not None:
+        if not round_accepted(record.score_before.density, record.score_after.density, min_gain):
+            return "plateau"
+    return None
+
+
 def revision_protected_terms(store: RunStore) -> list[str]:
     """``plan.json``'s protected terms and terminology names (the guard adds the text's acronyms itself)."""
     plan = read_plan(store)
@@ -259,6 +311,8 @@ def revision_protected_terms(store: RunStore) -> list[str]:
 def prompt_ids_for(strategy: str) -> tuple[str, ...]:
     if strategy == "H":
         return H_PROMPT_IDS
+    if strategy == "R":
+        return R_PROMPT_IDS
     return (*STRATEGY_PROMPT_IDS[strategy], AUDIT_PROMPT_ID, CHECK_RETRY_PROMPT_ID)
 
 
@@ -275,6 +329,10 @@ class _Loop:
     protected: list[str]
     context: CitationContext
     task_id: str | None
+    #: ``revise --keep-going`` (step 09C, part F): a plateau does not stop the chain.
+    keep_going: bool = False
+    #: Strategy R: the human example paragraphs it may show, by section type (None for other strategies).
+    exemplars: dict[str, list[RefParagraph]] | None = None
 
 
 def chain_input_hash(
@@ -285,11 +343,43 @@ def chain_input_hash(
     chain: str,
     options: RevisionOptions,
     cfg: Mapping[str, Any],
+    keep_going: bool = False,
+    exemplars: Mapping[str, Sequence[RefParagraph]] | None = None,
 ) -> str:
     """Everything a chain depends on, except the round limit (D-061). Strategy H hashes its own settings
     (agent model, tool budget, step limit, length range, the pinned upstream skill); the hash of O and G
-    chains is computed exactly as in step 09, so their archived chains stay reusable."""
+    chains is computed exactly as in step 09, so their archived chains stay reusable. Strategy R hashes its
+    own settings and the exemplar pool. ``keep_going`` enters the hash only when it is on, so that the chains
+    made without it keep their hash."""
     guard = options.guard
+    extra: dict[str, Any] = {"keep_going": True} if keep_going else {}
+    if strategy == "R":
+        return input_hash(
+            stage=STAGE_PREFIX,
+            stage_version=R_STAGE_VERSION,
+            chain=chain,
+            strategy=strategy,
+            v0_sha256=file_sha256(store.path(run_data.V0_FILE)),
+            plan_sha256=file_sha256(store.path(PLAN_FILE)),
+            idea_sha256=file_sha256(store.path(run_data.IDEA_FILE)),
+            literature=run_data.literature_sha256(store),
+            prompts=prompt_fingerprints(prompt_ids_for(strategy)),
+            models={"writer": gateway.model_for("writer"), "judge": gateway.model_for("judge")},
+            options={
+                "min_gain": options.min_gain,
+                "length_ratio": list(guard.length_ratio),
+                "max_grade_shift": guard.max_grade_shift,
+                "grade_band": list(guard.grade_band) if guard.grade_band else None,
+                "candidates": config.REAUTHOR_CANDIDATES,
+                "max_audits_per_paragraph": config.REAUTHOR_MAX_AUDITS_PER_PARAGRAPH,
+                "exemplars_per_call": config.REAUTHOR_EXEMPLARS,
+                "overlap_words": config.REAUTHOR_OVERLAP_WORDS,
+                "exemplar_types": dict(config.REAUTHOR_EXEMPLAR_TYPE),
+            },
+            exemplar_pool=pool_fingerprint(exemplars or {}),
+            lint_config=dict(cfg),
+            **extra,
+        )
     if strategy == "H":
         return input_hash(
             stage=STAGE_PREFIX,
@@ -329,11 +419,38 @@ def chain_input_hash(
             "min_unflagged_kept": guard.min_unflagged_kept,
         },
         lint_config=dict(cfg),
+        **extra,
     )
 
 
 def _settings(loop: _Loop, gateway: LLMGateway) -> dict[str, Any]:
     guard = loop.options.guard
+    if loop.strategy == "R":
+        pool = loop.exemplars or {}
+        return {
+            "guard": {
+                "mode": "strict",
+                "anchor": "every check compares a candidate with the v0 paragraph",
+                "length_ratio": list(guard.length_ratio),
+                "max_grade_shift": guard.max_grade_shift,
+                "grade_band": list(guard.grade_band) if guard.grade_band else None,
+                "exemplar_overlap_words": config.REAUTHOR_OVERLAP_WORDS,
+            },
+            "candidates_per_paragraph": config.REAUTHOR_CANDIDATES,
+            "max_audits_per_paragraph": config.REAUTHOR_MAX_AUDITS_PER_PARAGRAPH,
+            "exemplars_per_call": config.REAUTHOR_EXEMPLARS,
+            "exemplar_pool": {name: [p.id for p in paragraphs] for name, paragraphs in pool.items()},
+            "exemplar_types": dict(config.REAUTHOR_EXEMPLAR_TYPE),
+            "round_acceptance": R_ROUND_ACCEPTANCE,
+            "lint_config": "built-in initial values (not calibrated)"
+            if loop.options.lint_config is None
+            else "custom",
+            "lint_config_values": loop.cfg,
+            "protected_terms": loop.protected,
+            "prompts": {pid: load_prompt(pid).ref for pid in prompt_ids_for(loop.strategy)},
+            "models": {"writer": gateway.model_for("writer"), "judge": gateway.model_for("judge")},
+            "max_workers": loop.options.max_workers,
+        }
     if loop.strategy == "H":
         humanizer = loop.options.humanizer
         return {
@@ -677,7 +794,12 @@ def _run_round(
                 f"{score.density:.4f} ({'rose' if rose else f'fell by {drop:.1%}'}; at least "
                 f"{loop.options.min_gain:.0%} needed) with {len(accepted)} accepted candidate(s) "
                 f"({', '.join(r.item.target for r in accepted)}); the round's version is archived with "
-                "accepted=false and the chain stopped."
+                "accepted=false and "
+                + (
+                    "the chain went on from it (--keep-going, an experiment chain)."
+                    if loop.keep_going
+                    else "the chain stopped."
+                )
             ),
             detected_by="runtime",
             run_id=store.run_id,
@@ -696,9 +818,11 @@ def run_revision_chain(
     *,
     chain: str | None = None,
     options: RevisionOptions | None = None,
+    keep_going: bool = False,
 ) -> ChainResult:
     """Run (or reuse, or resume) the revision chain ``chain`` (default: the strategy letter) of ``store``'s
-    run from its frozen v0, for at most ``rounds`` rounds (module docstring). Raises :class:`ReviseError`
+    run from its frozen v0, for at most ``rounds`` rounds (module docstring). ``keep_going`` is the
+    experiment switch of step 09C (module docstring). Raises :class:`ReviseError`
     for unusable arguments, :class:`ChainConflict` when the chain exists with other inputs,
     ``FileNotFoundError`` when the run has no v0, :class:`~papertrail.llm.BudgetExceeded` at a spending cap
     and the gateway's errors when a call fails (the chain is then marked failed and resumes on the next
@@ -713,11 +837,22 @@ def run_revision_chain(
         )
     if not 0 <= options.min_gain < 1:
         raise ReviseArgumentError(f"min_gain must be in [0, 1), got {options.min_gain}")
+    if keep_going and strategy not in KEEP_GOING_STRATEGIES:
+        raise ReviseArgumentError(
+            f"--keep-going works with strategies {', '.join(KEEP_GOING_STRATEGIES)}; strategy {strategy} "
+            "accepts a round's version without the gain rule, so there is no plateau to run through"
+        )
     if strategy == "H":
         try:
             skill_text()  # the pinned upstream files must be there, unmodified, before anything runs
         except SkillFileError as exc:
             raise ReviseError(str(exc)) from exc
+    exemplars = None
+    if strategy == "R":
+        try:  # the human examples must be there before anything runs: R has no mode without them
+            exemplars = require_exemplar_pool(options.human_refs_dir)
+        except HumanRefsError as exc:
+            raise ReviseArgumentError(str(exc)) from exc
     chain = chain or strategy
     if not SAFE_ID_RE.fullmatch(chain) or chain == run_data.V0_ID:
         raise ReviseArgumentError(
@@ -727,7 +862,16 @@ def run_revision_chain(
     gateway = gateway.bind(store=store, node=stage)
     v0 = run_data.read_v0(store)
     cfg = resolve_config(options.lint_config)
-    h = chain_input_hash(store, gateway, strategy=strategy, chain=chain, options=options, cfg=cfg)
+    h = chain_input_hash(
+        store,
+        gateway,
+        strategy=strategy,
+        chain=chain,
+        options=options,
+        cfg=cfg,
+        keep_going=keep_going,
+        exemplars=exemplars,
+    )
 
     existing = read_loop_report(store, chain) if store.exists(loop_report_path(chain)) else None
     if existing is None and store.exists(chain_dir(chain)) and _chain_outputs(store, chain):
@@ -736,6 +880,14 @@ def run_revision_chain(
             "never replaced, so this chain cannot be started there: use another chain name"
         )
     if existing is not None:
+        if existing.keep_going != keep_going:
+            raise ChainConflict(
+                f"revision chain {chain} of run {store.run_id} was made "
+                + ("with" if existing.keep_going else "without")
+                + " --keep-going and cannot be continued "
+                + ("without" if existing.keep_going else "with")
+                + " it; start another chain: --chain <new name>"
+            )
         if existing.input_hash != h:
             raise ChainConflict(
                 f"revision chain {chain} of run {store.run_id} was made with other inputs (prompts, models, "
@@ -779,6 +931,8 @@ def run_revision_chain(
         protected=revision_protected_terms(store),
         context=context,
         task_id=task_id,
+        keep_going=keep_going,
+        exemplars=exemplars,
     )
     start_reports = None
     if existing is None:
@@ -788,7 +942,7 @@ def run_revision_chain(
             chain=chain,
             strategy=strategy,
             stage=stage,
-            stage_version=H_STAGE_VERSION if strategy == "H" else STAGE_VERSION,
+            stage_version={"H": H_STAGE_VERSION, "R": R_STAGE_VERSION}.get(strategy, STAGE_VERSION),
             input_hash=h,
             status="running",
             max_rounds=rounds,
@@ -801,6 +955,7 @@ def run_revision_chain(
             final_version_id=run_data.V0_ID,
             final=start,
             updated_at=utc_now(),
+            keep_going=keep_going,
         )
     else:  # rounds already archived are kept, so the limit is never below their number
         report = _updated(
@@ -819,8 +974,9 @@ def run_revision_chain(
         "start",
         f"Revision chain {chain} (strategy {strategy}): "
         + ("starting from v0" if not report.rounds else f"continuing after round {len(report.rounds)}")
-        + f", at most {rounds} round(s); D(v0) = {report.start.density:.2f}",
-        {"chain": chain, "strategy": strategy, "max_rounds": rounds},
+        + f", at most {rounds} round(s); D(v0) = {report.start.density:.2f}"
+        + ("; --keep-going: a plateau does not stop this chain" if keep_going else ""),
+        {"chain": chain, "strategy": strategy, "max_rounds": rounds, "keep_going": keep_going},
     )
 
     new_rounds: list[int] = []
@@ -828,8 +984,12 @@ def run_revision_chain(
         current = read_chain_version(store, chain, report.final_version_id)
         current_score = report.final
         stop = None
-        if report.rounds and report.rounds[-1].outcome != "accepted":
-            stop = report.rounds[-1].outcome
+        if report.rounds:
+            stop = _stop_after(report.rounds[-1], strategy, options.min_gain, keep_going)
+            written = [r for r in report.rounds if r.version_id is not None and r.score_after is not None]
+            if keep_going and written:  # an experiment chain goes on from its latest version, met or not
+                current = read_chain_version(store, chain, written[-1].version_id)  # type: ignore[arg-type]
+                current_score = written[-1].score_after  # type: ignore[assignment]
         target = cfg["target_density"]
         while stop is None:
             if target is not None and current_score.density <= target:
@@ -843,6 +1003,10 @@ def run_revision_chain(
                 from papertrail.nodes import humanizer  # imports this module; loaded only when H runs
 
                 record, accepted_version = humanizer.run_round(loop, number, current, current_score)
+            elif strategy == "R":
+                from papertrail.nodes import reauthor  # imports this module; loaded only when R runs
+
+                record, accepted_version = reauthor.run_round(loop, number, current, current_score, report)
             else:
                 previous = previous_rejections(store, report)
                 record, accepted_version = _run_round(loop, number, current, current_score, previous)
@@ -851,9 +1015,12 @@ def run_revision_chain(
             if accepted_version is not None and record.score_after is not None:
                 current, current_score = accepted_version, record.score_after
                 changes.update(final_version_id=accepted_version.version_id, final=record.score_after)
+            elif keep_going and record.version_id is not None and record.score_after is not None:
+                # the version missed the gain rule: it is not the final version, but the next round reads it
+                current = read_chain_version(store, chain, record.version_id)
+                current_score = record.score_after
             report = _write_report(store, chain, _updated(report, **changes))
-            if record.outcome != "accepted":
-                stop = record.outcome
+            stop = _stop_after(record, strategy, options.min_gain, keep_going)
         report = _updated(report, status="done", stop_reason=stop)
         report = _write_report(store, chain, _updated(report, totals=_totals(report)))
         store.stage_done(stage, input_hash=h, outputs=_chain_outputs(store, chain))
@@ -888,7 +1055,14 @@ __all__ = [
     "H_PROMPT_IDS",
     "H_ROUND_ACCEPTANCE",
     "H_STAGE_VERSION",
+    "KEEP_GOING_STRATEGIES",
     "LOOP_REPORT_FILE",
+    "R_AUDIT_PROMPT_ID",
+    "R_CARDS_PROMPT_ID",
+    "R_PROMPT_IDS",
+    "R_ROUND_ACCEPTANCE",
+    "R_STAGE_VERSION",
+    "R_WRITE_PROMPT_ID",
     "STRATEGIES",
     "STRATEGY_LABELS",
     "ChainConflict",

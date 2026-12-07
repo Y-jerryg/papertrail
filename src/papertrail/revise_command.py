@@ -1,5 +1,5 @@
-"""``uv run papertrail revise --run-id <id> --strategy O|G|H --rounds N [--chain NAME]`` (SPEC §11; steps 09
-and 09B).
+"""``uv run papertrail revise --run-id <id> --strategy O|G|H|R --rounds N [--chain NAME] [--keep-going]``
+(SPEC §11; steps 09, 09B and 09C).
 
 Runs a revision chain from the run's frozen v0 (:func:`papertrail.nodes.style_loop.run_revision_chain`) and
 prints, per round: the density D before and after, the per-category breakdown, the work items with what
@@ -10,6 +10,10 @@ Strategy H (step 09B) prints one line per body section instead: accepted or roll
 added, reworded and deleted sentences, the section's weighted style score before and after, the agent's tool
 calls and turns, cost and time. After it comes a table that compares the run's O chain with the H chain on
 the same v0 (full-text D, accepted share, new sentences, cost, time), read from both loop reports.
+
+Strategy R (step 09C) prints one line per paragraph: which of its three candidates was accepted, or why none
+was, then how many candidates were written and passed the deterministic checks, and the share of the
+version's sentences that differ from v0. ``--keep-going`` (experiments only) runs a chain through plateaus.
 
 The chain folder is ``runs/<id>/chains/<chain>/``; the chain is named after the strategy unless ``--chain``
 says otherwise. Running the same command again reports the archived chain without any model call, or
@@ -170,6 +174,63 @@ def print_h_round(record: RevisionRound, out: TextIO) -> None:
     )
 
 
+def print_r_round(record: RevisionRound, out: TextIO) -> None:
+    """One round of strategy R: one line per paragraph, then the totals (step 09C)."""
+    print("", file=out)
+    print(
+        f"Round {record.round} (from {record.parent_id}, D {record.score_before.density:.2f}): "
+        f"{record.candidates} paragraph(s) rewritten from claim cards",
+        file=out,
+    )
+    for decision in record.decisions:
+        guard = decision.guard or {}
+        attempts = guard.get("candidates", [])
+        detail = "; ".join(
+            f"{a['candidate']} {a['status']}"
+            + (f" ({', '.join(a['reason_codes'])})" if a["reason_codes"] else "")
+            for a in attempts
+        )
+        if decision.accepted:
+            state = f"accepted candidate {guard.get('accepted_candidate')}"
+        else:
+            state = "kept as it was (" + ", ".join(guard.get("reason_codes", [])) + ")"
+        print(f"    {decision.target:<18} {state}" + (f" | candidates: {detail}" if detail else ""), file=out)
+    reasons = ", ".join(f"{code} {count}" for code, count in record.rejection_reasons.items())
+    print(
+        f"  Paragraphs {record.candidates}: accepted {record.accepted}, kept as they were {record.rejected}"
+        + (f" (reasons: {reasons})" if reasons else ""),
+        file=out,
+    )
+    print(
+        f"  Candidates written {record.candidates_generated}; passed the deterministic checks "
+        f"{record.candidates_passed_checks}",
+        file=out,
+    )
+    if record.score_after is not None and record.version_id is not None:
+        drop = record.relative_drop
+        change = f"{-drop:+.1%}" if drop is not None else "n/a"
+        state = "accepted (D did not rise)" if record.version_accepted else "NOT accepted (D rose)"
+        print(
+            f"  {record.version_id}: D {record.score_before.density:.2f} -> {record.score_after.density:.2f} "
+            f"({change}); {state}",
+            file=out,
+        )
+        print(f"  by category after: {_categories(record.score_after)}", file=out)
+        if record.rewrite_ratio is not None:
+            print(
+                f"  Rewrite ratio: {record.rewrite_ratio:.1%} of the version's sentences equal no sentence "
+                "of v0 (reported only; no decision uses it)",
+                file=out,
+            )
+    else:
+        print(f"  No version written ({record.outcome}).", file=out)
+    print(
+        f"  Cost ${record.cost_usd:.6f} ({record.model_calls} model call(s), {record.cache_hits} from the "
+        f"cache), {record.elapsed_s:.1f} s",
+        file=out,
+    )
+
+
 def first_run_cost(store: RunStore, stage: str) -> float:
     """What the calls behind a chain cost when they were first made: a cache hit counts with the cost of the
     first paid call with the same cache key in the global ledger (a chain replayed from another chain's cache
@@ -269,6 +330,7 @@ def run_revise_command(
     err: TextIO | None = None,
     gateway: LLMGateway | None = None,
     options: RevisionOptions | None = None,
+    keep_going: bool = False,
 ) -> int:
     """Returns 0 when the chain finished (any stop reason, including a plateau), 1 when it failed (the
     message says why and how to resume), 2 on unusable input (unknown run, no v0, bad arguments, a chain
@@ -288,24 +350,30 @@ def run_revise_command(
         )
         return 2
     manifest = store.read_manifest()
-    if rounds is None:  # strategy H: 1 round by default (SPEC §9 "策略 H"); O and G: the run mode's limit
-        rounds = (
-            config.HUMANIZER_DEFAULT_ROUNDS
-            if strategy == "H"
-            else config.mode_params(manifest.mode).max_revision_rounds
-        )
+    if rounds is None:  # H: 1 round by default (SPEC §9 "策略 H"); R: 2 (step 09C); O, G: the mode's limit
+        rounds = {
+            "H": config.HUMANIZER_DEFAULT_ROUNDS,
+            "R": config.REAUTHOR_DEFAULT_ROUNDS,
+        }.get(strategy, config.mode_params(manifest.mode).max_revision_rounds)
     name = chain or strategy
     label = STRATEGY_LABELS.get(strategy, strategy)
     print(
         f"Run {store.run_id} (task {manifest.brief.task_id or '-'}): revision chain {name}, strategy "
-        f"{strategy} ({label}), at most {rounds} round(s)",
+        f"{strategy} ({label}), at most {rounds} round(s)"
+        + ("; --keep-going: an experiment chain that does not stop at a plateau" if keep_going else ""),
         file=out,
     )
     started = time.monotonic()
     calls_start = len(store.read_jsonl(CALLS_FILE, missing_ok=True))
     try:
         result = run_revision_chain(
-            store, gateway or LLMGateway(), strategy, rounds, chain=chain, options=options
+            store,
+            gateway or LLMGateway(),
+            strategy,
+            rounds,
+            chain=chain,
+            options=options,
+            keep_going=keep_going,
         )
     except (ReviseArgumentError, ChainConflict, FileNotFoundError) as exc:
         print(f"error: revise: {exc}", file=err)
@@ -341,13 +409,27 @@ def run_revise_command(
             "every check; D is recorded, not a gate (D-070)",
             file=out,
         )
+    elif strategy == "R":
+        print(
+            "Round acceptance (strategy R): the round's version is accepted when D did not rise; the chain "
+            f"stops when a round gains less than {report.min_gain:.0%}",
+            file=out,
+        )
     else:
         print(f"Minimum gain per round: {report.min_gain:.0%}", file=out)
+    if report.keep_going:
+        print(
+            "Keep going: on. A version that misses the rule is still the input of the next round; the final "
+            "version is the last one that met it.",
+            file=out,
+        )
     print("", file=out)
     print_score("Start (v0)", report.start, out)
     for record in report.rounds:
         if strategy == "H":
             print_h_round(record, out)
+        elif strategy == "R":
+            print_r_round(record, out)
         else:
             print_round(record, out)
     print("", file=out)
@@ -362,7 +444,10 @@ def run_revise_command(
         f"{report.start.density:.2f})",
         file=out,
     )
-    extra = ", agent_traces/, agent_messages/, new_sentences/, system_prompt.md" if strategy == "H" else ""
+    extra = {
+        "H": ", agent_traces/, agent_messages/, new_sentences/, system_prompt.md",
+        "R": ", cards/, candidates/",
+    }.get(strategy, "")
     print(
         f"Records: {store.path(chain_dir(name))} (loop_report.json, versions/, audit/, rejected/, scores/"
         f"{extra})",

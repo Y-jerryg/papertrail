@@ -42,9 +42,11 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     ValidationError,
     ValidationInfo,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -79,13 +81,13 @@ ClaimKind = Literal[
 SupportStatus = Literal["supported", "partial", "unsupported", "contradicted", "unverified", "not_applicable"]
 SupportVerdict = Literal["supported", "partial", "unsupported", "contradicted"]
 RevisionVerdict = Literal["pass", "fail"]
-VersionStrategy = Literal["draft", "repair", "G", "H", "O", "S3", "S4", "human_edit"]
+VersionStrategy = Literal["draft", "repair", "G", "H", "O", "R", "S3", "S4", "human_edit"]
 Detector = Literal["gptzero", "style_lint", "llm_judge", "mock"]
 ScoreSourceMode = Literal["api", "manual", "mock"]
 Auditor = Literal["support", "revision"]
 Role = Literal["writer", "agent", "judge"]
 EventType = Literal["start", "progress", "end", "error", "interrupt"]
-RevisionStrategy = Literal["O", "G", "H"]
+RevisionStrategy = Literal["O", "G", "H", "R"]
 #: Why a revision chain stopped (SPEC §9; ``no_work_items``: the linter found nothing to revise, D-062).
 StopReason = Literal["target_reached", "no_work_items", "no_accepted_changes", "plateau", "max_rounds"]
 #: How one round of a revision chain ended (D-062).
@@ -681,6 +683,22 @@ class RevisionRound(ArchiveModel):
     model_calls: NonNegativeInt
     cache_hits: NonNegativeInt
     elapsed_s: NonNegativeFloat
+    # Strategy R only (step 09C, part G); None, and left out of the stored record, for O, G and H. For R,
+    # ``candidates`` / ``accepted`` / ``rejected`` count paragraphs (work items); these count the candidate
+    # paragraphs written for them (3 each) and how many passed every deterministic check.
+    candidates_generated: NonNegativeInt | None = None
+    candidates_passed_checks: NonNegativeInt | None = None
+    #: Share of the version's sentences that equal no sentence of v0 (whitespace aside). Reported only; no
+    #: decision depends on it.
+    rewrite_ratio: Annotated[float, Field(ge=0, le=1)] | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unused_r_fields(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data = handler(self)
+        for name in ("candidates_generated", "candidates_passed_checks", "rewrite_ratio"):
+            if data.get(name) is None:
+                data.pop(name, None)  # the records of O, G and H chains stay exactly as before step 09C
+        return data
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -705,7 +723,13 @@ class LoopReport(ArchiveModel):
     ``rounds`` lists the rounds in order; ``stop_reason`` is set once the chain finished (``status`` done);
     ``final_version_id`` is the last accepted version, or ``start_version_id`` ("v0") when no round was
     accepted. ``max_rounds`` is the round limit of the latest invocation; ``input_hash`` fingerprints what the
-    chain depends on except that limit (asking for more rounds later extends the same chain)."""
+    chain depends on except that limit (asking for more rounds later extends the same chain).
+
+    Step 09C: ``keep_going`` marks an experiment chain (``revise --keep-going``, strategies O, G and R) that
+    does not stop at a plateau: a round that missed the gain rule is followed by a round that starts from its
+    version, and the chain may end at the round limit on such a round; ``final_version_id`` is still the last
+    version that met the rule. It is stored only when true. A strategy-R chain may stop with ``plateau`` after
+    an accepted round: its version did not raise D, so it is kept, but the gain was below ``min_gain``."""
 
     run_id: RunId
     chain: SafeId
@@ -727,6 +751,14 @@ class LoopReport(ArchiveModel):
     final: StyleScore
     totals: dict[Text, Any] = Field(default_factory=dict)
     updated_at: UtcDatetime
+    keep_going: bool = False
+
+    @model_serializer(mode="wrap")
+    def _omit_keep_going_when_off(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data = handler(self)
+        if not data.get("keep_going"):
+            data.pop("keep_going", None)  # a chain run without the switch is stored exactly as before
+        return data
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -743,14 +775,18 @@ class LoopReport(ArchiveModel):
             )
         if self.final.version_id != self.final_version_id:
             raise ValueError("final must be the score of final_version_id")
+        may_continue = ("accepted", "plateau") if self.keep_going else ("accepted",)
         for item in self.rounds[:-1]:
-            if item.outcome != "accepted":
+            if item.outcome not in may_continue:
                 raise ValueError(f"round {item.round} ended with {item.outcome!r}, yet a later round follows")
         last = self.rounds[-1].outcome if self.rounds else None
         stop = self.stop_reason
-        if stop in ("plateau", "no_accepted_changes", "no_work_items") and last != stop:
+        if self.keep_going and stop == "plateau":
+            raise ValueError("a keep_going chain does not stop at a plateau")
+        low_gain_stop = self.strategy == "R" and stop == "plateau" and last == "accepted"
+        if stop in ("plateau", "no_accepted_changes", "no_work_items") and last != stop and not low_gain_stop:
             raise ValueError(f"stop_reason {stop!r} must be the outcome of the last round ({last!r})")
-        if stop == "max_rounds" and (len(self.rounds) != self.max_rounds or last != "accepted"):
+        if stop == "max_rounds" and (len(self.rounds) != self.max_rounds or last not in may_continue):
             raise ValueError("stop_reason 'max_rounds' needs max_rounds rounds, the last one accepted")
         if stop == "target_reached" and last not in (None, "accepted"):
             raise ValueError("stop_reason 'target_reached' follows an accepted round or no round at all")
@@ -1230,6 +1266,72 @@ class HumanizerAuditDraft(DraftModel):
     )
 
 
+# --------------------------------------------------------------------------- strategy R (step 09C)
+CardStatus = Literal["prior_work", "background", "our_plan", "our_position", "limitation"]
+CardCertainty = Literal["states", "suggests", "may", "planned"]
+
+
+class ClaimCardDraft(DraftModel):
+    """One sentence of a paragraph as a claim card (prompt ``reauthor_cards``)."""
+
+    n: int = Field(description="the sentence number within the paragraph, starting at 1")
+    claim: Text = Field(description="what the sentence states, as a terse note of at most 30 words")
+    cite: str = Field(description="the citation markers of the sentence exactly as written; empty if none")
+    numbers: list[Text] = Field(description="every number of the sentence with its unit, exactly as written")
+    status: CardStatus
+    certainty: CardCertainty
+
+
+class ParagraphCardsDraft(DraftModel):
+    paragraph_id: Text = Field(description="the id of the paragraph, exactly as given")
+    cards: list[ClaimCardDraft]
+
+
+class ReauthorCardsDraft(DraftModel):
+    """Output of prompt ``reauthor_cards``: the claim cards of the paragraphs of one section."""
+
+    paragraphs: list[ParagraphCardsDraft]
+
+
+class ReauthorCandidatesDraft(DraftModel):
+    """Output of prompt ``reauthor_write``: exactly three candidate paragraphs. Three required fields, not a
+    list, so that the strict JSON schema itself rules out two or four candidates (the lesson of D-097)."""
+
+    candidate_1: Text
+    candidate_2: Text
+    candidate_3: Text
+
+    def texts(self) -> list[str]:
+        return [self.candidate_1, self.candidate_2, self.candidate_3]
+
+
+#: The checks of the strategy-R audit, in the order the prompt asks them. Every one is true when all is well.
+REAUTHOR_AUDIT_CHECKS = (
+    "claims_present",
+    "certainty_preserved",
+    "no_new_content",
+    "citation_attachment_ok",
+    "fluency_ok",
+)
+
+
+class ReauthorVerdictDraft(DraftModel):
+    item_id: Text = Field(description="the id of the item, exactly as given")
+    claims_present: bool
+    certainty_preserved: bool
+    no_new_content: bool
+    citation_attachment_ok: bool
+    fluency_ok: bool
+    issues: list[Text]
+
+
+class ReauthorAuditDraft(DraftModel):
+    """Output of prompt ``reauthor_audit``: one verdict per rewritten paragraph of a section; converted by
+    :func:`reauthor_audit_record`."""
+
+    items: list[ReauthorVerdictDraft]
+
+
 # =========================================================================== drafts -> archive
 def evidence_from_draft(
     draft: EvidenceExtractionDraft,
@@ -1464,6 +1566,23 @@ def revision_audit_records(
             )
         )
     return records
+
+
+def reauthor_audit_record(
+    verdict: ReauthorVerdictDraft, *, target: str, model: str, prompt_id: str
+) -> AuditRecord:
+    """The ``AuditRecord`` of one audited strategy-R candidate; the verdict is ``pass`` only if all five
+    checks hold (:data:`REAUTHOR_AUDIT_CHECKS`)."""
+    checks = {name: bool(getattr(verdict, name)) for name in REAUTHOR_AUDIT_CHECKS}
+    return AuditRecord(
+        auditor="revision",
+        target=target,
+        verdict="pass" if all(checks.values()) else "fail",
+        issues=list(verdict.issues),
+        checks=checks,
+        model=model,
+        prompt_id=prompt_id,
+    )
 
 
 def humanizer_audit_record(
