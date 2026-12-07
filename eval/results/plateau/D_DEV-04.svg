@@ -50,5 +50,5 @@
 <rect x="394" y="398" width="12" height="12" fill="#1f77b4"/>
 <text x="410" y="408">O5-fix (O; stop: no_accepted_changes after round 2)</text>
 <rect x="781" y="398" width="12" height="12" fill="#ff7f0e"/>
-<text x="797" y="408">R5 (R; stop: plateau after round 3)</text>
+<text x="797" y="408">R5-w (R; stop: plateau after round 3)</text>
 </svg>

@@ -36,8 +36,8 @@
           "sampled": 2
         },
         "R": {
-          "accepted_edits": 0,
-          "sampled": 0
+          "accepted_edits": 12,
+          "sampled": 5
         }
       }
     },
@@ -67,8 +67,8 @@
           "sampled": 3
         },
         "R": {
-          "accepted_edits": 0,
-          "sampled": 0
+          "accepted_edits": 15,
+          "sampled": 5
         }
       }
     },
@@ -388,5 +388,5 @@
       "auto_source": "the baseline has no automatic support audit"
     }
   ],
-  "drawn_at": "2026-12-07T17:09:35.219241Z"
+  "drawn_at": "2026-12-07T17:51:46.257127Z"
 }

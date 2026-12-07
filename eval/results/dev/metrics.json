@@ -1,6 +1,6 @@
 {
   "split": "dev",
-  "generated_at": "2026-12-07T17:09:16.360612Z",
+  "generated_at": "2026-12-07T17:51:41.750496Z",
   "arms": [
     "B0",
     "v0",
@@ -673,23 +673,23 @@
       "status": "done",
       "reason": null,
       "run_id": "20261207-162355-dev-01-8e63",
-      "version_id": "v0",
+      "version_id": "R-w-v1",
       "six_sections": true,
       "sections_missing": [],
-      "words_total": 2031,
+      "words_total": 1924,
       "words_by_section": {
-        "abstract": 176,
-        "introduction": 423,
-        "related_work": 401,
-        "methodology": 478,
-        "experiments": 402,
-        "conclusion": 151
+        "abstract": 180,
+        "introduction": 400,
+        "related_work": 349,
+        "methodology": 459,
+        "experiments": 391,
+        "conclusion": 145
       },
-      "density": 10.585918,
+      "density": 10.914761,
       "by_category": {
         "scaffolding": 0.0,
         "hedge_stack": 0.0,
-        "triad": 5.0,
+        "triad": 4.5,
         "promo": 0.5,
         "symmetry": 15.0,
         "transition": 0.0,
@@ -697,14 +697,14 @@
         "construction": 1.0
       },
       "density_by_section": {
-        "abstract": 17.045455,
-        "introduction": 14.184397,
-        "related_work": 8.72818,
-        "methodology": 7.322176,
-        "experiments": 8.706468,
-        "conclusion": 13.245033
+        "abstract": 16.666667,
+        "introduction": 10.0,
+        "related_work": 10.028653,
+        "methodology": 10.893246,
+        "experiments": 8.951407,
+        "conclusion": 13.793103
       },
-      "fk_grade": 17.36,
+      "fk_grade": 17.23,
       "cite_keys": 8,
       "cite_key_validity": 1.0,
       "support_audit": null,
@@ -713,7 +713,7 @@
         "rounds": 1,
         "max_rounds": 2,
         "stop_reason": "plateau",
-        "final_version_id": "v0",
+        "final_version_id": "R-w-v1",
         "candidates": 16,
         "accepted": 12,
         "rejected": 4,
@@ -731,7 +731,7 @@
         "rounds_density": [
           {
             "round": 1,
-            "outcome": "plateau",
+            "outcome": "accepted",
             "before": 10.585918,
             "after": 10.914761
           }
@@ -743,15 +743,15 @@
           0.60274
         ]
       },
-      "cost_usd": 0.030785,
-      "elapsed_s": 21.812,
-      "run_cost_usd": 0.030785,
-      "run_elapsed_s": 23.422,
+      "cost_usd": 0.0,
+      "elapsed_s": 1.312,
+      "run_cost_usd": 0.0,
+      "run_elapsed_s": 2.922,
       "gptzero": {
         "full": {
           "state": "scanned",
-          "words": 2031,
-          "unit_id": "20261207-162355-dev-01-8e63/v0/full",
+          "words": 1924,
+          "unit_id": "20261207-162355-dev-01-8e63/R-w-v1/full",
           "ai": 1.0,
           "reason": null,
           "human": 0.0,
@@ -759,55 +759,53 @@
           "predicted_class": "ai",
           "mode": "api",
           "scanned_on": "2026-12-07",
-          "via": null
+          "via": "20261207-162355-dev-01-8e63/R5-v1/full"
         },
         "abstract": {
           "state": "pending",
-          "words": 176,
-          "unit_id": "20261207-162355-dev-01-8e63/v0/abstract",
+          "words": 180,
+          "unit_id": "20261207-162355-dev-01-8e63/R-w-v1/abstract",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "introduction": {
           "state": "pending",
-          "words": 423,
-          "unit_id": "20261207-162355-dev-01-8e63/v0/introduction",
+          "words": 400,
+          "unit_id": "20261207-162355-dev-01-8e63/R-w-v1/introduction",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "related_work": {
           "state": "pending",
-          "words": 401,
-          "unit_id": "20261207-162355-dev-01-8e63/v0/related_work",
+          "words": 349,
+          "unit_id": "20261207-162355-dev-01-8e63/R-w-v1/related_work",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "methodology": {
           "state": "pending",
-          "words": 478,
-          "unit_id": "20261207-162355-dev-01-8e63/v0/methodology",
+          "words": 459,
+          "unit_id": "20261207-162355-dev-01-8e63/R-w-v1/methodology",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "experiments": {
           "state": "pending",
-          "words": 402,
-          "unit_id": "20261207-162355-dev-01-8e63/v0/experiments",
+          "words": 391,
+          "unit_id": "20261207-162355-dev-01-8e63/R-w-v1/experiments",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "conclusion": {
           "state": "pending",
-          "words": 151,
-          "unit_id": "20261207-162355-dev-01-8e63/v0/conclusion",
+          "words": 145,
+          "unit_id": "20261207-162355-dev-01-8e63/R-w-v1/conclusion",
           "ai": null,
           "reason": "pending: not scanned yet"
         }
       },
-      "notes": [
-        "no round was accepted: the final version is v0"
-      ],
-      "weighted_total": 21.5
+      "notes": [],
+      "weighted_total": 21.0
     },
     {
       "task_id": "DEV-02",
@@ -1442,19 +1440,19 @@
       "status": "done",
       "reason": null,
       "run_id": "20261207-162649-dev-02-8aad",
-      "version_id": "v0",
+      "version_id": "R-w-v1",
       "six_sections": true,
       "sections_missing": [],
-      "words_total": 2062,
+      "words_total": 2050,
       "words_by_section": {
-        "abstract": 174,
-        "introduction": 457,
+        "abstract": 173,
+        "introduction": 440,
         "related_work": 438,
-        "methodology": 497,
-        "experiments": 361,
-        "conclusion": 135
+        "methodology": 503,
+        "experiments": 362,
+        "conclusion": 134
       },
-      "density": 6.062076,
+      "density": 6.097561,
       "by_category": {
         "scaffolding": 0.0,
         "hedge_stack": 0.0,
@@ -1466,14 +1464,14 @@
         "construction": 0.0
       },
       "density_by_section": {
-        "abstract": 11.494253,
-        "introduction": 3.282276,
+        "abstract": 11.560694,
+        "introduction": 3.409091,
         "related_work": 7.990868,
-        "methodology": 7.042254,
-        "experiments": 5.540166,
+        "methodology": 6.95825,
+        "experiments": 5.524862,
         "conclusion": 0.0
       },
-      "fk_grade": 18.17,
+      "fk_grade": 18.32,
       "cite_keys": 40,
       "cite_key_validity": 1.0,
       "support_audit": null,
@@ -1482,7 +1480,7 @@
         "rounds": 1,
         "max_rounds": 2,
         "stop_reason": "plateau",
-        "final_version_id": "v0",
+        "final_version_id": "R-w-v1",
         "candidates": 16,
         "accepted": 15,
         "rejected": 1,
@@ -1495,7 +1493,7 @@
         "rounds_density": [
           {
             "round": 1,
-            "outcome": "plateau",
+            "outcome": "accepted",
             "before": 6.062076,
             "after": 6.097561
           }
@@ -1507,64 +1505,62 @@
           0.415584
         ]
       },
-      "cost_usd": 0.073506,
-      "elapsed_s": 81.718,
-      "run_cost_usd": 0.149729,
-      "run_elapsed_s": 242.718,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.5,
+      "run_cost_usd": 0.076223,
+      "run_elapsed_s": 161.5,
       "gptzero": {
         "full": {
           "state": "pending",
-          "words": 2062,
-          "unit_id": "20261207-162649-dev-02-8aad/v0/full",
+          "words": 2050,
+          "unit_id": "20261207-162649-dev-02-8aad/R-w-v1/full",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "abstract": {
           "state": "pending",
-          "words": 174,
-          "unit_id": "20261207-162649-dev-02-8aad/v0/abstract",
+          "words": 173,
+          "unit_id": "20261207-162649-dev-02-8aad/R-w-v1/abstract",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "introduction": {
           "state": "pending",
-          "words": 457,
-          "unit_id": "20261207-162649-dev-02-8aad/v0/introduction",
+          "words": 440,
+          "unit_id": "20261207-162649-dev-02-8aad/R-w-v1/introduction",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "related_work": {
           "state": "pending",
           "words": 438,
-          "unit_id": "20261207-162649-dev-02-8aad/v0/related_work",
+          "unit_id": "20261207-162649-dev-02-8aad/R-w-v1/related_work",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "methodology": {
           "state": "pending",
-          "words": 497,
-          "unit_id": "20261207-162649-dev-02-8aad/v0/methodology",
+          "words": 503,
+          "unit_id": "20261207-162649-dev-02-8aad/R-w-v1/methodology",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "experiments": {
           "state": "pending",
-          "words": 361,
-          "unit_id": "20261207-162649-dev-02-8aad/v0/experiments",
+          "words": 362,
+          "unit_id": "20261207-162649-dev-02-8aad/R-w-v1/experiments",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "conclusion": {
           "state": "pending",
-          "words": 135,
-          "unit_id": "20261207-162649-dev-02-8aad/v0/conclusion",
+          "words": 134,
+          "unit_id": "20261207-162649-dev-02-8aad/R-w-v1/conclusion",
           "ai": null,
           "reason": "pending: not scanned yet"
         }
       },
-      "notes": [
-        "no round was accepted: the final version is v0"
-      ],
+      "notes": [],
       "weighted_total": 12.5
     },
     {
@@ -2197,7 +2193,7 @@
       "status": "done",
       "reason": null,
       "run_id": "20261207-163253-dev-03-8dec",
-      "version_id": "R-v2",
+      "version_id": "R-w-v2",
       "six_sections": true,
       "sections_missing": [],
       "words_total": 1924,
@@ -2237,7 +2233,7 @@
         "rounds": 2,
         "max_rounds": 2,
         "stop_reason": "max_rounds",
-        "final_version_id": "R-v2",
+        "final_version_id": "R-w-v2",
         "candidates": 30,
         "accepted": 22,
         "rejected": 8,
@@ -2276,57 +2272,57 @@
           0.492958
         ]
       },
-      "cost_usd": 0.112754,
-      "elapsed_s": 80.015,
-      "run_cost_usd": 0.183587,
-      "run_elapsed_s": 211.343,
+      "cost_usd": 0.0,
+      "elapsed_s": 1.297,
+      "run_cost_usd": 0.070833,
+      "run_elapsed_s": 132.625,
       "gptzero": {
         "full": {
           "state": "pending",
           "words": 1924,
-          "unit_id": "20261207-163253-dev-03-8dec/R-v2/full",
+          "unit_id": "20261207-163253-dev-03-8dec/R-w-v2/full",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "abstract": {
           "state": "pending",
           "words": 180,
-          "unit_id": "20261207-163253-dev-03-8dec/R-v2/abstract",
+          "unit_id": "20261207-163253-dev-03-8dec/R-w-v2/abstract",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "introduction": {
           "state": "pending",
           "words": 335,
-          "unit_id": "20261207-163253-dev-03-8dec/R-v2/introduction",
+          "unit_id": "20261207-163253-dev-03-8dec/R-w-v2/introduction",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "related_work": {
           "state": "pending",
           "words": 412,
-          "unit_id": "20261207-163253-dev-03-8dec/R-v2/related_work",
+          "unit_id": "20261207-163253-dev-03-8dec/R-w-v2/related_work",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "methodology": {
           "state": "pending",
           "words": 480,
-          "unit_id": "20261207-163253-dev-03-8dec/R-v2/methodology",
+          "unit_id": "20261207-163253-dev-03-8dec/R-w-v2/methodology",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "experiments": {
           "state": "pending",
           "words": 365,
-          "unit_id": "20261207-163253-dev-03-8dec/R-v2/experiments",
+          "unit_id": "20261207-163253-dev-03-8dec/R-w-v2/experiments",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "conclusion": {
           "state": "pending",
           "words": 152,
-          "unit_id": "20261207-163253-dev-03-8dec/R-v2/conclusion",
+          "unit_id": "20261207-163253-dev-03-8dec/R-w-v2/conclusion",
           "ai": null,
           "reason": "pending: not scanned yet"
         }
@@ -2987,7 +2983,7 @@
       "status": "done",
       "reason": null,
       "run_id": "20261207-164027-dev-04-48c4",
-      "version_id": "R-v2",
+      "version_id": "R-w-v2",
       "six_sections": true,
       "sections_missing": [],
       "words_total": 1930,
@@ -3027,7 +3023,7 @@
         "rounds": 2,
         "max_rounds": 2,
         "stop_reason": "max_rounds",
-        "final_version_id": "R-v2",
+        "final_version_id": "R-w-v2",
         "candidates": 36,
         "accepted": 29,
         "rejected": 7,
@@ -3067,15 +3063,15 @@
           0.666667
         ]
       },
-      "cost_usd": 0.141431,
-      "elapsed_s": 92.64,
-      "run_cost_usd": 0.22114,
-      "run_elapsed_s": 315.53,
+      "cost_usd": 0.0,
+      "elapsed_s": 1.766,
+      "run_cost_usd": 0.079709,
+      "run_elapsed_s": 224.656,
       "gptzero": {
         "full": {
           "state": "scanned",
           "words": 1930,
-          "unit_id": "20261207-164027-dev-04-48c4/R-v2/full",
+          "unit_id": "20261207-164027-dev-04-48c4/R-w-v2/full",
           "ai": 1.0,
           "reason": null,
           "human": 0.0,
@@ -3083,47 +3079,47 @@
           "predicted_class": "ai",
           "mode": "api",
           "scanned_on": "2026-12-07",
-          "via": null
+          "via": "20261207-164027-dev-04-48c4/R-v2/full"
         },
         "abstract": {
           "state": "pending",
           "words": 177,
-          "unit_id": "20261207-164027-dev-04-48c4/R-v2/abstract",
+          "unit_id": "20261207-164027-dev-04-48c4/R-w-v2/abstract",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "introduction": {
           "state": "pending",
           "words": 384,
-          "unit_id": "20261207-164027-dev-04-48c4/R-v2/introduction",
+          "unit_id": "20261207-164027-dev-04-48c4/R-w-v2/introduction",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "related_work": {
           "state": "pending",
           "words": 425,
-          "unit_id": "20261207-164027-dev-04-48c4/R-v2/related_work",
+          "unit_id": "20261207-164027-dev-04-48c4/R-w-v2/related_work",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "methodology": {
           "state": "pending",
           "words": 433,
-          "unit_id": "20261207-164027-dev-04-48c4/R-v2/methodology",
+          "unit_id": "20261207-164027-dev-04-48c4/R-w-v2/methodology",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "experiments": {
           "state": "pending",
           "words": 371,
-          "unit_id": "20261207-164027-dev-04-48c4/R-v2/experiments",
+          "unit_id": "20261207-164027-dev-04-48c4/R-w-v2/experiments",
           "ai": null,
           "reason": "pending: not scanned yet"
         },
         "conclusion": {
           "state": "pending",
           "words": 140,
-          "unit_id": "20261207-164027-dev-04-48c4/R-v2/conclusion",
+          "unit_id": "20261207-164027-dev-04-48c4/R-w-v2/conclusion",
           "ai": null,
           "reason": "pending: not scanned yet"
         }

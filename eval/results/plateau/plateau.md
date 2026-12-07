@@ -8,10 +8,10 @@ D is our own style diagnostic (weighted issues per 1,000 words), not an AI-detec
 |---|---|---|---|---|---|---|---|---|---|
 | DEV-01 | G5-fix | G | yes | 5 | max_rounds | v0 | 10.59 | 10.59 | 0.0000 |
 | DEV-01 | O5-fix | O | no | 3 | no_accepted_changes | O5-fix-v2 | 10.59 | 5.90 | 0.0000 |
-| DEV-01 | R5 | R | no | 1 | plateau | v0 | 10.59 | 10.59 | 0.0000 |
+| DEV-01 | R5-w | R | no | 1 | plateau | R5-w-v1 | 10.59 | 10.91 | 0.0000 |
 | DEV-04 | G5-fix | G | yes | 5 | max_rounds | v0 | 8.40 | 8.40 | 0.0067 |
 | DEV-04 | O5-fix | O | no | 2 | no_accepted_changes | O5-fix-v1 | 8.40 | 4.68 | 0.0000 |
-| DEV-04 | R5 | R | no | 3 | plateau | R5-v3 | 8.40 | 5.43 | 0.0323 |
+| DEV-04 | R5-w | R | no | 3 | plateau | R5-w-v3 | 8.40 | 5.43 | 0.0000 |
 
 Final version: the last version that met the chain's rule (v0 when none did).
 

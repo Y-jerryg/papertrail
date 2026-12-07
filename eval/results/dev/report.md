@@ -1,6 +1,6 @@
 # Evaluation report: dev split
 
-Generated 2026-12-07 17:09 UTC by `papertrail eval report --split dev` from `runs.json` and the run archives. DEVELOPMENT set: these tasks were used to build and tune the system. Not a held-out result.
+Generated 2026-12-07 17:51 UTC by `papertrail eval report --split dev` from `runs.json` and the run archives. DEVELOPMENT set: these tasks were used to build and tune the system. Not a held-out result.
 
 Tasks: 4. Arms: B0, v0, G, O, H, R (B0 baseline: same model, brief only, one call; v0: the system's checked first draft; G generic rewrite, control; O targeted edits; H humanizer agent; R claim-based rewrite; definitions in eval/PROTOCOL.md section 3). All arms of a task start from the same v0.
 
@@ -24,25 +24,25 @@ How to read it: every task is listed on its own; summaries give a mean and a ran
 | DEV-01 | G | v0 | yes |  | 2031 | 176 | 423 | 401 | 478 | 402 | 151 |
 | DEV-01 | O | O-fix-v2 | yes |  | 2033 | 176 | 423 | 406 | 478 | 399 | 151 |
 | DEV-01 | H | H-v1 | yes |  | 2014 | 176 | 418 | 401 | 478 | 390 | 151 |
-| DEV-01 | R | v0 | yes |  | 2031 | 176 | 423 | 401 | 478 | 402 | 151 |
+| DEV-01 | R | R-w-v1 | yes |  | 1924 | 180 | 400 | 349 | 459 | 391 | 145 |
 | DEV-02 | B0 | B0 | yes |  | 2149 | 190 | 348 | 493 | 450 | 491 | 177 |
 | DEV-02 | v0 | v0 | yes |  | 2062 | 174 | 457 | 438 | 497 | 361 | 135 |
 | DEV-02 | G | v0 | yes |  | 2062 | 174 | 457 | 438 | 497 | 361 | 135 |
 | DEV-02 | O | O-fix-v2 | yes |  | 2078 | 174 | 457 | 471 | 497 | 344 | 135 |
 | DEV-02 | H | H-v1 | yes |  | 2050 | 174 | 456 | 438 | 486 | 361 | 135 |
-| DEV-02 | R | v0 | yes |  | 2062 | 174 | 457 | 438 | 497 | 361 | 135 |
+| DEV-02 | R | R-w-v1 | yes |  | 2050 | 173 | 440 | 438 | 503 | 362 | 134 |
 | DEV-03 | B0 | B0 | yes |  | 2090 | 228 | 457 | 347 | 850 | 89 | 119 |
 | DEV-03 | v0 | v0 | yes |  | 1995 | 180 | 355 | 421 | 483 | 404 | 152 |
 | DEV-03 | G | v0 | yes |  | 1995 | 180 | 355 | 421 | 483 | 404 | 152 |
 | DEV-03 | O | v0 | yes |  | 1995 | 180 | 355 | 421 | 483 | 404 | 152 |
 | DEV-03 | H | H-v1 | yes |  | 1988 | 180 | 355 | 421 | 476 | 404 | 152 |
-| DEV-03 | R | R-v2 | yes |  | 1924 | 180 | 335 | 412 | 480 | 365 | 152 |
+| DEV-03 | R | R-w-v2 | yes |  | 1924 | 180 | 335 | 412 | 480 | 365 | 152 |
 | DEV-04 | B0 | B0 | yes |  | 2010 | 210 | 418 | 404 | 469 | 367 | 142 |
 | DEV-04 | v0 | v0 | yes |  | 2023 | 174 | 380 | 434 | 487 | 389 | 159 |
 | DEV-04 | G | v0 | yes |  | 2023 | 174 | 380 | 434 | 487 | 389 | 159 |
 | DEV-04 | O | O-fix-v1 | yes |  | 2029 | 171 | 389 | 434 | 487 | 389 | 159 |
 | DEV-04 | H | H-v1 | yes |  | 2011 | 174 | 380 | 434 | 478 | 386 | 159 |
-| DEV-04 | R | R-v2 | yes |  | 1930 | 177 | 384 | 425 | 433 | 371 | 140 |
+| DEV-04 | R | R-w-v2 | yes |  | 1930 | 177 | 384 | 425 | 433 | 371 | 140 |
 
 B0 word counts are those of the reply as written (its own citation markers included, its reference list excluded).
 
@@ -56,22 +56,22 @@ System drafts: share of citation keys that resolve to a source the run retrieved
 | DEV-01 | G | v0 | 8 | 100.0% |
 | DEV-01 | O | O-fix-v2 | 8 | 100.0% |
 | DEV-01 | H | H-v1 | 8 | 100.0% |
-| DEV-01 | R | v0 | 8 | 100.0% |
+| DEV-01 | R | R-w-v1 | 8 | 100.0% |
 | DEV-02 | v0 | v0 | 40 | 100.0% |
 | DEV-02 | G | v0 | 40 | 100.0% |
 | DEV-02 | O | O-fix-v2 | 40 | 100.0% |
 | DEV-02 | H | H-v1 | 40 | 100.0% |
-| DEV-02 | R | v0 | 40 | 100.0% |
+| DEV-02 | R | R-w-v1 | 40 | 100.0% |
 | DEV-03 | v0 | v0 | 10 | 100.0% |
 | DEV-03 | G | v0 | 10 | 100.0% |
 | DEV-03 | O | v0 | 10 | 100.0% |
 | DEV-03 | H | H-v1 | 10 | 100.0% |
-| DEV-03 | R | R-v2 | 10 | 100.0% |
+| DEV-03 | R | R-w-v2 | 10 | 100.0% |
 | DEV-04 | v0 | v0 | 24 | 100.0% |
 | DEV-04 | G | v0 | 24 | 100.0% |
 | DEV-04 | O | O-fix-v1 | 24 | 100.0% |
 | DEV-04 | H | H-v1 | 24 | 100.0% |
-| DEV-04 | R | R-v2 | 24 | 100.0% |
+| DEV-04 | R | R-w-v2 | 24 | 100.0% |
 
 Baseline: its reference list against Semantic Scholar and arXiv. The automatic screen is a first pass; the reviewed column is what a person confirmed. An entry the screen could not check is not counted as missing.
 
@@ -102,8 +102,8 @@ D: weighted flagged patterns per 1,000 words, lower is better. This is our own d
 
 | Task | B0 | v0 | G | O | H | R |
 |---|---|---|---|---|---|---|
-| DEV-01 | 9.05 | 10.59 | 10.59 | 5.90 | 9.43 | 10.59 |
-| DEV-02 | 5.14 | 6.06 | 6.06 | 4.33 | 5.85 | 6.06 |
+| DEV-01 | 9.05 | 10.59 | 10.59 | 5.90 | 9.43 | 10.91 |
+| DEV-02 | 5.14 | 6.06 | 6.06 | 4.33 | 5.85 | 6.10 |
 | DEV-03 | 10.62 | 7.02 | 7.02 | 7.02 | 7.55 | 2.08 |
 | DEV-04 | 4.56 | 8.40 | 8.40 | 4.68 | 8.45 | 5.44 |
 
@@ -114,7 +114,7 @@ Change against v0 (same task, same v0):
 | G | 4 | DEV-01 +0.00, DEV-02 +0.00, DEV-03 +0.00, DEV-04 +0.00 | +0.00 | +0.00 to +0.00 | 0 down, 0 up, 4 same |
 | O | 4 | DEV-01 -4.68, DEV-02 -1.73, DEV-03 +0.00, DEV-04 -3.72 | -2.53 | -4.68 to +0.00 | 3 down, 0 up, 1 same |
 | H | 4 | DEV-01 -1.15, DEV-02 -0.21, DEV-03 +0.53, DEV-04 +0.05 | -0.20 | -1.15 to +0.53 | 2 down, 2 up, 0 same |
-| R | 4 | DEV-01 +0.00, DEV-02 +0.00, DEV-03 -4.94, DEV-04 -2.96 | -1.98 | -4.94 to +0.00 | 2 down, 0 up, 2 same |
+| R | 4 | DEV-01 +0.33, DEV-02 +0.04, DEV-03 -4.94, DEV-04 -2.96 | -1.88 | -4.94 to +0.33 | 2 down, 2 up, 0 same |
 
 By symptom category (mean weighted patterns per 1,000 words over the tasks with a result):
 
@@ -125,14 +125,14 @@ By symptom category (mean weighted patterns per 1,000 words over the tasks with 
 | G | 4 | 0.00 | 0.00 | 1.29 | 0.31 | 6.17 | 0.00 | 0.00 | 0.25 |
 | O | 4 | 0.00 | 0.00 | 0.86 | 0.25 | 4.19 | 0.00 | 0.00 | 0.19 |
 | H | 4 | 0.00 | 0.00 | 1.24 | 0.25 | 6.21 | 0.00 | 0.00 | 0.13 |
-| R | 4 | 0.00 | 0.00 | 1.25 | 0.19 | 4.48 | 0.00 | 0.00 | 0.12 |
+| R | 4 | 0.00 | 0.00 | 1.22 | 0.19 | 4.59 | 0.00 | 0.00 | 0.13 |
 
 Flesch-Kincaid grade (M6; no human reference band yet: the calibration on human paragraphs is not done):
 
 | Task | B0 | v0 | G | O | H | R |
 |---|---|---|---|---|---|---|
-| DEV-01 | 16.15 | 17.36 | 17.36 | 16.45 | 17.32 | 17.36 |
-| DEV-02 | 16.13 | 18.17 | 18.17 | 17.91 | 18.14 | 18.17 |
+| DEV-01 | 16.15 | 17.36 | 17.36 | 16.45 | 17.32 | 17.23 |
+| DEV-02 | 16.13 | 18.17 | 18.17 | 17.91 | 18.14 | 18.32 |
 | DEV-03 | 15.69 | 17.05 | 17.05 | 17.05 | 17.04 | 17.14 |
 | DEV-04 | 15.53 | 18.36 | 18.36 | 18.12 | 18.34 | 18.19 |
 
@@ -142,7 +142,7 @@ Primary metric: the AI probability of the whole paper (`class_probabilities.ai`)
 
 | Task | B0 | v0 | G | O | H | R |
 |---|---|---|---|---|---|---|
-| DEV-01 |  | 100.0% (api, 2031 w) | 100.0% (api, 2031 w) | 100.0% (api, 2033 w) | 100.0% (api, 2014 w) | 100.0% (api, 2031 w) |
+| DEV-01 |  | 100.0% (api, 2031 w) | 100.0% (api, 2031 w) | 100.0% (api, 2033 w) | 100.0% (api, 2014 w) | 100.0% (api, 1924 w) |
 | DEV-02 |  |  |  |  |  |  |
 | DEV-03 |  |  |  |  |  |  |
 | DEV-04 |  | 100.0% (api, 2023 w) | 100.0% (api, 2023 w) | 100.0% (api, 2029 w) | 100.0% (api, 2011 w) | 100.0% (api, 1930 w) |
@@ -167,19 +167,19 @@ Candidates of each revision chain: accepted, or rejected by a deterministic guar
 | DEV-01 | G | 1/2 | plateau | v0 | 6 | 4 | 2 | 0 | 0 |  | citation_check 1, guard:terms 1 |
 | DEV-01 | O | 2/2 | max_rounds | O-fix-v2 | 13 | 5 | 3 | 3 | 2 |  | audit:citation_attachment 1, audit:meaning 3, format 1, guard:terms 1, no_gain 2, previously_rejected 2 |
 | DEV-01 | H | 1/1 | max_rounds | H-v1 | 5 | 2 | 0 | 3 | 0 |  | audit:claims_preserved 3 |
-| DEV-01 | R | 1/2 | plateau | v0 | 16 | 12 | 1 | 2 | 1 | 60.3% | audit:claims 1, audit:new_content 1, citation_check 1, guard:citations 1, guard:readability 2, no_gain 3 |
+| DEV-01 | R | 1/2 | plateau | R-w-v1 | 16 | 12 | 1 | 2 | 1 | 60.3% | audit:claims 1, audit:new_content 1, citation_check 1, guard:citations 1, guard:readability 2, no_gain 3 |
 | DEV-02 | G | 1/2 | plateau | v0 | 6 | 4 | 2 | 0 | 0 |  | guard:terms 2 |
 | DEV-02 | O | 2/2 | max_rounds | O-fix-v2 | 10 | 4 | 2 | 2 | 2 |  | audit:meaning 2, no_gain 2, previously_rejected 2 |
 | DEV-02 | H | 1/1 | max_rounds | H-v1 | 5 | 3 | 2 | 0 | 0 |  | guard:citations 1, guard:length 1, guard:terms 2, support_audit 2 |
-| DEV-02 | R | 1/2 | plateau | v0 | 16 | 15 | 1 | 0 | 0 | 41.6% | cards_mismatch 1 |
+| DEV-02 | R | 1/2 | plateau | R-w-v1 | 16 | 15 | 1 | 0 | 0 | 41.6% | cards_mismatch 1 |
 | DEV-03 | G | 1/2 | plateau | v0 | 6 | 2 | 3 | 1 | 0 |  | audit:meaning 1, citation_check 1, guard:terms 2 |
 | DEV-03 | O | 1/2 | no_accepted_changes | v0 | 4 | 0 | 1 | 2 | 1 |  | audit:meaning 2, format 1, no_gain 1, unflagged_changed 1 |
 | DEV-03 | H | 1/1 | max_rounds | H-v1 | 5 | 1 | 2 | 2 | 0 |  | audit:claims_preserved 2, guard:terms 1, unchanged 1 |
-| DEV-03 | R | 2/2 | max_rounds | R-v2 | 30 | 22 | 3 | 2 | 3 | 43.7%, 49.3% | audit:certainty 2, cards_mismatch 2, citation_check 1, guard:readability 1, guard:terms 1, no_gain 4, unchanged 1 |
+| DEV-03 | R | 2/2 | max_rounds | R-w-v2 | 30 | 22 | 3 | 2 | 3 | 43.7%, 49.3% | audit:certainty 2, cards_mismatch 2, citation_check 1, guard:readability 1, guard:terms 1, no_gain 4, unchanged 1 |
 | DEV-04 | G | 1/2 | plateau | v0 | 6 | 5 | 1 | 0 | 0 |  | guard:terms 1 |
 | DEV-04 | O | 2/2 | no_accepted_changes | O-fix-v1 | 10 | 2 | 1 | 1 | 6 |  | audit:meaning 1, no_gain 6, previously_rejected 1 |
 | DEV-04 | H | 1/1 | max_rounds | H-v1 | 5 | 2 | 0 | 3 | 0 |  | audit:claims_preserved 3 |
-| DEV-04 | R | 2/2 | max_rounds | R-v2 | 36 | 29 | 0 | 6 | 1 | 59.7%, 66.7% | audit:certainty 4, audit:claims 4, audit:fluency 1, audit:new_content 1, citation_check 1, guard:readability 1, guard:terms 1, no_gain 4 |
+| DEV-04 | R | 2/2 | max_rounds | R-w-v2 | 36 | 29 | 0 | 6 | 1 | 59.7%, 66.7% | audit:certainty 4, audit:claims 4, audit:fluency 1, audit:new_content 1, citation_check 1, guard:readability 1, guard:terms 1, no_gain 4 |
 
 ## 7. Cost and time (M8)
 
@@ -192,25 +192,25 @@ Arm: the arm's own model calls as first run (ledger), and its stage or round tim
 | DEV-01 | G | $0.0000 | 1 | $0.0000 | 0.0 | yes |
 | DEV-01 | O | $0.0000 | 0 | $0.0000 | 0.0 | yes |
 | DEV-01 | H | $0.0730 | 22 | $0.0730 | 0.4 | yes |
-| DEV-01 | R | $0.0308 | 22 | $0.0308 | 0.4 | yes |
+| DEV-01 | R | $0.0000 | 1 | $0.0000 | 0.0 | yes |
 | DEV-02 | B0 | $0.0158 | 26 | $0.0158 | 0.4 |  |
 | DEV-02 | v0 | $0.0762 | 161 | $0.0762 | 2.7 |  |
 | DEV-02 | G | $0.0000 | 0 | $0.0762 | 2.7 | yes |
 | DEV-02 | O | $0.0075 | 8 | $0.0837 | 2.8 | yes |
 | DEV-02 | H | $0.0837 | 30 | $0.1599 | 3.2 | yes |
-| DEV-02 | R | $0.0735 | 82 | $0.1497 | 4.0 | yes |
+| DEV-02 | R | $0.0000 | 0 | $0.0762 | 2.7 | yes |
 | DEV-03 | B0 | $0.0166 | 30 | $0.0166 | 0.5 |  |
 | DEV-03 | v0 | $0.0708 | 131 | $0.0708 | 2.2 |  |
 | DEV-03 | G | $0.0000 | 0 | $0.0708 | 2.2 | yes |
 | DEV-03 | O | $0.0000 | 0 | $0.0708 | 2.2 | yes |
 | DEV-03 | H | $0.0771 | 25 | $0.1479 | 2.6 | yes |
-| DEV-03 | R | $0.1128 | 80 | $0.1836 | 3.5 | yes |
+| DEV-03 | R | $0.0000 | 1 | $0.0708 | 2.2 | yes |
 | DEV-04 | B0 | $0.0144 | 24 | $0.0144 | 0.4 |  |
 | DEV-04 | v0 | $0.0797 | 223 | $0.0797 | 3.7 |  |
 | DEV-04 | G | $0.0000 | 0 | $0.0797 | 3.7 | yes |
 | DEV-04 | O | $0.0000 | 0 | $0.0797 | 3.7 | yes |
 | DEV-04 | H | $0.0844 | 32 | $0.1641 | 4.2 | yes |
-| DEV-04 | R | $0.1414 | 93 | $0.2211 | 5.3 | yes |
+| DEV-04 | R | $0.0000 | 2 | $0.0797 | 3.7 | yes |
 
 ## 8. Human spot checks (M3, M3a, M7b)
 
@@ -227,13 +227,13 @@ By task type (mean, range and number of tasks; no significance test with this fe
 | area_only | G | 3/3 | 8.67 (7.02 to 10.59; n=3) | 0.00 (0.00 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
 | area_only | O | 3/3 | 5.87 (4.68 to 7.02; n=3) | -2.80 (-4.68 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
 | area_only | H | 3/3 | 8.48 (7.55 to 9.43; n=3) | -0.19 (-1.15 to 0.53; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
-| area_only | R | 3/3 | 6.04 (2.08 to 10.59; n=3) | -2.63 (-4.94 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
+| area_only | R | 3/3 | 6.14 (2.08 to 10.91; n=3) | -2.52 (-4.94 to 0.33; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
 | idea_given | B0 | 1/1 | 5.14 (5.14 to 5.14; n=1) |  |  |  |
 | idea_given | v0 | 1/1 | 6.06 (6.06 to 6.06; n=1) |  | 100.0 (100.0 to 100.0; n=1) |  |
 | idea_given | G | 1/1 | 6.06 (6.06 to 6.06; n=1) | 0.00 (0.00 to 0.00; n=1) | 100.0 (100.0 to 100.0; n=1) |  |
 | idea_given | O | 1/1 | 4.33 (4.33 to 4.33; n=1) | -1.73 (-1.73 to -1.73; n=1) | 100.0 (100.0 to 100.0; n=1) |  |
 | idea_given | H | 1/1 | 5.85 (5.85 to 5.85; n=1) | -0.21 (-0.21 to -0.21; n=1) | 100.0 (100.0 to 100.0; n=1) |  |
-| idea_given | R | 1/1 | 6.06 (6.06 to 6.06; n=1) | 0.00 (0.00 to 0.00; n=1) | 100.0 (100.0 to 100.0; n=1) |  |
+| idea_given | R | 1/1 | 6.10 (6.10 to 6.10; n=1) | 0.04 (0.04 to 0.04; n=1) | 100.0 (100.0 to 100.0; n=1) |  |
 
 By domain (mean, range and number of tasks; no significance test with this few tasks):
 
@@ -244,7 +244,7 @@ By domain (mean, range and number of tasks; no significance test with this few t
 | bitcoin | G | 3/3 | 7.89 (6.06 to 10.59; n=3) | 0.00 (0.00 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
 | bitcoin | O | 3/3 | 5.75 (4.33 to 7.02; n=3) | -2.14 (-4.68 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
 | bitcoin | H | 3/3 | 7.61 (5.85 to 9.43; n=3) | -0.28 (-1.15 to 0.53; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
-| bitcoin | R | 3/3 | 6.24 (2.08 to 10.59; n=3) | -1.65 (-4.94 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
+| bitcoin | R | 3/3 | 6.36 (2.08 to 10.91; n=3) | -1.52 (-4.94 to 0.33; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
 | other | B0 | 1/1 | 4.56 (4.56 to 4.56; n=1) |  |  |  |
 | other | v0 | 1/1 | 8.40 (8.40 to 8.40; n=1) |  | 100.0 (100.0 to 100.0; n=1) | 100.0 (100.0 to 100.0; n=1) |
 | other | G | 1/1 | 8.40 (8.40 to 8.40; n=1) | 0.00 (0.00 to 0.00; n=1) | 100.0 (100.0 to 100.0; n=1) | 100.0 (100.0 to 100.0; n=1) |
@@ -261,7 +261,7 @@ By section (mean D of the section over the tasks with a result):
 | G | 4 | 10.01 | 10.10 | 9.48 | 4.62 | 7.01 | 9.67 |
 | O | 4 | 7.13 | 6.48 | 6.36 | 3.31 | 3.45 | 9.67 |
 | H | 4 | 10.01 | 9.57 | 9.48 | 5.20 | 5.81 | 9.67 |
-| R | 4 | 9.96 | 7.02 | 6.56 | 3.59 | 4.59 | 8.60 |
+| R | 4 | 9.88 | 6.00 | 6.89 | 4.46 | 4.65 | 8.73 |
 
 By symptom category: section 4.
 
@@ -322,9 +322,7 @@ Candidate cases for the case-by-case analysis: `failure_candidates.md` (10 case(
 Notes on single rows:
 
 - DEV-01 / G: no round was accepted: the final version is v0
-- DEV-01 / R: no round was accepted: the final version is v0
 - DEV-02 / G: no round was accepted: the final version is v0
-- DEV-02 / R: no round was accepted: the final version is v0
 - DEV-03 / G: no round was accepted: the final version is v0
 - DEV-03 / O: no round was accepted: the final version is v0
 - DEV-04 / G: no round was accepted: the final version is v0

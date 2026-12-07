@@ -33,7 +33,7 @@
         "v0": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:00:07.362722Z",
+          "started_at": "2026-12-07T17:51:04.535136Z",
           "run_id": "20261207-162355-dev-01-8e63",
           "stages": {
             "intake": {
@@ -98,7 +98,7 @@
           "model_calls": 38,
           "elapsed_s": 1.61,
           "v0_sha256": "4644663b95cc0975e9ad7dfa5bef9dd244cd1a0ba67616976c3f34c9c65c5dca",
-          "finished_at": "2026-12-07T17:00:07.538569Z"
+          "finished_at": "2026-12-07T17:51:04.765095Z"
         },
         "G": {
           "status": "done",
@@ -190,19 +190,37 @@
         "R": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:00:08.896362Z",
-          "chain": "R",
+          "started_at": "2026-12-07T17:51:04.769108Z",
+          "chain": "R-w",
           "strategy": "R",
           "rounds_requested": 2,
           "run_id": "20261207-162355-dev-01-8e63",
+          "density_v0": 10.585918,
+          "finished_at": "2026-12-07T17:51:06.279676Z",
+          "earlier": [
+            {
+              "chain": "R",
+              "strategy": "R",
+              "rounds_requested": 2,
+              "rounds_run": 1,
+              "stop_reason": "plateau",
+              "final_version_id": "v0",
+              "density_v0": 10.585918,
+              "density_final": 10.585918,
+              "cost_usd": 0.030785,
+              "elapsed_s": 21.812,
+              "status": "running",
+              "error": null,
+              "started_at": "2026-12-07T17:51:04.769108Z",
+              "finished_at": "2026-12-07T17:00:30.819724Z"
+            }
+          ],
           "rounds_run": 1,
           "stop_reason": "plateau",
-          "final_version_id": "v0",
-          "density_v0": 10.585918,
-          "density_final": 10.585918,
-          "cost_usd": 0.030785,
-          "elapsed_s": 21.812,
-          "finished_at": "2026-12-07T17:00:30.819724Z"
+          "final_version_id": "R-w-v1",
+          "density_final": 10.914761,
+          "cost_usd": 0.0,
+          "elapsed_s": 1.312
         }
       }
     },
@@ -238,7 +256,7 @@
         "v0": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:00:30.821723Z",
+          "started_at": "2026-12-07T17:51:06.281673Z",
           "run_id": "20261207-162649-dev-02-8aad",
           "stages": {
             "intake": {
@@ -303,7 +321,7 @@
           "model_calls": 44,
           "elapsed_s": 161.0,
           "v0_sha256": "c38d281c6c5522a4192f407f820dbcf7bbef171f5d42bb2195b9c330197be333",
-          "finished_at": "2026-12-07T17:00:30.922265Z"
+          "finished_at": "2026-12-07T17:51:06.386745Z"
         },
         "G": {
           "status": "done",
@@ -395,19 +413,37 @@
         "R": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:00:39.364260Z",
-          "chain": "R",
+          "started_at": "2026-12-07T17:51:06.388742Z",
+          "chain": "R-w",
           "strategy": "R",
           "rounds_requested": 2,
           "run_id": "20261207-162649-dev-02-8aad",
+          "density_v0": 6.062076,
+          "finished_at": "2026-12-07T17:51:06.985168Z",
+          "earlier": [
+            {
+              "chain": "R",
+              "strategy": "R",
+              "rounds_requested": 2,
+              "rounds_run": 1,
+              "stop_reason": "plateau",
+              "final_version_id": "v0",
+              "density_v0": 6.062076,
+              "density_final": 6.062076,
+              "cost_usd": 0.073506,
+              "elapsed_s": 81.718,
+              "status": "running",
+              "error": null,
+              "started_at": "2026-12-07T17:51:06.388742Z",
+              "finished_at": "2026-12-07T17:02:01.190988Z"
+            }
+          ],
           "rounds_run": 1,
           "stop_reason": "plateau",
-          "final_version_id": "v0",
-          "density_v0": 6.062076,
-          "density_final": 6.062076,
-          "cost_usd": 0.073506,
-          "elapsed_s": 81.718,
-          "finished_at": "2026-12-07T17:02:01.190988Z"
+          "final_version_id": "R-w-v1",
+          "density_final": 6.097561,
+          "cost_usd": 0.0,
+          "elapsed_s": 0.5
         }
       }
     },
@@ -443,7 +479,7 @@
         "v0": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:02:01.192985Z",
+          "started_at": "2026-12-07T17:51:06.987181Z",
           "run_id": "20261207-163253-dev-03-8dec",
           "stages": {
             "intake": {
@@ -508,7 +544,7 @@
           "model_calls": 38,
           "elapsed_s": 131.328,
           "v0_sha256": "d90561d74cc3d18f66613e670fa84f9fa3a330c3d9bebe56f4af60ce305e9409",
-          "finished_at": "2026-12-07T17:02:01.290570Z"
+          "finished_at": "2026-12-07T17:51:07.099364Z"
         },
         "G": {
           "status": "done",
@@ -600,19 +636,37 @@
         "R": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:02:01.634596Z",
-          "chain": "R",
+          "started_at": "2026-12-07T17:51:07.102366Z",
+          "chain": "R-w",
           "strategy": "R",
           "rounds_requested": 2,
           "run_id": "20261207-163253-dev-03-8dec",
+          "density_v0": 7.017544,
+          "finished_at": "2026-12-07T17:51:08.606518Z",
+          "earlier": [
+            {
+              "chain": "R",
+              "strategy": "R",
+              "rounds_requested": 2,
+              "rounds_run": 2,
+              "stop_reason": "max_rounds",
+              "final_version_id": "R-v2",
+              "density_v0": 7.017544,
+              "density_final": 2.079002,
+              "cost_usd": 0.112754,
+              "elapsed_s": 80.015,
+              "status": "running",
+              "error": null,
+              "started_at": "2026-12-07T17:51:07.102366Z",
+              "finished_at": "2026-12-07T17:03:21.820017Z"
+            }
+          ],
           "rounds_run": 2,
           "stop_reason": "max_rounds",
-          "final_version_id": "R-v2",
-          "density_v0": 7.017544,
+          "final_version_id": "R-w-v2",
           "density_final": 2.079002,
-          "cost_usd": 0.112754,
-          "elapsed_s": 80.015,
-          "finished_at": "2026-12-07T17:03:21.820017Z"
+          "cost_usd": 0.0,
+          "elapsed_s": 1.297
         }
       }
     },
@@ -648,7 +702,7 @@
         "v0": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:03:21.822472Z",
+          "started_at": "2026-12-07T17:51:08.610518Z",
           "run_id": "20261207-164027-dev-04-48c4",
           "stages": {
             "intake": {
@@ -713,7 +767,7 @@
           "model_calls": 36,
           "elapsed_s": 222.89,
           "v0_sha256": "e4a441dbd289a4326d78474e56ed5351d4a9c1ea741eff842fc1f422f0b43571",
-          "finished_at": "2026-12-07T17:03:21.943857Z"
+          "finished_at": "2026-12-07T17:51:08.843920Z"
         },
         "G": {
           "status": "done",
@@ -805,22 +859,40 @@
         "R": {
           "status": "done",
           "error": null,
-          "started_at": "2026-12-07T17:03:22.404225Z",
-          "chain": "R",
+          "started_at": "2026-12-07T17:51:08.847920Z",
+          "chain": "R-w",
           "strategy": "R",
           "rounds_requested": 2,
           "run_id": "20261207-164027-dev-04-48c4",
+          "density_v0": 8.403361,
+          "finished_at": "2026-12-07T17:51:10.856071Z",
+          "earlier": [
+            {
+              "chain": "R",
+              "strategy": "R",
+              "rounds_requested": 2,
+              "rounds_run": 2,
+              "stop_reason": "max_rounds",
+              "final_version_id": "R-v2",
+              "density_v0": 8.403361,
+              "density_final": 5.440415,
+              "cost_usd": 0.141431,
+              "elapsed_s": 92.64,
+              "status": "running",
+              "error": null,
+              "started_at": "2026-12-07T17:51:08.847920Z",
+              "finished_at": "2026-12-07T17:04:55.182626Z"
+            }
+          ],
           "rounds_run": 2,
           "stop_reason": "max_rounds",
-          "final_version_id": "R-v2",
-          "density_v0": 8.403361,
+          "final_version_id": "R-w-v2",
           "density_final": 5.440415,
-          "cost_usd": 0.141431,
-          "elapsed_s": 92.64,
-          "finished_at": "2026-12-07T17:04:55.182626Z"
+          "cost_usd": 0.0,
+          "elapsed_s": 1.766
         }
       }
     }
   },
-  "updated_at": "2026-12-07T17:04:55.185138Z"
+  "updated_at": "2026-12-07T17:51:10.858073Z"
 }
