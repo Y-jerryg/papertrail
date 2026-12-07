@@ -391,7 +391,7 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 - **`final` 的解析**（每次都打印结果）：给了 `--chain` → 该链 `loop_report.json` 的 `final_version_id`；否则有 `report.json`（finalize 写）→ 其 `final_version_id`（文件存在但没有这个字段就报错）；否则 `PAPERTRAIL_STYLE_STRATEGY`（缺省 O）对应的链；否则唯一的一条链；否则报错，要求 `--chain` 或显式版本号。两个名字是同一版本时（例如 `final` 就是 v0）只扫一次。
 - **相同文本**：与前面某个单元文本完全相同（哈希相同）的单元不必另扫，计划里标出、不计入"要扫的词数"，报告里显示那次扫描的分数并注明 "same text as …"。
 - **人工录入**：百分数（98、98%）或 0–1 小数；三者之和须在录入精度的舍入范围内等于 1（整数百分数允许 99–101），存 0–1 小数并记 `values.precision`；扫描日期不能在未来、不能早于导出；截图必须按单元命名保存且是 PNG/JPEG；导出时记下的哈希、文本文件的当前哈希、由版本重算的当前哈希三者一致才接受，否则提示 "text changed, export again"；同一文本已有不同分数时要 `--replace`，旧记录移到 `scores/gptzero/replaced/`，不删除。
-- **API**：只解析上面确认过的字段（`version` 先看 `documents[0]`，再看顶层），原始返回先存再解析；无密钥时退出并说明人工路线；单条命令默认最多发 5,000 词（`--max-words`）；已有有效分数或与已发送单元文本相同的单元不再发送。截至步骤 10 还没有任何真实返回，句级字段留在原始 JSON 里待定。
+- **API**：只解析上面确认过的字段（`version` 先看 `documents[0]`，再看顶层），原始返回先存再解析；无密钥时退出并说明人工路线；单条命令默认最多发 5,000 词（`--max-words`）；已有有效分数或与已发送单元文本相同的单元不再发送。第一次真实返回在 2026-12-08（运行 `20261204-064358-deep-reinforcement-673d` 的 `v0/introduction`，模型版本 `2026-11-04-base`，`neatVersion` 5.0b）：上面确认过的字段都在，解析无误（`version` 在 `documents[0]` 和顶层都有）。返回里另有而目前不解析、只留在原始 JSON 里的：`documents[0].sentences[]`（逐句的 `generated_prob`、`class_probabilities{human,ai,paraphrased}`、`highlight_sentence_for_ai`）、`paragraphs[]`（逐段的 `completely_generated_prob`）、`subclass.ai`（`pure_ai` 与 `ai_paraphrased` 的概率）、`confidence_score`、`result_message`、`writing_stats`。
 - **mock**：只在测试里构造；读取分数时一律经过 `reportable_scores`，遇到即抛错。
 - **校准扫描**（人类参考段落）推迟：还没有人类参考段落（步骤 08 的校准已推迟，D-022 第 5 条）。
 
@@ -427,11 +427,14 @@ scan import --run-id <id> --from-csv runs/<id>/scans/todo.csv [--replace]
                                                          录入人工扫描的数值；从不在终端提问
 scan api --run-id <id> (--units <单元,...> | --versions v0,final [--tier] [--chain]) [--max-words N] [--replace]
                                                          有 GPTZERO_API_KEY 时走官方 API；没有则提示人工路线
-baseline --brief <file>                  B0：同一模型、只给 brief、一次调用
+baseline --brief <file> [--no-citation-check]   B0：同一模型、只给 brief、一次调用；切出六节、提取参考文献并做存在性初筛
 eval run --split dev|heldout [--only <task_id>] [--arms B0,v0,G,O,H,R]
                                                          --arms 缺省：开发集跑全部臂，留出集按预注册文件（步骤 13）
-eval audit-sample | eval audit-import | eval report --split dev|heldout
-study build [--dry-run] | study score
+eval audit-sample --split <s> [--only <task>] [--arm <臂>] [--edit-arms <臂,...>] | eval audit-import --split <s> | eval report --split dev|heldout
+                                                         抽样用固定种子；--arm 缺省取预注册的 selected_arm，否则 v0（步骤 13，D-104）
+eval plateau --tasks <task,...> --chains <链名,...> [--split dev]
+                                                         平台期实验 E1 的逐轮表与图，写到 eval/results/plateau/
+study build [--dry-run] [--split <s>] [--arm <臂>] [--readers N] | study score
 failures add                             往 eval/failures.jsonl 追加一条
 refs check | refs attribution [--dir <目录>]   校验 eval/human_refs 的清单与文件、报告策略 R 的范例池是否够；生成 ATTRIBUTION.md（步骤 09C）
 demo-run-dir                             （可选）用假数据生成一个演示用运行目录
