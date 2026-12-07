@@ -306,6 +306,37 @@ def append_failure_once(**fields: Any) -> dict[str, Any] | None:
         return append_failure(**fields)
 
 
+#: A stage that raised stopped the whole run: the highest severity of eval/PROTOCOL.md section 7.
+STAGE_FAILURE_SEVERITY = 3
+#: Folder in a run for the evidence files of failed stages (``RunStore.stage_failed``).
+STAGE_FAILURES_DIR = "failures"
+# Exception names (the ``<Class>:`` prefix of a stage's error text) that mean the environment failed, not
+# the content: the budget cap, the provider, a literature or detector service, the network.
+_INFRA_ERROR_NAMES = frozenset(
+    {
+        "BudgetExceeded",
+        "LLMCallError",
+        "LLMConfigError",
+        "SourceUnavailable",
+        "LiteratureRequestError",
+        "DetectorAPIError",
+        "TimeoutError",
+        "ConnectionError",
+    }
+)
+_INFRA_ERROR_MARKS = ("Timeout", "Connection", "RateLimit", "APIError")
+
+
+def stage_failure_type(error: str) -> str:
+    """The failure type of a failed stage, from the exception name that starts its error text: ``infra``
+    for budget, provider, service and network errors, ``other`` for everything else (an unusable model
+    reply, a broken contract, a bug)."""
+    name = error.split(":", 1)[0].strip()
+    if name in _INFRA_ERROR_NAMES or any(mark in name for mark in _INFRA_ERROR_MARKS):
+        return "infra"
+    return "other"
+
+
 # --------------------------------------------------------------------------- run metadata
 def git_commit() -> str | None:
     """Commit of the code that is running, or None when git or the repository is not available."""
@@ -624,7 +655,9 @@ class RunStore:
         return record
 
     def stage_failed(self, stage: str, *, error: str, input_hash: str | None = None) -> StageRecord:
-        """Mark a stage as failed with a short description of the error."""
+        """Mark a stage as failed with a short description of the error, and record the failure: an
+        evidence file ``failures/<stage>_<UTC time>.json`` in the run folder and one severity-3 line in
+        ``eval/failures.jsonl`` (step 09C, A2: until then a stage that raised left no trace in that log)."""
         with ARCHIVE_LOCK:
             previous = self.read_manifest().stage_status.get(stage)
             record = StageRecord(
@@ -635,7 +668,85 @@ class RunStore:
                 error=error,
             )
             self._set_stage(stage, record)
+        try:
+            self._record_stage_failure(stage, record)
+        except Exception as exc:  # the stage's own error is about to be re-raised by the caller: do not
+            # replace it with a bookkeeping error, but do not hide the bookkeeping error either.
+            self.log_event(
+                stage,
+                "error",
+                f"The failure of stage {stage} could not be recorded in the failure log: "
+                f"{type(exc).__name__}: {exc}"[:2000],
+            )
         return record
+
+    def _record_stage_failure(self, stage: str, record: StageRecord) -> None:
+        """Write the evidence file of a failed stage and append the case to ``eval/failures.jsonl``.
+
+        The evidence holds what the run folder knows at that moment: the error, the stage's input hash and
+        times, the stage's model calls since it started (their ``cache_key`` names the cached reply, which is
+        the only place a rejected reply is kept) and its last events. The same failure of the same task (a
+        resumed or replayed run failing the same way) is one case, not a new line (D-041)."""
+        failed_at = record.finished_at or utc_now()
+        manifest = self.read_manifest()
+
+        def since_start(call: dict[str, Any]) -> bool:
+            if record.started_at is None:
+                return True
+            try:
+                return datetime.fromisoformat(str(call.get("ts"))) >= record.started_at
+            except (TypeError, ValueError):
+                return True  # a call without a readable time is kept: evidence errs on the side of more
+
+        calls = [
+            call
+            for call in self.read_jsonl(CALLS_FILE, missing_ok=True)
+            if call.get("node") == stage and since_start(call)
+        ]
+        events = [
+            event for event in self.read_jsonl(EVENTS_FILE, missing_ok=True) if event.get("node") == stage
+        ]
+        evidence = self.path(
+            STAGE_FAILURES_DIR, f"{stage.replace('/', '_')}_{failed_at.astimezone(UTC):%Y%m%dT%H%M%S%fZ}.json"
+        )
+        self.write_json(
+            evidence,
+            {
+                "run_id": self.run_id,
+                "task_id": manifest.brief.task_id,
+                "mode": manifest.mode,
+                "stage": stage,
+                "error": record.error,
+                "input_hash": record.input_hash,
+                "started_at": record.started_at,
+                "failed_at": failed_at,
+                "model_calls": [
+                    {
+                        key: call.get(key)
+                        for key in ("ts", "role", "model", "prompt_id", "cache_key", "cache_hit", "status")
+                    }
+                    for call in calls
+                ],
+                "last_events": [
+                    {key: event.get(key) for key in ("ts", "type", "message")} for event in events[-20:]
+                ],
+                "note": (
+                    "Replies of the model calls are in the model cache under their cache_key (cache/llm/); a "
+                    "failed stage writes no output files of its own."
+                ),
+            },
+            overwrite=False,
+        )
+        append_failure_once(
+            stage=stage,
+            type=stage_failure_type(record.error or ""),
+            severity=STAGE_FAILURE_SEVERITY,
+            run_id=self.run_id,
+            task_id=manifest.brief.task_id,
+            detected_by="runtime",
+            evidence_path=f"runs/{self.run_id}/{self.relative(evidence)}",
+            summary=f"Stage {stage} failed and the run stopped there: {record.error}"[:1500],
+        )
 
     def check_reuse(self, stage: str, *, input_hash: str) -> ReuseCheck:
         """May the archived outputs of ``stage`` be reused instead of running it again?

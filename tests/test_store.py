@@ -409,6 +409,73 @@ def test_running_or_failed_stages_are_not_reusable(run):
     assert not run.check_reuse("draft", input_hash=digest).reusable
 
 
+def _failure_log() -> list[dict]:
+    return st.read_jsonl(config.failures_file(), missing_ok=True)
+
+
+def test_a_failed_stage_is_recorded_in_the_failure_log_with_an_evidence_file(run):
+    """Step 09C, A2: run ...-b542 failed in plan and left nothing in eval/failures.jsonl."""
+    digest = st.input_hash(stage="plan")
+    run.stage_started("plan", input_hash=digest)
+    for node, key in (("plan", "a" * 64), ("draft", "b" * 64)):
+        run.append_jsonl(
+            st.CALLS_FILE,
+            {"ts": s.utc_now(), "node": node, "role": "writer", "model": "m", "prompt_id": "plan@v1",
+             "cache_key": key, "cache_hit": False, "status": "ok"},
+        )  # fmt: skip
+    run.log_event("plan", "progress", "Asked for the plan.")
+    error = "PlanError: the plan is unusable even after one re-ask: section related_work appears 2 times"
+    run.stage_failed("plan", error=error, input_hash=digest)
+
+    (case,) = _failure_log()
+    assert case["stage"] == "plan" and case["type"] == "other" and case["severity"] == 3
+    assert case["run_id"] == run.run_id and case["task_id"] == run.read_manifest().brief.task_id
+    assert case["detected_by"] == "runtime" and case["status"] == "open"
+    assert error in case["summary"]
+    prefix = f"runs/{run.run_id}/"
+    assert case["evidence_path"].startswith(prefix + "failures/plan_")
+    evidence = run.read_json(case["evidence_path"][len(prefix) :])
+    assert evidence["stage"] == "plan" and evidence["error"] == error and evidence["input_hash"] == digest
+    assert [call["cache_key"] for call in evidence["model_calls"]] == ["a" * 64]  # only this stage's calls
+    assert [event["message"] for event in evidence["last_events"]] == ["Asked for the plan."]
+
+
+def test_the_same_stage_failure_of_a_task_is_one_case_and_a_chain_stage_gets_a_safe_file_name(run):
+    for _ in range(2):  # a resumed run that fails the same way: one line, two evidence files
+        run.stage_failed("style_loop/O", error="BudgetExceeded: the run cap of $0.60 is reached")
+    (case,) = _failure_log()
+    assert case["type"] == "infra" and case["stage"] == "style_loop/O"
+    assert len(list(run.path("failures").glob("style_loop_O_*.json"))) == 2
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        ("BudgetExceeded: cap reached", "infra"),
+        ("LLMCallError: provider error 500", "infra"),
+        ("SourceUnavailable: Semantic Scholar HTTP 429", "infra"),
+        ("ReadTimeout: timed out", "infra"),
+        ("RateLimitError after 3 retries", "infra"),
+        ("PlanError: section related_work appears 2 times", "other"),
+        ("LLMSchemaError: the reply does not match the schema", "other"),
+        ("ValueError: a block must be exactly one paragraph", "other"),
+    ],
+)
+def test_stage_failure_type_tells_infrastructure_from_content(error, expected):
+    assert st.stage_failure_type(error) == expected
+
+
+def test_a_failure_log_that_cannot_be_written_does_not_replace_the_stage_error(run, monkeypatch):
+    def broken(**fields):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(st, "append_failure_once", broken)
+    record = run.stage_failed("verify", error="VerifyError: x")
+    assert record.status == "failed"  # the caller goes on to re-raise the stage's own error
+    (event,) = [e for e in run.read_events() if e.type == "error"]
+    assert "could not be recorded" in event.message and "disk full" in event.message
+
+
 def test_a_finished_stage_must_name_existing_outputs(run):
     digest = st.input_hash(stage="plan")
     with pytest.raises(st.ArchiveError, match="does not exist"):
