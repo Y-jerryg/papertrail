@@ -57,6 +57,7 @@ from papertrail.llm import redact
 from papertrail.nodes.style_loop import chain_stage
 from papertrail.schemas import Brief, Event, RunMode
 from papertrail.store import ARCHIVE_LOCK, EVENTS_FILE, ArchiveError, RunStore
+from papertrail.ui import wording
 
 #: Part B wired the step 11 graph into the pages (part A shipped this as False, with every action refused).
 LIVE_RUNS_WIRED = True
@@ -112,7 +113,7 @@ class Job:
     number: int
     run_id: str
     kind: JobKind
-    what: str  # "Start", "Choose I2", "Continue from the breakpoint"
+    what: str  # "Start drafting", "Use idea 2", "Resume this paper" (papertrail.ui.wording)
     events_path: Path
     events_from: int
     started: float  # time.monotonic()
@@ -181,43 +182,42 @@ def job_events(job: Job) -> list[Event]:
 
 # =========================================================================== texts
 def duration(seconds: float) -> str:
-    seconds = max(0.0, seconds)
-    if seconds < 60:
-        return f"{seconds:.0f} s"
-    minutes, rest = divmod(int(round(seconds)), 60)
-    return f"{minutes} min {rest:02d} s"
+    return wording.duration(seconds)
+
+
+#: The last words of the reason shown when a second paper is asked for while one is being written.
+ONE_AT_A_TIME = "One paper at a time: wait until it pauses for your choice or ends."
 
 
 def busy_reason(job: Job) -> str:
     return (
-        f"Run {job.run_id} is running in this app ({job.what.lower()}, {duration(job.elapsed())} so far). "
-        "One live run at a time: wait until it pauses for a choice or ends."
+        f"Another paper is being written in this app right now ({job.what.lower()}, "
+        f"{duration(job.elapsed())} so far; paper {job.run_id}). {ONE_AT_A_TIME}"
     )
 
 
 def progress_label(job: Job, last: Event | None) -> str:
-    """The label of a running action's status box: the step the latest node-shell event names, and the time
-    since the action began (it changes every second, so the page never looks frozen)."""
+    """The label of a running action's status box: what the paper is doing (the stage the latest node-shell
+    event names, in words), which of the pipeline's steps that is, and the time since the action began (it
+    changes every second, so the page never looks frozen)."""
     elapsed = duration(job.elapsed())
     if last is None:
         return f"{job.what}: starting · {elapsed}"
     step = last.data.get("step", NODE_STEP.get(last.node, "?"))
+    name = wording.stage_name(str(last.data.get("stage") or last.node))
     if last.type == "start":
-        return f"{job.what}: step {step} of {STEPS} ({last.node}) is running · {elapsed}"
-    return f"{job.what}: step {step} of {STEPS} ({last.node}) finished · {elapsed}"
+        return f"{name} · step {step} of {STEPS} · {elapsed} so far"
+    return f"{name}: done · step {step} of {STEPS} · {elapsed} so far"
 
 
 def outcome_label(job: Job) -> str:
     """How an action ended, in one line."""
     took = duration(job.elapsed())
     if job.state == "waiting":
-        options = ", ".join(job.options) or "the candidates"
-        return f"{job.what}: paused after {took}, waiting for your choice of idea ({options})"
+        return f"{job.what}: paused after {took}. {wording.WAITING_FOR_IDEA}."
     if job.state == "completed":
-        return (
-            f"{job.what}: completed in {took}; final version {job.final_version_id} "
-            f"(stop reason {job.stop_reason})"
-        )
+        final = wording.version_label(job.final_version_id or "", final=True) or "no version"
+        return f"{job.what}: finished in {took}. Final version: {final}. {wording.stop_text(job.stop_reason)}"
     if job.state == "failed":
         reason = " ".join((job.error or "no reason was recorded").split())
         if len(reason) > 220:
@@ -229,12 +229,12 @@ def outcome_label(job: Job) -> str:
 def live_status(missing_keys: list[str], busy: Job | None = None) -> LiveStatus:
     """Whether live actions are possible now: every provider key present and no other action running."""
     if not LIVE_RUNS_WIRED:  # pragma: no cover - part A's state, kept for readers of the history
-        return LiveStatus(False, "Live runs are not connected in this build.")
+        return LiveStatus(False, "Starting a paper is not connected in this build.")
     if missing_keys:
         return LiveStatus(
             False,
-            f"Live runs need {', '.join(missing_keys)}: add it to .env and restart the app. Archived "
-            "runs and replay work without it.",
+            f"Starting a paper needs {', '.join(missing_keys)}: add it to .env and restart the app. Stored "
+            "papers and replay work without it.",
         )
     if busy is not None:
         return LiveStatus(False, busy_reason(busy))
@@ -335,7 +335,7 @@ class LiveRunner:
             store, state = start_pipeline(
                 request.brief, settings, runs_dir=self.deps.runs_dir, command=START_COMMAND
             )
-            return self._launch(store, "start", "Start", dict(state), events_from=0)
+            return self._launch(store, "start", wording.START_LABEL, dict(state), events_from=0)
 
     def choose_idea(self, run_id: str, idea_id: str) -> Job:
         """Answer the pick-idea pause of ``run_id`` with ``idea_id``; the run goes on (returns at once)."""
@@ -344,14 +344,15 @@ class LiveRunner:
             options = self.pending_choice(run_id)
             if options is None:
                 raise LiveRunsUnavailable(
-                    f"Run {run_id} is not waiting for a choice in this app (the app may have been restarted "
-                    "since it paused): press Continue from the breakpoint to bring the question back."
+                    f"Paper {run_id} is not waiting for a choice in this app (the app may have been "
+                    f"restarted since it paused): press “{wording.RESUME_LABEL}” to bring the question back."
                 )
             if idea_id not in options:
                 raise LiveRunsUnavailable(f"{idea_id} is not one of the candidates ({', '.join(options)}).")
             store = RunStore.open(run_id, runs_dir=self.deps.runs_dir)
             events_from = _size(store.path(EVENTS_FILE))
-            return self._launch(store, "choose", f"Choose {idea_id}", answer_command(idea_id), events_from)
+            what = f"Use {wording.idea_name(idea_id).lower()}"
+            return self._launch(store, "choose", what, answer_command(idea_id), events_from)
 
     def resume_run(self, run_id: str, *, person_picks: bool = False) -> Job:
         """Continue ``run_id`` from its breakpoint as a new attempt with the settings in ``pipeline.json``
@@ -377,7 +378,7 @@ class LiveRunner:
             self._saver.delete_thread(run_id)
             command = PERSON_PICKS_COMMAND if person_picks else RESUME_COMMAND
             store, state = continue_pipeline(run_id, settings, runs_dir=runs_dir, command=command)
-            what = "Continue, you pick the idea" if person_picks else "Continue from the breakpoint"
+            what = wording.RESUME_PICK_LABEL if person_picks else wording.RESUME_LABEL
             return self._launch(store, "continue", what, dict(state), events_from)
 
     def _launch(self, store: RunStore, kind: JobKind, what: str, graph_input: Any, events_from: int) -> Job:
@@ -505,6 +506,7 @@ __all__ = [
     "AUTO_REASON",
     "FIXED_STAGES",
     "LIVE_RUNS_WIRED",
+    "ONE_AT_A_TIME",
     "POLL_S",
     "RESUME_COMMAND",
     "START_COMMAND",

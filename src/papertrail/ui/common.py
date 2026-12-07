@@ -80,7 +80,7 @@ def event_line_html(event: Event) -> str:
     weight = "600" if event.type in ("start", "end", "error", "interrupt") else "400"
     return (
         f"<div style='margin:2px 0;color:{color};font-weight:{weight}'><code "
-        f"style='opacity:.7'>{event.ts:%H:%M:%S}</code> {icon} {esc(event.message)}</div>"
+        f"style='opacity:.7'>{wording.local_clock(event.ts)}</code> {icon} {esc(event.message)}</div>"
     )
 
 

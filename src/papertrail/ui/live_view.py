@@ -1,11 +1,13 @@
-"""Live runs on the pages (build step 12 part B; D-093, D-094): the Choose and Continue requests, the status
-box that follows a running action line by line, the box of the last finished action, the "Continue from the
-breakpoint" buttons, and the notices for runs that are running elsewhere or stopped.
+"""Papers being written, on the pages (build step 12 part B and step 12B; D-093, D-094): the requests of the
+"Use this idea" and "Resume this paper" buttons, the in-progress view that follows a running action (the
+stages under their plain names with the time each took, one line for what is being done right now, and the
+note that the page can be left), the box of the last finished action, and the notices for papers that run
+elsewhere or stopped.
 
 The work runs in :mod:`papertrail.ui.live` (worker threads); everything here runs in the page's script thread,
-the only thread that calls Streamlit. A running action is followed on the Research page, where the brief form,
-the progress and the idea cards are: the other pages show a short notice with a link to it instead of
-blocking while the run goes on.
+the only thread that calls Streamlit. A running action is followed on the Start page, where the stages and the
+idea cards are: the other pages show a short notice with a link to it instead of blocking while the paper is
+written. The events' own messages (written for the command line) are kept in a collapsed box under Details.
 """
 
 from __future__ import annotations
@@ -17,23 +19,27 @@ import streamlit as st
 
 from papertrail.schemas import Event
 from papertrail.store import ArchiveError
-from papertrail.ui import common, data, live, state, wording
+from papertrail.ui import common, data, live, progress, state, wording
 from papertrail.ui.shell import PAGE_FILES
 
 REQUEST_KEY = "_live_request"
-CONTINUE_LABEL = "Continue from the breakpoint"
-PERSON_PICKS_LABEL = "Continue and choose the idea yourself"
+CONTINUE_LABEL = wording.RESUME_LABEL
+PERSON_PICKS_LABEL = wording.RESUME_PICK_LABEL
 CONTINUE_HELP = (
-    "Runs the pipeline on from where it stopped, with the settings it was started with: every finished step "
-    "is reused from the archive (no model call is paid twice); the failed or missing steps run now."
+    "Goes on from where the paper stopped, with the settings it was started with: every finished step is "
+    "reused (no model call is paid for twice); the steps that failed or are missing run now."
 )
 PERSON_PICKS_HELP = (
-    "Runs the pipeline on without the --auto rule: the finished steps are reused and the run pauses for your "
-    "choice of idea. An idea judged 'likely already done' is then recorded with the warning that the paper "
-    "must not claim novelty."
+    "Goes on without the automatic choice of the idea: the finished steps are reused and the paper pauses "
+    "for your choice. An idea that may already exist is then recorded with the warning that the paper must "
+    "not claim novelty."
 )
 NO_IDEA_PICKED = "NoIdeaPicked"
 FOLLOW_LABEL = f"Follow it on the {wording.PAGE_START} page"
+RUNNING_NOTICE = "This paper is being written in this app right now"
+FINISHED_TEXT = "The paper is finished"
+NOT_HELD_TEXT = "this app no longer holds its place"
+STAGES_HEADING = "How far the paper is"
 
 
 def runner() -> live.LiveRunner:
@@ -41,7 +47,8 @@ def runner() -> live.LiveRunner:
 
 
 def status() -> live.LiveStatus:
-    """Whether Start, Choose and Continue work now: every provider key present and no live action running."""
+    """Whether Start, Use this idea and Resume work now: every provider key present and no live action
+    running."""
     return live.live_status(state.missing_keys(), runner().running_job())
 
 
@@ -58,15 +65,16 @@ def ask(action: str, run_id: str, idea_id: str | None = None) -> None:
 
 
 def handle_request(ref: data.RunRef | None, *, on_research_page: bool) -> None:
-    """Start the action a Choose or Continue button asked for. On another page than Research, go there
-    afterwards: the progress is followed on the Research page."""
+    """Start the action a "Use this idea" or "Resume" button asked for. On another page than Start, go there
+    afterwards: the progress is followed on the Start page."""
     request = st.session_state.pop(REQUEST_KEY, None)
     if request is None or ref is None or request[1] != ref.run_id:
         return
     action, run_id, idea_id = request
-    what = {"choose": f"Continuing with idea {idea_id}", "person_picks": PERSON_PICKS_LABEL}.get(
-        action, CONTINUE_LABEL
-    )
+    what = {
+        "choose": f"Going on with {wording.idea_name(str(idea_id)).lower()}",
+        "person_picks": PERSON_PICKS_LABEL,
+    }.get(action, CONTINUE_LABEL)
     try:
         if action == "choose":
             runner().choose_idea(run_id, str(idea_id))
@@ -76,7 +84,7 @@ def handle_request(ref: data.RunRef | None, *, on_research_page: bool) -> None:
         st.warning(f"**{what}: not started.** {exc}", icon=":material/block:")
         return
     except Exception as exc:  # noqa: BLE001 - every failure is shown with its reason
-        common.failure(what, f"{type(exc).__name__}: {exc}", "Read the reason; the run itself is unchanged.")
+        common.failure(what, f"{type(exc).__name__}: {exc}", "Read the reason; the paper is unchanged.")
         return
     finally:
         state.invalidate(ref)
@@ -84,9 +92,9 @@ def handle_request(ref: data.RunRef | None, *, on_research_page: bool) -> None:
         st.switch_page(PAGE_FILES["research"], query_params={state.RUN_PARAM: run_id})
 
 
-# =========================================================================== continue from the breakpoint
+# =========================================================================== resume
 def is_pipeline_stage(ref: data.RunRef, stage: str) -> bool:
-    """True when continuing the pipeline would run ``stage`` again (live.pipeline_stages)."""
+    """True when resuming the paper would run ``stage`` again (live.pipeline_stages)."""
     try:
         return stage in live.pipeline_stages(ref.store())
     except (OSError, ValueError, ArchiveError):
@@ -94,19 +102,19 @@ def is_pipeline_stage(ref: data.RunRef, stage: str) -> bool:
 
 
 def continue_next_step(run_id: str) -> str:
-    """The "what to do next" of a failure that the Continue button repeats."""
+    """The "what to do next" of a failure that the Resume button repairs."""
     return (
-        f"Press **{CONTINUE_LABEL}** below (or run `uv run papertrail resume --run-id {run_id}` in a "
-        "terminal): the finished steps are reused, and the failed step and the ones after it run again."
+        f"Press **{CONTINUE_LABEL}** below: the finished steps are reused, and the step that stopped and "
+        f"the ones after it run again. (In a terminal: `uv run papertrail resume --run-id {run_id}`.)"
     )
 
 
 def continue_blocker(ref: data.RunRef, live_status: live.LiveStatus) -> str | None:
-    """Why the Continue button of this run is off, or None when it works."""
+    """Why the Resume button of this paper is off, or None when it works."""
     if ref.read_only:
-        return "Example runs in examples/runs/ are read-only: copy the folder into runs/ to continue it."
+        return "Example papers are read-only. Start a paper of your own to write and resume it."
     if running(ref):
-        return "This run is running now; its progress is shown on the Research page."
+        return f"This paper is being written now; its progress is on the {wording.PAGE_START} page."
     if not live_status.available:
         return live_status.reason
     return None
@@ -120,8 +128,8 @@ def continue_button(
     note: str = "",
     person_picks: bool = False,
 ) -> None:
-    """The "Continue from the breakpoint" button (``person_picks``: the variant that drops the --auto rule,
-    for a run whose rule picked no idea)."""
+    """The "Resume this paper" button (``person_picks``: the variant that drops the automatic choice of the
+    idea, for a paper whose automatic choice found no idea to pick)."""
     blocker = continue_blocker(ref, live_status)
     action = "person_picks" if person_picks else "continue"
     st.button(
@@ -151,24 +159,23 @@ def _last_error(ref: data.RunRef) -> str | None:
 
 
 def stopped_run_notice(ref: data.RunRef, item: data.RunSummary, live_status: live.LiveStatus) -> None:
-    """Research page, under the header: a run that stopped without a failed stage to show (a failure outside
-    the stages, a run the archive calls running that this app does not run, a pause this app does not hold)
-    gets the reason and the Continue button. Failed stages have their own boxes and buttons."""
+    """Start page, under the head: a paper that stopped without a failed stage to show (a failure outside the
+    stages, a paper the record calls running that this app does not run, a pause this app does not hold) gets
+    the reason and the Resume button. Failed stages have their own boxes and buttons."""
     if ref.read_only or item.failed_stages or running(ref) or item.status is None:
         return
     if item.status == "failed":
-        error = _last_error(ref) or "no error event was recorded"
-        if NO_IDEA_PICKED in error:  # the --auto rule cannot pick: continuing with it would fail the same way
+        error = _last_error(ref) or "no reason was recorded"
+        if NO_IDEA_PICKED in error:  # the automatic choice cannot pick: resuming with it fails the same way
             common.failure(
-                "The choice of idea",
-                error,
-                "Start a new run with a changed brief (another direction), or press "
-                f"**{PERSON_PICKS_LABEL}** below: the run goes on without the --auto rule and pauses for "
-                "your choice.",
+                wording.STAGE_NAMES["pick_idea"],
+                f"none of the ideas could be picked automatically ({error})",
+                "Start a new paper with a changed brief (another direction), or press "
+                f"**{PERSON_PICKS_LABEL}** below: the paper goes on and pauses for your own choice.",
             )
             continue_button(ref, live_status, key="continue_person_picks", person_picks=True)
             return
-        common.failure("The pipeline", error, continue_next_step(ref.run_id))
+        common.failure("Writing the paper", error, continue_next_step(ref.run_id))
         continue_button(ref, live_status, key="continue_run")
         return
     if item.status not in ("running", "interrupted") or runner().pending_choice(ref.run_id) is not None:
@@ -177,67 +184,106 @@ def stopped_run_notice(ref: data.RunRef, item: data.RunSummary, live_status: liv
         last = _last_event(ref)
         ago = live.duration((datetime.now(UTC) - last.ts).total_seconds()) + " ago" if last else "never"
         text = (
-            "**This run is marked as running, but this app is not running it**: the app was restarted while "
-            "it ran, or another process runs it (for example `papertrail run` in a terminal). Its last event "
-            f"was written {ago}. If nothing else runs it, continue it from the breakpoint."
+            "**The record says this paper is being written, but this app is not writing it**: the app was "
+            "restarted while it ran, or another program is writing it (for example `papertrail run` in a "
+            f"terminal). Its last sign of life was {ago}. If nothing else is writing it, resume it."
         )
     else:
         text = (
-            "**This run stopped before its end** (it paused for a choice of idea, or it was stopped), and "
-            "this app does not hold its paused state (the app was restarted since). Continue it from the "
-            "breakpoint: the finished steps are reused, and if it still needs a choice of idea, the "
-            "candidates come back with a Choose button."
+            "**This paper stopped before its end** (it paused for the choice of an idea, or it was "
+            f"stopped), and {NOT_HELD_TEXT} (the app was restarted since). Resume it: the finished steps "
+            "are reused, and if it still needs an idea, the ideas come back with their buttons."
         )
     st.info(text, icon=":material/pause_circle:")
     continue_button(ref, live_status, key="continue_stopped")
 
 
-# =========================================================================== following
-def follow(job: live.Job, slot: Any) -> None:
-    """Write every event of a running action into a status box in ``slot`` as it is archived; the label names
-    the current step and the time so far, refreshed every second. Returns when the action stopped."""
+# =========================================================================== the in-progress view
+def stage_block(ref: data.RunRef, lines: list[str], *, leave_note: bool) -> str:
+    text = f"**{STAGES_HEADING}**\n\n" + "  \n".join(lines)
+    return text + (f"\n\n{wording.LEAVE_NOTE}" if leave_note else "")
+
+
+def stages(ref: data.RunRef, item: data.RunSummary, prog: progress.Progress) -> None:
+    """The stages of a paper that is not being followed right now, with the time each one took. A finished
+    paper keeps them folded away."""
+    lines = progress.stage_lines(
+        item.stages,
+        progress.stage_order(prog.facts),
+        waiting_idea=prog.current == 2 and prog.state == wording.STATE_WAITING and prog.facts.idea_count > 0,
+        running_here=False,
+    )
+    if prog.facts.exportable:
+        total = wording.duration(item.stage_seconds) if item.stage_seconds is not None else "time unknown"
+        with st.expander(f"How long each step took ({total} in all)"):
+            st.markdown("  \n".join(lines))
+    else:
+        st.markdown(stage_block(ref, lines, leave_note=False))
+
+
+def follow(job: live.Job, slot: Any, ref: data.RunRef) -> None:
+    """Follow a running action in ``slot`` until it stops: the stages with their times (redrawn as stages
+    start and end, and every second), one line for what is being done right now, and the events' own messages
+    in a collapsed box whose label names the stage and the time so far (it changes every second, so the page
+    never looks frozen)."""
+    order = progress.stage_order(progress.read_facts(ref))
     with slot:
-        box = st.status(live.progress_label(job, None), expanded=True, state="running")
+        board = st.empty()
+        box = st.status(live.progress_label(job, None), expanded=False, state="running")
     latest: list[Event] = []
+    doing: list[str | None] = [None]
+
+    def draw() -> None:
+        lines = progress.stage_lines(
+            data.run_summary(ref).stages, order, waiting_idea=False, running_here=True, now_line=doing[0]
+        )
+        board.markdown(stage_block(ref, lines, leave_note=True))
 
     def show(event: Event) -> None:
         box.html(common.event_line_html(event))
         if event.data.get("scope") == "node":
             latest[:] = [event]
+            doing[0] = None  # a stage began or ended: what was being done before is over
+            draw()
+            return
+        text = wording.activity_text(event.data)
+        if text and text != doing[0]:
+            doing[0] = text
+            draw()
 
     def tick(current: live.Job) -> None:
         box.update(label=live.progress_label(current, latest[0] if latest else None))
+        draw()
 
+    draw()
     runner().follow(job, show, on_tick=tick)
     box.update(label=live.outcome_label(job), state="error" if job.state == "failed" else "complete")
 
 
 def last_action(job: live.Job) -> None:
-    """The box of the latest finished action on the run (collapsed): how it ended and the events it wrote."""
+    """The box of the latest finished action on the paper (collapsed): how it ended and what it logged."""
     events = live.job_events(job)
     with st.status(
-        f"Last live action in this app. {live.outcome_label(job)}",
+        f"{wording.LAST_ACTION_PREFIX} {live.outcome_label(job)}",
         expanded=False,
         state="error" if job.state == "failed" else "complete",
     ):
-        st.caption(
-            f"{len(events)} events written by this action. Progress, below, lists all events of the run."
-        )
+        st.caption(f"{len(events)} entries were written to the activity log by this action.")
         if events:
             st.html("".join(common.event_line_html(event) for event in events))
     if job.state == "completed":
         st.success(
-            f"**The run is complete:** final version {job.final_version_id}. Read it with its evidence on "
-            "**Draft & Revise**; download it on **Runs & Export**.",
+            f"**{FINISHED_TEXT}.** Read it with its sources and see what the revision changed on "
+            f"**{wording.PAGE_DRAFT}**; download it on **{wording.PAGE_HISTORY}**.",
             icon=":material/task_alt:",
         )
 
 
 def panel(ref: data.RunRef, slot: Any, *, drawn_live: bool) -> None:
-    """Called last on the Research page: follow the run's running action into ``slot`` (a container under the
-    run header, so that nothing drawn below it goes stale) until it stops, then rerun the page so that every
-    section shows the new state; or show the box of its last finished action. ``drawn_live``: the sections
-    above were drawn while the action ran (if it has stopped since, the page is drawn again)."""
+    """Called last on the Start page: follow the paper's running action into ``slot`` (a container under the
+    paper's head, so that nothing drawn below it goes stale) until it stops, then rerun the page so that every
+    part shows the new state; or show the box of its last finished action. ``drawn_live``: the parts above
+    were drawn while the action ran (if it has stopped since, the page is drawn again)."""
     job = runner().job(ref.run_id)
     if job is None:
         return
@@ -245,13 +291,13 @@ def panel(ref: data.RunRef, slot: Any, *, drawn_live: bool) -> None:
         st.rerun()
     if job.running:
         try:
-            follow(job, slot)
-        except Exception as exc:  # noqa: BLE001 - the run goes on in its thread; a reload follows it again
+            follow(job, slot, ref)
+        except Exception as exc:  # noqa: BLE001 - the paper goes on in its thread; a reload follows it again
             with slot:
                 common.failure(
-                    "Following the live run",
+                    "Following the paper",
                     f"{type(exc).__name__}: {exc}",
-                    "Reload the page: the run goes on in the background and the page follows it again.",
+                    "Reload the page: the paper goes on in the background and the page follows it again.",
                 )
             return
         state.invalidate(ref)
@@ -261,16 +307,15 @@ def panel(ref: data.RunRef, slot: Any, *, drawn_live: bool) -> None:
 
 
 def notice(ref: data.RunRef | None) -> None:
-    """Other pages than Research: say that the run is running here, with a link to its progress."""
+    """Other pages than Start: say that the paper is being written here, with a link to its progress."""
     if ref is None:
         return
     job = runner().job(ref.run_id)
     if job is None or not job.running:
         return
     st.info(
-        f"**This run is running in this app** ({job.what.lower()}, {live.duration(job.elapsed())} so far). "
-        "Its live progress is on the Research page; this page shows the archive as it was when the page was "
-        "drawn.",
+        f"**{RUNNING_NOTICE}** ({job.what.lower()}, {live.duration(job.elapsed())} so far). Its progress is "
+        f"on the {wording.PAGE_START} page; this page shows the paper as it was when the page was drawn.",
         icon=":material/sync:",
     )
     st.page_link(PAGE_FILES["research"], label=FOLLOW_LABEL, icon=":material/play_circle:")
@@ -278,9 +323,13 @@ def notice(ref: data.RunRef | None) -> None:
 
 __all__ = [
     "CONTINUE_LABEL",
+    "FINISHED_TEXT",
     "FOLLOW_LABEL",
+    "NOT_HELD_TEXT",
     "PERSON_PICKS_LABEL",
     "REQUEST_KEY",
+    "RUNNING_NOTICE",
+    "STAGES_HEADING",
     "ask",
     "continue_blocker",
     "continue_button",
@@ -293,6 +342,7 @@ __all__ = [
     "panel",
     "running",
     "runner",
+    "stages",
     "status",
     "stopped_run_notice",
 ]

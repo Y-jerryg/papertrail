@@ -18,7 +18,7 @@ from streamlit.testing.v1 import AppTest
 from papertrail import config, scans
 from papertrail.nodes import human_edit
 from papertrail.store import RunStore
-from papertrail.ui import data, draft_revise, evaluation, live, progress, state, wording
+from papertrail.ui import data, draft_revise, evaluation, live, progress, research, state, wording
 from tests.fake_llm import FakeLLM
 from tests.test_draft import make_gateway
 from tests.test_revise import auditor
@@ -109,10 +109,13 @@ def test_every_page_renders_on_a_small_archive(archive):
 def test_without_a_run_every_page_says_how_to_pick_one(archive):
     at = AppTest.from_file(str(APP), default_timeout=TIMEOUT).run()
     assert at.session_state[state.RUN_KEY] is None
-    for name in ("research", "draft", "evaluation", "runs"):
+    for name in ("draft", "evaluation", "runs"):
         page(at, name)
         assert not at.exception
         assert any("Pick a run in the sidebar" in el.value for el in at.info)
+    page(at, "research")  # the Start page without a paper is the form itself (step 12B, C1)
+    assert not at.exception
+    assert [s.value for s in at.subheader] == [wording.START_HEADING]
 
 
 def test_the_run_is_kept_in_the_url_so_a_refresh_shows_the_same_run(archive):
@@ -137,9 +140,9 @@ def test_without_a_key_a_banner_says_so_and_the_live_start_is_disabled(archive):
     at = app(archive)
     banner = at.warning[0].value
     assert "No OPENAI_API_KEY found" in banner and "replay" in banner
-    start = button(at, "Start run")
-    assert start.disabled
-    assert "Live runs need OPENAI_API_KEY: add it to .env and restart the app" in texts(at)
+    start = at.button(key=research.START_KEY)
+    assert start.label == wording.START_LABEL and start.disabled
+    assert "Starting a paper needs OPENAI_API_KEY: add it to .env and restart the app" in texts(at)
     assert live.LIVE_RUNS_WIRED  # the reason is the key, not missing wiring (step 12 part B)
 
 
@@ -147,7 +150,7 @@ def test_with_a_key_there_is_no_banner_and_start_is_enabled(archive, monkeypatch
     monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
     at = app(archive)
     assert not any("No OPENAI_API_KEY" in w.value for w in at.warning)
-    assert not button(at, "Start run").disabled  # part B wired live runs in (papertrail.ui.live)
+    assert not at.button(key=research.START_KEY).disabled  # part B wired live runs in (papertrail.ui.live)
     assert "test-key-not-real" not in texts(at)
 
 
@@ -169,16 +172,18 @@ def test_the_passcode_gate_asks_first_and_never_shows_the_passcode(archive, monk
 
 # =========================================================================== research page
 def test_the_brief_form_explains_an_empty_area_and_accepts_an_example(archive):
-    at = app(archive)
-    button(at, "Check the brief").click().run()
+    at = app(archive)  # with a paper selected the form is folded into "Start another paper"
+    assert any(e.label == wording.START_ANOTHER for e in at.expander)
+    assert at.button(key=research.CHECK_KEY).label == wording.CHECK_BRIEF_LABEL
+    at.button(key=research.CHECK_KEY).click().run()
     assert any("Research area is empty" in e.value for e in at.error)
-    button(at, "Bitcoin return forecasting").click().run()
+    at.button(key="example_DEV-01").click().run()
     assert at.text_area(key="brief_area").value.startswith("Short-horizon Bitcoin return")
     assert at.text_input(key="brief_venue").value == "ICAIF"
-    button(at, "Check the brief").click().run()
-    assert any("The brief is complete and valid" in s.value for s in at.success)
+    at.button(key=research.CHECK_KEY).click().run()
+    assert any(research.BRIEF_OK in s.value for s in at.success)
     at.text_input(key="brief_year").input("twenty")
-    button(at, "Check the brief").click().run()
+    at.button(key=research.CHECK_KEY).click().run()
     assert any("must be a year such as 2018" in e.value for e in at.error)
 
 
@@ -186,12 +191,21 @@ def test_the_research_page_shows_progress_sources_and_idea_cards(archive):
     at = app(archive)
     assert_clean(at)
     shown = texts(at)
-    assert "#### Progress" in shown and "#### Sources" in shown and "#### Candidate ideas" in shown
-    sources = at.dataframe[-1].value
-    assert list(sources["Key"]) == ["S01", "S02", "S03", "S04"]
-    assert "chosen" in shown  # the chosen idea is marked
-    assert "Novelty check" in shown and "Closest prior work" in shown
-    assert any(e.label.startswith("style_loop/O:") for e in at.expander)
+    assert f"#### {research.PAPERS_HEADING} (4)" in shown
+    assert [s.value for s in at.subheader][-1] == research.IDEAS_HEADING
+    sources = next(d.value for d in at.dataframe if "Why it was chosen" in d.value.columns)
+    assert list(sources["Title"]) == [row.title for row in data.source_rows(archive)]
+    assert "Key" not in sources.columns  # the archive's keys are under Details, not in the table
+    assert research.CHOSEN_BADGE in shown  # the chosen idea is marked
+    assert research.NEW_LABEL in shown and "**Closest existing work:**" in shown
+    assert "**How defensible is it?" in shown
+    # the steps with their times, under plain names; the internal names and the log are under Details
+    steps = next(e for e in at.expander if e.label.startswith("How long each step took"))
+    listed = " ".join(m.value for m in steps.markdown)
+    assert f"✓ {wording.STAGE_NAMES['scout']} · " in listed and f"✓ {wording.REVISING} · " in listed
+    details = next(e for e in at.expander if e.label == research.DETAILS_LABEL)
+    assert "style_loop/O" in "".join(h.value for h in details.get("html"))
+    assert "style_loop/O" in list(details.dataframe[0].value["Stage"])
 
 
 def test_a_failed_stage_is_shown_with_its_step_reason_and_next_step(archive):
@@ -200,8 +214,9 @@ def test_a_failed_stage_is_shown_with_its_step_reason_and_next_step(archive):
     )
     at = app(archive)
     assert not at.exception
-    failure = next(e.value for e in at.error if "style_loop/G" in e.value)
-    assert "failed" in failure and "HTTP 500" in failure
+    step = wording.stage_name("style_loop/G")  # the stage under its plain name
+    failure = next(e.value for e in at.error if f"**{step} failed.**" in e.value)
+    assert "HTTP 500" in failure and "What to do next" in failure
     assert "uv run papertrail revise --run-id" in failure and "--strategy G" in failure
 
 

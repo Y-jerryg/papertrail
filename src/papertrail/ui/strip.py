@@ -83,16 +83,6 @@ def next_line(ref: data.RunRef, prog: progress.Progress, page: str) -> None:
         st.markdown(guide.text)
 
 
-def details(ref: data.RunRef, item: data.RunSummary) -> None:
-    """The identifiers and UTC times a person rarely needs."""
-    with st.expander(wording.DETAILS):
-        where = "examples/runs (read-only)" if ref.read_only else "runs"
-        st.markdown(f"Stored in `{where}/{ref.run_id}`. Internal status: `{item.status or 'unknown'}`.")
-        st.markdown(f"Started: {wording.utc_time(item.created_at)}.")
-        if item.task_id:
-            st.markdown(f"Task: `{item.task_id}`.")
-
-
 def header(ref: data.RunRef, *, page: str) -> data.RunSummary:
     """Draw the head of a page for the selected paper and return its summary."""
     item = state.summary(ref)

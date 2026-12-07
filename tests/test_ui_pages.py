@@ -6,17 +6,21 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from papertrail import config, scans
 from papertrail.store import RunStore
-from papertrail.ui import common, data, evaluation, state, wording
+from papertrail.ui import common, data, evaluation, live_view, progress, research, state, wording
 from tests.test_scans import PNG
 from tests.test_ui import app, assert_clean, page, texts
 from tests.ui_archive import copy_archive, isolated_template
+from tests.ui_screen import first_screen
+
+EXAMPLES = ("20261203-235357-dev-01-b9fe", "20261203-235704-dev-01-c743")
 
 
 @pytest.fixture(autouse=True)
@@ -370,3 +374,212 @@ def test_results_of_the_evaluation_tooling_are_shown_when_they_exist(archive):
     readers = next(d.value for d in at.dataframe if "Paragraphs" in d.value.columns)
     assert list(readers["Judged as written by a person"]) == ["70%", "20%", "35%"]
     assert "+15.0 percentage points" in texts(at) and "3 readers judged 72 paragraphs." in texts(at)
+
+
+# =========================================================================== C1: the Start page's two states
+def fresh_app() -> AppTest:
+    return AppTest.from_file(str(config.REPO_ROOT / "app.py"), default_timeout=90).run()
+
+
+def test_without_a_paper_the_start_page_is_the_form(archive):
+    at = fresh_app()
+    assert_clean(at)
+    assert at.title[0].value == wording.PAGE_START
+    assert [s.value for s in at.subheader] == [wording.START_HEADING]
+    assert not [line for line in first_screen(at, sidebar=False) if line.startswith("✓ 1 ")]  # no strip
+    labels = {b.key: b.label for b in at.button if b.key}
+    assert labels[research.START_KEY] == wording.START_LABEL
+    assert labels[research.CHECK_KEY] == wording.CHECK_BRIEF_LABEL
+    assert [labels[f"example_{task}"] for task in ("DEV-01", "DEV-02", "DEV-04")] == [
+        "Bitcoin forecasting",
+        "Hard case: an idea that already exists",
+        "Not Bitcoin: RAG citations",
+    ]
+    assert at.checkbox(key="brief_auto").label == wording.AUTO_PICK_LABEL
+    assert at.radio(key="brief_strategy").label == wording.REVISION_QUESTION
+    assert wording.WHAT_HAPPENS_NEXT in [c.value for c in at.caption]
+    more = next(e for e in at.expander if e.label.startswith(wording.MORE_OPTIONS))
+    assert more.label == f"{wording.MORE_OPTIONS}: no venue · papers from 2018 · 0 constraints"
+    at.button(key="example_DEV-01").click().run()
+    more = next(e for e in at.expander if e.label.startswith(wording.MORE_OPTIONS))
+    assert more.label == f"{wording.MORE_OPTIONS}: venue ICAIF · papers from 2018 · 2 constraints"
+
+
+def test_selecting_a_paper_shows_the_paper_first_and_folds_the_form(archive):
+    at = fresh_app()
+    assert not any(e.label == wording.START_ANOTHER for e in at.expander)
+    at.selectbox(key=state.RUN_KEY).set_value(archive.run_id).run()
+    assert_clean(at)
+    title = data.plan_title(archive)
+    assert [s.value for s in at.subheader] == [
+        title,
+        research.IDEAS_HEADING,
+    ]  # the paper, not "Start a paper"
+    assert any(e.label == wording.START_ANOTHER for e in at.expander)
+    assert at.button(key=research.START_KEY).label == wording.START_LABEL  # the form is still there, folded
+    assert [line for line in first_screen(at, sidebar=False) if line.startswith("✓ 1 ")]
+    at.selectbox(key=state.RUN_KEY).set_value(None).run()
+    assert [s.value for s in at.subheader] == [wording.START_HEADING]
+
+
+def test_the_recommended_revision_is_the_configured_default(archive, monkeypatch):
+    for default in config.STYLE_STRATEGIES:
+        monkeypatch.setattr(config, "DEFAULT_STYLE_STRATEGY", default)
+        at = fresh_app()
+        options = at.radio(key="brief_strategy").options
+        assert len(options) == len(config.STYLE_STRATEGIES) == 3
+        marked = [option for option in options if wording.RECOMMENDED in option]
+        assert marked == [wording.strategy_option(default, recommended=True)]
+        assert at.radio(key="brief_strategy").value == default
+    assert {wording.strategy_option(s).split(":")[0] for s in config.STYLE_STRATEGIES} == {
+        "Targeted edits",
+        "Humanizer agent",
+        "Full rewrite",
+    }
+
+
+def test_depth_estimates_come_from_past_papers_or_only_from_the_configured_targets(archive):
+    at = fresh_app()  # the archive is a paper made step by step: no finished paper to measure
+    options = at.radio(key="brief_mode").options
+    assert options == [
+        progress.depth_text(progress.Estimate(mode, 0, None, None)) for mode in ("quick", "full")
+    ]
+    assert all("target at most" in option and "usually" not in option for option in options)
+    for run_id in EXAMPLES:  # two finished quick papers
+        shutil.copytree(config.REPO_ROOT / "examples" / "runs" / run_id, config.examples_runs_dir() / run_id)
+    at = fresh_app()
+    quick, full = at.radio(key="brief_mode").options
+    assert quick.startswith("Quick: usually about ") and quick.endswith("(based on 2 past runs)")
+    assert "target at most" in full  # no finished full paper yet
+
+
+# =========================================================================== C2: the in-progress view
+def stage_row(stage: str, status: str, seconds: float | None = None, started: datetime | None = None):
+    return data.StageRow(stage, status, started, None, seconds, None)
+
+
+def test_the_stage_list_names_every_stage_with_its_state_and_time():
+    now = datetime(2026, 12, 8, 10, 0, 30, tzinfo=UTC)
+    rows = [
+        stage_row("intake", "done", 0.02),
+        stage_row("scout", "done", 59.4),
+        stage_row("read", "running", started=now - timedelta(seconds=12)),
+    ]
+    order = ("intake", "scout", "read", "ideate", "pick_idea", "plan", "draft", "verify", "style_loop/R")
+    lines = progress.stage_lines(
+        rows, order, waiting_idea=False, running_here=True, now_line="Read one paper.", now=now
+    )
+    assert lines == [
+        "✓ Checking the brief · 0 s",
+        "✓ Finding papers · 59 s",
+        "● **Reading and extracting evidence** · 12 s so far",
+        "&nbsp;&nbsp;&nbsp;↳ Read one paper.",
+        "○ Proposing ideas",
+        "○ Choosing the idea",
+        "○ Planning the paper",
+        "○ Writing",
+        "○ Checking every cited sentence",
+        "○ Revising",
+    ]
+    done = [*rows[:2], stage_row("read", "done", 3), stage_row("ideate", "done", 70)]
+    waiting = progress.stage_lines(done, order, waiting_idea=True, running_here=False)
+    assert waiting[4] == f"! **{wording.WAITING_FOR_IDEA}**"
+    failed = progress.stage_lines(
+        [*done, stage_row("plan", "failed")], order, waiting_idea=False, running_here=False
+    )
+    assert failed[5] == "✕ **Planning the paper** · stopped with a problem"
+    stale = progress.stage_lines(rows, order, waiting_idea=False, running_here=False, now=now)
+    assert stale[2].startswith("● Reading and extracting evidence · started at ")
+    assert stale[2].endswith("not being written in this app now")
+
+
+def test_what_is_being_done_is_said_in_sentences_built_from_the_events():
+    search = {"tool_calls": [{"name": "search_papers", "args": {"query": "bitcoin forecasting"}}]}
+    text = wording.activity_text(search)
+    assert text.startswith("Searching Semantic Scholar for “bitcoin forecasting”.")
+    assert f"tried again up to {config.LITERATURE_MAX_RETRIES} times; after that arXiv is used" in text
+    arxiv = {"tool_calls": [{"name": "search_arxiv", "args": {"query": "bitcoin"}}]}
+    assert wording.activity_text(arxiv) == "Searching arXiv for “bitcoin”."
+    gave_up = {
+        "service": "semantic_scholar",
+        "reason": "unavailable: HTTP 429: {...} (gave up after 5 attempts)",
+    }
+    assert wording.activity_text(gave_up) == (
+        "Semantic Scholar is limiting requests and did not answer after 5 attempts. The search goes on with "
+        "arXiv only."
+    )
+    found = {"tool": "search_arxiv", "query": "bitcoin", "returned": 5, "error": None}
+    assert wording.activity_text(found) == "arXiv: 5 papers found for “bitcoin”."
+    wrote = {"section": "related_work", "words": 423, "attempts": 1}
+    assert wording.activity_text(wrote) == "Wrote the Related Work: 423 words."
+    rejected = {
+        "round": 1,
+        "target": "conclusion-p1",
+        "reasons": ["audit:meaning: meaning_preserved is false"],
+    }
+    assert wording.activity_text(rejected) == (
+        f"Revision round 1: Conclusion, paragraph 1 was not changed. {wording.REASON_TEXT['audit:meaning']}"
+    )
+    assert wording.activity_text({"scope": "node", "step": 2}) is None  # the stage line itself says it
+    assert wording.activity_text({"something": "else"}) is None  # kept in the log under Details
+
+
+def test_a_finished_paper_folds_its_steps_and_a_stopped_one_shows_them(archive):
+    at = app(archive)
+    folded = next(e for e in at.expander if e.label.startswith("How long each step took"))
+    assert f"✓ {wording.STAGE_NAMES['scout']}" in folded.markdown[0].value
+    for name in ("chains", "versions", "scans", "scores"):
+        shutil.rmtree(archive.path(name))
+    archive.stage_failed("plan", error="LLMCallError: HTTP 500 from the provider", input_hash="a" * 64)
+    state.invalidate(data.find_run(archive.run_id))  # changed outside the app, within the stamp's second
+    at = app(archive)
+    assert not at.exception
+    shown = texts(at)
+    assert f"**{live_view.STAGES_HEADING}**" in shown
+    assert f"✕ **{wording.STAGE_NAMES['plan']}** · stopped with a problem" in shown
+    assert f"○ {wording.STAGE_NAMES['draft']}" in shown
+    assert "**✕ 3 First draft**" in shown  # and the strip says the same
+
+
+# =========================================================================== C3: the idea cards
+def test_idea_cards_say_what_is_new_how_defensible_and_which_one_is_suggested():
+    for run_id in EXAMPLES:
+        shutil.copytree(config.REPO_ROOT / "examples" / "runs" / run_id, config.examples_runs_dir() / run_id)
+    ref = data.find_run(EXAMPLES[0])
+    view = data.ideas_view(ref.store())
+    suggested, why = research.suggestion(view)
+    assert suggested == "I2" == view.choice.idea.id
+    assert why == (
+        "Suggested because it has the highest defensibility score (3/5) and is the only idea that does not "
+        "seem to exist already."
+    )
+    at = AppTest.from_file(str(config.REPO_ROOT / "app.py"), default_timeout=90)
+    at.query_params["run"] = EXAMPLES[0]
+    at.run()
+    assert_clean(at)
+    shown = texts(at).replace("\\", "")
+    for idea in view.ideas:
+        assert f"**{wording.idea_name(idea.id)}: {idea.title}**" in shown
+        assert f"**How defensible is it? {idea.novelty.score}/5**" in shown
+        assert f"{research.NEW_LABEL} {data.without_evidence_ids(idea.gap)}" in shown
+        assert idea.gap_evidence_ids[0] not in data.without_evidence_ids(idea.gap)
+    assert shown.count(f"★ {wording.SUGGESTED_BADGE}") == 1 and shown.count(research.CHOSEN_BADGE) == 1
+    assert shown.count(":red-badge[May already exist]") == 2 and ":orange-badge[Related work exists]" in shown
+    first_link = view.urls[view.ideas[0].novelty.closest_prior[0]]
+    assert f"]({first_link})" in shown and "**Closest existing work:**" in shown
+    assert "PaperTrail picked this idea for you." in shown
+    assert not [b for b in at.button if b.key and b.key.startswith("choose_")]  # a choice is recorded
+
+
+def test_an_idea_that_cannot_be_used_says_why(archive):
+    for name in ("chains", "versions", "scans", "scores"):
+        shutil.rmtree(archive.path(name))
+    archive.path("idea.json").unlink()
+    at = app(archive)
+    assert not at.exception
+    (use,) = [b for b in at.button if b.key and b.key.startswith("choose_")]
+    assert use.label == wording.USE_IDEA_LABEL and use.disabled
+    why = next(c.value for c in at.caption if c.value.startswith("Cannot be used now: "))
+    assert "OPENAI_API_KEY" in why  # no key in tests: the reason is written under the button
+    assert any("No idea has been chosen for this paper yet." in i.value for i in at.info)
+    assert "**! 2 Papers & idea**" in texts(at)

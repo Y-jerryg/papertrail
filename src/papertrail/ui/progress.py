@@ -502,6 +502,46 @@ def stage_order(facts: Facts) -> Sequence[str]:
     return (*STEP_STAGES[1], *STEP_STAGES[2], *STEP_STAGES[3], *facts.revision_stages, *STEP_STAGES[5])
 
 
+def stage_lines(
+    rows: Sequence[data.StageRow],
+    order: Sequence[str],
+    *,
+    waiting_idea: bool,
+    running_here: bool,
+    now_line: str | None = None,
+    now: datetime | None = None,
+) -> list[str]:
+    """The in-progress view (step 12B, C2): one Markdown line per stage, under its plain name, with a symbol
+    and words for its state and the time it took (or has taken so far). ``now_line``: what is being done
+    right now, shown under the stage that runs. ``waiting_idea``: the paper waits for a person to choose an
+    idea. ``running_here``: this app is writing the paper (a stage the record calls running is only counted
+    up then)."""
+    by_stage = {row.stage: row for row in rows}
+    moment = now or datetime.now(UTC)
+    lines: list[str] = []
+    for stage in order:
+        row = by_stage.get(stage)
+        name = wording.stage_name(stage)
+        if row is None:
+            if stage == "pick_idea" and waiting_idea:
+                lines.append(f"! **{wording.WAITING_FOR_IDEA}**")
+            else:
+                lines.append(f"○ {name}")
+        elif row.status == "done":
+            lines.append(f"✓ {name} · {wording.duration(row.seconds)}")
+        elif row.status == "failed":
+            lines.append(f"✕ **{name}** · stopped with a problem")
+        elif running_here:
+            spent = max(0.0, (moment - row.started_at).total_seconds()) if row.started_at else None
+            lines.append(f"● **{name}** · {wording.duration(spent)} so far")
+            if now_line:
+                lines.append(f"&nbsp;&nbsp;&nbsp;↳ {now_line}")
+        else:
+            since = f"started at {wording.local_clock(row.started_at)}" if row.started_at else "started"
+            lines.append(f"● {name} · {since}; not being written in this app now")
+    return lines
+
+
 __all__ = [
     "IDEAS_ANCHOR",
     "PAGE_DRAFT",
@@ -525,6 +565,7 @@ __all__ = [
     "read_facts",
     "remaining_text",
     "scan_counts",
+    "stage_lines",
     "stage_order",
     "stages_of",
 ]

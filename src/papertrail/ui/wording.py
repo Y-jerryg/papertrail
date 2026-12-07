@@ -15,8 +15,9 @@ Nothing here imports Streamlit, reads an archive or calls a model.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
+from typing import Any
 
 from papertrail import config
 from papertrail.schemas import SECTION_TITLES
@@ -222,6 +223,15 @@ def scope_label(scope: str) -> str:
 def unit_label(version_text: str, scope: str) -> str:
     """One text to scan: "First draft · Introduction"."""
     return f"{version_text} · {scope_label(scope)}"
+
+
+_IDEA_RE = re.compile(r"I(?P<number>[1-9]\d*)")
+
+
+def idea_name(idea_id: str) -> str:
+    """``I2`` -> "Idea 2"; anything else is shown as it is."""
+    match = _IDEA_RE.fullmatch(idea_id)
+    return f"Idea {int(match['number'])}" if match else idea_id
 
 
 # =========================================================================== why an edit was rejected
@@ -604,6 +614,101 @@ SPLIT_NAMES: dict[str, str] = {
 
 def split_name(split: str) -> str:
     return SPLIT_NAMES.get(split, split)
+
+
+# =========================================================================== what the paper is doing now
+#: Search tool of the paper search -> the service it asks.
+SEARCH_SOURCES: dict[str, str] = {"search_papers": "Semantic Scholar", "search_arxiv": "arXiv"}
+FALLBACK_SOURCE = "arXiv"
+_GAVE_UP_RE = re.compile(r"HTTP (?P<status>\d{3}).*?after (?P<attempts>\d+) attempts", re.DOTALL)
+
+
+def service_note(reason: str) -> str:
+    """Why Semantic Scholar is not used any more in this paper, and what is used instead."""
+    match = _GAVE_UP_RE.search(reason)
+    if match is None:
+        return f"Semantic Scholar is not available. The search goes on with {FALLBACK_SOURCE} only."
+    tries = f"after {match['attempts']} attempts"
+    if match["status"] == "429":
+        what = f"Semantic Scholar is limiting requests and did not answer {tries}"
+    else:
+        what = f"Semantic Scholar did not answer {tries} (HTTP {match['status']})"
+    return f"{what}. The search goes on with {FALLBACK_SOURCE} only."
+
+
+def retry_note() -> str:
+    """What happens when Semantic Scholar limits requests (the numbers are the configured ones)."""
+    retries = config.LITERATURE_MAX_RETRIES
+    return (
+        f"If Semantic Scholar limits requests, the search is tried again up to {retries} times; after that "
+        f"{FALLBACK_SOURCE} is used instead."
+    )
+
+
+def _reason_codes(reasons: Iterable[Any]) -> list[str]:
+    """The known reason codes at the head of archived reasons ("<code>: <what was found>")."""
+    codes = []
+    for reason in reasons:
+        text = str(reason)
+        code = next((c for c in sorted(REASON_TEXT, key=len, reverse=True) if text.startswith(c + ":")), None)
+        if code:
+            codes.append(code)
+    return codes
+
+
+def activity_text(data: Mapping[str, Any]) -> str | None:
+    """One sentence for what a progress event of a running paper says, built from the event's data. None for
+    an event this module has no sentence for: the page then keeps the sentence before it, and the event's own
+    message stays in the activity log under Details."""
+    if data.get("scope") == "node":
+        return None
+    if data.get("service") == "semantic_scholar":
+        return service_note(str(data.get("reason", "")))
+    calls = data.get("tool_calls")
+    if isinstance(calls, list) and calls and isinstance(calls[0], Mapping):
+        name = str(calls[0].get("name", ""))
+        args = calls[0].get("args")
+        query = args.get("query") if isinstance(args, Mapping) else None
+        if name in SEARCH_SOURCES and query:
+            note = f" {retry_note()}" if name == "search_papers" else ""
+            return f"Searching {SEARCH_SOURCES[name]} for “{query}”.{note}"
+        if name == "select_papers":
+            return "Choosing which of the papers found to read."
+        if name == "get_paper":
+            return "Looking up one paper."
+        return None
+    tool = data.get("tool")
+    if tool in SEARCH_SOURCES and data.get("query"):
+        source = SEARCH_SOURCES[str(tool)]
+        if data.get("error"):
+            return f"{source} did not answer the search for “{data['query']}”."
+        return f"{source}: {plural(int(data.get('returned') or 0), 'paper')} found for “{data['query']}”."
+    if "key" in data and isinstance(data.get("kept"), list):
+        return f"Read one paper: {plural(len(data['kept']), 'quote')} taken from it."
+    if isinstance(data.get("ideas"), list) and "trimmed" in data:
+        ideas = plural(len(data["ideas"]), "idea")
+        return f"{ideas} proposed. Each one is now checked against existing work."
+    if "idea" in data and isinstance(data.get("queries"), list):
+        queries = ", ".join(f"“{query}”" for query in data["queries"])
+        idea = idea_name(str(data["idea"])).lower()
+        return f"Checking whether {idea} already exists: searching for {queries}."
+    if "idea" in data and isinstance(data.get("verdict"), Mapping):
+        label = novelty_label(str(data["verdict"].get("status", "")))[0]
+        return f"{idea_name(str(data['idea']))} was checked against existing work: {label.lower()}."
+    if "section" in data and "words" in data and "attempts" in data:
+        return f"Wrote the {section_title(str(data['section']))}: {int(data['words']):,} words."
+    if all(name in data for name in SUPPORT_COUNT_WORDS):
+        counts = support_counts({name: int(data[name]) for name in SUPPORT_COUNT_WORDS})
+        return f"Checked the cited sentences against their sources: {counts}."
+    if "round" in data and "target" in data and isinstance(data.get("reasons"), list):
+        where = target_label(str(data["target"]))
+        codes = _reason_codes(data["reasons"])
+        if codes:
+            return f"Revision round {data['round']}: {where} was not changed. {reasons_line(codes)}"
+        return f"Revision round {data['round']}: the edit of {where} was kept."
+    if "round" in data and "section" in data and "tool" in data:
+        return f"Revision round {data['round']}: working on the {section_title(str(data['section']))}."
+    return None
 
 
 # =========================================================================== numbers and times

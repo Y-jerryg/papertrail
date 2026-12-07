@@ -68,11 +68,11 @@ FINALIZE_FILES: tuple[tuple[str, str], ...] = (
 FINALIZE_REPORT_FILE = "report.json"
 SEARCH_LOG_FILE = "search_log.json"
 NOVELTY_FILE = "novelty.json"
-#: The example briefs of the Research page: (button label, task file).
+#: The example briefs of the Start page: (button label, task file).
 EXAMPLE_TASKS: tuple[tuple[str, str], ...] = (
-    ("Bitcoin return forecasting", "dev/DEV-01.yaml"),
-    ("Hard case: an idea that exists already", "dev/DEV-02.yaml"),
-    ("Not Bitcoin: citation support in RAG", "dev/DEV-04.yaml"),
+    ("Bitcoin forecasting", "dev/DEV-01.yaml"),
+    ("Hard case: an idea that already exists", "dev/DEV-02.yaml"),
+    ("Not Bitcoin: RAG citations", "dev/DEV-04.yaml"),
 )
 STYLE_LABEL = "style diagnostics (density per 1,000 words)"
 
@@ -485,6 +485,7 @@ class IdeasView:
     choice: IdeaChoice | None
     titles: Mapping[str, str]  # source key -> "Title (year)"
     evidence: Mapping[str, Evidence]
+    urls: Mapping[str, str] = field(default_factory=dict)  # source key -> link, for the run's sources
 
 
 def ideas_view(store: RunStore) -> IdeasView | None:
@@ -505,7 +506,20 @@ def ideas_view(store: RunStore) -> IdeasView | None:
             if key not in titles and isinstance(paper, dict) and paper.get("title"):
                 year = paper.get("year")
                 titles[key] = f"{paper['title']} ({year})" if year else str(paper["title"])
-    return IdeasView(tuple(ideas), choice, titles, {item.id: item for item in evidence})
+    urls = {s.key: s.url for s in sources if s.url}
+    return IdeasView(tuple(ideas), choice, titles, {item.id: item for item in evidence}, urls)
+
+
+_TRAILING_EVIDENCE_IDS_RE = re.compile(r"(?:[\s,;(]*E\d{2,3}-\d+[)\s,;.]*)+$")
+
+
+def without_evidence_ids(text: str) -> str:
+    """A gap statement without the run of evidence ids the model put at its end ("... underexplored. E01-2,
+    E01-3" -> "... underexplored."); the ids themselves are the idea's ``gap_evidence_ids``."""
+    cleaned = _TRAILING_EVIDENCE_IDS_RE.sub("", text).rstrip()
+    if not cleaned:
+        return text
+    return cleaned if cleaned.endswith((".", "!", "?")) else cleaned + "."
 
 
 # =========================================================================== versions
@@ -1711,5 +1725,6 @@ __all__ = [
     "version_text",
     "version_words",
     "with_numbers",
+    "without_evidence_ids",
     "word_diff",
 ]
