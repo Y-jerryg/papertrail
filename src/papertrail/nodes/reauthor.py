@@ -22,9 +22,9 @@ constraints, two human-written example paragraphs and a choice among several can
    unicode, grammar, readability shift), the per-sentence citation checks, and ``guard:exemplar_overlap``
    (six consecutive words shared with an example it was shown).
 5. **Ranking.** Within a section, paragraph by paragraph: each surviving candidate is put into the section
-   (with the best candidate of the earlier paragraphs in place) and the section's weighted style density is
-   computed; a candidate that raises it is dropped (``no_gain``); the rest are ranked by density, earlier
-   candidates first on a tie.
+   (with the best candidate of the earlier paragraphs in place) and the section's weighted style issues
+   are counted; a candidate that raises the count is dropped (``no_gain``); the rest are ranked by the
+   count, earlier candidates first on a tie. (R-v1 of the rule compared densities per 1,000 words.)
 6. **Audit** (``reauthor_audit``, role judge): one batched call per section audits each paragraph's
    best-ranked candidate against the original paragraph and its cards; a paragraph whose candidate fails
    gets its next-ranked one audited in a second call (at most ``config.REAUTHOR_MAX_AUDITS_PER_PARAGRAPH``).
@@ -93,6 +93,7 @@ from papertrail.nodes.style_loop import (
 )
 from papertrail.nodes.verify import answered_problems
 from papertrail.schemas import (
+    BLOCK_ID_RE,
     REAUTHOR_AUDIT_CHECKS,
     SECTION_TITLES,
     AuditRecord,
@@ -148,6 +149,14 @@ def _norm(text: str) -> str:
     return " ".join(text.split())
 
 
+def block_id_in(answered: str) -> str:
+    """The paragraph id inside an id as a model returned it. Models copy the label they were shown around
+    the id ("[introduction-p1]", "Item introduction-p1"): the block id is taken out of it, so that a real
+    answer is never counted as missing. Text without a block id is returned stripped (and matches nothing)."""
+    found = BLOCK_ID_RE.search(answered)
+    return found.group(0) if found else answered.strip()
+
+
 def number_counts(text: str) -> Counter:
     """The numbers of ``text`` as the quality guard counts them (citation markers left out, thousands
     separators dropped)."""
@@ -185,7 +194,9 @@ class Attempt:
     messages: list[str] = field(default_factory=list)
     checks: dict[str, Any] = field(default_factory=dict)
     soft_flags: list[dict[str, Any]] = field(default_factory=list)
-    density_before: float | None = None
+    weight_before: float | None = None  # weighted style issues of the section, the ranking's measure
+    weight_after: float | None = None
+    density_before: float | None = None  # per 1,000 words, recorded for information
     density_after: float | None = None
     rank: int | None = None
     audit: AuditRecord | None = None
@@ -222,6 +233,8 @@ class Attempt:
             "reasons": self.messages,
             "checks": self.checks,
             "soft_flags": self.soft_flags,
+            "section_weight_before": self.weight_before,
+            "section_weight_after": self.weight_after,
             "section_density_before": self.density_before,
             "section_density_after": self.density_after,
             "audited": self.audited,
@@ -360,8 +373,17 @@ def paragraphs_text(section: Section) -> str:
     return "\n\n".join(parts)
 
 
-def card_problems(block_id: str, sentences: Sequence[str], cards: Sequence[ClaimCardDraft]) -> list[str]:
-    """Why the cards of one paragraph do not match its sentences (empty: they match)."""
+def card_problems(
+    block_id: str,
+    sentences: Sequence[str],
+    cards: Sequence[ClaimCardDraft],
+    protected: Sequence[str] = (),
+) -> list[str]:
+    """Why the cards of one paragraph do not match its sentences (empty: they match). Besides the count, the
+    markers and the numbers: every protected term and acronym of a sentence must be on its card word for
+    word (the writer only sees the cards, and the guard rejects a rewrite that lost one), and a card of
+    planned work must not record it as a plain statement (the first real runs rewrote "we will compare"
+    as "are compared" from cards that said our_plan / states)."""
     if len(cards) != len(sentences):
         return [
             f"{block_id}: {len(cards)} card(s) for {len(sentences)} sentence(s); give exactly one card per "
@@ -387,6 +409,17 @@ def card_problems(block_id: str, sentences: Sequence[str], cards: Sequence[Claim
                 f"{block_id} card {position}: the number(s) {', '.join(missing)} of sentence {position} are "
                 "not on the card; list every number of the sentence"
             )
+        lost = [term for term in terms_in(sentence, protected) if term not in card.claim]
+        if lost:
+            problems.append(
+                f"{block_id} card {position}: the term(s) {', '.join(lost)} of sentence {position} are not "
+                "in the claim; keep every technical term, name and acronym exactly as written"
+            )
+        if card.status == "our_plan" and card.certainty == "states":
+            problems.append(
+                f"{block_id} card {position}: status is our_plan but certainty is 'states'; planned work is "
+                "'planned' (or 'may' / 'suggests' when the sentence hedges), never a plain statement"
+            )
     return problems
 
 
@@ -407,7 +440,7 @@ def extract_cards(loop: _Loop, number: int, section: Section) -> dict[str, Any]:
     sentences = {block.id: split_sentences(block.text) for block in section.blocks}
 
     def problems_of(draft: ReauthorCardsDraft) -> dict[str, list[str]]:
-        answered = [p.paragraph_id.strip().strip("[]") for p in draft.paragraphs]
+        answered = [block_id_in(p.paragraph_id) for p in draft.paragraphs]
         found: dict[str, list[str]] = {}
         for problem in answered_problems(answered, ids, "paragraph ids"):
             found.setdefault("", []).append(problem)
@@ -418,7 +451,7 @@ def extract_cards(loop: _Loop, number: int, section: Section) -> dict[str, Any]:
             if block_id not in first:
                 found.setdefault(block_id, []).append(f"{block_id}: no cards were returned")
                 continue
-            issues = card_problems(block_id, sentences[block_id], first[block_id].cards)
+            issues = card_problems(block_id, sentences[block_id], first[block_id].cards, loop.protected)
             if issues:
                 found[block_id] = issues
         return found
@@ -437,7 +470,7 @@ def extract_cards(loop: _Loop, number: int, section: Section) -> dict[str, Any]:
     left = problems_of(reply.draft)
     by_id = {}
     for paragraph in reply.draft.paragraphs:
-        by_id.setdefault(paragraph.paragraph_id.strip().strip("[]"), paragraph)
+        by_id.setdefault(block_id_in(paragraph.paragraph_id), paragraph)
     record = {
         "chain": loop.chain,
         "strategy": STRATEGY,
@@ -503,8 +536,8 @@ def write_variables(
         "numbers": ", ".join(numbers_in(work.original)) or "none",
         "cite_markers": "; ".join(markers) or "none",
         "protected_terms": ", ".join(terms_in(work.original, protected)) or "none",
-        "min_words": math.ceil(words_before * length_ratio[0]),
-        "max_words": math.floor(words_before * length_ratio[1]),
+        "min_words": math.ceil(words_before * max(length_ratio[0], config.REAUTHOR_PROMPT_LENGTH_RATIO[0])),
+        "max_words": math.floor(words_before * min(length_ratio[1], config.REAUTHOR_PROMPT_LENGTH_RATIO[1])),
         "avoid_block": "\n".join([AVOID_HEADER, *(f"- {line}" for line in work.avoid)]) if work.avoid else "",
     }
 
@@ -576,23 +609,28 @@ def check_attempt(loop: _Loop, work: ParagraphWork, attempt: Attempt) -> None:
 # =========================================================================== step 5: ranking
 def rank_section(works: Sequence[ParagraphWork], blocks: Sequence[str], cfg: Mapping[str, Any]) -> None:
     """Rank the surviving candidates of one section's paragraphs (module docstring, step 5). ``blocks`` are
-    the section's current paragraphs; ``works`` its work items in paragraph order."""
+    the section's current paragraphs; ``works`` its work items in paragraph order. The measure is the
+    section's weighted issue count, not its density per 1,000 words: with the density a candidate that is
+    merely shorter was dropped for the same findings over fewer words (first real runs; advisor directive
+    S-004). Length is the length guard's business. The density is still recorded."""
     placed = list(blocks)
     for work in works:
-        base = section_density("\n\n".join(placed), cfg)
+        before_text = "\n\n".join(placed)
+        base, base_density = section_weight(before_text, cfg), section_density(before_text, cfg)
         for attempt in work.attempts:
             if not attempt.passed:
                 continue
-            trial = [attempt.text if i == work.index else text for i, text in enumerate(placed)]
-            attempt.density_before = round(base, 6)
-            attempt.density_after = round(section_density("\n\n".join(trial), cfg), 6)
-            if attempt.density_after > attempt.density_before + 1e-9:
+            trial = "\n\n".join(attempt.text if i == work.index else text for i, text in enumerate(placed))
+            attempt.weight_before, attempt.weight_after = base, section_weight(trial, cfg)
+            attempt.density_before = round(base_density, 6)
+            attempt.density_after = round(section_density(trial, cfg), 6)
+            if attempt.weight_after > attempt.weight_before + 1e-9:
                 attempt.reject(
                     NO_GAIN,
-                    f"the weighted style density of the {work.section} section rises with this candidate in "
-                    f"place ({attempt.density_before:.2f} -> {attempt.density_after:.2f} per 1,000 words)",
+                    f"the weighted style issues of the {work.section} section rise with this candidate in "
+                    f"place ({attempt.weight_before:g} -> {attempt.weight_after:g})",
                 )
-        ranked = sorted((a for a in work.attempts if a.passed), key=lambda a: (a.density_after, a.number))
+        ranked = sorted((a for a in work.attempts if a.passed), key=lambda a: (a.weight_after, a.number))
         for rank, attempt in enumerate(ranked, start=1):
             attempt.rank = rank
         if ranked:
@@ -646,13 +684,15 @@ def audit_section(
             R_AUDIT_PROMPT_ID,
             {"section": SECTION_TITLES[section], "items": audit_items_text(pairs)},
             ReauthorAuditDraft,
-            lambda draft, ids=ids: answered_problems([i.item_id.strip() for i in draft.items], ids, "items"),
+            lambda draft, ids=ids: answered_problems(
+                [block_id_in(i.item_id) for i in draft.items], ids, "items"
+            ),
             what=f"audit of {section}, round {number}, pass {attempt_number}",
             stage=loop.stage,
         )
         verdicts: dict[str, Any] = {}
         for verdict in reply.draft.items:
-            verdicts.setdefault(verdict.item_id.strip(), verdict)
+            verdicts.setdefault(block_id_in(verdict.item_id), verdict)
         entries = []
         for work, attempt in pairs:
             attempt.audited = True
@@ -1113,6 +1153,7 @@ __all__ = [
     "Attempt",
     "ParagraphWork",
     "audit_section",
+    "block_id_in",
     "card_problems",
     "cards_text",
     "check_attempt",

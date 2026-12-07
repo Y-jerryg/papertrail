@@ -107,8 +107,10 @@ STAGE_VERSION = 3
 # Strategy H (build step 09B) has its own stage version, so that changes to it never alter the input hash of
 # the archived O and G chains (and the other way round).
 H_STAGE_VERSION = 1
-# Strategy R (build step 09C) likewise.
-R_STAGE_VERSION = 1
+# Strategy R (build step 09C) likewise. 2: after the first real runs (advisor directive S-004) candidates are
+# ranked by the section's weighted issue count instead of its density, and the claim cards are checked for
+# protected terms and for planned work recorded as a statement.
+R_STAGE_VERSION = 2
 CHAINS_DIR = "chains"
 LOOP_REPORT_FILE = "loop_report.json"
 STRATEGIES = (*STRATEGY_PROMPT_IDS, "H", "R")  # O and G (step 09), H (step 09B), R (step 09C)

@@ -125,7 +125,7 @@ def card_for(number: int, sentence: str) -> dict[str, Any]:
         "cite": " ".join(markers),
         "numbers": re.findall(r"\d[\d,.]*%?", claim),
         "status": "prior_work" if markers else "our_plan",
-        "certainty": "states",
+        "certainty": "states" if markers else "planned",
     }
 
 
@@ -282,13 +282,14 @@ def test_every_accepted_paragraph_keeps_the_numbers_and_the_citation_keys_of_the
 
 def test_the_writer_gets_cards_examples_and_constraints_but_never_the_old_sentences(refs):
     store = revisable_store()
+    protected = revision_protected_terms(store)
 
     def terse_cards(request: llm.BackendRequest) -> dict[str, Any]:
         answer = cards_answer(request)
         for paragraph in answer["paragraphs"]:
             for card in paragraph["cards"]:
-                numbers = " ".join(card["numbers"])
-                card["claim"] = f"note {card['n']} of {paragraph['paragraph_id']} {numbers}".strip()
+                kept = " ".join([*card["numbers"], *terms_in(card["claim"], protected)])  # what code checks
+                card["claim"] = f"note {card['n']} of {paragraph['paragraph_id']} {kept}".strip()
         return answer
 
     fixed = {f"candidate_{n}": "A candidate that fits no paragraph." for n in (1, 2, 3)}
@@ -312,7 +313,9 @@ def test_the_writer_gets_cards_examples_and_constraints_but_never_the_old_senten
     assert "LSTM" in terms and f"Keep these terms unchanged: {', '.join(terms)}\n" in intro
     assert ref_text("H001") in intro and ref_text("H002") in intro  # the two introduction examples
     words = word_count(INTRO)
-    assert f"Between {math.ceil(words * 0.75)} and {math.floor(words * 1.30)} words." in intro
+    low, high = config.REAUTHOR_PROMPT_LENGTH_RATIO  # asked for inside the guard's 0.75-1.30
+    assert (low, high) == (0.95, 1.20)
+    assert f"Between {math.ceil(words * low)} and {math.floor(words * high)} words." in intro
     assert reauthor.AVOID_HEADER not in intro  # round 1 has nothing to avoid
     middle = requests["related_work-p2"]
     assert "The paragraph before it is about: note 1 of related_work-p1" in middle
@@ -334,6 +337,23 @@ def test_card_problems_names_a_wrong_count_a_wrong_marker_and_a_missing_number()
     assert "the number(s) 1000 of sentence 1 are not on the card" in problem
     renumbered = [good[0], good[1].model_copy(update={"n": 5})]
     assert "card 2 has n = 5" in reauthor.card_problems("introduction-p1", sentences, renumbered)[0]
+    # a protected term or an acronym of the sentence must be on its card, word for word
+    reworded = [
+        good[0].model_copy(update={"claim": "A recurrent network reached 54.3% on 1,000 days"}),
+        good[1],
+    ]
+    (problem,) = reauthor.card_problems("introduction-p1", sentences, reworded, ["ablation"])
+    assert "the term(s) LSTM of sentence 1 are not in the claim" in problem
+    dropped_term = [good[0], good[1].model_copy(update={"claim": "We plan a comparison"})]
+    (problem,) = reauthor.card_problems("introduction-p1", sentences, dropped_term, ["ablation"])
+    assert "the term(s) ablation of sentence 2" in problem
+    assert reauthor.card_problems("introduction-p1", sentences, dropped_term) == []  # not protected: fine
+    # planned work recorded as a plain statement is how "we will compare" became "are compared"
+    stated = [good[0], good[1].model_copy(update={"certainty": "states"})]
+    (problem,) = reauthor.card_problems("introduction-p1", sentences, stated)
+    assert "status is our_plan but certainty is 'states'" in problem
+    hedged = [good[0], good[1].model_copy(update={"certainty": "may"})]
+    assert reauthor.card_problems("introduction-p1", sentences, hedged) == []
 
 
 def test_cards_that_still_do_not_match_after_one_re_ask_leave_the_paragraph_as_it_is(refs):
@@ -492,6 +512,36 @@ def test_an_item_the_audit_does_not_answer_is_re_asked_once_and_then_rejected(re
     assert result.report.rounds[0].rejection_reasons == {"audit:missing": 1}
     asked = [r for r in by_prompt(fake, "reauthor_audit") if "Item conclusion-p1" in prompt_text(r)]
     assert len(asked) == 4  # two passes, each asked and re-asked once
+
+
+def test_ids_that_come_back_with_the_label_around_them_are_still_matched(refs):
+    """The revision audit of strategies O and G lost every verdict when the judge answered 'Pair 1
+    (Introduction, paragraph 2)' for pair 1 (dev runs of 2026-12-08). R reads the block id out of whatever
+    surrounds it, for the cards and for the audit."""
+    assert reauthor.block_id_in("[introduction-p1]") == "introduction-p1"
+    assert reauthor.block_id_in("Item related_work-p12 (Related Work)") == "related_work-p12"
+    assert reauthor.block_id_in(" no id here ") == "no id here"
+    store = revisable_store()
+
+    def labelled_cards(request: llm.BackendRequest) -> dict[str, Any]:
+        answer = cards_answer(request)
+        for paragraph in answer["paragraphs"]:
+            paragraph["paragraph_id"] = f"[{paragraph['paragraph_id']}]"
+        return answer
+
+    def labelled_audit(request: llm.BackendRequest) -> dict[str, Any]:
+        answer = auditor()(request)
+        for item in answer["items"]:
+            item["item_id"] = f"Item {item['item_id']} (rewrite)"
+        return answer
+
+    fake = answers(cards=labelled_cards, audit=labelled_audit)
+    result = run_r(store, fake, refs)
+    record = result.report.rounds[0]
+    assert record.accepted == 8 and record.rejection_reasons == {}
+    assert (
+        len(by_prompt(fake, "reauthor_cards")) == 6 and len(by_prompt(fake, "reauthor_audit")) == 6
+    )  # no re-ask
 
 
 # =========================================================================== version rule and stopping

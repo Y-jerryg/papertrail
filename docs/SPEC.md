@@ -365,7 +365,7 @@ G 臂同样要过守卫并记录被拒情况（"通用改写弄丢了数字"本�
 
 规范在 `docs/build/STEP_09C_rewrite_arm.md` 的 C、D、G 部分，这里只记实现（步骤 09C；`nodes/reauthor.py`、`human_refs.py`，轮次由 `style_loop.run_revision_chain` 调度；D-100–D-102）：
 
-- 一轮：选工作项（第 1 轮全部段落；之后是仍有加权发现的段落和上一轮没有候选被接受的段落）→ 每节一次 `reauthor_cards` 把 v0 的段落抽成论断卡，代码复核（卡数等于句数、引用标记一致、数字都在卡上），重问一次，仍不过记 `cards_mismatch`、该段保持原文 → 每段一次 `reauthor_write`，恰好 3 个候选，写作模型看不到旧句子 → 确定性检查（格式；`check_quality` 严格模式对照 v0 的段落；`verify_citations` 逐句复查；`guard:exemplar_overlap`：与给它看的范例有 6 个连续词相同即拒）→ 节内逐段把候选放回算节密度，升高的淘汰（`no_gain`），其余按密度排序 → 每节一次批量 `reauthor_audit` 审排第一的候选，不过的段落再审排第二的，每段至多 2 个 → 按段落接受，成版。
+- 一轮：选工作项（第 1 轮全部段落；之后是仍有加权发现的段落和上一轮没有候选被接受的段落）→ 每节一次 `reauthor_cards` 把 v0 的段落抽成论断卡，代码复核（卡数等于句数、引用标记一致、数字都在卡上；12/08 起另有：句中的受保护术语和缩写必须在卡上，status 为 our_plan 的卡 certainty 不能是 states），重问一次，仍不过记 `cards_mismatch`、该段保持原文 → 每段一次 `reauthor_write`，恰好 3 个候选，写作模型看不到旧句子 → 确定性检查（格式；`check_quality` 严格模式对照 v0 的段落；`verify_citations` 逐句复查；`guard:exemplar_overlap`：与给它看的范例有 6 个连续词相同即拒）→ 节内逐段把候选放回算该节的加权问题数，升高的淘汰（`no_gain`），其余按加权问题数排序（12/08 修订，原来按节密度；写作提示词里的词数区间取原段的 0.95–1.20，守卫仍是 0.75–1.30） → 每节一次批量 `reauthor_audit` 审排第一的候选，不过的段落再审排第二的，每段至多 2 个 → 按段落接受，成版。
 - 一切以 v0 为锚：论断卡、守卫、引用复查、审计都对照 v0 的段落，段落编号逐版不变。
 - 版本的接受：至少一段被接受且全文 D 不高于上一版。D 升高的版本以 `accepted=false` 存档、链以 `plateau` 停；增益不到 `min_gain`（3%）时链也以 `plateau` 停，但这一版保留为终稿。
 - 人类范例：只读 `eval/human_refs/calib/`，只用许可已填写的行，三类各至少 2 段、至少 3 篇，不够就报错；按运行、节、段落、轮次的哈希确定性选 2 段；`uv run papertrail refs check` 校验，`refs attribution` 生成 `ATTRIBUTION.md`。

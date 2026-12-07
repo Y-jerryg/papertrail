@@ -356,7 +356,7 @@ For each pair return:
 Be strict. When unsure whether the meaning is the same, answer false.
 ```
 
-> 16b–16d 是步骤 09C 新增的三份提示词，原文照抄自 `docs/build/STEP_09C_rewrite_arm.md` D 部分，下面的文本由 `src/papertrail/prompts/` 里的文件生成，版本都是 v1。`{avoid_block}` 第 1 轮为空；第 2 轮起是一行 "An earlier attempt at this paragraph was flagged for the following. Avoid it." 加逐条的问题。面向模型的 schema 里，论断卡的段落编号字段叫 `paragraph_id`，审计条目的编号字段叫 `item_id`，候选是三个字段 `candidate_1`–`candidate_3`（D-100）。
+> 16b–16d 是步骤 09C 新增的三份提示词，下面的文本由 `src/papertrail/prompts/` 里的文件生成。v1 照抄自 `docs/build/STEP_09C_rewrite_arm.md` D 部分；现在三份都是 **v2**（2026-12-08，首次真实运行之后，按顾问指令 S-004）：`reauthor_cards` 的 claim 不再限 30 词，改为不超过原句、保留每个限定语和列举项；`reauthor_write` 的硬约束多一句（status 为 our_plan 的卡用将来时或计划的说法）；`reauthor_audit` 的 certainty_preserved 要求逐句核对时态和情态。改动的原因和前后指标见 DEVLOG 步骤 09C 的补记。`{avoid_block}` 第 1 轮为空；第 2 轮起是一行 "An earlier attempt at this paragraph was flagged for the following. Avoid it." 加逐条的问题。面向模型的 schema 里，论断卡的段落编号字段叫 `paragraph_id`，审计条目的编号字段叫 `item_id`，候选是三个字段 `candidate_1`–`candidate_3`（D-100）。
 
 ## 16b. `reauthor_cards`（策略 R，第 2 步，角色 judge，结构化输出，每节一次）
 
@@ -370,7 +370,7 @@ Paragraphs (each with its id):
 
 For each paragraph return its id and its cards. For each sentence return one card with:
 - n: the sentence number within the paragraph, starting at 1.
-- claim: what the sentence states, as a terse note of at most 30 words. Keep every technical term, name, dataset, method and quantity exactly as written. Leave out connectives, emphasis and filler such as "Furthermore", "It is important to note" or "plays a crucial role".
+- claim: what the sentence states, as a note no longer than the sentence itself. Keep every technical term, name, dataset, method and quantity exactly as written, every qualifier that limits the claim and every item of a list. Leave out connectives, emphasis and filler such as "Furthermore", "It is important to note" or "plays a crucial role".
 - cite: the citation markers attached to this sentence, exactly as written, for example "[@S03]" or "[@S03; @S07]". An empty string if it has none.
 - numbers: every number, with its unit, that appears in the sentence, exactly as written. An empty list if there is none.
 - status: one of "prior_work" (reports what a cited paper did or found), "background" (general context), "our_plan" (what this paper proposes or plans to do; nothing has been run), "our_position" (how this paper relates to or differs from prior work), "limitation" (a limit, risk or open question).
@@ -402,7 +402,7 @@ Take nothing from the examples except how they are written: no facts, terms, nam
 
 Hard constraints
 - State every card exactly once. Do not leave a card out. Do not add facts, examples, results, numbers or citations that are not on a card.
-- Keep each card's certainty and status. "may" stays "may", "suggests" stays "suggests", and planned work stays planned: never describe it as done or as having results.
+- Keep each card's certainty and status. "may" stays "may", "suggests" stays "suggests", and planned work stays planned: never describe it as done or as having results. A card with status our_plan is written in the future tense or as a plan ("we will", "we plan to", "we propose to"), never in the present or past tense as if the work were under way.
 - Keep every number and unit exactly as written on its card: {numbers}
 - Each citation marker on a card goes at the end of the sentence that states that card, right before the sentence's final punctuation, exactly as written. Allowed markers: {cite_markers}. No other marker anywhere.
 - Keep these terms unchanged: {protected_terms}
@@ -430,7 +430,7 @@ Section: {section}
 Each item has an id, the original paragraph, its claim cards and the rewrite. For each item return:
 - id
 - claims_present: false if any card's claim is missing from the rewrite or now says something different: a fact, a number, the direction of a comparison, or a limiting qualifier.
-- certainty_preserved: false if the rewrite states anything more strongly or more weakly than the original does, or describes planned work as done or as having results.
+- certainty_preserved: false if the rewrite states anything more strongly or more weakly than the original does, or describes planned work as done or as having results. Check tense and modality sentence by sentence: where the original says "will", "plan to" or "propose", the rewrite must still present that work as planned; a present-tense or past-tense description of it (for example "are compared", "takes", "is shown") is false.
 - no_new_content: false if the rewrite states a fact, example, result, number or citation that is not in the original.
 - citation_attachment_ok: false if a citation marker now sits on a statement that it did not support in the original.
 - fluency_ok: false if the rewrite has a grammatical error, a typo, or wording a careful academic reader would find odd.

@@ -571,6 +571,11 @@ REAUTHOR_DEFAULT_ROUNDS = 2
 # (lower case, punctuation removed) a candidate may not share with either of them.
 REAUTHOR_EXEMPLARS = 2
 REAUTHOR_OVERLAP_WORDS = 6
+# The word range the writer is asked for, as shares of the v0 paragraph. Narrower than the guard's 0.75-1.30
+# on purpose: in the first real runs the candidates came out at 58-74% of the paragraph when the prompt
+# gave the guard's own range, because claim cards are terse (DEVLOG step 09C). The guard is unchanged; the
+# asked range is clipped to it.
+REAUTHOR_PROMPT_LENGTH_RATIO: tuple[float, float] = (0.95, 1.20)
 # Minimum of the exemplar pool (eval/human_refs/calib/, licence filled in): R refuses to run below it.
 REAUTHOR_MIN_EXEMPLARS_PER_TYPE = 2
 REAUTHOR_MIN_EXEMPLAR_PAPERS = 3
