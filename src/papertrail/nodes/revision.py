@@ -616,10 +616,21 @@ def review_candidate(
 
 
 # =========================================================================== revision audit
+#: An answered pair id: an optional "Pair" (or "Item", "Id"), an optional "#", then the number, which must end
+#: there ("12" is not pair 1, "3rd" is not pair 3).
+_PAIR_NUMBER_RE = re.compile(r"^\s*(?:(?:pair|item|id)\s*)?#?\s*(\d+)(?![0-9A-Za-z])", re.I)
+
+
 def normalize_pair_id(value: str) -> str:
-    """An answered pair id as it was asked: "Pair 3", "#3", "3." and " 3 " all become "3"."""
-    cleaned = re.sub(r"^(?:pair|item|id)\s*", "", value.strip(), flags=re.I).strip().lstrip("#")
-    return cleaned.rstrip(".:)").strip()
+    """An answered pair id as it was asked: the number it starts with. "Pair 3", "#3", "3." and " 3 " all
+    become "3", and so does "Pair 3 (Introduction, paragraph 2)": the judge often answers with the whole
+    heading the pair was shown under. Until step 09C only the bare forms were read, so every verdict of such
+    a reply was discarded and its candidates were rejected as ``audit:missing`` (13 candidates in the dev
+    runs of 2026-12-08, 8 of them with a passing verdict; D-105). An id that does not start with a number is
+    returned stripped: it matches no asked id, and the pair stays without an answer. A number that was not
+    asked, and an id given twice, are handled by the caller exactly as before."""
+    match = _PAIR_NUMBER_RE.match(value)
+    return match.group(1) if match else value.strip()
 
 
 def _soft_flag_text(flag: Mapping[str, Any]) -> str:

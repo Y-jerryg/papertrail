@@ -99,7 +99,11 @@ from papertrail.tools.style_lint import resolve_config
 STAGE_PREFIX = "style_loop"
 # 2: an edit rejected in an earlier round of the chain stays rejected and is not audited again (trial run 1 on
 # DEV-01, DEVLOG step 09: the same cached candidate failed the audit in round 1 and passed it in round 2).
-STAGE_VERSION = 2
+# 3: the revision audit's answers are matched by the number their pair id starts with (step 09C, D-105);
+# before, a reply that named its pairs "Pair 1 (Introduction, paragraph 2)" lost every verdict. The same
+# inputs can now give other decisions, so an O or G chain archived under version 2 is kept as it is and the
+# loop runs as another chain.
+STAGE_VERSION = 3
 # Strategy H (build step 09B) has its own stage version, so that changes to it never alter the input hash of
 # the archived O and G chains (and the other way round).
 H_STAGE_VERSION = 1

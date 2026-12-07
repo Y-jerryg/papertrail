@@ -787,3 +787,75 @@ def test_a_version_of_a_chain_is_write_once():
     with pytest.raises(Exception, match="immutable"):
         store.write_version(version, folder="chains/O/versions")
     assert isinstance(chain_final_version(store, "O"), DraftVersion)
+
+
+# =========================================================================== regression: audit ids (D-105)
+def heading_auditor(fail: dict[str, str] | None = None, *, rename: dict[str, str] | None = None):
+    """Like :func:`auditor`, but the pair id comes back as the whole heading the pair was shown under, the way
+    the real judge answered in run 20261207-162649-dev-02-8aad ("Pair 1 (Introduction, paragraph 2)").
+    ``rename`` replaces the id of single pairs."""
+    fail, rename = fail or {}, rename or {}
+
+    def answer(request: llm.BackendRequest) -> dict[str, Any]:
+        headings = re.findall(r"^(Pair (\S+) \(.*?\))$", prompt_text(request), flags=re.M)
+        pairs = []
+        for (heading, pair_id), (_id, _before, after) in zip(headings, pairs_of(request), strict=True):
+            checks = {"meaning_preserved": True, "citation_attachment_ok": True, "fluency_ok": True}
+            issues = []
+            for marker, check in fail.items():
+                if marker in after:
+                    checks[check] = False
+                    issues.append(f"{check} broken for the test")
+            pairs.append({"pair_id": rename.get(pair_id, heading), **checks, "issues": issues})
+        return {"pairs": pairs}
+
+    return answer
+
+
+def test_a_verdict_whose_pair_id_is_the_whole_heading_is_used_not_discarded():
+    store = revisable_store()
+    fake = answers(audit=heading_auditor({"[@S01]. Sentiment": "meaning_preserved"}))
+    result = run_revision_chain(store, make_gateway(fake), "O", 1)
+    record = result.report.rounds[0]
+    # the passing verdict accepts introduction-p1; the failing one rejects related_work for what the audit
+    # said (audit:meaning), not as audit:missing; and nothing is re-asked
+    assert record.accepted == 1 and record.rejection_reasons == {"audit:meaning": 1}
+    assert prompts_sent(fake).count("revision_audit") == 1
+    log = store.read_json("chains/O/audit/revision_r1.json")
+    assert [pair["outcome"] for pair in log["pairs"]] == ["pass", "fail"] and log["problems_left"] == []
+
+
+@pytest.mark.parametrize(
+    ("answered", "expected"),
+    [
+        ("Pair 1 (Introduction, paragraph 2)", "1"),
+        ("Pair 12 (Related Work, whole section)", "12"),
+        ("pair 3", "3"),
+        ("#3", "3"),
+        ("3.", "3"),
+        (" 3 ", "3"),
+        ("Item 4:", "4"),
+        ("Introduction, paragraph 2", "Introduction, paragraph 2"),  # no number: matches nothing
+        ("Pair one", "Pair one"),
+        ("3rd pair", "3rd pair"),  # the number must end where it ends
+        ("Pair 1a", "Pair 1a"),
+    ],
+)
+def test_pair_ids_are_read_by_the_number_they_start_with(answered, expected):
+    from papertrail.nodes.revision import normalize_pair_id
+
+    assert normalize_pair_id(answered) == expected
+
+
+@pytest.mark.parametrize("answered", ["Introduction, paragraph 1", "Pair 7 (Introduction, paragraph 1)"])
+def test_an_id_that_names_no_asked_pair_still_leaves_the_pair_without_a_verdict(answered):
+    """The fix reads more ids; it does not pass anything the audit did not answer. A heading without a number
+    and a number that was not asked are still rejected as audit:missing, after one re-ask."""
+    store = revisable_store()
+    fake = answers(audit=heading_auditor(rename={"1": answered}))
+    result = run_revision_chain(store, make_gateway(fake), "O", 1)
+    record = result.report.rounds[0]
+    assert record.rejection_reasons == {"audit:missing": 1} and record.accepted == 1
+    assert prompts_sent(fake).count("revision_audit") == 2  # asked, and re-asked once
+    (decision,) = [d for d in record.decisions if not d.accepted]
+    assert decision.target == "introduction-p1"
