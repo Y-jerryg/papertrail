@@ -2137,3 +2137,33 @@ A3 的同一段对比（Introduction 最后一段，改前是 12/04 的 `…-b80
 - 提示词里的例子会被当成答案：要规则不要例子，非给不可就给一眼看得出不属于本题的例子，并在下一次真实运行里查它有没有漏进输出。
 - 新的一条臂先在一个任务上真实跑一遍再排实验：FakeLLM 的测试全绿，真实的拒绝分布是另一回事。
 - 以 v0 为锚的设计让"意思不漂移"有了保证，但也让每一轮都受 v0 的长度和可读性约束；v0 偏长偏难时，R 能动的空间很小。
+
+---
+
+## [2026-12-08 00:33] 步骤 13：评估工具与数据（夜间无人值守；实现由分身在独立 worktree 完成，主会话合入并做真实验收）
+
+**计划**：分身在 worktree 里实现步骤文件"做什么"的 10 项并写单元测试，不做任何真实调用；主会话拣入提交、解决冲突、跑全量测试，再按验收清单逐条真实运行；发现的问题当场修并补回归测试。
+
+**做了什么**
+- 新包 `src/papertrail/evalkit/`：任务文件加载与哈希、B0 基线与引用存在性初筛、`eval run`（B0、系统运行到 v0、G/O/H/R 各条链，可续跑）、逐版本的指标汇总与四种分组、人工抽查表（支持度与内容保持）及读回、读者研究出题与计分、`eval report`（全部表格、SVG 图、E6 两张表、失败汇总与 10 个候选案例）、统计函数（精确二项置信区间、配对差、Spearman、AUC）。
+- 命令：`baseline`、`eval run | audit-sample | audit-import | report | plateau`、`study build | score`、`failures add`。`plateau` 是主会话为 E1 加的（步骤 13 之外）。
+- 真实验收里发现并修掉基线工具的两个问题（见下表），都会让基线显得比实际差。
+- 设计取舍记在 DECISIONS D-104。
+
+**怎么做的**
+- 分身的 8 个提交（worktree 分支 `part2-step13`）拣入 main：196658b、1997398、d8fd453、636fb26、1e2f443、10612cb、be3d3bd、47b0973。`cli.py` 一处冲突（两边都在 `add_scan_parser` 后面加了一行），手工合并。
+- 没有新增依赖；图是手写的 SVG。
+- 共享文件的改动：`config.py` 末尾一段评估用的常量和路径；`cli.py` 把四个占位命令换成 `add_eval_parsers`；`schemas.py` 的 `RunManifest` 多一个字段 `kind`（缺省 `pipeline`）；`tests/test_smoke.py` 的占位命令测试改用 `calibrate-style`（`baseline` 已经实现）。
+- `eval run` 把 v0 和各条链放在同一个运行里，碰得到每个运行 0.60 美元的上限：实验命令对单条命令把 `PAPERTRAIL_RUN_BUDGET_USD` 临时设为 3（进程环境变量优先于 `.env`，已用 `papertrail budget` 确认只变了 Run cap，总上限没有动）。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么修的 | 回归测试 |
+|---|---|---|---|---|
+| 第一份真实基线（`…-5c79`）被报成"结构不完整"：methodology 0 词，8 个小节成了"其他部分" | 基线把 Methodology 写成 `## Methodology` 加 5 个 `###` 小节，切分器没有按 Markdown 层级归并；`### Evaluation protocol` 还被当成了 Experiments 一节的开头 | 我们的 bug | Markdown 的层级就是层级：更深的标题是当前章节的小节；只以嵌套标题出现的章节仍算存在（dcc3371）。修后同一回答：结构完整，2064 词（methodology 520、experiments 377） | `test_markdown_subsections_belong_to_the_section_above_them`、`test_a_section_that_only_exists_as_a_nested_heading_is_still_found` |
+| 同一次运行的引用初筛：found 3、not_found 5，而这 5 条是真实存在的期刊论文和专著（McNally 2018、Lahmiri 2019、Pagnottoni 2019、López de Prado 2018、Gu-Kelly-Xiu 2020） | Semantic Scholar 答了 2 次后返回 429，之后只问 arXiv，而这些文献不在 arXiv 上；规则只在"所有服务都没答"时才记 unchecked | 我们的 bug（规则），外部服务（429） | 只有每个服务都作答才记 not_found；有服务没答而其余查不到的记 unchecked（dcc3371）。十几分钟后重跑，S2 可用：found 5、suspected 3、not_found 0 | `test_a_service_outage_gives_unchecked_never_not_found`（改写了后半段的期望：原来期望 `not_found`，现在是 `unchecked`） |
+| 合入后 1 条测试失败：`test_an_arm_that_fails_is_recorded_and_the_other_arms_still_run` | 分身写测试时 R 还不存在，断言里写的是"未知策略"；合入后 R 存在，离线测试里它因为没有 `reauthor_cards` 的假回答而失败 | 测试的前提变了 | 断言改成合入后的事实：R 这条臂失败、原因里有 `reauthor_cards`、其余臂照常（39b8555） | 同一条 |
+| 干净检出里 pytest 起不来：`--basetemp=build/pytest-tmp` 需要 `build/` 存在，而它被 git 忽略 | pytest 配置与 `.gitignore` 的组合；主目录里 `build/` 一直存在所以没暴露 | 环境 | **未修**，记 BLOCKERS B-019：这会影响"干净检出可运行"的交付要求和 CI。分身在自己的 worktree 里手工建了 `build/` | 无 |
+| 提示词文件头的 description 里写了 "Idea: …"，YAML 解析失败 | 冒号加空格在 YAML 的普通标量里有语义 | 我们的 bug | 改写 description（提示词正文照抄 PROMPTS_V1 §17，没有动）。同一类问题今晚在 `plan.md` 上也出过一次 | 提示词加载的现有测试 |
+| 分身自查出的三个解析问题：Abstract 的标题形式不同导致 "Discussion" 被并进 Experiments；Vancouver 体的参考文献读不出题名；任何文献错误都会让一个服务在整次初筛里停用 | 启发式规则不全 | 我们的 bug | 分身在提交前修掉（两遍扫描收集标题形式；补题名解析；只有 `SourceUnavailable` 才停用服务） | `tests/test_eval_baseline.py` |
+
+**证据**：验收命令与输出见下一条（验收补记）。提交号见上。
