@@ -85,7 +85,7 @@ VersionStrategy = Literal["draft", "repair", "G", "H", "O", "R", "S3", "S4", "hu
 Detector = Literal["gptzero", "style_lint", "llm_judge", "mock"]
 ScoreSourceMode = Literal["api", "manual", "mock"]
 Auditor = Literal["support", "revision"]
-Role = Literal["writer", "agent", "judge"]
+Role = Literal["writer", "agent", "judge", "base"]  # config.ALL_ROLES: the pipeline roles and the probe's
 EventType = Literal["start", "progress", "end", "error", "interrupt"]
 RevisionStrategy = Literal["O", "G", "H", "R"]
 #: Why a revision chain stopped (SPEC §9; ``no_work_items``: the linter found nothing to revise, D-062).

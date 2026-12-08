@@ -44,6 +44,10 @@ markers = [
 ]
 
 [dependency-groups]
+detector = [
+    "torch>=2.15.0",
+    "transformers>=5.27.0",
+]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",

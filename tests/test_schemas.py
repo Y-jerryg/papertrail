@@ -44,7 +44,9 @@ def test_every_model_round_trips_through_json(model):
 
 
 def test_roles_match_the_configured_roles():
-    assert get_args(s.Role) == config.ROLES
+    # the ledger books the pipeline's three roles and the probe roles of step 09D (config.PROBE_ROLES)
+    assert get_args(s.Role) == config.ALL_ROLES
+    assert config.ALL_ROLES[: len(config.ROLES)] == config.ROLES == ("writer", "agent", "judge")
 
 
 # =========================================================================== general rules

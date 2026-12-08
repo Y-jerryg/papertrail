@@ -308,8 +308,8 @@ def _parse_prompt(path: Path, prompt_id: str) -> Prompt:
     if not PROMPT_VERSION_RE.fullmatch(version):
         raise PromptError(f"{path}: header version {version!r} must look like v1, v2, ...")
     role = header.get("role")
-    if role is not None and role not in config.ROLES:
-        raise PromptError(f"{path}: header role {role!r} must be one of {config.ROLES}")
+    if role is not None and role not in config.ALL_ROLES:
+        raise PromptError(f"{path}: header role {role!r} must be one of {config.ALL_ROLES}")
     template = text[end + 5 :].strip("\n")
     if not template.strip():
         raise PromptError(f"{path}: the prompt body is empty")
@@ -870,7 +870,8 @@ class LLMGateway:
             raise LLMConfigError(f"unknown role {role!r}; expected one of {config.ROLES}")
         role_params = config.ROLE_PARAMS[role]
         entry = self._model_caps(model)
-        if entry is None:
+        local = config.split_model(model)[0] in config.LOCAL_PROVIDERS  # no probe exists for a local model
+        if entry is None and not local:
             with self._shared.lock:
                 first = not self._shared.missing_capabilities_warned
                 self._shared.missing_capabilities_warned = True
@@ -986,7 +987,8 @@ class LLMGateway:
         node: str | None = None,
     ) -> tuple[Any, CallRecord]:
         """Book one model call that other code makes, e.g. one model turn of a LangChain agent loop, exactly
-        like the gateway's own calls (ledger, both spending caps, disk cache, retries).
+        like the gateway's own calls (ledger, both spending caps, disk cache, retries). The probe roles
+        (``config.PROBE_ROLES``, e.g. the local base model of build step 09D) are booked here too.
 
         - ``request`` is a JSON-ready description of everything sent (messages, tool schemas, settings).
           With the role's model and parameters and the prompt's id, version and text hash it forms the cache
@@ -1004,8 +1006,8 @@ class LLMGateway:
 
         Returns ``(output, record)``: the reply's ``output`` and its ledger line.
         """
-        if role not in config.ROLES:
-            raise LLMConfigError(f"unknown role {role!r}; expected one of {config.ROLES}")
+        if role not in config.ALL_ROLES:
+            raise LLMConfigError(f"unknown role {role!r}; expected one of {config.ALL_ROLES}")
         node = node or self.node
         prompt = load_prompt(prompt_id)
         if prompt.role is not None and prompt.role != role:

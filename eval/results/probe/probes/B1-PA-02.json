@@ -1,0 +1,146 @@
+{
+  "id": "B1-PA-02",
+  "level": "B1",
+  "method": "base_continue",
+  "generator": "ollama:llama3:text",
+  "source": "P-A",
+  "source_run_id": "20261207-162355-dev-01-8e63",
+  "source_block_id": "related_work-p2",
+  "text_file": "probes/B1-PA-02.txt",
+  "text_rule": "scan_text@v1",
+  "scan_text_sha256": "e98b4350d495791fd63a5119e6ab137aaa9c81eda73daa16b3e7c9f0acd539b2",
+  "words": 171,
+  "source_words": 158,
+  "density": 2.924,
+  "fk_grade": 23.07,
+  "source_fk_grade": 18.84,
+  "checks": {
+    "applicable": true,
+    "passed": false,
+    "failed": [
+      "guard:numbers",
+      "guard:citations",
+      "guard:terms",
+      "guard:readability"
+    ],
+    "messages": [
+      "guard:numbers: numbers changed: missing ['65.23%'], added ['9']",
+      "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+      "guard:terms: protected terms or acronyms lost: ['ADX', 'Bitcoin', 'EMA', 'LSTM', 'LightGBM', 'MACD', 'cumulative return', 'decision probability', 'directional accuracy', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']",
+      "guard:readability: readability: grade shift too large (4.23)"
+    ],
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "numbers",
+          "missing": [
+            "65.23%"
+          ],
+          "added": [
+            "9"
+          ]
+        },
+        {
+          "check": "citations",
+          "missing": [
+            "S08",
+            "S08"
+          ],
+          "added": []
+        },
+        {
+          "check": "terms",
+          "missing": [
+            "ADX",
+            "Bitcoin",
+            "EMA",
+            "LSTM",
+            "LightGBM",
+            "MACD",
+            "cumulative return",
+            "decision probability",
+            "directional accuracy",
+            "next-day direction",
+            "no-trade threshold",
+            "slippage",
+            "transaction cost"
+          ]
+        },
+        {
+          "check": "readability",
+          "reason": "grade shift too large",
+          "shift": 4.23
+        }
+      ],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "check": "direction",
+          "before_up_down": [
+            4,
+            0
+          ],
+          "after_up_down": [
+            2,
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "words_before": 158,
+        "words_after": 171,
+        "length_ratio": 1.082,
+        "fk_before": 18.84,
+        "fk_after": 23.07
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {}
+  },
+  "audit": {
+    "status": "not_run",
+    "record": null
+  },
+  "local": {
+    "desklib-academic": 0.845072,
+    "desklib-general": 0.468321
+  },
+  "gptzero": {
+    "ai": 0.0017693384222625841,
+    "human": 0.9982306615777374,
+    "mixed": 0.0,
+    "predicted_class": "human",
+    "confidence_category": "high",
+    "document_classification": "HUMAN_ONLY",
+    "detector_version": "2026-11-04-base",
+    "source_mode": "api",
+    "scanned_at": "2026-12-08T00:57:01.328646Z",
+    "text_sha256": "e98b4350d495791fd63a5119e6ab137aaa9c81eda73daa16b3e7c9f0acd539b2",
+    "words": 171,
+    "raw_path": "raw/B1-PA-02-20261208T005701328646Z.json",
+    "sentences": 5,
+    "sentence_ai_min": 0.0116,
+    "sentence_ai_median": 0.0118
+  },
+  "cost_usd": 0.0,
+  "generation": {
+    "level": "B1",
+    "seed": 1889215654,
+    "attempt": 0,
+    "fit": "as generated",
+    "done_reason": "stop",
+    "lead": "A more direct comparison appears in a note that evaluated",
+    "exemplars": [
+      "H003",
+      "H004"
+    ],
+    "prompt": "base_frame@v1"
+  },
+  "note": "B1 sample of seed 1889215654, picked: drawn at random (no local score)",
+  "created_at": "2026-12-08T00:55:38.962018Z"
+}

@@ -289,6 +289,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_eval_parsers(sub)
 
+    from papertrail.probe_command import add_probe_parser  # detector probes (step 09D)
+
+    add_probe_parser(sub)
+
     for name, (step, summary) in PLANNED_COMMANDS.items():
         placeholder = sub.add_parser(name, help=f"{summary} (step {step}, not implemented yet)")
         placeholder.set_defaults(func=_not_implemented(name, step), placeholder=True)

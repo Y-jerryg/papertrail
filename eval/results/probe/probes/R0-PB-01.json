@@ -26,7 +26,10 @@
     "status": "not_run",
     "record": null
   },
-  "local": {},
+  "local": {
+    "desklib-academic": 0.999937,
+    "desklib-general": 0.987732
+  },
   "gptzero": {
     "ai": 1.0,
     "human": 0.0,

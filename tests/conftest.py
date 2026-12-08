@@ -8,9 +8,19 @@ default (pyproject: ``-m 'not live'``). This makes ``uv run pytest`` free of API
 
 from __future__ import annotations
 
+import importlib.util
 import socket
 
 import pytest
+
+# The local detectors need the optional dependency group `detector` (torch, transformers; build step 09D).
+# Their tests are new with that step and are not collected where the group is not installed, so the default
+# environment needs neither package.
+collect_ignore = (
+    []
+    if importlib.util.find_spec("torch") and importlib.util.find_spec("transformers")
+    else ["test_local_detector.py"]
+)
 
 KEY_VARS = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "S2_API_KEY", "GPTZERO_API_KEY")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", ""}

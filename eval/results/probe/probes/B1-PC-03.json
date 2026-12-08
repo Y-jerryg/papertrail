@@ -1,0 +1,124 @@
+{
+  "id": "B1-PC-03",
+  "level": "B1",
+  "method": "base_continue",
+  "generator": "ollama:llama3:text",
+  "source": "P-C",
+  "source_run_id": "20261207-162649-dev-02-8aad",
+  "source_block_id": "methodology-p2",
+  "text_file": "probes/B1-PC-03.txt",
+  "text_rule": "scan_text@v1",
+  "scan_text_sha256": "186c49977a131d5b7bba8feff0005daf4209f223e3f351b2ed1fbb09e550b4a1",
+  "words": 96,
+  "source_words": 124,
+  "density": 5.2083,
+  "fk_grade": 11.42,
+  "source_fk_grade": 17.59,
+  "checks": {
+    "applicable": true,
+    "passed": false,
+    "failed": [
+      "guard:numbers",
+      "guard:citations",
+      "guard:terms",
+      "guard:readability"
+    ],
+    "messages": [
+      "guard:numbers: numbers changed: missing [], added ['18', '18', '27']",
+      "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+      "guard:terms: protected terms or acronyms lost: ['Bitcoin']",
+      "guard:readability: readability: grade shift too large (-6.16)"
+    ],
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "numbers",
+          "missing": [],
+          "added": [
+            "18",
+            "18",
+            "27"
+          ]
+        },
+        {
+          "check": "citations",
+          "missing": [
+            "S04",
+            "S05",
+            "S06"
+          ],
+          "added": []
+        },
+        {
+          "check": "terms",
+          "missing": [
+            "Bitcoin"
+          ]
+        },
+        {
+          "check": "readability",
+          "reason": "grade shift too large",
+          "shift": -6.16
+        }
+      ],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 1,
+          "after": 0
+        }
+      ],
+      "metrics": {
+        "words_before": 124,
+        "words_after": 96,
+        "length_ratio": 0.774,
+        "fk_before": 17.59,
+        "fk_after": 11.42
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {}
+  },
+  "audit": {
+    "status": "not_run",
+    "record": null
+  },
+  "local": {
+    "desklib-academic": 0.089725,
+    "desklib-general": 0.017388
+  },
+  "gptzero": {
+    "ai": 0.0003408196952408014,
+    "human": 0.9996591803047593,
+    "mixed": 0.0,
+    "predicted_class": "human",
+    "confidence_category": "high",
+    "document_classification": "HUMAN_ONLY",
+    "detector_version": "2026-11-04-base",
+    "source_mode": "api",
+    "scanned_at": "2026-12-08T00:57:07.711057Z",
+    "text_sha256": "186c49977a131d5b7bba8feff0005daf4209f223e3f351b2ed1fbb09e550b4a1",
+    "words": 96,
+    "raw_path": "raw/B1-PC-03-20261208T005707711057Z.json",
+    "sentences": 6,
+    "sentence_ai_min": 0.0016,
+    "sentence_ai_median": 0.0017
+  },
+  "cost_usd": 0.0,
+  "generation": {
+    "level": "B1",
+    "seed": 409429919,
+    "attempt": 21,
+    "fit": "as generated",
+    "done_reason": "stop",
+    "lead": "Our public sentiment feature set will be constructed from Reddit",
+    "exemplars": [
+      "H002",
+      "H006"
+    ],
+    "prompt": "base_frame@v1"
+  },
+  "note": "B1 sample of seed 409429919, picked: drawn at random (no local score)",
+  "created_at": "2026-12-08T00:56:28.363728Z"
+}

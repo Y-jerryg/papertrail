@@ -1,0 +1,283 @@
+{
+  "level": "B1",
+  "paragraph": "P-B",
+  "model": "ollama:llama3:text",
+  "prompt": "base_frame@v1",
+  "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\n1 Introduction\n\nThe complexity of the task can be attributed to the multiple factors and uncertainties that interact in the markets including economic and political conditions, as well as human behavior. Being able to consistently predict the market price movements is quite difficult, but not impossible. According to academic research, movements in the market prices are not random, but behave in a highly non-linear and dynamic way. Previous studies have also shown that it is not necessary to be able to foretell the exact value of the future price in order to make profit in financial predictions. In reality, predicting the market direction as compared to its value can result in higher profits [14].\n\nThis market is characterized by high volatility, no closed trading periods, relatively smaller capitalization, and high market data availability [1]. The financial feasibility of the cryptocurrency market in relation to other markets has been documented [2–4] and the algorithms upon which the cryptocurrencies operate have been validated in other fields as well [5,6]. The cryptocurrency market seems to behave independently from the other financial markets [2], but there is a strongly influenced by Asian economies [3]. Part of the appeal behind this market is that the technology used for mining cryptocurrency provides feasible alternative to more traditional markets such as gold [4].\n\nAt the same time, these studies leave open an important",
+  "lead": "At the same time, these studies leave open an important",
+  "exemplars": [
+    "H001",
+    "H005"
+  ],
+  "options": {
+    "seed": "per sample",
+    "num_predict": 420,
+    "stop": [
+      "\n\n"
+    ],
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 0,
+    "repeat_penalty": 1.0,
+    "num_ctx": 4096
+  },
+  "length_range_words": [
+    112,
+    193
+  ],
+  "source_words": 149,
+  "rank_by": null,
+  "samples": [
+    {
+      "attempt": 0,
+      "seed": 1411335650,
+      "done_reason": "stop",
+      "output_tokens": 35,
+      "cache_hit": false,
+      "raw": " question: Is the forecasting performance related to the actual trading success in the cryptocurrency market? To investigate such a question, we run the analysis both for technical analysis and machine learning.",
+      "usable": false,
+      "fit": "41 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 1,
+      "seed": 1748248100,
+      "done_reason": "stop",
+      "output_tokens": 53,
+      "cache_hit": false,
+      "raw": " discussion about predicting the market direction accurately. Traders lack the knowledge regarding the exact algorithm behind cryptocurrency market technology, which results in uncertainty and lack of information about the future. Therefore, the prediction of the direction of the cryptocurrency market price does not seem feasible [3].",
+      "usable": false,
+      "fit": "56 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 2,
+      "seed": 783837409,
+      "done_reason": "stop",
+      "output_tokens": 33,
+      "cache_hit": false,
+      "raw": " question; if accurate market forecasting was possible, what might be the rationale for this market to exist? And why is there so much interest in buying and selling cryptocurrencies?",
+      "usable": false,
+      "fit": "39 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 3,
+      "seed": 1652297,
+      "done_reason": "stop",
+      "output_tokens": 33,
+      "cache_hit": false,
+      "raw": " question – are the predictions from [1,2,3,4] an effect or a cause for higher profits that are claimed in [7,8]?",
+      "usable": false,
+      "fit": "29 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 4,
+      "seed": 1226139022,
+      "done_reason": "stop",
+      "output_tokens": 161,
+      "cache_hit": false,
+      "raw": " issue. The existence of technical indicators that could be used to analyze the Bitcoin price trends, and through such analysis, provide assistance to investors when making investment decisions. That is why it is important to understand what indicators can be used to analyze price behavior in the crypto market. The results of the study could also be used to determine what type of indicators can be used to analyze more traditional financial markets. Additionally, the assessment of the cryptocurrency behavior over time could provide indication of the type of environment in which investors can work. In particular, the study described in this paper is based on the assumption that the indicators to use should be chosen based on the difficulty of the forecast. In practice, it should be much easier to predict the Bitcoin price movements during the period of price growth as compared to the period of decline.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "At the same time, these studies leave open an important issue. The existence of technical indicators that could be used to analyze the Bitcoin price trends, and through such analysis, provide assistance to investors when making investment decisions. That is why it is important to understand what indicators can be used to analyze price behavior in the crypto market. The results of the study could also be used to determine what type of indicators can be used to analyze more traditional financial markets. Additionally, the assessment of the cryptocurrency behavior over time could provide indication of the type of environment in which investors can work. In particular, the study described in this paper is based on the assumption that the indicators to use should be chosen based on the difficulty of the forecast. In practice, it should be much easier to predict the Bitcoin price movements during the period of price growth as compared to the period of decline.",
+      "words": 159
+    },
+    {
+      "attempt": 5,
+      "seed": 242441350,
+      "done_reason": "stop",
+      "output_tokens": 43,
+      "cache_hit": false,
+      "raw": " question. While most of the market participants engage in trading, the participants in the prediction market are actually making a bet in regards to the market direction, while a trader can only buy or sell cryptocurrency in this market.",
+      "usable": false,
+      "fit": "49 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 6,
+      "seed": 789915806,
+      "done_reason": "stop",
+      "output_tokens": 243,
+      "cache_hit": false,
+      "raw": " question, namely whether a machine learning model can potentially solve this problem. There are prior studies that have focused on a similar market, namely the stock market, and achieved a similar (or better) accuracy level than the best human professional. For example, in Reference [7] the results of human expert traders were compared to those generated with a well-performing model that was developed and trained using the historical financial data and recorded stock prices. More specifically, the authors focused on classifying the future movement direction of a stock, based on its current price, volume, price history, market capitalization, and moving average, and were able to achieve an accuracy that was approximately 30% higher than that of a human expert. The human expert, that was considered as the baseline expert, had 26 years of financial experience and a two-year master's degree in Economics. Although this study was conducted in the stock market setting it is possible that the result is reproducible in a market such as the one in our case, and thus we hypothesize that they provide us with a baseline result to compare against. However, unlike the method we follow, the author did not employ a feature selection algorithm to remove irrelevant data dimensions.",
+      "usable": true,
+      "fit": "cut at a sentence end (2 sentence(s) removed)",
+      "text": "At the same time, these studies leave open an important question, namely whether a machine learning model can potentially solve this problem. There are prior studies that have focused on a similar market, namely the stock market, and achieved a similar (or better) accuracy level than the best human professional. For example, in Reference [7] the results of human expert traders were compared to those generated with a well-performing model that was developed and trained using the historical financial data and recorded stock prices. More specifically, the authors focused on classifying the future movement direction of a stock, based on its current price, volume, price history, market capitalization, and moving average, and were able to achieve an accuracy that was approximately 30% higher than that of a human expert. The human expert, that was considered as the baseline expert, had 26 years of financial experience and a two-year master's degree in Economics.",
+      "words": 152
+    },
+    {
+      "attempt": 7,
+      "seed": 373913827,
+      "done_reason": "stop",
+      "output_tokens": 132,
+      "cache_hit": false,
+      "raw": " question: what are the largest contributing factors that lead to the movements in the market prices? The non-linear and dynamic behavior of the markets seems to be a key feature, but there are no specific contributions to this behavior left unknown. For example, how might psychological aspects such as fear and greed effect market behaviors? If the risk is too low, will people behave similar to gamblers, hoping to score big, and following their emotions, or would they rather take a position that is backed by analysis and logic? Would these changing risks, coupled with the expectation for changes and the psychological factors of fear and greed, result in one-way or two-way prediction accuracy?",
+      "usable": true,
+      "fit": "as generated",
+      "text": "At the same time, these studies leave open an important question: what are the largest contributing factors that lead to the movements in the market prices? The non-linear and dynamic behavior of the markets seems to be a key feature, but there are no specific contributions to this behavior left unknown. For example, how might psychological aspects such as fear and greed effect market behaviors? If the risk is too low, will people behave similar to gamblers, hoping to score big, and following their emotions, or would they rather take a position that is backed by analysis and logic? Would these changing risks, coupled with the expectation for changes and the psychological factors of fear and greed, result in one-way or two-way prediction accuracy?",
+      "words": 124,
+      "probe": "B1-PB-01",
+      "picked": "drawn at random (no local score)"
+    },
+    {
+      "attempt": 8,
+      "seed": 1798253341,
+      "done_reason": "stop",
+      "output_tokens": 150,
+      "cache_hit": false,
+      "raw": " question. Can the market be navigated successfully without knowledge of the future price? This becomes an interesting research question as Bitcoin is the most liquid instrument in the entire cryptocurrency market and it is the top-ranked digital currency in the blockchain ecosystem [7–11]. However, the market was shown to have no immediate relation to the traditional markets, yet it is extremely susceptible to external factors such as global events [12]. The market is also highly dynamic by nature and future trends that drive volatility in the asset’s price movements are relatively easy to determine. At the same time, this asset’s close relation to the traditional financial markets can be utilized in order to acquire an inside view of the asset in question, improving the accuracy of future predictions [12,13].",
+      "usable": true,
+      "fit": "as generated",
+      "text": "At the same time, these studies leave open an important question. Can the market be navigated successfully without knowledge of the future price? This becomes an interesting research question as Bitcoin is the most liquid instrument in the entire cryptocurrency market and it is the top-ranked digital currency in the blockchain ecosystem [7–11]. However, the market was shown to have no immediate relation to the traditional markets, yet it is extremely susceptible to external factors such as global events [12]. The market is also highly dynamic by nature and future trends that drive volatility in the asset’s price movements are relatively easy to determine. At the same time, this asset’s close relation to the traditional financial markets can be utilized in order to acquire an inside view of the asset in question, improving the accuracy of future predictions [12,13].",
+      "words": 140,
+      "probe": "B1-PB-03",
+      "picked": "drawn at random (no local score)"
+    },
+    {
+      "attempt": 9,
+      "seed": 1581918979,
+      "done_reason": "stop",
+      "output_tokens": 45,
+      "cache_hit": false,
+      "raw": " question. Can we use available information sources to earn meaningful returns in the cryptocurrency market? Some studies have shown that technical analysis and various trends are present in this market, thus proving its feasibility in further research [5–8].",
+      "usable": false,
+      "fit": "49 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 10,
+      "seed": 843393757,
+      "done_reason": "stop",
+      "output_tokens": 113,
+      "cache_hit": false,
+      "raw": " issue about how robust these trends are with respect to the randomness introduced by the market participants. In [2], for instance, the relationships between cryptocurrencies and other currencies are scrutinized, leaving unanswered the question whether the fluctuations are a direct consequence of random behavior. Additionally, [3] uses only a 2 year time period, leaving open the question of its long-term validity in the case of an adoption of stable values. Thus, it leaves open the question how long the forecast will remain accurate and what market parameters are determining the probability of success in forecasting future prices.",
+      "usable": false,
+      "fit": "107 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 11,
+      "seed": 1664031920,
+      "done_reason": "stop",
+      "output_tokens": 133,
+      "cache_hit": false,
+      "raw": " question whether the traditional price forecasts and the techniques used can be applied to the market of cryptocurrencies. Namely, Bitcoin and the related cryptocurrencies are based on blockchain technology. This technology relies on a peer-to-peer network, the hash function and cryptography to guarantee the integrity and security of transactions and the rewards for users that participate in the process of mining. The hash function in particular gives the concept of data complexity, which is subjectively very attractive to those who deal with data analytics [7]. This assumption has a foundation in the vast research in the complexity and security of the hash functions in the field of cryptography and the widespread applicability of cryptocurrency mining [8–10].",
+      "usable": true,
+      "fit": "as generated",
+      "text": "At the same time, these studies leave open an important question whether the traditional price forecasts and the techniques used can be applied to the market of cryptocurrencies. Namely, Bitcoin and the related cryptocurrencies are based on blockchain technology. This technology relies on a peer-to-peer network, the hash function and cryptography to guarantee the integrity and security of transactions and the rewards for users that participate in the process of mining. The hash function in particular gives the concept of data complexity, which is subjectively very attractive to those who deal with data analytics [7]. This assumption has a foundation in the vast research in the complexity and security of the hash functions in the field of cryptography and the widespread applicability of cryptocurrency mining [8–10].",
+      "words": 127
+    },
+    {
+      "attempt": 12,
+      "seed": 2021764115,
+      "done_reason": "stop",
+      "output_tokens": 33,
+      "cache_hit": false,
+      "raw": " question: given that cryptocurrency price predictions is not an impossible task, is it worth doing it if the probability of a correct prediction does not necessarily indicate a profitable trade?",
+      "usable": false,
+      "fit": "40 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 13,
+      "seed": 1330321023,
+      "done_reason": "stop",
+      "output_tokens": 210,
+      "cache_hit": false,
+      "raw": " question about the connection between predictability and trading. The theoretical literature on technical trading profits in efficient markets has not been established by examining actual real-world trading outcomes. This paper addresses the identified gap, investigates the link between forecast accuracy and actual trading in real-world markets, and identifies the best combination of strategy, methodology, and market to maximize returns. The first author has published multiple papers analyzing market predictions, for instance [7, 8]. However, these studies have focused on Dow Jones price predictions, while this study investigates whether these strategies are profitable for cryptocurrencies. Moreover, the related literature indicates that we can only assume that multiple market predictors exist [9, 10], but the extent to which they contribute to actual real trading outcomes is unknown. The goal of the current study is thus to develop deeper insights into whether market forecast models work in reality. This question has been raised multiple times in the past, but the extensive literature on the subject indicates that no answer has been identified. More importantly, this line of research has not been considered for cryptocurrencies.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "At the same time, these studies leave open an important question about the connection between predictability and trading. The theoretical literature on technical trading profits in efficient markets has not been established by examining actual real-world trading outcomes. This paper addresses the identified gap, investigates the link between forecast accuracy and actual trading in real-world markets, and identifies the best combination of strategy, methodology, and market to maximize returns. The first author has published multiple papers analyzing market predictions, for instance [7, 8]. However, these studies have focused on Dow Jones price predictions, while this study investigates whether these strategies are profitable for cryptocurrencies. Moreover, the related literature indicates that we can only assume that multiple market predictors exist [9, 10], but the extent to which they contribute to actual real trading outcomes is unknown. The goal of the current study is thus to develop deeper insights into whether market forecast models work in reality. This question has been raised multiple times in the past, but the extensive literature on the subject indicates that no answer has been identified. More importantly, this line of research has not been considered for cryptocurrencies.",
+      "words": 191
+    },
+    {
+      "attempt": 14,
+      "seed": 1206586909,
+      "done_reason": "stop",
+      "output_tokens": 77,
+      "cache_hit": false,
+      "raw": " issue: financial market efficiency. This research field had many different results throughout the last century, but common understanding points to markets that are efficient. To quote Pesaran [7] a market is efficient if new information relevant to the asset in question is completely discounted in its price. More formally, without loss of generality assume that asset prices follow a general time series model of the form",
+      "usable": false,
+      "fit": "unfinished last sentence dropped; 57 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 15,
+      "seed": 2143459331,
+      "done_reason": "stop",
+      "output_tokens": 55,
+      "cache_hit": false,
+      "raw": " question: are the markets for cryptocurrencies (such as Bitcoin, Ethereum, and Monero) fundamentally different from traditional markets in terms of its movements? If the answer is yes, then it is possible to exploit the differences, thus creating a reliable strategy to consistently predict the market.",
+      "usable": false,
+      "fit": "55 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 16,
+      "seed": 1629303,
+      "done_reason": "stop",
+      "output_tokens": 99,
+      "cache_hit": false,
+      "raw": " question: Would the commonly used approach to the financial markets work in the case of Bitcoin? Or does the market have a unique characteristic that traditional methods would not be able to predict successfully? In this study, we aim to answer two main questions. First, we seek to determine if the prediction models currently used in finance and econometrics are sufficient to generate a consistently profitable performance. Second, we aim to determine if the liquidity, market dynamics, and other factors can be accurately predicted through traditional models.",
+      "usable": false,
+      "fit": "97 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 17,
+      "seed": 29960210,
+      "done_reason": "stop",
+      "output_tokens": 25,
+      "cache_hit": false,
+      "raw": " question. If one can consistently predict these movements, how much of the price movement can one capture and at what capital allocation?",
+      "usable": false,
+      "fit": "32 words, fewer than the 112 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 18,
+      "seed": 1486684017,
+      "done_reason": "stop",
+      "output_tokens": 180,
+      "cache_hit": false,
+      "raw": " question: how much exactly are we expected to achieve by running forecasting algorithms on a particular market? This can be determined in terms of “consistency” and “magnitude”. By consistency we mean that the algorithm produces trading signals with predictability that allows the trader to stay above a breakeven in terms of funds. Such profit can be achieved by trading the same amount in the winning and losing trades. By magnitude we mean the profitability of the investment as obtained by the signals. In the cryptocurrency market, investors are reported to earn yields ranging from 5% to over 200% on a yearly basis, depending on their investment strategy and the currency they choose. With such wide range of yields across different platforms, we only focus on one particular market – Bitcoin. Using Bitcoin as a means of forecasting the rest of the cryptocurrency market would be ideal, but we leave that for a future research [7].",
+      "usable": true,
+      "fit": "as generated",
+      "text": "At the same time, these studies leave open an important question: how much exactly are we expected to achieve by running forecasting algorithms on a particular market? This can be determined in terms of “consistency” and “magnitude”. By consistency we mean that the algorithm produces trading signals with predictability that allows the trader to stay above a breakeven in terms of funds. Such profit can be achieved by trading the same amount in the winning and losing trades. By magnitude we mean the profitability of the investment as obtained by the signals. In the cryptocurrency market, investors are reported to earn yields ranging from 5% to over 200% on a yearly basis, depending on their investment strategy and the currency they choose. With such wide range of yields across different platforms, we only focus on one particular market – Bitcoin. Using Bitcoin as a means of forecasting the rest of the cryptocurrency market would be ideal, but we leave that for a future research [7].",
+      "words": 164,
+      "probe": "B1-PB-02",
+      "picked": "drawn at random (no local score)"
+    },
+    {
+      "attempt": 19,
+      "seed": 770593752,
+      "done_reason": "stop",
+      "output_tokens": 116,
+      "cache_hit": false,
+      "raw": " question: when trading in cryptocurrency markets, how can the individual or organizations ensure that they have a positive net profits? And how can financial traders analyze the information and profit from their analyses using the information that the market itself provides? The market is influenced by a variety of factors, some of them explainable, but others requiring detailed analysis and prediction. Part of the problem is that the analytics for cryptocurrencies like Bitcoin can be expensive and usually require trained specialists [7]. These are issues that financial entities have dealt with for decades, but the potential impact on businesses make them important to address.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "At the same time, these studies leave open an important question: when trading in cryptocurrency markets, how can the individual or organizations ensure that they have a positive net profits? And how can financial traders analyze the information and profit from their analyses using the information that the market itself provides? The market is influenced by a variety of factors, some of them explainable, but others requiring detailed analysis and prediction. Part of the problem is that the analytics for cryptocurrencies like Bitcoin can be expensive and usually require trained specialists [7]. These are issues that financial entities have dealt with for decades, but the potential impact on businesses make them important to address.",
+      "words": 114
+    }
+  ],
+  "registered": [
+    "B1-PB-01",
+    "B1-PB-02",
+    "B1-PB-03"
+  ]
+}

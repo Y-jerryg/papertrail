@@ -1,0 +1,18 @@
+{
+  "id": "B1-PB-01",
+  "ai": 0.006053759297573548,
+  "human": 0.9939462407024264,
+  "mixed": 0.0,
+  "predicted_class": "human",
+  "confidence_category": "high",
+  "document_classification": "HUMAN_ONLY",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-08T00:57:03.085324Z",
+  "text_sha256": "8bbed6bb8f5eec2f3fbc8d9ba3630e14720ffde1e5a1c2658078725cefaca2c1",
+  "words": 124,
+  "raw_path": "raw/B1-PB-01-20261208T005703085324Z.json",
+  "sentences": 5,
+  "sentence_ai_min": 0.0164,
+  "sentence_ai_median": 0.0169
+}

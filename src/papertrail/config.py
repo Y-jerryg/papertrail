@@ -112,17 +112,29 @@ REPORTED_PACKAGES = ("openai", "httpx", "langgraph-checkpoint", "pyyaml", "pypdf
 
 # --------------------------------------------------------------------------- models
 ROLES = ("writer", "agent", "judge")
+# Roles of the detector probe (build step 09D) on top of the pipeline's three. They are not pipeline roles:
+# `doctor`, the capability probe and the run manifest go over ROLES only, and no cache key of a pipeline call
+# depends on them. "base" is a base (not instruction-tuned) model that continues a document; it runs locally.
+PROBE_ROLES = ("base",)
+ALL_ROLES = (*ROLES, *PROBE_ROLES)
 MODEL_ENV_VARS: dict[str, str] = {
     "writer": "PAPERTRAIL_WRITER_MODEL",
     "agent": "PAPERTRAIL_AGENT_MODEL",
     "judge": "PAPERTRAIL_JUDGE_MODEL",
+    "base": "PAPERTRAIL_BASE_MODEL",
 }
 # Course defaults (SPEC §6). Override per role with the environment variables above.
 DEFAULT_MODELS: dict[str, str] = {
     "writer": "openai:gpt-5.4-mini",
     "agent": "openai:gpt-5.4-mini",
     "judge": "openai:gpt-5.4-nano",
+    # Llama 3 8B, the base (text) build; not the default `llama3`, which is the instruct build.
+    "base": "ollama:llama3:text",
 }
+# Providers that run on this machine: no API key, no capability probe, a price of zero.
+LOCAL_PROVIDERS = ("ollama",)
+OLLAMA_HOST_VAR = "OLLAMA_HOST"  # as the Ollama tools read it; default below
+OLLAMA_DEFAULT_HOST = "http://127.0.0.1:11434"
 # Environment variable holding the API key of each supported provider.
 PROVIDER_KEY_VARS: dict[str, str] = {
     "openai": "OPENAI_API_KEY",
@@ -239,6 +251,9 @@ ROLE_PARAMS: dict[str, RoleParams] = {
     "writer": RoleParams(max_output_tokens=6000, timeout_s=180.0, reasoning_effort="low", temperature=None),
     "agent": RoleParams(max_output_tokens=4000, timeout_s=120.0, reasoning_effort="none", temperature=None),
     "judge": RoleParams(max_output_tokens=4000, timeout_s=120.0, reasoning_effort="low", temperature=0.0),
+    # The base model's sampling settings are BASE_SAMPLING below (sent as Ollama options, not through
+    # ModelParams); max_output_tokens here only feeds the pre-call cost bound, which is zero at a zero price.
+    "base": RoleParams(max_output_tokens=512, timeout_s=300.0, reasoning_effort=None, temperature=None),
 }
 
 # Call style: Chat Completions, not the Responses API (DECISIONS D-029). Probe of 2026-12-04: on Chat
@@ -743,3 +758,59 @@ def study_dir() -> Path:
 def preregistration_file() -> Path:
     """``eval/PREREGISTRATION.md``: written before the freeze tag; names the held-out arms."""
     return eval_dir() / "PREREGISTRATION.md"
+
+
+# --------------------------------------------------------------------------- detector probe (step 09D)
+# Paragraph-level probes of what moves GPTZero: `papertrail probe ...`
+# (docs/build/STEP_09D_detector_probe.md).
+PROBE_PARAGRAPH_WORDS: tuple[int, int] = (120, 200)  # a probe paragraph, counted on its scan text
+# Stop lines of stage A, agreed with the user on 2026-12-08: `probe scan` refuses to pass the word limit.
+PROBE_GPTZERO_WORD_LIMIT = 8000
+PROBE_MOVED_AI_MAX = 0.50  # "moved": GPTZero ai at most this, or a predicted class other than ai
+PROBE_MAX_GRADE_DIFFERENCE = 2.0  # ... and a Flesch-Kincaid grade within this of the source paragraph
+# Base-model sampling (Ollama options). Temperature 1.0 and top_p 0.95 are the step file's values. Ollama's
+# own defaults would also cut the distribution to the 40 most likely tokens and penalise repeats; both are
+# switched off (top_k 0, repeat_penalty 1.0) so that the text is sampled from the model as it is.
+BASE_SAMPLING: dict[str, float | int] = {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 0,
+    "repeat_penalty": 1.0,
+    "num_ctx": 4096,
+}
+BASE_FRAME_PROMPT_ID = "base_frame"
+PROBE_LEAD_WORDS = 10  # B1: the first words of the source paragraph given to the base model (8 to 12)
+PROBE_B1_SAMPLES = 8  # usable continuations per paragraph
+PROBE_B1_MAX_ATTEMPTS = 40  # seeds tried per paragraph before giving up
+PROBE_B1_SCANS = 3  # the two with the lowest local score and one drawn at random
+PROBE_SAMPLE_LENGTH_RATIO: tuple[float, float] = (0.75, 1.30)  # of the source paragraph's words
+PROBE_B1_MAX_TOKENS = 420  # room for 1.3 x 200 words
+# Open detectors that run on this machine (Hugging Face, MIT licence, DeBERTa-v3-large, safetensors weights).
+# The revision pins the exact files; the weights are downloaded into HF_HOME, which must be set and must
+# lie outside the repository (the path is read from the environment only).
+LOCAL_DETECTORS: dict[str, tuple[str, str]] = {
+    "desklib-academic": (
+        "desklib/ai-text-detector-academic-v1.01",
+        "fe9b4da50ee2cca5c877d607640681609170e363",
+    ),
+    "desklib-general": ("desklib/ai-text-detector-v1.01", "5fdea974cd4287c61674951ec78803aa274e2fb7"),
+}
+LOCAL_DETECTOR_MAX_TOKENS = 768  # the model card's max_len
+LOCAL_DETECTOR_MIN_AUC = 0.85  # R1: below it the local score is not used to rank candidates
+HF_HOME_VAR = "HF_HOME"
+
+
+def ollama_host() -> str:
+    """Base URL of the local Ollama server (``OLLAMA_HOST`` or the default port on this machine)."""
+    raw = os.environ.get(OLLAMA_HOST_VAR, "").strip() or OLLAMA_DEFAULT_HOST
+    return (raw if "://" in raw else f"http://{raw}").rstrip("/")
+
+
+def probe_results_dir() -> Path:
+    """``eval/results/probe/``: the fixed paragraphs, every probe text, the generation records, the table."""
+    return eval_results_dir() / "probe"
+
+
+def probe_gptzero_dir() -> Path:
+    """``eval/gptzero/probe/``: the raw GPTZero answers of the probes and the parsed scores."""
+    return gptzero_evidence_dir() / "probe"

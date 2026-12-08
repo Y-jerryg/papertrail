@@ -1,0 +1,315 @@
+"""``papertrail probe``: paragraph-level detector probes (build step 09D).
+
+    probe init      fix the three probe paragraphs (v0 paragraphs of dev-set runs)
+    probe add       register a text written in place of a probe paragraph (a person's rewrite, a file)
+    probe generate  let the base model write samples for a level and register the ones to scan
+    probe auc       R1: the local detectors on v0 paragraphs against human paragraphs
+    probe scan      score the registered probes: GPTZero (official API), the local detectors, or both
+    probe table     write probe.csv and probe.md
+
+Nothing here reads ``eval/tasks/heldout``. GPTZero is reached through its official API only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any, TextIO
+
+
+def _streams(out: TextIO | None, err: TextIO | None) -> tuple[TextIO, TextIO]:
+    return out or sys.stdout, err or sys.stderr
+
+
+def _ids(value: str | None) -> list[str] | None:
+    return [part.strip() for part in value.split(",") if part.strip()] if value else None
+
+
+def run_probe_init(sets: Sequence[str], *, reason: str | None = None, out: TextIO | None = None) -> int:
+    from papertrail import probe
+
+    out, _ = _streams(out, None)
+    chosen: dict[str, tuple[str, str]] = {}
+    for item in sets:
+        paragraph_id, sep, where = item.partition("=")
+        run_id, sep2, block_id = where.partition(":")
+        if not (sep and sep2 and paragraph_id.strip() and run_id.strip() and block_id.strip()):
+            raise probe.ProbeError(f"--set {item!r}: expected <P-A|P-B|P-C>=<run id>:<block id>")
+        chosen[paragraph_id.strip()] = (run_id.strip(), block_id.strip())
+    known = probe.set_paragraphs(chosen, reason=reason)
+    for paragraph in known.values():
+        cards = "no claim cards" if paragraph.cards is None else f"{len(paragraph.cards)} claim cards"
+        print(
+            f"{paragraph.id}: {paragraph.task_id} run {paragraph.run_id} {paragraph.block_id}, "
+            f"{paragraph.words} words, D {paragraph.density:.2f}, FK grade {paragraph.fk_grade:.1f}, {cards}",
+            file=out,
+        )
+    print(f"Fixed in {probe.results_dir() / probe.PARAGRAPHS_FILE}", file=out)
+    return 0
+
+
+def run_probe_add(
+    *, method: str, source: str, file: str, generator: str, note: str = "", out: TextIO | None = None
+) -> int:
+    from papertrail import probe
+
+    out, _ = _streams(out, None)
+    path = Path(file)
+    if not path.is_file():
+        raise probe.ProbeError(f"{path} does not exist")
+    text = path.read_bytes().decode("utf-8-sig")
+    record = probe.add_probe(
+        method=method, source=probe.paragraph(source), text=text, generator=generator, note=note
+    )
+    checks = record["checks"]
+    print(
+        f"Registered {record['id']} ({method}, {source}): {record['words']} words (source "
+        f"{record['source_words']}), D {record['density']:.2f}, FK grade {record['fk_grade']:.1f} (source "
+        f"{record['source_fk_grade']:.1f})",
+        file=out,
+    )
+    if not checks["applicable"]:
+        print("  checks: not applicable (the source paragraph itself)", file=out)
+    elif checks["passed"]:
+        print("  checks: all passed (quality guard, citation checks, copy check)", file=out)
+    else:
+        print(f"  checks: FAILED ({', '.join(checks['failed'])})", file=out)
+        for message in checks["messages"]:
+            print(f"    - {message}", file=out)
+    return 0
+
+
+def _local_scorer(names: Sequence[str] | None = None) -> Any:
+    from papertrail.tools import local_detector
+
+    def score(texts: Sequence[str]) -> dict[str, list[float]]:
+        return local_detector.score_all(texts, names)
+
+    return score
+
+
+def run_probe_auc(*, out: TextIO | None = None) -> int:
+    from papertrail import probe_local
+
+    out, _ = _streams(out, None)
+    result = probe_local.run_auc(_local_scorer())
+    print(probe_local.auc_markdown(result), file=out)
+    return 0
+
+
+def run_probe_generate(
+    *, level: str, paragraphs: str | None = None, rank: str = "auto", out: TextIO | None = None
+) -> int:
+    from papertrail import config, probe, probe_generate, probe_local
+    from papertrail.llm import LLMGateway
+    from papertrail.tools import base_model
+
+    out, _ = _streams(out, None)
+    if level != "B1":
+        raise probe.ProbeError(f"level {level!r} is not implemented (implemented: B1)")
+    wanted = _ids(paragraphs) or list(probe.read_paragraphs())
+    if not wanted:
+        raise probe.ProbeError("no probe paragraph is fixed yet: run `papertrail probe init` first")
+    rank_by = None
+    if rank in ("auto", "local"):
+        auc = probe_local.read_auc()
+        rank_by = auc["rank_by"] if auc else None
+        if rank == "local" and rank_by is None:
+            raise probe.ProbeError(
+                "--rank local: no local detector qualified in `probe auc` (or it was not run)"
+            )
+    scorer = _local_scorer() if rank_by else None
+    gateway = LLMGateway(node=f"probe/{level}")
+    print(
+        f"Level {level} with {gateway.model_for(base_model.ROLE)} at {config.ollama_host()}; samples "
+        "ranked by " + (f"local detector {rank_by}" if rank_by else "nothing (drawn at random)"),
+        file=out,
+    )
+    with base_model.OllamaClient() as client:
+        for paragraph_id in wanted:
+            record = probe_generate.generate_b1(
+                gateway,
+                client,
+                probe.paragraph(paragraph_id),
+                scorer=scorer,
+                rank_by=rank_by,
+                progress=lambda line: print(line, file=out),
+            )
+            usable = sum(1 for s in record["samples"] if s["usable"])
+            print(
+                f"{paragraph_id}: {usable} usable of {len(record['samples'])} sample(s); registered "
+                f"{', '.join(record['registered'])}",
+                file=out,
+            )
+    return 0
+
+
+def run_probe_scan(
+    *,
+    which: str = "gptzero",
+    probes: str | None = None,
+    max_words: int | None = None,
+    out: TextIO | None = None,
+    err: TextIO | None = None,
+    client: Any = None,
+) -> int:
+    from papertrail import config, probe, probe_local
+    from papertrail.tools.detector import DetectorError, GPTZeroClient
+
+    out, err = _streams(out, err)
+    if which in ("local", "all"):
+        scored = probe_local.score_probes(_local_scorer())
+        print(
+            f"Local detectors: scored {len(scored)} probe(s){': ' + ', '.join(scored) if scored else ''}",
+            file=out,
+        )
+    if which in ("gptzero", "all"):
+        key = config.gptzero_api_key()
+        if client is None and key is None:
+            print(f"error: probe scan: {config.GPTZERO_KEY_VAR} is not set (official API only)", file=err)
+            return 2
+        own = client is None
+        api = client if client is not None else GPTZeroClient(str(key))
+        try:
+            probe.scan_gptzero(
+                api,
+                _ids(probes),
+                max_words=config.GPTZERO_API_MAX_WORDS if max_words is None else max_words,
+                progress=lambda line: print(line, file=out),
+            )
+        except DetectorError as exc:
+            print(f"error: probe scan: {exc}", file=err)
+            return 1
+        finally:
+            if own:
+                api.close()
+        print(
+            f"GPTZero words used by probes so far: {probe.words_sent():,} of the stop line "
+            f"{config.PROBE_GPTZERO_WORD_LIMIT:,}",
+            file=out,
+        )
+    return 0
+
+
+def run_probe_table(*, out: TextIO | None = None) -> int:
+    from papertrail import probe
+
+    out, _ = _streams(out, None)
+    csv_path, md_path = probe.write_table()
+    print(md_path.read_text(encoding="utf-8"), file=out)
+    print(f"Written: {csv_path} and {md_path}", file=out)
+    return 0
+
+
+def _dispatch(args: argparse.Namespace) -> int:
+    from papertrail import config, probe
+    from papertrail.llm import LLMError
+    from papertrail.tools.base_model import BaseModelError
+    from papertrail.tools.local_detector import LocalDetectorError
+
+    config.load_env()  # GPTZERO_API_KEY, the model names and HF_HOME may come from .env
+    action = args.probe_action
+    try:
+        if action == "init":
+            return run_probe_init(args.set, reason=args.reason)
+        if action == "add":
+            return run_probe_add(
+                method=args.method,
+                source=args.source,
+                file=args.file,
+                generator=args.generator,
+                note=args.note,
+            )
+        if action == "generate":
+            return run_probe_generate(level=args.level, paragraphs=args.paragraphs, rank=args.rank)
+        if action == "auc":
+            return run_probe_auc()
+        if action == "scan":
+            return run_probe_scan(which=args.detector, probes=args.probes, max_words=args.max_words)
+        return run_probe_table()
+    except (probe.ProbeError, BaseModelError, LocalDetectorError, LLMError) as exc:
+        print(f"error: probe {action}: {exc}", file=sys.stderr)
+        return 2
+
+
+def _no_action(parser: argparse.ArgumentParser) -> Any:
+    def handler(_: argparse.Namespace) -> int:
+        parser.print_help(sys.stderr)
+        return 2
+
+    return handler
+
+
+def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
+    """Register ``probe`` and its actions on the ``papertrail`` sub-command parser."""
+    from papertrail import probe as probe_module
+
+    parser = sub.add_parser(
+        "probe",
+        help="detector probes: fixed paragraphs, texts by method, GPTZero and local scores, the table",
+        description="Paragraph-level detector probes (build step 09D). GPTZero through the official API "
+        "only; "
+        "a text is scored once.",
+    )
+    parser.set_defaults(func=_no_action(parser))
+    actions = parser.add_subparsers(dest="probe_action", metavar="<action>")
+
+    init = actions.add_parser("init", help="fix the probe paragraphs (v0 paragraphs of dev-set runs)")
+    init.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="P-A=<run id>:<block id>",
+        help="one paragraph; repeatable",
+    )
+    init.add_argument(
+        "--reason", help="why an already fixed paragraph is replaced (kept in the file's history)"
+    )
+    init.set_defaults(func=_dispatch)
+
+    add = actions.add_parser("add", help="register a text written in place of a probe paragraph")
+    add.add_argument("--method", required=True, choices=sorted(probe_module.METHODS))
+    add.add_argument("--source", required=True, choices=probe_module.PARAGRAPH_IDS)
+    add.add_argument("--file", required=True, help="UTF-8 text file with the paragraph")
+    add.add_argument("--generator", required=True, help="who or what wrote it, e.g. 'person' or a model name")
+    add.add_argument("--note", default="")
+    add.set_defaults(func=_dispatch)
+
+    generate = actions.add_parser(
+        "generate", help="base-model samples for a level; registers the ones to scan"
+    )
+    generate.add_argument("--level", required=True, choices=["B1"])
+    generate.add_argument("--paragraphs", help="comma-separated paragraph ids (default: all fixed ones)")
+    generate.add_argument(
+        "--rank",
+        choices=["auto", "local", "random"],
+        default="auto",
+        help="auto: the local detector that qualified in `probe auc`, else at random",
+    )
+    generate.set_defaults(func=_dispatch)
+
+    auc = actions.add_parser("auc", help="R1: local detectors on v0 paragraphs against human paragraphs")
+    auc.set_defaults(func=_dispatch)
+
+    scan = actions.add_parser("scan", help="score the registered probes that have no score yet")
+    scan.add_argument("--detector", choices=["gptzero", "local", "all"], default="gptzero")
+    scan.add_argument("--probes", help="comma-separated probe ids (default: every probe without a score)")
+    scan.add_argument("--max-words", type=int, help="refuse to send more words than this in one command")
+    scan.set_defaults(func=_dispatch)
+
+    table = actions.add_parser("table", help="write probe.csv and probe.md")
+    table.set_defaults(func=_dispatch)
+    return parser
+
+
+__all__ = [
+    "add_probe_parser",
+    "run_probe_add",
+    "run_probe_auc",
+    "run_probe_generate",
+    "run_probe_init",
+    "run_probe_scan",
+    "run_probe_table",
+]

@@ -19,3 +19,11 @@ models:
     output: 1.25
     checked_on: "2026-12-03"
     source: "OpenAI pricing page via docs/SPEC.md section 6"
+  # A model that runs on this machine through Ollama (build step 09D): no charge. The entry exists so that
+  # its calls go through the same gateway and ledger as every other call.
+  "ollama:llama3:text":
+    input: 0
+    cached_input: 0
+    output: 0
+    checked_on: "2026-12-08"
+    source: "local model, not billed"
