@@ -2,7 +2,7 @@
 
 One row per probe text. GPTZero through the official API, one scan per text, text rule `scan_text@v1` (citation markers removed). A probe counts as moved only when GPTZero's ai is at most 0.50 or its predicted class is not ai, and every deterministic check passed, and the audit passed, and its readability holds: for probes registered up to the morning of 2026-12-08 the Flesch-Kincaid grade is within 2 of the source paragraph either way (two_sided); for later ones it is at most that much above the source and a lower grade is not worse (not_harder; the rule was changed by the user after probe R5-PA-01 was seen, column readability_rule in the csv). D is our rule-based style density (not an AI detector). Short texts give unstable detector scores.
 
-28 probe(s), 28 scanned, 4,067 words sent to GPTZero (stop line 10,000).
+31 probe(s), 31 scanned, 4,428 words sent to GPTZero (stop line 10,000).
 
 | probe | method | generator | source | words | AI | mixed | human | class | sentence AI min / median | local | checks | audit | D | FK (source) | moved |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -34,6 +34,9 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 | R3-PB-01 | temp_instruct | openai:gpt-4o-mini at temperature 1.3 | P-B | 140 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 0.999 | yes | failed | 10.71 | 20.3 (17.6) | no |
 | R3-PC-01 | temp_instruct | openai:gpt-4o-mini at temperature 1.3 | P-C | 115 | 1.000 | 0.000 | 0.000 | ai | 0.998 / 0.998 | desklib-academic 0.048; desklib-general 0.010 | no (guard:citations) | not_run | 4.35 | 17.6 (17.6) | no |
 | R5-PA-01 | chat_rewrite | ChatGPT chat interface: GPT-6 at the thinking level 高 (High), as stated by the user | P-A | 165 | 0.004 | 0.996 | 0.000 | mixed | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 1.000 | no (guard:terms) | passed | 3.03 | 16.6 (18.8) | no |
+| R7-PA-01 | api_rewrite | openai:gpt-6-sol, reasoning effort high | P-A | 140 | 1.000 | 0.000 | 0.000 | ai | 0.999 / 0.999 | desklib-academic 0.993; desklib-general 0.301 | yes | passed | 7.14 | 15.9 (18.8) | no |
+| R7-PB-01 | api_rewrite | openai:gpt-6-sol, reasoning effort high | P-B | 115 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 0.837 | no (guard:readability) | failed | 26.09 | 11.8 (17.6) | no |
+| R7-PC-01 | api_rewrite | openai:gpt-6-sol, reasoning effort high | P-C | 106 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 0.974; desklib-general 0.146 | yes | failed | 4.72 | 14.8 (17.6) | no |
 
 ## By method
 
@@ -44,7 +47,10 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 | B3 | base_stitch | 6 | 6 | P-A, P-C | none | no |
 | B4 | base_stitch_judged | 3 | 3 | none | none | no |
 | R3 | temp_instruct | 3 | 3 | none | none | no |
+| R7 | api_rewrite | 3 | 3 | none | none | no |
 | RC | chat_rewrite | 1 | 1 | P-A | none | no |
+
+The `api_rewrite` row pools several prompt and model combinations of level R7; it is not the verdict of that level. The verdict is per combination and step: `uv run papertrail probe best`.
 
 ## Notes
 
@@ -73,3 +79,6 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 - R3-PB-01: R3 candidate 2 of 4: passed the checks, failed the audit; for reference only
 - R3-PC-01: R3 candidate 1 of 4: no candidate passed the checks; the one failing the fewest, for reference only
 - R5-PA-01: Not written by a person. The unedited output of one rewrite request that the user typed into the ChatGPT chat interface. The request, as the user gave it on 2026-12-08: the paragraph P-A with its citation markers, then on a new line the sentence "把这段话改成人写的，并且降低ai率". 聊天界面手工操作、非接口调用、可能带有界面自带的系统提示 (done by hand in the chat interface, not an API call; the interface may add a system prompt of its own). All of this is the user's statement; no transcript or screenshot is stored. Registered on 2026-12-08 as human_edit with the note "R5: P-A rewritten by hand by the user; also E0's U4"; that label was wrong and was corrected the same day. It is not E0's U4. The id keeps 'R5' because the raw detector answers are filed under it; the level is RC. Judged by the two-sided readability condition in force when it was registered. Source file: eval/results/probe/chat/P-A.chat-1.txt. [labels corrected 2 time(s)]
+- R7-PA-01: R7, first step: prompt 'lite' (probe_rewrite_user_lite@v1); reply taken as returned
+- R7-PB-01: R7, first step: prompt 'lite' (probe_rewrite_user_lite@v1); reply taken as returned
+- R7-PC-01: R7, first step: prompt 'lite' (probe_rewrite_user_lite@v1); reply taken as returned

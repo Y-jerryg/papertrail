@@ -39,7 +39,8 @@ of strategy R (chain `R-w`, anchored on v0), so that the checks do not depend on
   `$env:HF_HOME = 'D:\hf-cache'` in PowerShell or a line `HF_HOME=...` in `.env`. The path is read from the
   environment only; the tool refuses to download when none of the variables is set. Level R1 found that
   neither detector qualifies on our paragraphs (`local_detector_auc.md`), so their scores are reported but
-  rank nothing.
+  rank nothing. Over the 31 probes their scores do not follow GPTZero's either: Spearman rank
+  correlation 0.27 and 0.09 (`uv run python scripts/probe_rank_correlation.py`).
 - For every probe text: the revision loop's own deterministic checks against the source paragraph (strict
   quality guard, per-sentence citation checks, the six-word copy check against the human example
   paragraphs), the content audit where a level runs it, our style density D and the Flesch-Kincaid grade.
@@ -74,7 +75,7 @@ of the paragraph. Seeds are derived from the level, the paragraph and the attemp
 loaded, the same request gives the same text; the first request after a cold load was seen to differ, so a
 rerun is reproduced from the gateway's disk cache and from `generation/`, where every sample is kept.
 
-## What came out (stage A, 2026-12-08; details in the lab notebook)
+## What came out (2026-12-08; details in the lab notebook)
 
 - The three v0 paragraphs scan as AI 1.000. Nine free continuations by the base model (B1) all scan as
   human (AI at most 0.016) and keep none of the content.
@@ -92,7 +93,18 @@ rerun is reproduced from the gateway's disk cache and from `generation/`, where 
   a person; that was wrong and was corrected on 2026-12-08 (`docs/DECISIONS.md` D-112). Its id keeps
   the old level name because the raw detector answers are filed under it. A rewrite by a person (R5)
   has not been made.
-- No method moved by the definition above.
+- The same request through the API (R7, reduced by the user to one last attempt, "R7-lite":
+  `gpt-6-sol` at high reasoning effort, the user's sentence plus one line that names the terms, numbers
+  and citation markers to keep, one sample per paragraph) scans as AI 1.000 on all three paragraphs
+  (subclass pure_ai). All three kept every term, number and marker; P-A passed the checks and the
+  audit, P-B failed the readability guard and the audit, P-C failed the audit. It differs from the
+  chat-interface sample in three ways at once (API, the keep line, one sample each), so it neither
+  confirms nor refutes that sample. The four further chat samples and the 18-cell table of the R7 plan
+  were dropped by the user (`docs/DECISIONS.md` D-115).
+- No method moved by the definition above. The two texts that passed both the checks and the audit
+  (`B4-PA-01`, `R7-PA-01`) scan as AI 1.000; no text that GPTZero did not class as AI passed both.
+  The step ended here on the user's rule: no further level, no new strategy, and the default
+  strategy stays where the selection rule of `eval/PREREGISTRATION.md` points (O).
 
 ## Files
 
