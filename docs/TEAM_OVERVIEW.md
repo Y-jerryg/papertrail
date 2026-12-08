@@ -150,7 +150,6 @@ PaperTrail 是我们 SC6117 Capstone Track 5 的作品：给它一个题目，�
 ```powershell
 uv sync
 Copy-Item .env.example .env     # 填你自己的 OPENAI_API_KEY，这个文件不许提交
-New-Item -ItemType Directory -Force build
 uv run pytest -q                # 离线测试，不花钱
 uv run streamlit run app.py     # 界面，没有密钥也能看两个示例
 ```
