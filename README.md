@@ -12,6 +12,8 @@ PaperTrail is a research-paper drafting agent built for the NTU SC6117 Capstone 
   GPTZero scores before and after revision are recorded with the exact text they belong to.
 
 > Status: under construction (MVP, build steps 01–12 + 09B). Sections marked *(planned)* do not work yet.
+>
+> **Team members:** start with [`docs/README.md`](docs/README.md) (in Chinese). It points to the three documents you need.
 
 ## Quickstart
 

@@ -1,6 +1,6 @@
 # PaperTrail 技术简报（供组员和他们的 AI 分析用）
 
-> 数据截至提交 `ca03352`（2026-12-08）。本文件是自包含的：把它整份交给一个 AI，它就能理解每个指标的定义、每组数据的含义、已经得出的推论和证据强度，以及哪些问题还没有答案。通俗版见 `docs/TEAM_OVERVIEW.md`；任务分工见 `docs/TEAM_HANDOVER.md`。
+> 数据截至 2026-12-08。本文件是自包含的：把它整份交给一个 AI，它就能理解系统怎么实现、每个指标的定义、每组数据的含义、已经得出的推论和证据强度，以及哪些问题还没有答案。通俗版见 `docs/TEAM_OVERVIEW.md`；任务清单见 `docs/TEAM_HANDOVER.md`；文档总目录见 `docs/README.md`。
 >
 > 本文件不含任何系统生成的文字，准备当读者的人可以读。
 
@@ -55,11 +55,52 @@
 - **AUC**：随机取一段机器文字和一段人类文字，打分器给前者更高分的概率。0.5 等于没有区分力。
 - **"动了"**（探针实验的判定）：GPTZero `ai` ≤ 0.50 或类别不是 ai，**并且**硬守卫全过、审计通过、可读性没变差。三段里至少两段满足才算一种方法"动了"。
 
-## 2. 系统配置
+## 2. 实现方式
 
-- 流水线：intake → scout（检索）→ read（抽证据）→ ideate → pick_idea → plan → draft → verify → style loop → finalize。LangGraph 编排，Streamlit 界面，命令行入口 `uv run papertrail`。
-- 模型：writer `gpt-5.4-mini`，judge `gpt-5.4-nano`，agent `gpt-5.4-mini`。模型名走环境变量，只在 `config.py` 和 `config/prices.yaml` 出现。
+### 2.1 一次运行怎么流过代码
+
+流水线是固定顺序的十步，用 LangGraph 编排（`src/papertrail/graph.py`），每一步是 `src/papertrail/nodes/` 里的一个文件：
+
+| 步骤 | 文件 | 做什么 |
+|---|---|---|
+| intake | `nodes/intake.py` | 读题目（brief），校验 |
+| scout | `nodes/scout.py`、`agents/scout.py` | 检索 agent 在 Semantic Scholar 和 arXiv 上找论文、筛选 |
+| read | `nodes/read.py` | 从摘要里抽证据，代码核对引句确实是原文 |
+| ideate、pick_idea | `nodes/ideate.py`、`nodes/pick_idea.py` | 提出想法并查新，选定一个（可人工选） |
+| plan | `nodes/plan.py` | 列提纲，给每节分配证据 |
+| draft | `nodes/draft.py` | 逐节写初稿 |
+| verify | `nodes/verify.py` | 逐句核查带引用的句子，修复或删除，得到 v0 |
+| style loop | `nodes/style_loop.py` | 写 → 打分 → 改的循环；四条臂分别在 `revision.py`（O、G）、`humanizer.py`（H）、`reauthor.py`（R） |
+| finalize | `nodes/finalize.py` | 生成带编号参考文献的终稿 |
+
+### 2.2 代码地图
+
+| 位置 | 负责什么 |
+|---|---|
+| `src/papertrail/cli.py` 和各 `*_command.py` | 命令行入口 `uv run papertrail …` |
+| `src/papertrail/llm.py` | 模型网关：所有模型调用都经过这里，负责记账、缓存、预算上限 |
+| `src/papertrail/store.py` | 运行存档：所有产物都经过这里写入 `runs/<运行编号>/` |
+| `src/papertrail/schemas.py` | 全部数据结构（结构化输出的格式） |
+| `src/papertrail/config.py`、`config/prices.yaml` | 模型名、价格、各种上限和阈值，只在这里定义 |
+| `src/papertrail/prompts/` | 40 个提示词文件，带版本号 |
+| `src/papertrail/tools/` | 检索（`scholar.py`、`arxiv.py`、`literature.py`）、引用核查（`citations.py`）、风格规则（`style_lint.py`）、守卫（`quality.py`）、GPTZero 客户端（`detector.py`） |
+| `src/papertrail/evalkit/` | 评估工具：基线、批量运行、指标、报告、平台期、读者研究出题与计分、统计 |
+| `src/papertrail/ui/`、`app.py` | Streamlit 界面，四个页面 |
+| `src/papertrail/probe*.py`、`tools/base_model.py`、`tools/local_detector.py` | 探针实验专用，主流程不依赖 |
+| `tests/` | 1,135 条离线测试，不联网、不花钱；假模型只出现在这里 |
+| `docs/architecture.mmd` | 架构图源文件 |
+
+### 2.3 一次运行的存档里有什么
+
+`runs/<运行编号>/` 下：题目 `brief.json`；来源 `sources.json`；证据 `evidence.json`；想法 `ideas.json`、`idea.json`；提纲 `plan.json`；草稿 `draft.md`；核查报告 `verify_report.json`；各版本 `versions/v0.md` 等；每条改写臂的逐轮记录 `chains/<臂>/`（候选、守卫结果、审计、分数）；风格分数 `scores/`；GPTZero 扫描 `scans/`；每次模型调用 `calls.jsonl`；事件日志 `events.jsonl`。任何一个数字都能从存档追到具体的调用。
+
+### 2.4 贯穿全局的几条规则
+
+- 真实调用失败就报错，不用假数据或默认值顶替。
+- 改写的每个候选都要过硬守卫和审计才被接受；被拒的也存档，并记入 `eval/failures.jsonl`。
+- 模型：writer `gpt-5.4-mini`，judge `gpt-5.4-nano`，agent `gpt-5.4-mini`，通过环境变量配置。
 - 花费：一篇 full 模式的"初稿加一条改写臂"最高 0.22 美元、5.3 分钟。账本累计 3.57 美元。GPTZero 累计约 35,700 词。
+- 完整的设计说明在 `docs/SPEC.md`；红线和工作约定在 `CLAUDE.md`。
 
 ## 3. 数据在哪
 
@@ -76,7 +117,8 @@
 | 评估协议、实验设计、预注册草稿 | `eval/PROTOCOL.md`、`EXPERIMENTS.md`、`PREREGISTRATION.md` | 在 |
 | 人类参考段落（12 段，3 篇 CC BY 论文） | `eval/human_refs/` | 在 |
 | 每次运行的完整存档（提示词、调用、各版本、审计） | `runs/`（57 次，约 49 MB） | **不在**，另外打包 |
-| 设计决定、阻塞项、开发日志 | `docs/DECISIONS.md`、`BLOCKERS.md`、`DEVLOG.md` | 在 |
+| 设计决定、阻塞项、开发日志（构建过程的记录，按需查） | `docs/DECISIONS.md`、`BLOCKERS.md`、`DEVLOG.md` | 在 |
+| 过往的阶段性报告 | `docs/archive/` | 在 |
 
 ## 4. 结果数据
 
@@ -223,7 +265,7 @@
 - **D-108**：R 的成版规则在看到结果后从"比较 D"改为"比较加权问题数"，两种规则下的数字都保留。
 - **B-021 到 B-024**（R 未修）：论断卡经常就是原句照抄，所以"写作模型看不到旧句子"的设计前提不成立；第 2 轮的工作项范围比规范宽；卡片的字段说明与提示词矛盾；人类范例两份数据重复时的处理有缺口。
 - **B-019**：干净检出里测试起不来，需先建空的 `build` 目录。
-- **B-026**：仓库没有远端；`runs/` 不在仓库里。
+- **B-026**：仓库已公开（<https://github.com/Y-jerryg/papertrail>），但 `runs/` 不在仓库里，需要另外传。
 - **上半场三个缺口**：见推论 5。
 - **人类参考段落不足**：12 段、3 篇，要求是 36 段、5 篇；读者研究出题需要的可用段落不够。
 - **界面**：只经过自动测试；开始页的时间和花费估计偏低。
