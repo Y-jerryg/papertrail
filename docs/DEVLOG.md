@@ -2572,3 +2572,48 @@ A3 的同一段对比（Introduction 最后一段，改前是 12/04 的 `…-b80
 **花费**：0 美元，0 个 GPTZero 词（只查了一次密钥下的模型列表，免费）。
 
 **还没做的**：用户的四个聊天界面样本还没有交；R7（接口复现）只出了计划，等用户确认模型、价格和提示词的断句后再实现和运行。
+
+---
+
+## [2026-12-08 11:12] 步骤 09D：R7（聊天界面改写的接口复现）已实现并经独立复核，尚未运行；单向可读性条件
+
+**计划**（用户批准）：聊天界面选的是"高"，用 `gpt-6-sol` 高推理强度；提示词是"段落在前、另起一行那一句"；先扫四个聊天样本，全是 1.000 就只跑 3 个接口样本，否则 18 个再加第二步；加术语那一步同时要求保留引用标记；可读性条件改为单向（只用于之后登记的探针）；步骤文件末尾补"追加层级"。
+
+**做了什么**
+- 价格：`openai:gpt-6-sol`（2 / 0.20 / 10）、`openai:gpt-5.4`（2.5 / 0.25 / 15）经用户确认后写进 `config/prices.yaml`。
+- 单向可读性条件（DECISIONS D-113）：规则在登记时写进探针记录；28 个旧探针没有这个字段，仍按双向判；`R5-PA-01` 的判定没有变。
+- `R5-PA-01` 的标签第二次更正：生成器写成"GPT-6，思考级别 高"，备注写了提示词的版式和编号保留 "R5" 的原因。文本、守卫、审计、扫描不动。
+- R7：新模块 `src/papertrail/probe_api.py`，三个提示词文件（`probe_rewrite_user`、`probe_rewrite_user_keep`、`probe_rewrite_generic_keep`），命令 `probe generate --level R7 --models … --prompts … [--keep] [--retry-failed] [--budget]` 和 `probe best`。做法见 DECISIONS D-114。
+- `docs/build/STEP_09D_detector_probe.md` 末尾补了第 10 节"追加层级"（B4、RC、R7 的定义，都注明是看到前面结果之后加的）。
+- 记录本：用户的答复、R7 的预期（写于任何 R7 调用之前，也在四个聊天样本到手之前）及其补充。
+
+**独立复核**（四个只读检查代理，在花任何钱之前；它们不改文件、不调模型、不跑测试）
+- 请求路径：读了本机 langchain-openai 1.6.0 和网关的代码，`gpt-6-sol`、`reasoning_effort=high`、输出上限都原样发到 Chat Completions，不因为模型名不认识而改动；官方模型页列出这些模型支持 Chat Completions 和这些推理强度。没有发现会导致 HTTP 400 的地方。这一条只是读代码和文档的结论，没有实际调用过。
+- 指出并已修的问题：
+  | 问题 | 根因 | 怎么修的 | 回归测试 |
+  |---|---|---|---|
+  | 预算只管单条命令：两条命令合计最坏 0.56 美元以上，超过用户的 0.50 | 我把"已花"放在命令的内存变量里，每条命令从 0 开始；审计也没算进事前检查 | 改为从账本读这一步已花的钱（节点 `probe/R7`、`probe/audit`），每个样本之前加上改写和两次审计的最坏情况，超过 0.50 就不发 | `test_r7_counts_what_the_step_has_spent_from_the_ledger_and_stops_before_passing_the_budget` |
+  | 我报给用户的最坏情况偏低（0.36 + 0.08 = 0.47） | 当时按"每次约 2,500 token"心算，后来代码里高强度的上限定成了 4,000，没有回头重算 | 按真实提示词和上限重算并写进 D-114：18 次调用最坏 0.441，第二步最坏 0.123；靠上一条的检查在 0.50 前停下 | 无（是数字） |
+  | 回复里引用标记写法不合规（如 `[@S04, @S06]`）会让命令以未捕获的异常崩溃，而且回复已缓存，重跑在同一处再崩 | 只捕获了"撞到输出上限"一种错误 | 这种回复、空回复、拒答、接口报错都记为失败样本，命令继续 | `test_r7_records_a_cut_off_an_empty_and_an_unscannable_reply_as_failed_samples_and_goes_on` |
+  | 一个段落跑到一半出错，前面几个样本的记录丢失；重跑又把已登记的样本记成失败 | 记录在整段循环结束后才写 | 每个样本做完立即写；已登记的格子跳过，失败过的格子不带 `--retry-failed` 不重发 | `test_r7_writes_one_sample_per_cell_registers_it_with_checks_and_audit_and_can_be_resumed` |
+  | 中文引导语、引号、代码围栏会被当成正文登记和扫描；中文按 0 个词计 | 取段落的规则只按空行分块 | 规则改细并全部打标记（D-114）；打了标记的样本先由我读再扫 | `test_the_paragraph_is_taken_out_of_a_chat_style_reply_and_everything_done_is_flagged` |
+  | 汇总表把 R7 的所有组合合在一个方法下算"动没动" | 判定按方法分组，而 R7 的六个组合共用一个方法名 | `probe best` 按组合和步骤报哪些段动了；汇总表注明 `api_rewrite` 一行不是判定 | `test_the_best_combination_has_the_lowest_mean_score_and_the_verdict_is_per_combination` |
+  | 用户的顺序规则（先扫四个聊天样本；全 1.000 只跑 3 个）只写在文档里 | 留给操作的人记 | 命令自己检查；"1.000"定为 ai ≥ 0.9995，在看到任何新样本之前定下 | 两条 `test_the_r7_command_…` |
+  | `readability_rule` 可以被不留痕迹地改，旧探针可能被悄悄改按新规则判 | 新字段没有列入固定字段 | 列入固定字段 | `test_the_readability_condition_follows_the_rule_stored_in_the_probe` |
+  | D-114 把"聊天版本为日常对话调过"说成出自帮助文章 | 我转述核对代理的摘引时把出处写错了 | 加更正标记，写明实际出处和"我没有亲自读" | 无 |
+  | 第二步的保留行只列出每个引用标记一次，而守卫按出现次数数 | 没想到同一标记出现两次的段落 | 保留行写出每个标记出现几次 | `test_the_users_request_is_reproduced_as_typed_and_the_keep_lines_name_terms_and_markers` |
+- 没有改、但记下来的：三个模型的推理强度不同（high / 不发即 none / low），模型与推理强度分不开；`gpt-6-sol` 高强度的 4,000 token 上限够不够未知，所以第一条命令只跑一个格子；超时重试可能让账本少记。
+
+**证据**
+- `uv run pytest -q` → `1120 passed in 351.59s`（装着 `detector` 组）；`ruff check`、`ruff format --check` 通过。输出在 `build/acceptance/part2/09D_pytest_after_R7_impl.txt`。
+- R7 没有发出过任何调用：`uv run papertrail probe generate --level R7 …` 现在的回答是"the user's order is to scan the 4 further chat-interface samples first; 0 scanned …"；账本仍是 3.549938 美元，`eval/results/probe/generation/R7` 不存在。
+- 预期和规则都早于第一次调用提交（本条所在的提交）。
+
+**教训**
+- 给用户报预计花费时，数字要从代码里的上限算出来，而不是心算；上限改了要重算。这次是检查代理重算才发现我少报了。
+- "不超过多少钱"是对一件事说的，不是对一条命令说的；把累计数放在进程内存里，换一条命令就忘了。账本本来就在，应该读它。
+- 花钱之前让不知道实现细节的人（这里是代理）按"请求真的会这样发出去吗""钱最坏花多少""记录和代码一致吗"分头查一遍，比跑完再查便宜得多：这次没有花一分钱就修掉了一个会反复崩溃的错误和一个会超支的漏洞。
+
+**花费**：0 美元，0 个 GPTZero 词。
+
+**卡在哪里**：用户定的顺序是先扫四个聊天界面样本，而 `eval/results/probe/chat/` 里还只有 `P-A.chat-1.txt`。四个文本到位之前，R7 不运行（BLOCKERS B-025）。

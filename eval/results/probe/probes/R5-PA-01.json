@@ -2,7 +2,7 @@
   "id": "R5-PA-01",
   "level": "RC",
   "method": "chat_rewrite",
-  "generator": "ChatGPT chat interface: GPT-6, \"高级\" (the tier as the user names it)",
+  "generator": "ChatGPT chat interface: GPT-6 at the thinking level 高 (High), as stated by the user",
   "source": "P-A",
   "source_run_id": "20261207-162355-dev-01-8e63",
   "source_block_id": "related_work-p2",
@@ -101,7 +101,7 @@
   },
   "cost_usd": 0.00064,
   "generation": null,
-  "note": "Not written by a person. The unedited output of one rewrite request that the user typed into the ChatGPT chat interface. Prompt, verbatim: \"把这段话改成人写的，并且降低ai率\". 聊天界面手工操作、非接口调用、可能带有界面自带的系统提示 (done by hand in the chat interface, not an API call; the interface may add a system prompt of its own). Registered on 2026-12-08 as human_edit with the note \"R5: P-A rewritten by hand by the user; also E0's U4\"; that label was wrong and was corrected the same day. It is not E0's U4. Source file: eval/results/probe/chat/P-A.chat-1.txt.",
+  "note": "Not written by a person. The unedited output of one rewrite request that the user typed into the ChatGPT chat interface. The request, as the user gave it on 2026-12-08: the paragraph P-A with its citation markers, then on a new line the sentence \"把这段话改成人写的，并且降低ai率\". 聊天界面手工操作、非接口调用、可能带有界面自带的系统提示 (done by hand in the chat interface, not an API call; the interface may add a system prompt of its own). All of this is the user's statement; no transcript or screenshot is stored. Registered on 2026-12-08 as human_edit with the note \"R5: P-A rewritten by hand by the user; also E0's U4\"; that label was wrong and was corrected the same day. It is not E0's U4. The id keeps 'R5' because the raw detector answers are filed under it; the level is RC. Judged by the two-sided readability condition in force when it was registered. Source file: eval/results/probe/chat/P-A.chat-1.txt.",
   "created_at": "2026-12-08T01:50:52.777686Z",
   "corrections": [
     {
@@ -112,6 +112,16 @@
         "level": "R5",
         "generator": "person (the user)",
         "note": "R5: P-A rewritten by hand by the user; also E0's U4"
+      }
+    },
+    {
+      "at": "2026-12-08T02:46:05.454564Z",
+      "reason": "The user stated which option they had used in the chat interface (GPT-6 at the thinking level 高, High) and how the request was laid out (the paragraph first, then the one sentence). The first correction had recorded the model only as the user's phrase \"高级\" and the prompt without its layout. The note now also says why the id keeps 'R5'. Text, checks, audit and scan are unchanged.",
+      "before": {
+        "method": "chat_rewrite",
+        "level": "RC",
+        "generator": "ChatGPT chat interface: GPT-6, \"高级\" (the tier as the user names it)",
+        "note": "Not written by a person. The unedited output of one rewrite request that the user typed into the ChatGPT chat interface. Prompt, verbatim: \"把这段话改成人写的，并且降低ai率\". 聊天界面手工操作、非接口调用、可能带有界面自带的系统提示 (done by hand in the chat interface, not an API call; the interface may add a system prompt of its own). Registered on 2026-12-08 as human_edit with the note \"R5: P-A rewritten by hand by the user; also E0's U4\"; that label was wrong and was corrected the same day. It is not E0's U4. Source file: eval/results/probe/chat/P-A.chat-1.txt."
       }
     }
   ]

@@ -45,10 +45,24 @@ of strategy R (chain `R-w`, anchored on v0), so that the checks do not depend on
   paragraphs), the content audit where a level runs it, our style density D and the Flesch-Kincaid grade.
 
 A probe counts as "moved" only when GPTZero's `ai` is at most 0.50 or its predicted class is not `ai`, and
-every check passed, and the audit passed, and its Flesch-Kincaid grade is within 2 of the source paragraph;
+every check passed, and the audit passed, and its readability condition holds (for the probes of stage A:
+a Flesch-Kincaid grade within 2 of the source paragraph either way; for probes registered later, see
+"Levels added after results were seen");
 a person then reads it for broken sentences. A method moved when that holds on at least two of the three
 paragraphs. A drop bought with worse or different content does not count, and no check was loosened to get
 one.
+
+## Levels added after results were seen
+
+B4, RC (rewrites made by hand in a chat assistant's own interface, method `chat_rewrite`) and R7 (the
+same request through the API, method `api_rewrite`) are not in the step file's original plan. Each
+was added after earlier results had been seen; they are defined in section 10 of the step file and
+their results are exploratory. From 2026-12-08 the readability condition for newly registered probes
+is one-sided (a grade at most 2 above the source; lower is not worse). A probe registered from then on
+records the rule in its `readability_rule` field; the 28 probes registered before the change have no
+such field and keep the two-sided rule. The loop's own readability guard (a grade shift of at most 3,
+either way) is one of the deterministic checks and is unchanged. For R7 the verdict is reported per
+prompt and model (`uv run papertrail probe best`); the pooled `api_rewrite` row of the table is not it.
 
 ## The base model
 
@@ -88,7 +102,8 @@ rerun is reproduced from the gateway's disk cache and from `generation/`, where 
   (`B1` plain continuation, `B2` a paragraph from the author's notes, `B3` sentence by sentence with the
   first passing candidate of eight, `B3-16-coverage` the rerun with sixteen candidates and the candidate
   that covers most of its note, `B4` the added level with given openings and a judge check per sentence,
-  `R3` the instruction model at temperature 1.3).
+  `R3` the instruction model at temperature 1.3, `R7` the API reproduction of the chat-interface
+  rewrite, one file per paragraph, prompt and model).
 - `chat/`: texts pasted in from a chat assistant's own interface (`P-A.chat-1.txt` is the source of
   probe `R5-PA-01`; the prompt is in the probe's note, the model in its `generator` field). Done by hand in the interface, not
   through an API; the interface may add a system prompt of its own.

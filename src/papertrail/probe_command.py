@@ -8,6 +8,7 @@
     probe audit     run the content audit on a registered text that came from outside the levels
     probe relabel   correct the method, generator and note of a probe; text and scores stay, the
                     earlier labels and the reason are kept in the record
+    probe best      R7: the prompt and model combinations ranked by detector score
     probe table     write probe.csv and probe.md
 
 Nothing here reads ``eval/tasks/heldout``. GPTZero is reached through its official API only.
@@ -109,6 +110,11 @@ def run_probe_generate(
     rank: str = "auto",
     candidates: int | None = None,
     select: str = "first",
+    models: str | None = None,
+    prompts: str | None = None,
+    keep: bool = False,
+    budget: float | None = None,
+    retry_failed: bool = False,
     out: TextIO | None = None,
 ) -> int:
     from papertrail import config, probe, probe_controlled, probe_generate, probe_judged, probe_local
@@ -129,12 +135,65 @@ def run_probe_generate(
             )
     scorer = _local_scorer() if rank_by else None
     gateway = LLMGateway(node=f"probe/{level}")
-    if level != "R3":
+    if level not in ("R3", "R7"):
         print(f"Level {level} with {gateway.model_for(base_model.ROLE)} at {config.ollama_host()}", file=out)
 
     def say(line: str) -> None:
         print(line, file=out)
 
+    if level == "R7":
+        from papertrail import probe_api
+
+        if not models or not prompts:
+            raise probe.ProbeError("level R7 needs --models and --prompts")
+        specs = probe_api.parse_models(models)
+        keys = probe_api.parse_prompts(prompts)
+        limit = config.PROBE_R7_STEP_BUDGET_USD if budget is None else budget
+        records = probe.read_probes()
+        first = [r for r in probe_api.chat_samples(records) if r["id"].startswith("RC-")]
+        needed = config.PROBE_R7_CHAT_SAMPLES_FIRST
+        if len(first) < needed:
+            raise probe.ProbeError(
+                f"the user's order is to scan the {needed} further chat-interface samples first; "
+                f"{len(first)} scanned chat_rewrite probe(s) with an RC- id so far. Register them (`probe "
+                "add --method chat_rewrite`), audit and scan them, then run R7"
+            )
+        all_ai = all(r["gptzero"]["ai"] >= config.PROBE_R7_ALL_AI_FROM for r in first)
+        if all_ai and (keep or keys != ["user"] or len(specs) != 1):
+            raise probe.ProbeError(
+                f"all {len(first)} chat-interface samples scan as AI 1.000, so by the user's rule R7 runs "
+                "only the user's prompt with the closest model on the three paragraphs and then stops: "
+                "give --prompts user, one --models entry and no --keep"
+            )
+        print(
+            f"Level R7, {'second step (keep lines)' if keep else 'first step'}: prompts {', '.join(keys)}; "
+            f"models {'; '.join(s.label for s in specs)}; step budget ${limit:.2f}, of which "
+            f"${probe_api.step_spent_usd():.4f} is spent (ledger)",
+            file=out,
+        )
+        record = probe_api.generate_r7(
+            gateway,
+            [probe.paragraph(paragraph_id) for paragraph_id in wanted],
+            models=specs,
+            prompts=keys,
+            keep=keep,
+            budget_usd=limit,
+            retry_failed=retry_failed,
+            progress=say,
+        )
+        print(
+            f"Registered {', '.join(record['registered']) or 'nothing'}; {len(record['failed'])} failed; "
+            f"{len(record['skipped'])} cell(s) skipped; ${record['spent_usd']:.4f} spent by this command, "
+            f"${record['step_spent_usd']:.4f} by the step so far",
+            file=out,
+        )
+        if record["flagged"]:
+            print(
+                f"FLAGGED, read before scanning: {', '.join(record['flagged'])} (the reply was not taken as "
+                "returned; see each probe's note and generation/R7)",
+                file=out,
+            )
+        return 0
     with base_model.OllamaClient() as client:
         for paragraph_id in wanted:
             source = probe.paragraph(paragraph_id)
@@ -299,6 +358,37 @@ def run_probe_relabel(
     return 0
 
 
+def run_probe_best(*, out: TextIO | None = None) -> int:
+    """The first-step R7 combinations, best first, and the second-step ones when there are any."""
+    from papertrail import probe, probe_api
+
+    out, _ = _streams(out, None)
+    records = probe.read_probes()
+    for keep in (False, True):
+        rows = probe_api.combinations(records, keep=keep)
+        if not rows:
+            continue
+        print(f"R7, {'second step (keep lines added)' if keep else 'first step'}:", file=out)
+        for row in rows:
+            scores = ", ".join(f"{p} {'n/a' if v is None else f'{v:.3f}'}" for p, v in row["ai"].items())
+            mean = "incomplete" if row["mean"] is None else f"mean ai {row['mean']:.3f}"
+            moved = ", ".join(row["paragraphs_moved"]) or "none"
+            print(
+                f"  {row['prompt_key']} x {row['model']} (effort {row['reasoning_effort'] or 'default'}): "
+                f"{mean}; {scores}; not classed ai {row['not_ai']}; checks passed {row['checks_passed']}; "
+                f"audit passed {row['audit_passed']}; paragraphs that moved by section 4: {moved} "
+                f"(combination moved: {'yes' if row['moved'] else 'no'})",
+                file=out,
+            )
+    try:
+        best = probe_api.best_combination(records)
+    except probe.ProbeError as exc:
+        print(f"No best combination yet: {exc}", file=out)
+        return 0
+    print(f"Lowest mean ai: --prompts {best['prompt_key']} --models {best['argument']}", file=out)
+    return 0
+
+
 def run_probe_table(*, out: TextIO | None = None) -> int:
     from papertrail import probe
 
@@ -335,7 +425,14 @@ def _dispatch(args: argparse.Namespace) -> int:
                 rank=args.rank,
                 candidates=args.candidates,
                 select=args.select,
+                models=args.models,
+                prompts=args.prompts,
+                keep=args.keep,
+                budget=args.budget,
+                retry_failed=args.retry_failed,
             )
+        if action == "best":
+            return run_probe_best()
         if action == "auc":
             return run_probe_auc()
         if action == "relabel":
@@ -402,7 +499,16 @@ def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
     generate = actions.add_parser(
         "generate", help="base-model samples for a level; registers the ones to scan"
     )
-    generate.add_argument("--level", required=True, choices=["B1", "B2", "B3", "B4", "R3"])
+    generate.add_argument("--level", required=True, choices=["B1", "B2", "B3", "B4", "R3", "R7"])
+    generate.add_argument("--models", help="R7: provider:model[@reasoning effort], separated by commas")
+    generate.add_argument("--prompts", help="R7: user, generic or both, separated by commas")
+    generate.add_argument("--keep", action="store_true", help="R7: the second step (keep lines added)")
+    generate.add_argument(
+        "--budget", type=float, help="R7: the step's limit in USD (default: the limit agreed with the user)"
+    )
+    generate.add_argument(
+        "--retry-failed", action="store_true", help="R7: send again the cells whose earlier sample failed"
+    )
     generate.add_argument("--candidates", type=int, help="B3: one-sentence samples per sentence (default 8)")
     generate.add_argument(
         "--select",
@@ -444,6 +550,9 @@ def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
     relabel.add_argument("--reason", required=True, help="why the labels were wrong; kept in the record")
     relabel.set_defaults(func=_dispatch)
 
+    best = actions.add_parser("best", help="R7: the prompt and model combinations by detector score")
+    best.set_defaults(func=_dispatch)
+
     table = actions.add_parser("table", help="write probe.csv and probe.md")
     table.set_defaults(func=_dispatch)
     return parser
@@ -454,6 +563,7 @@ __all__ = [
     "run_probe_add",
     "run_probe_auc",
     "run_probe_audit",
+    "run_probe_best",
     "run_probe_generate",
     "run_probe_init",
     "run_probe_relabel",

@@ -770,6 +770,14 @@ PROBE_PARAGRAPH_WORDS: tuple[int, int] = (120, 200)  # a probe paragraph, counte
 PROBE_GPTZERO_WORD_LIMIT = 10000
 PROBE_MOVED_AI_MAX = 0.50  # "moved": GPTZero ai at most this, or a predicted class other than ai
 PROBE_MAX_GRADE_DIFFERENCE = 2.0  # ... and a Flesch-Kincaid grade within this of the source paragraph
+# How that readability condition is read. Probes registered up to the morning of 2026-12-08 carry no
+# rule and are judged two-sided (the grade may differ by at most 2 either way). On 2026-12-08, after
+# the result of probe R5-PA-01 was seen, the user changed the condition for probes registered from then
+# on: "the grade must not be more than 2 above the source paragraph; a lower grade is not worse"
+# (DECISIONS D-113). The rule is stored in each probe when it is registered, so earlier verdicts stand.
+READABILITY_TWO_SIDED = "two_sided"
+READABILITY_NOT_HARDER = "not_harder"
+PROBE_READABILITY_RULE = READABILITY_NOT_HARDER
 # Base-model sampling (Ollama options). Temperature 1.0 and top_p 0.95 are the step file's values. Ollama's
 # own defaults would also cut the distribution to the 40 most likely tokens and penalise repeats; both are
 # switched off (top_k 0, repeat_penalty 1.0) so that the text is sampled from the model as it is.
@@ -803,6 +811,20 @@ SAMPLER_MODEL_VAR = "PAPERTRAIL_SAMPLER_MODEL"
 PROBE_SAMPLER_TEMPERATURE = 1.3
 PROBE_SAMPLER_CANDIDATES = 4
 PROBE_SAMPLER_MAX_TOKENS = 3000
+# R7 (added after the chat-interface rewrite was seen): the same rewrite request through the API. The
+# models are given on the command line as provider:model[@reasoning effort]; nothing is named here.
+# Output token limit per call by reasoning effort (reasoning tokens count as output; none: the
+# provider's default effort is used and no effort is sent).
+PROBE_R7_MAX_TOKENS: dict[str | None, int] = {None: 1500, "low": 2000, "medium": 3000, "high": 4000}
+# The user's limit for the whole step (all R7 commands and the audits of the chat-interface samples
+# together). The command reads what the step has spent from the ledger and stops before a sample whose
+# worst case would pass it.
+PROBE_R7_STEP_BUDGET_USD = 0.50
+# The user's order: the four further chat-interface samples are scanned first. If GPTZero's ai is 1.000
+# on all four (to three decimals, i.e. at least this), R7 runs only the user's prompt with the closest
+# model on the three paragraphs and stops; otherwise all combinations and then the second step.
+PROBE_R7_CHAT_SAMPLES_FIRST = 4
+PROBE_R7_ALL_AI_FROM = 0.9995
 # Open detectors that run on this machine (Hugging Face, MIT licence, DeBERTa-v3-large, safetensors weights).
 # The revision pins the exact files; the weights are downloaded into HF_HOME, which must be set and must
 # lie outside the repository (the path is read from the environment only).

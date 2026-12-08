@@ -67,6 +67,11 @@ METHODS: dict[str, tuple[str, str]] = {
     ),
     "temp_instruct": ("R3", "instruction model at a high temperature, from the claim cards"),
     "small_rewriter": ("R4", "open rewriting model"),
+    "api_rewrite": (
+        "R7",
+        "an instruction model asked through the API to rewrite the paragraph, with the one-line prompt "
+        "of the chat-interface rewrite or with the generic rewrite prompt",
+    ),
     "human_edit": ("R5", "rewritten by a person"),
     "chat_rewrite": (
         "RC",
@@ -86,6 +91,9 @@ FIXED_FIELDS = (
     "source",
     "created_at",
     "corrections",
+    "fk_grade",
+    "source_fk_grade",
+    "readability_rule",  # a probe is judged by the rule in force when it was registered
     *LABEL_FIELDS,
 )
 AUDIT_NOT_RUN = "not_run"
@@ -439,6 +447,7 @@ def add_probe(
         "density": density(body),
         "fk_grade": grade(body),
         "source_fk_grade": source.fk_grade,
+        "readability_rule": config.PROBE_READABILITY_RULE,
         "checks": checks,
         "audit": {"status": AUDIT_NOT_RUN, "record": None},
         "local": {},
@@ -616,7 +625,7 @@ def scan_gptzero(
 def moved(record: Mapping[str, Any]) -> tuple[bool, list[str]]:
     """Whether one probe counts as "moved" (step file, section 4) and what stands in the way. All of:
     GPTZero ai at most 0.50 or a predicted class other than ai; every deterministic check passed; the audit
-    passed; the Flesch-Kincaid grade within 2 of the source paragraph. The reading by a person (no broken
+    passed; the readability condition (:func:`readability_ok`). The reading by a person (no broken
     sentences) comes on top and is not decided here. The control (v0_original) never counts."""
     reasons: list[str] = []
     if record["method"] == "v0_original":
@@ -632,10 +641,23 @@ def moved(record: Mapping[str, Any]) -> tuple[bool, list[str]]:
     audit = (record.get("audit") or {}).get("status", AUDIT_NOT_RUN)
     if audit != AUDIT_PASSED:
         reasons.append(f"audit {audit}")
-    difference = abs(float(record["fk_grade"]) - float(record["source_fk_grade"]))
-    if difference > config.PROBE_MAX_GRADE_DIFFERENCE + 1e-9:
-        reasons.append(f"Flesch-Kincaid grade {difference:.1f} away from the source")
+    readable, why = readability_ok(record)
+    if not readable:
+        reasons.append(why)
     return not reasons, reasons
+
+
+def readability_ok(record: Mapping[str, Any]) -> tuple[bool, str]:
+    """The readability condition of section 4 for one probe, by the rule stored in it when it was registered
+    (``config.PROBE_READABILITY_RULE`` at that time; a record without the field is judged two-sided).
+    Two-sided: the Flesch-Kincaid grade is within 2 of the source paragraph. Not harder: the grade is at
+    most 2 above the source paragraph, and a lower grade is not worse. Returns ``(ok, reason when not
+    ok)``."""
+    shift = float(record["fk_grade"]) - float(record["source_fk_grade"])
+    limit = config.PROBE_MAX_GRADE_DIFFERENCE + 1e-9
+    if record.get("readability_rule") == config.READABILITY_NOT_HARDER:
+        return shift <= limit, f"Flesch-Kincaid grade {shift:.1f} above the source"
+    return abs(shift) <= limit, f"Flesch-Kincaid grade {abs(shift):.1f} away from the source"
 
 
 def detector_moved(record: Mapping[str, Any]) -> bool:
@@ -687,6 +709,7 @@ COLUMNS = (
     "density",
     "fk_grade",
     "source_fk_grade",
+    "readability_rule",
     "cost_usd",
     "counts_as_moved",
     "label_corrections",
@@ -725,6 +748,7 @@ def _row(record: Mapping[str, Any]) -> dict[str, Any]:
         "density": number(record.get("density"), 2),
         "fk_grade": number(record.get("fk_grade"), 1),
         "source_fk_grade": number(record.get("source_fk_grade"), 1),
+        "readability_rule": record.get("readability_rule", config.READABILITY_TWO_SIDED),
         "cost_usd": number(record.get("cost_usd"), 6),
         "counts_as_moved": "control"
         if record["method"] == "v0_original"
@@ -752,9 +776,13 @@ def write_table(folder: Path | None = None) -> tuple[Path, Path]:
         "One row per probe text. GPTZero through the official API, one scan per text, text rule "
         f"`{TEXT_RULE}` (citation markers removed). A probe counts as moved only when GPTZero's ai is at "
         f"most {config.PROBE_MOVED_AI_MAX:.2f} or its predicted class is not ai, and every deterministic "
-        "check passed, and the audit passed, and its Flesch-Kincaid grade is within "
-        f"{config.PROBE_MAX_GRADE_DIFFERENCE:g} of the source paragraph. D is our rule-based style density "
-        "(not an AI detector). Short texts give unstable detector scores.",
+        "check passed, and the audit passed, and its readability holds: for probes registered up to the "
+        "morning of 2026-12-08 the Flesch-Kincaid grade is within "
+        f"{config.PROBE_MAX_GRADE_DIFFERENCE:g} of the source paragraph either way (two_sided); for later "
+        "ones it is at most that much above the source and a lower grade is not worse (not_harder; the "
+        "rule was changed by the user after probe R5-PA-01 was seen, column readability_rule in the csv). "
+        "D is our rule-based style density (not an AI detector). Short texts give unstable detector "
+        "scores.",
         "",
         f"{len(records)} probe(s), {len(scanned)} scanned, {sum(r['words'] for r in scanned):,} words sent "
         "to "
@@ -791,6 +819,12 @@ def write_table(folder: Path | None = None) -> tuple[Path, Path]:
                 f"{', '.join(item['paragraphs_detector_moved']) or 'none'} | "
                 f"{', '.join(item['paragraphs_moved']) or 'none'} | {'yes' if item['moved'] else 'no'} |"
             )
+    if any(r["method"] == "api_rewrite" for r in records):
+        lines += [
+            "",
+            "The `api_rewrite` row pools several prompt and model combinations of level R7; it is not the "
+            "verdict of that level. The verdict is per combination and step: `uv run papertrail probe best`.",
+        ]
     notes = [
         (
             r["id"],
@@ -830,6 +864,7 @@ __all__ = [
     "probe_text",
     "read_paragraphs",
     "read_probes",
+    "readability_ok",
     "relabel_probe",
     "results_dir",
     "scan_gptzero",
