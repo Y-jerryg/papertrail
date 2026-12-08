@@ -1,0 +1,26 @@
+{
+  "paragraph": "H006",
+  "prompt": "probe_notes@v1",
+  "notes": [
+    {
+      "n": 1,
+      "note": "Differential vs logistic regression: supports existence of non-linear layers",
+      "sentence": "How it differs from logistic regression is that it supports the existence of one or more non-lineal layers."
+    },
+    {
+      "n": 2,
+      "note": "Define first layer inputs xi: x1, x2, ..., xm features; connected to input-layer neurons",
+      "sentence": "The first layer consists of a set of inputs xi | x1 , x2 , . . ., xm that represent the input features and are connected to the first layer of neurons, known as the input layer."
+    },
+    {
+      "n": 3,
+      "note": "Hidden-layer neurons: compute w1 x1 + w2 x2 + · · · + wm xm; apply non-linear activation",
+      "sentence": "Neurons from the hidden layers apply a lineal summation function w1 x1 + w2 x2 + · · · + wm xm followed by a non-linear activation function to the values of the previous layers."
+    },
+    {
+      "n": 4,
+      "note": "Output layer maps last hidden layer values to outputs",
+      "sentence": "The output layer transforms the values received from the last hidden layer into outputs."
+    }
+  ]
+}

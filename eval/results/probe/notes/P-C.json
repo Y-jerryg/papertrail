@@ -1,0 +1,46 @@
+{
+  "paragraph": "P-C",
+  "prompt": "probe_notes@v1",
+  "notes": [
+    {
+      "n": 1,
+      "note": "Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.",
+      "sentence": "Our public sentiment feature set will be constructed from Reddit posts, Reddit comments, and news text drawn from those public sources, with each source summarized separately before any combined representation is formed.",
+      "cite": "",
+      "status": "our_plan",
+      "certainty": "planned"
+    },
+    {
+      "n": 2,
+      "note": "Assume transform same content into counts, polarity summaries, aggregations; no future market response used.",
+      "sentence": "We assume that the same content can be transformed into counts, polarity summaries, or other aggregations without using any future market response.",
+      "cite": "",
+      "status": "our_position",
+      "certainty": "states"
+    },
+    {
+      "n": 3,
+      "note": "Plan: source-separated setup will test incremental signal from broad public discussion beyond price-history input.",
+      "sentence": "This source-separated design will let us test whether broad public discussion carries any incremental signal once the model already sees price history.",
+      "cite": "",
+      "status": "our_plan",
+      "certainty": "planned"
+    },
+    {
+      "n": 4,
+      "note": "Prior Bitcoin sentiment work has used Reddit, news, public forums; includes ready-to-use Reddit sentiment dataset + multi-source collection.",
+      "sentence": "Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums [@S04; @S06].",
+      "cite": "[@S04; @S06]",
+      "status": "prior_work",
+      "certainty": "states"
+    },
+    {
+      "n": 5,
+      "note": "Literature motivates using public sentiment as observable input, not hidden/market-derived label.",
+      "sentence": "That literature motivates using public sentiment as an observable input rather than a hidden or market-derived label [@S05].",
+      "cite": "[@S05]",
+      "status": "our_position",
+      "certainty": "suggests"
+    }
+  ]
+}

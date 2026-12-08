@@ -1,0 +1,41 @@
+{
+  "paragraph": "H004",
+  "prompt": "probe_notes@v1",
+  "notes": [
+    {
+      "n": 1,
+      "note": "Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.",
+      "sentence": "Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018)."
+    },
+    {
+      "n": 2,
+      "note": "Kaiser 2019: time-series study of Bitcoin seasonality patterns.",
+      "sentence": "Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019)."
+    },
+    {
+      "n": 3,
+      "note": "Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.",
+      "sentence": "While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market."
+    },
+    {
+      "n": 4,
+      "note": "ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.",
+      "sentence": "On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018)."
+    },
+    {
+      "n": 5,
+      "note": "Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.",
+      "sentence": "Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018)."
+    },
+    {
+      "n": 6,
+      "note": "Gap: scarce ML research targeting cryptocurrency price prediction.",
+      "sentence": "However, there is a dearth of machine learning application in the cryptocurrency price prediction literature."
+    },
+    {
+      "n": 7,
+      "note": "Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.",
+      "sentence": "In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices."
+    }
+  ]
+}

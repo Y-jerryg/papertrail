@@ -1,0 +1,26 @@
+{
+  "paragraph": "H005",
+  "prompt": "probe_notes@v1",
+  "notes": [
+    {
+      "n": 1,
+      "note": "Market: high volatility; no closed trading periods; smaller capitalization; abundant market data.",
+      "sentence": "This market is characterized by high volatility, no closed trading periods, relatively smaller capitalization, and high market data availability."
+    },
+    {
+      "n": 2,
+      "note": "Crypto-market financial feasibility: documented; underlying algorithms: validated in other fields too.",
+      "sentence": "The financial feasibility of the cryptocurrency market in relation to other markets has been documented and the algorithms upon which the cryptocurrencies operate have been validated in other fields as well."
+    },
+    {
+      "n": 3,
+      "note": "Crypto market: independent behavior; yet strongly influenced by Asian economies.",
+      "sentence": "The cryptocurrency market seems to behave independently from the other financial markets, but there is a strongly influenced by Asian economies."
+    },
+    {
+      "n": 4,
+      "note": "Mining tech: offers feasible alternative to traditional markets, e.g., gold.",
+      "sentence": "Part of the appeal behind this market is that the technology used for mining cryptocurrency provides feasible alternative to more traditional markets such as gold."
+    }
+  ]
+}

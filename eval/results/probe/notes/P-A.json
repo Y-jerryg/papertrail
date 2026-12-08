@@ -1,0 +1,46 @@
+{
+  "paragraph": "P-A",
+  "prompt": "probe_notes@v1",
+  "notes": [
+    {
+      "n": 1,
+      "note": "Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules",
+      "sentence": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+      "cite": "[@S08]",
+      "status": "prior_work",
+      "certainty": "states"
+    },
+    {
+      "n": 2,
+      "note": "Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold",
+      "sentence": "That paper reported that LSTM achieved a cumulative return of approximately 65.23% in under a year and outperformed LightGBM, the technical-analysis strategies, and baseline buy-and-hold [@S08].",
+      "cite": "[@S08]",
+      "status": "prior_work",
+      "certainty": "states"
+    },
+    {
+      "n": 3,
+      "note": "Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open",
+      "sentence": "The study is informative because it benchmarks machine learning against technical trading rules on the same asset, yet it still leaves open how much of the trading performance comes from raw predictive skill versus the mechanics of the trading rule itself.",
+      "cite": "",
+      "status": "limitation",
+      "certainty": "suggests"
+    },
+    {
+      "n": 4,
+      "note": "Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability",
+      "sentence": "Our study differs by holding the forecasting signal fixed and examining how its economic value changes when transaction costs, slippage, and a no-trade threshold are imposed on the same decision probability.",
+      "cite": "",
+      "status": "our_position",
+      "certainty": "states"
+    },
+    {
+      "n": 5,
+      "note": "We instead ask: directional accuracy sufficient for profitable Bitcoin strategy; evaluate beyond next-day direction under frictions and abstention",
+      "sentence": "In that sense, we are not asking only which model predicts next-day direction better; we are asking whether better directional accuracy is enough to justify a profitable Bitcoin strategy once realistic trading frictions and abstention are considered.",
+      "cite": "",
+      "status": "our_position",
+      "certainty": "states"
+    }
+  ]
+}

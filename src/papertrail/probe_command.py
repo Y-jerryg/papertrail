@@ -100,20 +100,23 @@ def run_probe_auc(*, out: TextIO | None = None) -> int:
 
 
 def run_probe_generate(
-    *, level: str, paragraphs: str | None = None, rank: str = "auto", out: TextIO | None = None
+    *,
+    level: str,
+    paragraphs: str | None = None,
+    rank: str = "auto",
+    candidates: int | None = None,
+    out: TextIO | None = None,
 ) -> int:
-    from papertrail import config, probe, probe_generate, probe_local
+    from papertrail import config, probe, probe_controlled, probe_generate, probe_local
     from papertrail.llm import LLMGateway
     from papertrail.tools import base_model
 
     out, _ = _streams(out, None)
-    if level != "B1":
-        raise probe.ProbeError(f"level {level!r} is not implemented (implemented: B1)")
     wanted = _ids(paragraphs) or list(probe.read_paragraphs())
     if not wanted:
         raise probe.ProbeError("no probe paragraph is fixed yet: run `papertrail probe init` first")
     rank_by = None
-    if rank in ("auto", "local"):
+    if level == "B1" and rank in ("auto", "local"):
         auc = probe_local.read_auc()
         rank_by = auc["rank_by"] if auc else None
         if rank == "local" and rank_by is None:
@@ -122,25 +125,43 @@ def run_probe_generate(
             )
     scorer = _local_scorer() if rank_by else None
     gateway = LLMGateway(node=f"probe/{level}")
-    print(
-        f"Level {level} with {gateway.model_for(base_model.ROLE)} at {config.ollama_host()}; samples "
-        "ranked by " + (f"local detector {rank_by}" if rank_by else "nothing (drawn at random)"),
-        file=out,
-    )
+    print(f"Level {level} with {gateway.model_for(base_model.ROLE)} at {config.ollama_host()}", file=out)
+
+    def say(line: str) -> None:
+        print(line, file=out)
+
     with base_model.OllamaClient() as client:
         for paragraph_id in wanted:
-            record = probe_generate.generate_b1(
-                gateway,
-                client,
-                probe.paragraph(paragraph_id),
-                scorer=scorer,
-                rank_by=rank_by,
-                progress=lambda line: print(line, file=out),
-            )
-            usable = sum(1 for s in record["samples"] if s["usable"])
+            source = probe.paragraph(paragraph_id)
+            if level == "B1":
+                record = probe_generate.generate_b1(
+                    gateway, client, source, scorer=scorer, rank_by=rank_by, progress=say
+                )
+                usable = sum(1 for s in record["samples"] if s["usable"])
+                summary = f"{usable} usable of {len(record['samples'])} sample(s)"
+            elif level == "B2":
+                record = probe_controlled.generate_b2(gateway, client, source, progress=say)
+                summary = (
+                    f"{record['usable']} usable of {len(record['samples'])} sample(s); "
+                    f"{record['passed_checks']} passed the checks, {record['passed_audit']} of the audited "
+                    f"ones passed the audit (audit cost ${record['audit_cost_usd']:.4f})"
+                )
+            else:
+                record = probe_controlled.generate_b3(
+                    gateway, client, source, candidates=candidates, progress=say
+                )
+                if record.get("failed"):
+                    summary = record["failed"]
+                else:
+                    checks = record["checks"]
+                    outcome = "passed" if checks["passed"] else "FAILED: " + ", ".join(checks["failed"])
+                    audit = (record["audit"] or {}).get("status", "not run")
+                    summary = (
+                        f"{record['base_sentences']} of {record['sentences']} sentence(s) by the base model; "
+                        f"checks {outcome}; audit {audit} (cost ${record['cost_usd']:.4f})"
+                    )
             print(
-                f"{paragraph_id}: {usable} usable of {len(record['samples'])} sample(s); registered "
-                f"{', '.join(record['registered'])}",
+                f"{paragraph_id}: {summary}; registered {', '.join(record['registered']) or 'nothing'}",
                 file=out,
             )
     return 0
@@ -223,7 +244,9 @@ def _dispatch(args: argparse.Namespace) -> int:
                 note=args.note,
             )
         if action == "generate":
-            return run_probe_generate(level=args.level, paragraphs=args.paragraphs, rank=args.rank)
+            return run_probe_generate(
+                level=args.level, paragraphs=args.paragraphs, rank=args.rank, candidates=args.candidates
+            )
         if action == "auc":
             return run_probe_auc()
         if action == "scan":
@@ -280,7 +303,8 @@ def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
     generate = actions.add_parser(
         "generate", help="base-model samples for a level; registers the ones to scan"
     )
-    generate.add_argument("--level", required=True, choices=["B1"])
+    generate.add_argument("--level", required=True, choices=["B1", "B2", "B3"])
+    generate.add_argument("--candidates", type=int, help="B3: one-sentence samples per sentence (default 8)")
     generate.add_argument("--paragraphs", help="comma-separated paragraph ids (default: all fixed ones)")
     generate.add_argument(
         "--rank",

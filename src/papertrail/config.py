@@ -785,6 +785,14 @@ PROBE_B1_MAX_ATTEMPTS = 40  # seeds tried per paragraph before giving up
 PROBE_B1_SCANS = 3  # the two with the lowest local score and one drawn at random
 PROBE_SAMPLE_LENGTH_RATIO: tuple[float, float] = (0.75, 1.30)  # of the source paragraph's words
 PROBE_B1_MAX_TOKENS = 420  # room for 1.3 x 200 words
+# B2: a paragraph from the author's notes. Samples that pass the checks are audited in seed order until
+# PROBE_B2_SCANS have passed.
+PROBE_B2_SAMPLES = 12
+PROBE_B2_MAX_ATTEMPTS = 60
+PROBE_B2_SCANS = 3
+# B3: sentence by sentence. One-sentence continuations sampled per sentence, and their token limit.
+PROBE_B3_CANDIDATES = 8
+PROBE_B3_MAX_TOKENS = 110
 # Open detectors that run on this machine (Hugging Face, MIT licence, DeBERTa-v3-large, safetensors weights).
 # The revision pins the exact files; the weights are downloaded into HF_HOME, which must be set and must
 # lie outside the repository (the path is read from the environment only).

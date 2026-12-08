@@ -1,0 +1,31 @@
+{
+  "paragraph": "H001",
+  "prompt": "probe_notes@v1",
+  "notes": [
+    {
+      "n": 1,
+      "note": "Complexity attribution: multiple interacting factors/uncertainties in markets—economic & political conditions; human behavior.",
+      "sentence": "The complexity of the task can be attributed to the multiple factors and uncertainties that interact in the markets including economic and political conditions, as well as human behavior."
+    },
+    {
+      "n": 2,
+      "note": "Predicting market price movements consistently: difficult though possible.",
+      "sentence": "Being able to consistently predict the market price movements is quite difficult, but not impossible."
+    },
+    {
+      "n": 3,
+      "note": "Prior academic research: market price movements nonrandom; highly non-linear, dynamic behavior.",
+      "sentence": "According to academic research, movements in the market prices are not random, but behave in a highly non-linear and dynamic way."
+    },
+    {
+      "n": 4,
+      "note": "Earlier studies: exact future price not required for profit from financial predictions.",
+      "sentence": "Previous studies have also shown that it is not necessary to be able to foretell the exact value of the future price in order to make profit in financial predictions."
+    },
+    {
+      "n": 5,
+      "note": "Practical outcome: predicting market direction rather than value may yield greater profits.",
+      "sentence": "In reality, predicting the market direction as compared to its value can result in higher profits."
+    }
+  ]
+}
