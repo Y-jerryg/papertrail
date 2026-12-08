@@ -59,10 +59,27 @@ of the paragraph. Seeds are derived from the level, the paragraph and the attemp
 loaded, the same request gives the same text; the first request after a cold load was seen to differ, so a
 rerun is reproduced from the gateway's disk cache and from `generation/`, where every sample is kept.
 
+## What came out (stage A, 2026-12-08; details in the lab notebook)
+
+- The three v0 paragraphs scan as AI 1.000. Nine free continuations by the base model (B1) all scan as
+  human (AI at most 0.016) and keep none of the content.
+- With the author's notes in front of it (B2, B3) the base model keeps much of the content, but no text
+  passed both the checks and the content audit, and GPTZero's verdict came back towards AI the closer a
+  text followed its notes: all three paragraphs of the rerun that picks the closest candidate scan as
+  AI 1.000.
+- So far no method moved by the definition above. The rewrite by a person (R5) and the
+  high-temperature instruction model (R3) are still to be scanned.
+
 ## Files
 
 - `paragraphs.json`, `sources/`: the fixed paragraphs.
 - `probes/<id>.json` and `.txt`: one probe each (id = level, paragraph, running number).
-- `generation/<level>/<paragraph>.json`: every sample a generating level produced, usable or not.
+- `generation/<level>/<paragraph>.json`: every sample a generating level produced, usable or not
+  (`B1` plain continuation, `B2` a paragraph from the author's notes, `B3` sentence by sentence with the
+  first passing candidate of eight, `B3-16-coverage` the rerun with sixteen candidates and the candidate
+  that covers most of its note).
+- `notes/`: the author's notes of the three paragraphs and of the human example paragraphs shown with
+  them (prompt `probe_notes`). They are made from the sentences, not taken from strategy R's claim cards,
+  because most of those repeat the sentence itself.
 - `local_detector_auc.md` / `.json`: level R1.
 - `probe.csv`, `probe.md`: the table, rebuilt by `uv run papertrail probe table`.

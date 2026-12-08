@@ -2411,3 +2411,72 @@ A3 的同一段对比（Introduction 最后一段，改前是 12/04 的 `…-b80
 - `cards_mismatch` 在失败日志里记成了 `other` 类型。
 - 受保护术语是子串匹配。
 - 人类段落的许可字段只要非空就算通过。
+
+---
+
+## [2026-12-08 09:20] 步骤 09D 阶段 A：探针实验（R0、R1、R2 的 B1–B3；R5、R3 等用户）
+
+**计划**（用户 12/08 批准并调整）：先做探针工具、Ollama 客户端和 B1，跑完 R0、B1 先报结果；B1 动了才写 B2、B3；R1 同时做；R3 排最后并先报价格；R5 由用户改 P-A。每一级的预期先写进 `eval/results/LAB_NOTEBOOK.md` 并提交，再跑。停线：GPTZero 8,000 词或 OpenAI 1 美元。
+
+**做了什么**
+- `papertrail probe`：`init`（固定三段探针）、`add`（登记一段文字并对来源段落跑循环自己的守卫、逐句引用检查、抄范例检查）、`generate --level B1|B2|B3`、`auc`（R1）、`scan`（GPTZero 官方 API 与本地检测器）、`table`（`probe.csv`、`probe.md` 和第 4 节的判定）。
+- 本地基座模型接进网关：角色 `base`（`ollama:llama3:text`，原始续写，价格 0，账本和缓存照常）。
+- 两个本地检测器（可选依赖组 `detector`）。
+- B1 纯续写、B2 带作者笔记续写、B3 逐句拼接（句级检查、代码接引用标记、writer 回退、整段过守卫和审计）。
+- 设计取舍记在 DECISIONS D-110；失败案例 6 条进了 `eval/failures.jsonl`。
+
+**结果**（逐级的预期和对照在记录本；汇总表 `eval/results/probe/probe.md`）
+| 级 | 做法 | GPTZero | 守卫 / 审计 | 与预期 |
+|---|---|---|---|---|
+| R0 | 三段 v0 原文 | 3 段都是 ai 1.000 | 对照 | 成立 |
+| R1 | 两个开源检测器，68 段 v0 对 12 段人类 | 不涉及 | AUC 0.707 / 0.393，都不到 0.85；学术版把 12 段人类段落全判 AI | **不成立**（我猜两个都在 0.9 以上） |
+| B1 | 基座模型纯续写，每段 3 个 | 9 个全部判为人类，ai ≤ 0.016 | 守卫全不过（内容是模型编的） | 成立，比预期强 |
+| B2 | 基座模型按笔记写整段，每段 12 个 | 登记的 3 个：1.000、0.544、0.003 | 36 个里 1 个过守卫，审计不过 | 守卫部分成立；"扫的样本都 ≤ 0.5"不成立 |
+| B3 | 逐句写，8 候选取第一个 | 0.107、1.000、0.002 | 守卫三段全过，审计三段全不过 | "至少一段过审计"不成立 |
+| B3 重跑 | 16 候选取最贴笔记的 | 1.000、1.000、1.000 | 2 段过守卫，审计全不过 | 成立（预期就是多半不过） |
+
+按步骤文件第 4 节：**没有任何一行同时满足检测器条件和守卫、审计，目前没有方法"动了"。** 只有 B1 的检测器条件成立。基座路线按"内容可控与像人不可兼得（这台机器、这个模型、这种笔记）"报告，不进阶段 B。
+
+两个值得写进评估报告的事实：(1) 今天的 GPTZero 把基座模型的自由续写全部判为人类，把同一位置的指令模型文本判为 1.000，差别不在"是不是机器写的"；(2) 同一个基座模型，一旦被笔记管住内容，分数就回到 AI，而且管得越紧回得越彻底（8 候选取第一个：3 段里 2 段人类；16 候选取最贴笔记的：3 段全 AI）。
+
+**怎么做的**
+- 新文件：`src/papertrail/probe.py`、`probe_generate.py`、`probe_controlled.py`、`probe_local.py`、`probe_command.py`、`tools/base_model.py`、`tools/local_detector.py`；提示词 `base_frame`、`base_draft_frame`、`probe_notes`、`probe_sentence`；测试 `tests/test_probe.py`、`test_probe_controlled.py`、`test_base_model.py`、`test_local_detector.py`。
+- 改动的已有文件：`config.py`（探针角色与常量）、`config/prices.yaml`（本地模型价格 0）、`llm.py`（`call_external` 和提示词头接受探针角色；本地模型不提示"缺能力探测"）、`schemas.py`（`Role` 多一个取值）、`cli.py`、`tests/conftest.py`（没装 `torch` 时不收集检测器测试）、`tests/test_schemas.py`（一条断言，见 D-110）。
+- **新增依赖**：`torch`、`transformers`，放在依赖组 `detector`（`uv add --group detector`）。为什么需要：步骤文件 R1 要在本机跑两个开源检测器。默认的 `uv sync` 不装它们；`uv run` 不会卸掉已装的可选组，所以"默认环境不需要 torch"是先 `uv sync` 卸掉再跑全量测试验证的。
+- 库的用法都对照了本机版本或官方文档：Ollama 0.40.21 的 `/api/generate`（`raw`、`stream`、`options`，文档"Request (Raw Mode)"）；`ollama show --modelfile` 确认 `llama3:text` 的模板就是 `{{ .Prompt }}`；两个检测器的文件列表确认只有 `model.safetensors`、MIT 许可。
+
+**遇到的问题与纠正**
+| 现象 | 根因 | 归类 | 怎么处理的 | 回归测试 |
+|---|---|---|---|---|
+| 同一个种子，第一次调用和之后几次的输出不同 | 冷启动加载后的第一次推理与模型常驻时不一致（Ollama / llama.cpp 的行为，未深究） | 外部工具 | 每次生成前发一个不入档的预热请求；复现依靠网关缓存和 `generation/` 里存下的全部样本；写进了模块说明和 README | 请求体与缓存的测试（`test_base_model.py`） |
+| 模型卡的示例代码加载失败：`'DesklibAIDetectionModel' object has no attribute 'all_tied_weights_keys'` | 模型卡的写法与本机 transformers 5.27 的 `PreTrainedModel` 不兼容 | 库的用法 | 按模型卡描述的结构自己组装，权重用 safetensors 严格加载；模型卡的示例文本得 1.000 / 0.997，与"应判为 AI"一致。没能逐个数字对照模型卡原始实现，如实保留 | `test_only_safetensors_weights_that_fit_the_architecture_are_loaded`、填充不变性的测试 |
+| R1 的结果与预期相反 | 检测器在这类文本上本身如此（见上一行的排查） | 外部模型 | 不当排序器、不当 GPTZero 的替身；记为失败案例 | 无（是测量结果） |
+| 我设的 `HF_HOME=D:\hf-cache` 没生效，权重下到了 `D:\.cache\huggingface\hub` | 用户级环境变量里早有 `HUGGINGFACE_HUB_CACHE`，它优先于 `HF_HOME` | 环境 | 结果仍在 D 盘、仓库外，符合用户要求；代码改为检查 huggingface_hub 自己解析出的缓存目录。`D:\hf-cache` 里留下 0.3 MB 日志，我想删被工具拦下，留给用户 | `test_the_cache_folder_must_be_named_by_the_environment` |
+| 人类范例的笔记被判"带了编造的引用" | 范例原文就写着作者名（"Shah et al."），我把对探针段落的规则套到了范例上 | 我们的 bug | 范例的笔记允许带作者名 | `test_notes_must_keep_numbers_and_terms_stay_short_and_not_repeat_the_sentence` |
+| P-A 的笔记重问一次仍不过："approximately 65.23% in under a year" 与原句重合 6 个词 | 笔记必须保留数字和限定词，6 词的门槛对它不现实 | 新检查的参数定错了 | 笔记对原句的门槛改为 8 词（这是本步新加的检查，不是已有守卫；D-110） | 同上 |
+| 两段只差引用标记的文字，第二段登记被拒 | 判重用的是去掉引用标记后的扫描文本，检测器看到的确实是同一段 | 设计如此 | 保留；测试改用措辞不同的文本 | `test_the_same_text_is_registered_once_and_the_control_must_be_the_source_itself` |
+| 审计测试里"应当不过"的那次却通过了 | 同一个测试里三次审计的请求完全相同，第二、三次命中了网关的磁盘缓存 | 测试的写法 | 每次用不同的文本 | 同一条测试 |
+| 用 PowerShell 的字符串替换改文件，把整个模块里成对的反引号都替换成了单个 | 双引号字符串里反引号是转义符；这是今天第二次 | 操作失误 | 整个文件重写；之后凡是带反引号的改动都用编辑工具或 Python 脚本 | 无 |
+| P-B 原计划取 DEV-04 的 Introduction，做不到 | DEV-04、DEV-03 的 Introduction 段落只有 55–110 词，不满足 120–200 词 | 计划与数据不符 | 改取 DEV-01 的第二段，在看到任何分数之前定下并写进 README 和记录本 | 无 |
+
+**证据**
+- 命令的原样输出：`build/acceptance/part2/09D_*.txt`（R0 扫描、R1、B1 生成与扫描、笔记、B2、B3、B3 重跑、默认环境的测试）。
+- 仓库里：`eval/results/probe/`（三段探针、每个探针的文本与记录、全部生成样本、笔记、`probe.md`、`local_detector_auc.md`）、`eval/gptzero/probe/`（21 次扫描的原始返回）。
+- 测试：默认环境（`uv sync` 之后，没有 `torch`）`uv run pytest -q` → `1100 passed in 207.43s`，`uv run ruff check .` → `All checks passed!`，`ruff format --check` → `249 files already formatted`；装上 `detector` 组后另有 4 条检测器测试（其中一次全量是 `1090 passed`，当时 B2、B3 的测试还没写）。输出在 `build/acceptance/part2/09D_default_env.txt`。
+- 提交：1beb36c、106e131、6315ec7、5c184fa、822b371、c6e85ce 及本条所在的提交。
+
+**教训**
+- "先用最便宜的探针"是对的：B1 用了不到一小时、0 美元、1,359 词，就把"基座文本在今天的 GPTZero 上是否像人"答清楚了；随后三级也在同一天把"内容受控之后还剩多少"答了个大概。如果先按阶段 B 的规模去建，要花几天才看到同一个结果。
+- 每一级的预期先写下来，才看得出自己错在哪里：R1 我错得最远（以为开源检测器至少能分开我们的初稿和人类段落）；B2、B3 里"基座写的就像人"这个默认想法也错了。
+- 守卫过了不等于内容对：B3 三段都过了数字、术语、引用键的硬守卫，审计却全不过，其中一段把前人的工作写成了自己的计划，还把引用挂在上面。只看守卫的话，这会被当成成功。
+
+**花费**：OpenAI 0.0203 美元（笔记、审计、回退句；账本 3.483535 → 3.503818）；Ollama 0；GPTZero 探针 3,061 词（停线 8,000），另有按 S-006 扫的两篇基线 4,017 词，12/08 当天合计 7,078 词。
+
+**还没做的（阶段 A 之内）**
+- R5：等用户改写 P-A（原文和规则已给）。
+- R3：候选模型 `openai:gpt-4o-mini`，官方定价页 12/08 读到的标准价是输入 0.15、缓存输入 0.075、输出 0.60 美元每百万 token（页面把它列在旧模型里并标了 deprecated，但密钥下仍可用）。价格等用户确认后再写进 `prices.yaml`，然后才跑。
+
+**以后再说**
+- B3 的句级检查只看数字和术语；要让基座句子过审计，得在选句时就查"这句话说的是不是这条笔记"（例如每个候选一次小模型判断）。这会让每段多几十次调用，而且按今天的现象，选得越准分数越回到 AI，所以没有做。
+- 笔记由 judge 模型一次生成，丢了"是谁做的"这类信息；换更强的模型或加一条"保留主语"的检查可能改善，同样没有做。
+- 本地检测器在人类学术段落上的误报，可以作为评估报告里"开源检测器不能替代商业检测器"的一个数据点。
