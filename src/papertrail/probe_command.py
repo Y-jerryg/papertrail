@@ -5,6 +5,9 @@
     probe generate  let the base model write samples for a level and register the ones to scan
     probe auc       R1: the local detectors on v0 paragraphs against human paragraphs
     probe scan      score the registered probes: GPTZero (official API), the local detectors, or both
+    probe audit     run the content audit on a registered text that came from outside the levels
+    probe relabel   correct the method, generator and note of a probe; text and scores stay, the
+                    earlier labels and the reason are kept in the record
     probe table     write probe.csv and probe.md
 
 Nothing here reads ``eval/tasks/heldout``. GPTZero is reached through its official API only.
@@ -278,6 +281,24 @@ def run_probe_audit(*, probes: str, out: TextIO | None = None) -> int:
     return 0
 
 
+def run_probe_relabel(
+    *, probe_id: str, method: str, generator: str, note: str, reason: str, out: TextIO | None = None
+) -> int:
+    """Correct the labels of a registered probe (its text and scores are not touched)."""
+    from papertrail import probe
+
+    out, _ = _streams(out, None)
+    record = probe.relabel_probe(probe_id, method=method, generator=generator, note=note, reason=reason)
+    before = record["corrections"][-1]["before"]
+    print(
+        f"{probe_id}: method {before['method']} -> {record['method']} (level {before['level']} -> "
+        f"{record['level']}); generator {before['generator']!r} -> {record['generator']!r}",
+        file=out,
+    )
+    print("  The text, its hash, the checks, the audit and the scores are unchanged.", file=out)
+    return 0
+
+
 def run_probe_table(*, out: TextIO | None = None) -> int:
     from papertrail import probe
 
@@ -317,6 +338,14 @@ def _dispatch(args: argparse.Namespace) -> int:
             )
         if action == "auc":
             return run_probe_auc()
+        if action == "relabel":
+            return run_probe_relabel(
+                probe_id=args.probe,
+                method=args.method,
+                generator=args.generator,
+                note=args.note,
+                reason=args.reason,
+            )
         if action == "audit":
             return run_probe_audit(probes=args.probes)
         if action == "scan":
@@ -405,6 +434,16 @@ def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
     audit.add_argument("--probes", required=True, help="comma-separated probe ids")
     audit.set_defaults(func=_dispatch)
 
+    relabel = actions.add_parser(
+        "relabel", help="correct the method, generator and note of a registered probe (text and scores stay)"
+    )
+    relabel.add_argument("--probe", required=True, help="the probe id")
+    relabel.add_argument("--method", required=True, choices=sorted(probe_module.METHODS))
+    relabel.add_argument("--generator", required=True)
+    relabel.add_argument("--note", required=True)
+    relabel.add_argument("--reason", required=True, help="why the labels were wrong; kept in the record")
+    relabel.set_defaults(func=_dispatch)
+
     table = actions.add_parser("table", help="write probe.csv and probe.md")
     table.set_defaults(func=_dispatch)
     return parser
@@ -417,6 +456,7 @@ __all__ = [
     "run_probe_audit",
     "run_probe_generate",
     "run_probe_init",
+    "run_probe_relabel",
     "run_probe_scan",
     "run_probe_table",
 ]

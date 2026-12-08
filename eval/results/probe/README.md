@@ -29,7 +29,8 @@ of strategy R (chain `R-w`, anchored on v0), so that the checks do not depend on
 
 - GPTZero through the official API, one scan per text, scan text rule `scan_text@v1` (citation markers
   removed). Raw answers: `eval/gptzero/probe/raw/`. A text is never scanned twice (the tool refuses a text
-  whose hash is already registered), and the tool refuses to pass 8,000 probe words in total.
+  whose hash is already registered), and the tool refuses to pass 10,000 probe words in total (8,000
+  during stage A; raised by the user on 2026-12-08).
 - Two open detectors on this machine (`desklib/ai-text-detector-academic-v1.01` and
   `desklib/ai-text-detector-v1.01`, MIT, pinned revisions in `src/papertrail/config.py`). They need the
   optional dependency group: `uv sync --group detector`. The weights (about 1.7 GB each) are downloaded into
@@ -71,8 +72,12 @@ rerun is reproduced from the gateway's disk cache and from `generation/`, where 
   of every sentence given by code, a judge model checking each candidate sentence against its note), keeps
   the content better (one paragraph passed the audit) and scans as AI 1.000 on all three paragraphs.
 - An instruction model at temperature 1.3 (R3) scans as AI 1.000 on all three.
-- The user's own rewrite of P-A (R5) is classed as mixed (AI 0.004, mixed 0.996) and passed the audit, but
-  it replaced three protected terms, so it does not count either.
+- A rewrite of P-A made in the ChatGPT chat interface from a one-line prompt (probe `R5-PA-01`, method
+  `chat_rewrite`) is classed as mixed (AI 0.004, mixed 0.996) and passed the audit, but it replaced
+  three protected terms, so it does not count either. This probe was first registered as a rewrite by
+  a person; that was wrong and was corrected on 2026-12-08 (`docs/DECISIONS.md` D-112). Its id keeps
+  the old level name because the raw detector answers are filed under it. A rewrite by a person (R5)
+  has not been made.
 - No method moved by the definition above.
 
 ## Files
@@ -84,7 +89,9 @@ rerun is reproduced from the gateway's disk cache and from `generation/`, where 
   first passing candidate of eight, `B3-16-coverage` the rerun with sixteen candidates and the candidate
   that covers most of its note, `B4` the added level with given openings and a judge check per sentence,
   `R3` the instruction model at temperature 1.3).
-- `human/`: texts written by a person (`P-A.edit.txt` is the user's rewrite of P-A, level R5).
+- `chat/`: texts pasted in from a chat assistant's own interface (`P-A.chat-1.txt` is the source of
+  probe `R5-PA-01`; the prompt is in the probe's note, the model in its `generator` field). Done by hand in the interface, not
+  through an API; the interface may add a system prompt of its own.
 - `notes/`: the author's notes of the three paragraphs and of the human example paragraphs shown with
   them (prompt `probe_notes`). They are made from the sentences, not taken from strategy R's claim cards,
   because most of those repeat the sentence itself.

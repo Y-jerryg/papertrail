@@ -509,3 +509,79 @@ def test_the_probe_command_adds_a_text_from_a_file_and_writes_the_table(env, tmp
         == 2
     )
     assert "P-B' is not fixed yet" in capsys.readouterr().err
+
+
+# =========================================================================== correcting a label
+def test_relabelling_a_probe_changes_its_labels_keeps_text_and_scores_and_records_the_correction(env):
+    add(SOURCE_TEXT, method="v0_original")
+    before = add(KEPT, note="rewritten by hand")
+    probe.scan_gptzero(FakeGPTZero(ai=0.1), max_words=1000)
+    audit = {"status": probe.AUDIT_PASSED, "record": {"verdict": "pass"}}
+    probe.update_probe("R5-PA-01", audit=audit, local={"fake": 0.5}, cost_usd=0.01)
+    scored = probe.read_probes()[1]
+    after = probe.relabel_probe(
+        "R5-PA-01",
+        method="chat_rewrite",
+        generator="a chat assistant",
+        note="pasted from a chat interface",
+        reason="the text was not written by a person",
+    )
+    assert (after["method"], after["level"], after["generator"]) == ("chat_rewrite", "RC", "a chat assistant")
+    assert after["id"] == "R5-PA-01" and after["note"] == "pasted from a chat interface"  # the id is kept
+    changed = {*probe.LABEL_FIELDS, "corrections"}
+    assert set(after) - set(scored) == {"corrections"}
+    for field in set(scored) - changed:  # the text, its hash, checks, audit, every score, the cost
+        assert after[field] == scored[field], field
+    assert after["audit"] == audit and after["local"] == {"fake": 0.5} and after["gptzero"]["ai"] == 0.1
+    (correction,) = after["corrections"]
+    assert correction["reason"] == "the text was not written by a person" and correction["at"]
+    assert correction["before"] == {
+        "method": "human_edit",
+        "level": "R5",
+        "generator": "test",
+        "note": before["note"],
+    }
+    assert probe.probe_text(after) == KEPT
+    summary = probe.verdicts(probe.read_probes())
+    assert "human_edit" not in summary and summary["chat_rewrite"]["paragraphs_detector_moved"] == ["P-A"]
+    _csv, md_path = probe.write_table()
+    assert "| R5-PA-01 | chat_rewrite | a chat assistant |" in md_path.read_text(encoding="utf-8")
+    assert "[labels corrected 1 time(s)]" in md_path.read_text(encoding="utf-8")
+    header, _control, row = _csv.read_text(encoding="utf-8").splitlines()
+    position = header.split(",").index("label_corrections")
+    assert row.split(",")[0] == "R5-PA-01" and "chat_rewrite" in row and header.split(",")[position - 1]
+    stored = probe.read_probes()[1]
+    assert (
+        probe._row(stored)["label_corrections"] == 1
+        and probe._row(probe.read_probes()[0])["label_corrections"] == 0
+    )
+    assert probe.next_probe_id("chat_rewrite", "P-A") == "RC-PA-01"  # new chat rewrites get the new level
+    with pytest.raises(probe.ProbeError, match="needs a reason"):
+        probe.relabel_probe("R5-PA-01", method="human_edit", generator="g", note="n", reason=" ")
+    with pytest.raises(probe.ProbeError, match="the control cannot be relabelled"):
+        probe.relabel_probe("R0-PA-01", method="human_edit", generator="g", note="n", reason="r")
+    with pytest.raises(probe.ProbeError, match="the control cannot be relabelled"):
+        probe.relabel_probe("R5-PA-01", method="v0_original", generator="g", note="n", reason="r")
+    for unknown in ("R9-PA-01", "../paragraphs"):
+        with pytest.raises(probe.ProbeError, match="unknown probe"):
+            probe.relabel_probe(unknown, method="human_edit", generator="g", note="n", reason="r")
+    with pytest.raises(probe.ProbeError, match="nothing to correct"):  # the same labels again
+        probe.relabel_probe(
+            "R5-PA-01",
+            method="chat_rewrite",
+            generator="a chat assistant",
+            note="pasted from a chat interface",
+            reason="again",
+        )
+    with pytest.raises(probe.ProbeError, match="needs a generator and a note"):
+        probe.relabel_probe("R5-PA-01", method="human_edit", generator="g", note=" ", reason="r")
+    # labels and their history change through relabel_probe only
+    for field, value in (("note", "x"), ("generator", "x"), ("level", "R5"), ("corrections", [])):
+        with pytest.raises(probe.ProbeError, match="is fixed"):
+            probe.update_probe("R5-PA-01", **{field: value})
+    assert len(probe.read_probes()[1]["corrections"]) == 1
+    code = cli.main(
+        ["probe", "relabel", "--probe", "R5-PA-01", "--method", "human_edit", "--generator", "person"]
+        + ["--note", "back", "--reason", "test of the command"]
+    )
+    assert code == 0 and len(probe.read_probes()[1]["corrections"]) == 2

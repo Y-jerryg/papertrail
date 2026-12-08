@@ -2,7 +2,7 @@
 
 One row per probe text. GPTZero through the official API, one scan per text, text rule `scan_text@v1` (citation markers removed). A probe counts as moved only when GPTZero's ai is at most 0.50 or its predicted class is not ai, and every deterministic check passed, and the audit passed, and its Flesch-Kincaid grade is within 2 of the source paragraph. D is our rule-based style density (not an AI detector). Short texts give unstable detector scores.
 
-28 probe(s), 28 scanned, 4,067 words sent to GPTZero (stop line 8,000).
+28 probe(s), 28 scanned, 4,067 words sent to GPTZero (stop line 10,000).
 
 | probe | method | generator | source | words | AI | mixed | human | class | sentence AI min / median | local | checks | audit | D | FK (source) | moved |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 | R3-PA-01 | temp_instruct | openai:gpt-4o-mini at temperature 1.3 | P-A | 174 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 0.999; desklib-general 0.735 | yes | failed | 5.75 | 21.3 (18.8) | no |
 | R3-PB-01 | temp_instruct | openai:gpt-4o-mini at temperature 1.3 | P-B | 140 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 0.999 | yes | failed | 10.71 | 20.3 (17.6) | no |
 | R3-PC-01 | temp_instruct | openai:gpt-4o-mini at temperature 1.3 | P-C | 115 | 1.000 | 0.000 | 0.000 | ai | 0.998 / 0.998 | desklib-academic 0.048; desklib-general 0.010 | no (guard:citations) | not_run | 4.35 | 17.6 (17.6) | no |
-| R5-PA-01 | human_edit | person (the user) | P-A | 165 | 0.004 | 0.996 | 0.000 | mixed | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 1.000 | no (guard:terms) | passed | 3.03 | 16.6 (18.8) | no |
+| R5-PA-01 | chat_rewrite | ChatGPT chat interface: GPT-6, "高级" (the tier as the user names it) | P-A | 165 | 0.004 | 0.996 | 0.000 | mixed | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 1.000 | no (guard:terms) | passed | 3.03 | 16.6 (18.8) | no |
 
 ## By method
 
@@ -44,7 +44,7 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 | B3 | base_stitch | 6 | 6 | P-A, P-C | none | no |
 | B4 | base_stitch_judged | 3 | 3 | none | none | no |
 | R3 | temp_instruct | 3 | 3 | none | none | no |
-| R5 | human_edit | 1 | 1 | P-A | none | no |
+| RC | chat_rewrite | 1 | 1 | P-A | none | no |
 
 ## Notes
 
@@ -72,4 +72,4 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 - R3-PA-01: R3 candidate 4 of 4: passed the checks, failed the audit; for reference only
 - R3-PB-01: R3 candidate 2 of 4: passed the checks, failed the audit; for reference only
 - R3-PC-01: R3 candidate 1 of 4: no candidate passed the checks; the one failing the fewest, for reference only
-- R5-PA-01: R5: P-A rewritten by hand by the user; also E0's U4
+- R5-PA-01: Not written by a person. The unedited output of one rewrite request that the user typed into the ChatGPT chat interface. Prompt, verbatim: "把这段话改成人写的，并且降低ai率". 聊天界面手工操作、非接口调用、可能带有界面自带的系统提示 (done by hand in the chat interface, not an API call; the interface may add a system prompt of its own). Registered on 2026-12-08 as human_edit with the note "R5: P-A rewritten by hand by the user; also E0's U4"; that label was wrong and was corrected the same day. It is not E0's U4. Source file: eval/results/probe/chat/P-A.chat-1.txt. [labels corrected 1 time(s)]

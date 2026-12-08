@@ -764,8 +764,10 @@ def preregistration_file() -> Path:
 # Paragraph-level probes of what moves GPTZero: `papertrail probe ...`
 # (docs/build/STEP_09D_detector_probe.md).
 PROBE_PARAGRAPH_WORDS: tuple[int, int] = (120, 200)  # a probe paragraph, counted on its scan text
-# Stop lines of stage A, agreed with the user on 2026-12-08: `probe scan` refuses to pass the word limit.
-PROBE_GPTZERO_WORD_LIMIT = 8000
+# Stop line of the probes: `probe scan` refuses to pass this many words in total. 8,000 for stage A,
+# raised to 10,000 by the user on 2026-12-08 for the chat-interface rewrites and their API
+# reproduction (R7).
+PROBE_GPTZERO_WORD_LIMIT = 10000
 PROBE_MOVED_AI_MAX = 0.50  # "moved": GPTZero ai at most this, or a predicted class other than ai
 PROBE_MAX_GRADE_DIFFERENCE = 2.0  # ... and a Flesch-Kincaid grade within this of the source paragraph
 # Base-model sampling (Ollama options). Temperature 1.0 and top_p 0.95 are the step file's values. Ollama's

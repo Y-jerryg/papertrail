@@ -68,8 +68,26 @@ METHODS: dict[str, tuple[str, str]] = {
     "temp_instruct": ("R3", "instruction model at a high temperature, from the claim cards"),
     "small_rewriter": ("R4", "open rewriting model"),
     "human_edit": ("R5", "rewritten by a person"),
+    "chat_rewrite": (
+        "RC",
+        "rewritten by a chat assistant in its own interface from a one-line prompt and pasted in by a "
+        "person (a manual step, not an API call; the interface may add a system prompt of its own)",
+    ),
     "commercial_humanizer": ("R6", "a commercial rewriting tool, pasted in by a person (reference only)"),
 }
+#: What a correction of a probe's labels may change (:func:`relabel_probe`), and nothing else may.
+LABEL_FIELDS = ("method", "level", "generator", "note")
+#: Fields :func:`update_probe` never changes: what the probe is, and its labels and their history.
+FIXED_FIELDS = (
+    "id",
+    "text_file",
+    "scan_text_sha256",
+    "words",
+    "source",
+    "created_at",
+    "corrections",
+    *LABEL_FIELDS,
+)
 AUDIT_NOT_RUN = "not_run"
 AUDIT_PASSED = "passed"
 AUDIT_FAILED = "failed"
@@ -443,10 +461,52 @@ def update_probe(probe_id: str, folder: Path | None = None, **fields: Any) -> di
     """Set fields of a stored probe record (scores, the audit); the text and its hash never change."""
     path = probe_path(probe_id, folder)
     record = _read_json(path)
-    for name in ("id", "text_file", "scan_text_sha256", "words", "method", "source"):
+    for name in FIXED_FIELDS:
         if name in fields:
-            raise ProbeError(f"field {name} of a probe is fixed")
+            raise ProbeError(
+                f"field {name} of a probe is fixed"
+                + (
+                    " (labels are corrected with relabel_probe, which keeps a record)"
+                    if name in LABEL_FIELDS
+                    else ""
+                )
+            )
     record.update(fields)
+    _write_json(path, record)
+    return _read_json(path)
+
+
+def relabel_probe(
+    probe_id: str,
+    *,
+    method: str,
+    generator: str,
+    note: str,
+    reason: str,
+    folder: Path | None = None,
+) -> dict[str, Any]:
+    """Correct how a probe is labelled: its method (and with it the level), generator and note. For a record
+    that was registered under a wrong description of where its text came from. The text, its hash, the
+    checks, the audit and every score stay exactly as they are, and so does the id (the raw detector answers
+    are filed under it); what the labels were before, the reason and the time are appended to the record's
+    ``corrections``."""
+    if method not in METHODS:
+        raise ProbeError(f"unknown method {method!r}; expected one of {', '.join(METHODS)}")
+    if not reason.strip():
+        raise ProbeError("a correction needs a reason")
+    if probe_id not in {record["id"] for record in read_probes(folder)}:
+        raise ProbeError(f"unknown probe {probe_id}")
+    path = probe_path(probe_id, folder)
+    record = _read_json(path)
+    if record["method"] == "v0_original" or method == "v0_original":
+        raise ProbeError("the control cannot be relabelled")
+    if not generator.strip() or not note.strip():
+        raise ProbeError("a corrected probe needs a generator and a note that say where its text came from")
+    before = {name: record.get(name) for name in LABEL_FIELDS}
+    if (before["method"], before["generator"], before["note"]) == (method, generator, note):
+        raise ProbeError(f"{probe_id} already carries these labels; nothing to correct")
+    record.setdefault("corrections", []).append({"at": utc_now(), "reason": reason.strip(), "before": before})
+    record.update(method=method, level=METHODS[method][0], generator=generator, note=note)
     _write_json(path, record)
     return _read_json(path)
 
@@ -629,6 +689,7 @@ COLUMNS = (
     "source_fk_grade",
     "cost_usd",
     "counts_as_moved",
+    "label_corrections",
     "note",
 )
 
@@ -668,6 +729,7 @@ def _row(record: Mapping[str, Any]) -> dict[str, Any]:
         "counts_as_moved": "control"
         if record["method"] == "v0_original"
         else ("yes" if moved(record)[0] else "no"),
+        "label_corrections": len(record.get("corrections") or []),
         "note": record.get("note", ""),
     }
 
@@ -729,7 +791,15 @@ def write_table(folder: Path | None = None) -> tuple[Path, Path]:
                 f"{', '.join(item['paragraphs_detector_moved']) or 'none'} | "
                 f"{', '.join(item['paragraphs_moved']) or 'none'} | {'yes' if item['moved'] else 'no'} |"
             )
-    notes = [(r["id"], r["note"]) for r in records if r.get("note")]
+    notes = [
+        (
+            r["id"],
+            r["note"]
+            + (f" [labels corrected {len(r['corrections'])} time(s)]" if r.get("corrections") else ""),
+        )
+        for r in records
+        if r.get("note")
+    ]
     if notes:
         lines += ["", "## Notes", ""] + [f"- {probe_id}: {note}" for probe_id, note in notes]
     md_path = folder / "probe.md"
@@ -760,6 +830,7 @@ __all__ = [
     "probe_text",
     "read_paragraphs",
     "read_probes",
+    "relabel_probe",
     "results_dir",
     "scan_gptzero",
     "scan_text",

@@ -1,8 +1,8 @@
 {
   "id": "R5-PA-01",
-  "level": "R5",
-  "method": "human_edit",
-  "generator": "person (the user)",
+  "level": "RC",
+  "method": "chat_rewrite",
+  "generator": "ChatGPT chat interface: GPT-6, \"高级\" (the tier as the user names it)",
   "source": "P-A",
   "source_run_id": "20261207-162355-dev-01-8e63",
   "source_block_id": "related_work-p2",
@@ -101,6 +101,18 @@
   },
   "cost_usd": 0.00064,
   "generation": null,
-  "note": "R5: P-A rewritten by hand by the user; also E0's U4",
-  "created_at": "2026-12-08T01:50:52.777686Z"
+  "note": "Not written by a person. The unedited output of one rewrite request that the user typed into the ChatGPT chat interface. Prompt, verbatim: \"把这段话改成人写的，并且降低ai率\". 聊天界面手工操作、非接口调用、可能带有界面自带的系统提示 (done by hand in the chat interface, not an API call; the interface may add a system prompt of its own). Registered on 2026-12-08 as human_edit with the note \"R5: P-A rewritten by hand by the user; also E0's U4\"; that label was wrong and was corrected the same day. It is not E0's U4. Source file: eval/results/probe/chat/P-A.chat-1.txt.",
+  "created_at": "2026-12-08T01:50:52.777686Z",
+  "corrections": [
+    {
+      "at": "2026-12-08T02:18:26.008863Z",
+      "reason": "On 2026-12-08, after the text had been registered, audited and scanned, the user reported that it was not their own rewrite: it is the unedited output of ChatGPT (GPT-6, the tier the user calls 高级) for the one-line prompt quoted in the note. The checks, the audit and the GPTZero scan are properties of the text and are unchanged.",
+      "before": {
+        "method": "human_edit",
+        "level": "R5",
+        "generator": "person (the user)",
+        "note": "R5: P-A rewritten by hand by the user; also E0's U4"
+      }
+    }
+  ]
 }
