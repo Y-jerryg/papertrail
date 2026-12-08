@@ -105,6 +105,7 @@ def run_probe_generate(
     paragraphs: str | None = None,
     rank: str = "auto",
     candidates: int | None = None,
+    select: str = "first",
     out: TextIO | None = None,
 ) -> int:
     from papertrail import config, probe, probe_controlled, probe_generate, probe_local
@@ -148,7 +149,7 @@ def run_probe_generate(
                 )
             else:
                 record = probe_controlled.generate_b3(
-                    gateway, client, source, candidates=candidates, progress=say
+                    gateway, client, source, candidates=candidates, select=select, progress=say
                 )
                 if record.get("failed"):
                     summary = record["failed"]
@@ -245,7 +246,11 @@ def _dispatch(args: argparse.Namespace) -> int:
             )
         if action == "generate":
             return run_probe_generate(
-                level=args.level, paragraphs=args.paragraphs, rank=args.rank, candidates=args.candidates
+                level=args.level,
+                paragraphs=args.paragraphs,
+                rank=args.rank,
+                candidates=args.candidates,
+                select=args.select,
             )
         if action == "auc":
             return run_probe_auc()
@@ -305,6 +310,12 @@ def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
     )
     generate.add_argument("--level", required=True, choices=["B1", "B2", "B3"])
     generate.add_argument("--candidates", type=int, help="B3: one-sentence samples per sentence (default 8)")
+    generate.add_argument(
+        "--select",
+        choices=["first", "coverage"],
+        default="first",
+        help="B3: which passing candidate is taken: the first, or the one covering most of the note",
+    )
     generate.add_argument("--paragraphs", help="comma-separated paragraph ids (default: all fixed ones)")
     generate.add_argument(
         "--rank",

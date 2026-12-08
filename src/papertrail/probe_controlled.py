@@ -62,6 +62,12 @@ TEXT_LABEL = "Text:"
 #: runs of six (first real call: 'approximately 65.23% in under a year' counts as six words).
 NOTE_OVERLAP_WORDS = 8
 INVENTED_REFERENCE = "invented_reference"
+SELECT_FIRST = "first"
+SELECT_COVERAGE = "coverage"
+_FUNCTION_WORDS = frozenset(
+    "that this these those with from into over under than then when where which while have been being were "
+    "will would could should their there them they what also such each only more most some very about".split()
+)
 #: A reference the model made up: "[12]", "[7-11]", "(Smith 2019)", "(Lee et al., 2021)", "et al."
 INVENTED_REFERENCE_RE = re.compile(
     r"\[\s*\d+(?:\s*[-–—,;]\s*\d+)*\s*\]|\([^()]*\b(?:19|20)\d{2}[a-z]?\s*\)|\bet al\b", re.I
@@ -401,6 +407,22 @@ def sentence_problems(
     return problems
 
 
+def content_words(text: str) -> set[str]:
+    """The content words of ``text``: lower-case words of four or more letters, cut to their first six
+    letters (so that "evaluate" and "evaluated" count as one), without a few function words."""
+    words = re.findall(r"[a-z]{4,}", strip_citations(text).lower())
+    return {word[:6] for word in words if word not in _FUNCTION_WORDS}
+
+
+def note_coverage(note: str, candidate: str) -> float:
+    """The share of the note's content words that the candidate sentence contains (0 to 1). A plain lexical
+    measure of "does the sentence say what the note says"; it is not a detector score."""
+    wanted = content_words(note)
+    if not wanted:
+        return 0.0
+    return round(len(wanted & content_words(candidate)) / len(wanted), 4)
+
+
 # =========================================================================== the audit
 def audit_text(
     gateway: LLMGateway,
@@ -678,6 +700,7 @@ def generate_b3(
     source: probe.ProbeParagraph,
     *,
     candidates: int | None = None,
+    select: str = SELECT_FIRST,
     pool: Mapping[str, Sequence[refs.RefParagraph]] | None = None,
     folder: Path | None = None,
     runs_dir: Path | None = None,
@@ -685,11 +708,18 @@ def generate_b3(
     progress: Callable[[str], None] = lambda _line: None,
 ) -> dict[str, Any]:
     """Level B3 for one paragraph (module docstring), with ``candidates`` one-sentence samples per sentence
-    (default ``config.PROBE_B3_CANDIDATES``). Returns the generation record, also written to
-    ``generation/B3[-<candidates>]/<paragraph>.json``."""
+    (default ``config.PROBE_B3_CANDIDATES``). ``select`` says which passing candidate is taken: the first in
+    seed order, or the one that covers most of the note's content words (:func:`note_coverage`; ties go to
+    the earlier seed). Returns the generation record, also written to
+    ``generation/<level>/<paragraph>.json``; the level is ``B3``, or ``B3-<candidates>[-coverage]`` for
+    other settings, and it is part of the seeds."""
+    if select not in (SELECT_FIRST, SELECT_COVERAGE):
+        raise probe.ProbeError(f"unknown selection {select!r}; expected {SELECT_FIRST} or {SELECT_COVERAGE}")
     folder = folder or probe.results_dir()
     candidates = candidates or config.PROBE_B3_CANDIDATES
-    level = "B3" if candidates == config.PROBE_B3_CANDIDATES else f"B3-{candidates}"
+    level = "B3"
+    if candidates != config.PROBE_B3_CANDIDATES or select != SELECT_FIRST:
+        level = f"B3-{candidates}" + ("" if select == SELECT_FIRST else f"-{select}")
     pool = pool if pool is not None else refs.require_exemplar_pool()
     exemplars = probe_generate.frame_exemplars(source, pool)
     everyone = [p for paragraphs in pool.values() for p in paragraphs]
@@ -733,10 +763,14 @@ def generate_b3(
                     "raw": completion.text,
                     "sentence": candidate,
                     "problems": problems,
+                    "note_coverage": note_coverage(entry["note"], candidate),
                 }
             )
-            if not problems and chosen is None:
-                chosen = candidate
+        passed = [t for t in tried if not t["problems"]]
+        if passed and select == SELECT_COVERAGE:
+            chosen = max(passed, key=lambda t: (t["note_coverage"], -t["attempt"]))["sentence"]
+        elif passed:
+            chosen = passed[0]["sentence"]
         step: dict[str, Any] = {"n": entry["n"], "note": entry["note"], "frame": frame, "candidates": tried}
         passing = sum(1 for t in tried if not t["problems"])
         if chosen is not None:
@@ -762,6 +796,7 @@ def generate_b3(
         "paragraph": source.id,
         "model": model,
         "candidates_per_sentence": candidates,
+        "select": select,
         "prompt": load_prompt(DRAFT_FRAME_PROMPT_ID).ref,
         "exemplars": [e.id for e in exemplars],
         "steps": steps,
@@ -788,10 +823,14 @@ def generate_b3(
         source=source,
         text=text,
         generator=f"{model}" + (f" + {gateway.model_for('writer')} fallback" if by_base < len(steps) else ""),
-        note=f"{level}: {by_base} of {len(steps)} sentences by the base model; {why}",
+        note=(
+            f"{level}: {by_base} of {len(steps)} sentences by the base model, candidate chosen: {select}; "
+            f"{why}"
+        ),
         generation={
             "level": level,
             "candidates_per_sentence": candidates,
+            "select": select,
             "base_sentences": by_base,
             "sentences": len(steps),
             "written_by": [s["written_by"] for s in steps],
@@ -822,6 +861,8 @@ __all__ = [
     "DRAFT_FRAME_PROMPT_ID",
     "INVENTED_REFERENCE",
     "NOTES_PROMPT_ID",
+    "SELECT_COVERAGE",
+    "SELECT_FIRST",
     "SENTENCE_PROMPT_ID",
     "NoteDraft",
     "NotesDraft",
@@ -830,12 +871,14 @@ __all__ = [
     "b2_frame",
     "b3_frame",
     "checked",
+    "content_words",
     "exemplar_notes",
     "first_sentence",
     "generate_b2",
     "generate_b3",
     "invented_references",
     "make_notes",
+    "note_coverage",
     "note_limit",
     "note_problems",
     "notes_list",

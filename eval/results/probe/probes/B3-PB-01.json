@@ -1,0 +1,104 @@
+{
+  "id": "B3-PB-01",
+  "level": "B3",
+  "method": "base_stitch",
+  "generator": "ollama:llama3:text",
+  "source": "P-B",
+  "source_run_id": "20261207-162355-dev-01-8e63",
+  "source_block_id": "introduction-p2",
+  "text_file": "probes/B3-PB-01.txt",
+  "text_rule": "scan_text@v1",
+  "scan_text_sha256": "35f8bc547528eb69f0fd64fcdbe9563b45c662e8bcaf14eba3b978606a3a8394",
+  "words": 148,
+  "source_words": 149,
+  "density": 0.0,
+  "fk_grade": 15.73,
+  "source_fk_grade": 17.65,
+  "checks": {
+    "applicable": true,
+    "passed": true,
+    "failed": [],
+    "messages": [],
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 149,
+        "words_after": 148,
+        "length_ratio": 0.993,
+        "fk_before": 17.65,
+        "fk_after": 15.73
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {},
+    "invented_references": []
+  },
+  "audit": {
+    "status": "failed",
+    "record": {
+      "auditor": "revision",
+      "target": "introduction-p2",
+      "verdict": "fail",
+      "issues": [
+        "Card 1 missing / contradicted: rewrite claims “there is no theoretical gap … but there is a large gap in practice,” whereas the original says these studies “leave open an important distinction between forecasting quality and tradable usefulness.”",
+        "Certainty/modality not preserved: rewrite asserts “there is no theoretical gap” (strong definitive statement) rather than the original’s “leave open” uncertainty (cards 1–5 concerned).",
+        "No_new_content violation: rewrite introduces “no theoretical gap” / “exact relationship between forecast accuracy and tradable value” language not stated in the original paragraph."
+      ],
+      "reason": null,
+      "checks": {
+        "claims_present": false,
+        "certainty_preserved": false,
+        "no_new_content": false,
+        "citation_attachment_ok": true,
+        "fluency_ok": true
+      },
+      "model": "openai:gpt-5.4-nano",
+      "prompt_id": "reauthor_audit@v2"
+    }
+  },
+  "local": {
+    "desklib-academic": 0.484181,
+    "desklib-general": 0.013583
+  },
+  "gptzero": {
+    "ai": 1.0,
+    "human": 0.0,
+    "mixed": 0.0,
+    "predicted_class": "ai",
+    "confidence_category": "high",
+    "document_classification": "AI_ONLY",
+    "detector_version": "2026-11-04-base",
+    "source_mode": "api",
+    "scanned_at": "2026-12-08T01:12:15.448229Z",
+    "text_sha256": "35f8bc547528eb69f0fd64fcdbe9563b45c662e8bcaf14eba3b978606a3a8394",
+    "words": 148,
+    "raw_path": "raw/B3-PB-01-20261208T011215448229Z.json",
+    "sentences": 5,
+    "sentence_ai_min": 0.9967,
+    "sentence_ai_median": 0.9969
+  },
+  "cost_usd": 0.000831,
+  "generation": {
+    "level": "B3",
+    "candidates_per_sentence": 8,
+    "base_sentences": 5,
+    "sentences": 5,
+    "written_by": [
+      "base",
+      "base",
+      "base",
+      "base",
+      "base"
+    ],
+    "exemplars": [
+      "H001",
+      "H005"
+    ],
+    "prompt": "base_draft_frame@v1",
+    "notes_prompt": "probe_notes@v1"
+  },
+  "note": "B3: 5 of 5 sentences by the base model; checks passed, audit failed",
+  "created_at": "2026-12-08T01:10:57.662350Z"
+}

@@ -362,3 +362,27 @@ def test_b3_registers_nothing_when_a_sentence_cannot_be_written_at_all(env):
     record = run_b3(base, fake(probe_sentence="Still nothing with the right numbers."))
     assert record["failed"] == "sentence 1 could not be written by the base model or the fallback"
     assert record["registered"] == [] and probe.read_probes() == []
+
+
+def test_b3_can_take_the_passing_candidate_that_covers_most_of_its_note(env):
+    assert probe_controlled.content_words("Evaluated the evaluation of gains with them") == {
+        "evalua",
+        "gains",
+    }
+    assert probe_controlled.note_coverage("gains vs technical indicators alone", BASE_TWO) == 0.75
+    assert probe_controlled.note_coverage("", BASE_TWO) == 0.0
+    weak = "Sentiment built on 2,500 tweets moved directional accuracy by 3.2 points."  # passes, covers less
+    base = Base({0: [f" {weak}", f" {BASE_ONE}", " Nothing useful."], 1: [f" {BASE_TWO}"]})
+    with base.client() as client:
+        record = probe_controlled.generate_b3(
+            make_gateway(fake()), client, probe.paragraph("P-A"), candidates=3, select="coverage"
+        )
+    first = record["steps"][0]
+    assert [c["problems"] == [] for c in first["candidates"]] == [True, True, False]
+    assert first["candidates"][0]["note_coverage"] < first["candidates"][1]["note_coverage"]
+    assert first["sentence"] == BASE_ONE.replace("points.", "points [@S02].")  # not the first one that passed
+    assert record["level"] == "B3-3-coverage" and record["select"] == "coverage"
+    (stored,) = probe.read_probes()
+    assert "candidate chosen: coverage" in stored["note"]
+    with pytest.raises(probe.ProbeError, match="unknown selection"):
+        probe_controlled.generate_b3(make_gateway(fake()), None, probe.paragraph("P-A"), select="best")  # type: ignore[arg-type]

@@ -1,0 +1,499 @@
+{
+  "level": "B3",
+  "paragraph": "P-A",
+  "model": "ollama:llama3:text",
+  "candidates_per_sentence": 8,
+  "prompt": "base_draft_frame@v1",
+  "exemplars": [
+    "H003",
+    "H004"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "note": "Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 84650033,
+          "raw": " Unlike prior studies that focused on evaluating and analyzing Bitcoin trading, we implement the proposed real-time system which combines a high-performance trading strategy and a deep learning framework for the prediction of the Bitcoin price.",
+          "sentence": "Unlike prior studies that focused on evaluating and analyzing Bitcoin trading, we implement the proposed real-time system which combines a high-performance trading strategy and a deep learning framework for the prediction of the Bitcoin price.",
+          "problems": [
+            "term(s) missing: LightGBM, LSTM, MACD, ADX, EMA"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 2056521299,
+          "raw": " Linn and Harder (2020) evaluated Bitcoin trading performance of LightGBM and LSTM models with an exponentially weighted moving average (EMA) crossover and then compared it with various trading rules such as MACD and ADX, and also provided the trading performance of these models using the Rolling Ball strategy.",
+          "sentence": "Linn and Harder (2020) evaluated Bitcoin trading performance of LightGBM and LSTM models with an exponentially weighted moving average (EMA) crossover and then compared it with various trading rules such as MACD and ADX, and also provided the trading performance of these models using the Rolling Ball strategy.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2020']",
+            "a reference of its own: (2020)"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 2043283751,
+          "raw": " This work continues to investigate how to improve trading efficiency using machine learning techniques that are applied to time series of Bitcoin price data. In particular, we test the performance of an ARIMA model and the accuracy of a LightGBM model on Bitcoin price time series. Moreover, we discuss more generally the challenges of trading on cryptocurrency markets; we introduce other trading strategies to choose from: back-testing and fundamental analytical factors to identify market trends using Machine Learning. First, we aim to apply an enhanced version of the low-pass filter of an exponentially moving average (EMA",
+          "sentence": "This work continues to investigate how to improve trading efficiency using machine learning techniques that are applied to time series of Bitcoin price data.",
+          "problems": [
+            "term(s) missing: LightGBM, LSTM, MACD, ADX, EMA"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 1007280118,
+          "raw": " There are a number of cryptocurrency market studies (Hassan 2013; Lyra et al. 2015; Apergis and Chalos 2016; Ghazizadeh and Mousavi 2017; Zarif et al. 2019) where the authors employ the “LightGBM” method for pattern recognition, while Hu et al. (2014) have used Long Short Term Memory (LSTM) coupled with the exponential moving average (EMA) crossover and MACD+ADX rules with the",
+          "sentence": "There are a number of cryptocurrency market studies (Hassan 2013; Lyra et al. 2015; Apergis and Chalos 2016; Ghazizadeh and Mousavi 2017; Zarif et al. 2019) where the authors employ the “LightGBM” method for pattern recognition, while Hu et al. (2014) have used Long Short Term Memory (LSTM) coupled with the exponential moving average (EMA) crossover and MACD+ADX rules with the",
+          "problems": [
+            "not a finished sentence",
+            "numbers differ from the note: missing none, added ['2013', '2014', '2015', '2016', '2017', '2019']",
+            "term(s) missing: Bitcoin",
+            "a reference of its own: (Hassan 2013; Lyra et al. 2015; Apergis and Chalos 2016; Ghazizadeh and Mousavi 2017; Zarif et al. 2019), et al, (2014)"
+          ]
+        },
+        {
+          "attempt": 4,
+          "seed": 665670474,
+          "raw": " Siami-Namini and Namin (2018) used a LightGBM model to evaluate Bitcoin trading profitability (Siami-Namini and Namin 2018); when compared with the LSTM model, EMA crossover with the MACD and ADX signals performed best with an improvement of approximately 50% from long-only buys and sells as trading rules.",
+          "sentence": "Siami-Namini and Namin (2018) used a LightGBM model to evaluate Bitcoin trading profitability (Siami-Namini and Namin 2018); when compared with the LSTM model, EMA crossover with the MACD and ADX signals performed best with an improvement of approximately 50% from long-only buys and sells as trading rules.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2018', '2018', '50%']",
+            "a reference of its own: (2018), (Siami-Namini and Namin 2018)"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 295189762,
+          "raw": " In this study, we evaluate the performance of Bitcoin trading by comparing and contrasting LightGBM and LSTM models with common technical indicators and market rules to determine the best fitting algorithm.",
+          "sentence": "In this study, we evaluate the performance of Bitcoin trading by comparing and contrasting LightGBM and LSTM models with common technical indicators and market rules to determine the best fitting algorithm.",
+          "problems": [
+            "term(s) missing: MACD, ADX, EMA"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 1165807721,
+          "raw": " Traditionally, machine learning has been applied to the cryptocurrency space to evaluate Bitcoin (BTC) trading (Siami-Namini and Namin 2018), to compare LightGBM with long short-term memory (LSTM) (Samedi et al. 2019) and to conclude the efficacy of a moving average crossover (MACD) (Wang et al. 2018).",
+          "sentence": "Traditionally, machine learning has been applied to the cryptocurrency space to evaluate Bitcoin (BTC) trading (Siami-Namini and Namin 2018), to compare LightGBM with long short-term memory (LSTM) (Samedi et al. 2019) and to conclude the efficacy of a moving average crossover (MACD) (Wang et al. 2018).",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2018', '2018', '2019']",
+            "term(s) missing: ADX, EMA",
+            "a reference of its own: (Siami-Namini and Namin 2018), (Samedi et al. 2019), (Wang et al. 2018)"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 1907399919,
+          "raw": " The existing studies performed algorithmic or strategy-based trading in cryptocurrency markets. Lee (2017) employed Linear Genetic Programming to invest in Bitcoin and Ethereum. Lee and Lee (2018) proposed a trading strategy based on the inter-market cross momentum indicator and Light Gradient Boosting Machine (LGBM) model, showing that they could consistently perform better than the naive and efficient frontiers. Chen and Han (2018) proposed to detect the Bitcoin market entry points by a deep reinforcement learning strategy based on technical indicators. Chen, Han, and Sung (",
+          "sentence": "The existing studies performed algorithmic or strategy-based trading in cryptocurrency markets.",
+          "problems": [
+            "term(s) missing: Bitcoin, LightGBM, LSTM, MACD, ADX, EMA"
+          ]
+        }
+      ],
+      "fallback": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "probe_sentence@v1",
+            "cache_key": "42a2ee0ef6345a457b7d39f8d47d0dfadb77a71a71c31f930cfe9bb466f0c3d5",
+            "cache_hit": false,
+            "cost_usd": 0.00051975,
+            "problems": [],
+            "reply": "We will evaluate Bitcoin trading using LightGBM and LSTM with an EMA crossover strategy and MACD+ADX rules."
+          }
+        ],
+        "problems_left": [],
+        "cost_usd": 0.00052
+      },
+      "written_by": "writer_fallback",
+      "sentence": "We will evaluate Bitcoin trading using LightGBM and LSTM with an EMA crossover strategy and MACD+ADX rules [@S08]."
+    },
+    {
+      "n": 2,
+      "note": "Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: We will evaluate Bitcoin trading using LightGBM and LSTM with an EMA crossover strategy and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 275604559,
+          "raw": " Also, it has been reported that the cumulative return of the Bitcoin prediction using the LSTM, which takes into account the difference in closing and opening price is approximately 65.23% in the period of less than a year, which outperformed the rest of the LightGBM, technical rules, and buy-and-hold strategy (Isokonuma et al. 2019).",
+          "sentence": "Also, it has been reported that the cumulative return of the Bitcoin prediction using the LSTM, which takes into account the difference in closing and opening price is approximately 65.23% in the period of less than a year, which outperformed the rest of the LightGBM, technical rules, and buy-and-hold strategy (Isokonuma et al. 2019).",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2019']",
+            "a reference of its own: (Isokonuma et al. 2019)"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 512389467,
+          "raw": " Other researchers have reported that our LSTM cumulative return of approximately 65.23 percent in less than a year outperformed those of LightGBM, technical rules, and a simple buy-and-hold strategy.",
+          "sentence": "Other researchers have reported that our LSTM cumulative return of approximately 65.23 percent in less than a year outperformed those of LightGBM, technical rules, and a simple buy-and-hold strategy.",
+          "problems": [
+            "numbers differ from the note: missing ['65.23%'], added ['65.23']"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 859723395,
+          "raw": " The reported backtest results show that the LSTM cumulative return is approximately 65.23% in less than 1 year; this outperforms LightGBM and technical rules and is better than the buy-and-hold strategy.",
+          "sentence": "The reported backtest results show that the LSTM cumulative return is approximately 65.23% in less than 1 year; this outperforms LightGBM and technical rules and is better than the buy-and-hold strategy.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['1']"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 1119788657,
+          "raw": " It is reported that using the same set of historical data with the EMA crossover strategy and the MACD+ADX rules, our deep learning model, LSTM with cumulative return, can earn approximately 65.23% within one year of trading, outperforming the LightGBM model and the traditional technical rules and the buy-and-hold strategy.",
+          "sentence": "It is reported that using the same set of historical data with the EMA crossover strategy and the MACD+ADX rules, our deep learning model, LSTM with cumulative return, can earn approximately 65.23% within one year of trading, outperforming the LightGBM model and the traditional technical rules and the buy-and-hold strategy.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 8048528,
+          "raw": " Chen et al. (2017) reported that the cumulative return of the Long-Short-Term-Memory network LSTM, trained with technical indicators (MACD, Stochastic Oscillator, RSI) and applying an EMA crossover strategy, achieved approximately 65.23% in less than one year, which outperforms LightGBM, technical trading rules, and the buy-and-hold strategy.",
+          "sentence": "Chen et al. (2017) reported that the cumulative return of the Long-Short-Term-Memory network LSTM, trained with technical indicators (MACD, Stochastic Oscillator, RSI) and applying an EMA crossover strategy, achieved approximately 65.23% in less than one year, which outperforms LightGBM, technical trading rules, and the buy-and-hold strategy.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2017']",
+            "a reference of its own: et al, (2017)"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 771755957,
+          "raw": " Reported in Section , the performance of LSTM cumulative return over a period of one year is approximately 65.23%. We can see that the performance is higher than both the LightGBM and technical rules approaches, while underperforming the buy-and-hold approach.",
+          "sentence": "Reported in Section , the performance of LSTM cumulative return over a period of one year is approximately 65.23%.",
+          "problems": [
+            "term(s) missing: LightGBM"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 904603006,
+          "raw": " The authors report that their model is able to achieve a cumulative return of 65.23% in under a year, outperforming both their previous LightGBM model as well as their choice of technical trading rules (Hasty et al. 2019).",
+          "sentence": "The authors report that their model is able to achieve a cumulative return of 65.23% in under a year, outperforming both their previous LightGBM model as well as their choice of technical trading rules (Hasty et al. 2019).",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2019']",
+            "term(s) missing: LSTM",
+            "a reference of its own: (Hasty et al. 2019)"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 1546054995,
+          "raw": " These methods have been used to generate good short-term returns of about 65.23% for a holding period of one year.",
+          "sentence": "These methods have been used to generate good short-term returns of about 65.23% for a holding period of one year.",
+          "problems": [
+            "term(s) missing: LightGBM, LSTM, cumulative return"
+          ]
+        }
+      ],
+      "written_by": "base",
+      "sentence": "It is reported that using the same set of historical data with the EMA crossover strategy and the MACD+ADX rules, our deep learning model, LSTM with cumulative return, can earn approximately 65.23% within one year of trading, outperforming the LightGBM model and the traditional technical rules and the buy-and-hold strategy [@S08]."
+    },
+    {
+      "n": 3,
+      "note": "Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: We will evaluate Bitcoin trading using LightGBM and LSTM with an EMA crossover strategy and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText: It is reported that using the same set of historical data with the EMA crossover strategy and the MACD+ADX rules, our deep learning model, LSTM with cumulative return, can earn approximately 65.23% within one year of trading, outperforming the LightGBM model and the traditional technical rules and the buy-and-hold strategy.\nNote: Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1581784364,
+          "raw": " Since the actual physical trading of cryptocurrency is blocked by regulation, our proposed trading model for experimentation remains a virtual trading model. Although the decomposition of the performance and a comparison between machine learning methods and technical rules on the same asset is open for future research.",
+          "sentence": "Since the actual physical trading of cryptocurrency is blocked by regulation, our proposed trading model for experimentation remains a virtual trading model.",
+          "problems": []
+        },
+        {
+          "attempt": 1,
+          "seed": 1097541361,
+          "raw": " However, our study is the first work that benchmarks a machine learning method (LSTM) against a set of technical trading rules on a single asset (Bitcoin). Since both methods utilize the same data set, we can conduct a fair comparative study on their skill.",
+          "sentence": "However, our study is the first work that benchmarks a machine learning method (LSTM) against a set of technical trading rules on a single asset (Bitcoin).",
+          "problems": []
+        },
+        {
+          "attempt": 2,
+          "seed": 1108841877,
+          "raw": " Our efforts in modeling market regimes are also an open research topic.",
+          "sentence": "Our efforts in modeling market regimes are also an open research topic.",
+          "problems": []
+        },
+        {
+          "attempt": 3,
+          "seed": 2063782312,
+          "raw": " However, there is no strong evidence that our model earns any financial benefit over LightGBM and traditional technical rules. This is a good starting point to investigate this as part of future research.",
+          "sentence": "However, there is no strong evidence that our model earns any financial benefit over LightGBM and traditional technical rules.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 47055236,
+          "raw": " However, it is not enough to only compare a machine learning trading model and a technical trading model on the same asset to make judgments on the superiority of one approach over the other, and it is left for our future research to further understand the benchmarking mechanism between AI/ML and traditional technical trading strategies.",
+          "sentence": "However, it is not enough to only compare a machine learning trading model and a technical trading model on the same asset to make judgments on the superiority of one approach over the other, and it is left for our future research to further understand the benchmarking mechanism between AI/ML and traditional technical trading strategies.",
+          "problems": []
+        },
+        {
+          "attempt": 5,
+          "seed": 1297571972,
+          "raw": " Since the same set of historical data was used for all the models, the outperformance of the deep learning model is because of its predictive skill and not because of the implicit rule mechanics in the technical trading rules.",
+          "sentence": "Since the same set of historical data was used for all the models, the outperformance of the deep learning model is because of its predictive skill and not because of the implicit rule mechanics in the technical trading rules.",
+          "problems": []
+        },
+        {
+          "attempt": 6,
+          "seed": 1680720315,
+          "raw": " However, we observe the decomposition of the performance into a skill component and a rule mechanics component, the analysis of which remains an open research problem.",
+          "sentence": "However, we observe the decomposition of the performance into a skill component and a rule mechanics component, the analysis of which remains an open research problem.",
+          "problems": []
+        },
+        {
+          "attempt": 7,
+          "seed": 1429320577,
+          "raw": " Nonetheless, such benchmarks between machine learning models and technical trading rules are still far away from the goals that could help us understand the reason of their predictive superiority compared to buy and hold strategies.",
+          "sentence": "Nonetheless, such benchmarks between machine learning models and technical trading rules are still far away from the goals that could help us understand the reason of their predictive superiority compared to buy and hold strategies.",
+          "problems": []
+        }
+      ],
+      "written_by": "base",
+      "sentence": "Since the actual physical trading of cryptocurrency is blocked by regulation, our proposed trading model for experimentation remains a virtual trading model."
+    },
+    {
+      "n": 4,
+      "note": "Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: We will evaluate Bitcoin trading using LightGBM and LSTM with an EMA crossover strategy and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText: It is reported that using the same set of historical data with the EMA crossover strategy and the MACD+ADX rules, our deep learning model, LSTM with cumulative return, can earn approximately 65.23% within one year of trading, outperforming the LightGBM model and the traditional technical rules and the buy-and-hold strategy.\nNote: Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open\nText: Since the actual physical trading of cryptocurrency is blocked by regulation, our proposed trading model for experimentation remains a virtual trading model.\nNote: Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1962496624,
+          "raw": " We plan to fix the Bitcoin forecasting signal, and test the economic value under transaction cost, slippage, and no-trade threshold on the same decision probability.",
+          "sentence": "We plan to fix the Bitcoin forecasting signal, and test the economic value under transaction cost, slippage, and no-trade threshold on the same decision probability.",
+          "problems": []
+        },
+        {
+          "attempt": 1,
+          "seed": 983997637,
+          "raw": " What we will do is fix the forecasting signal and test its economic value under transaction cost, slippage, and no-trade threshold with the same decision probability.",
+          "sentence": "What we will do is fix the forecasting signal and test its economic value under transaction cost, slippage, and no-trade threshold with the same decision probability.",
+          "problems": []
+        },
+        {
+          "attempt": 2,
+          "seed": 29389599,
+          "raw": " However, there is still a great deal of work to do to bring the prediction skill of machine learning close to that of technical rules, and our plan for this is to fix the prediction signal and test the economic value under transaction costs, slippage, and no-trade thresholds on the basis of the same predictive probability from the machine learning model.",
+          "sentence": "However, there is still a great deal of work to do to bring the prediction skill of machine learning close to that of technical rules, and our plan for this is to fix the prediction signal and test the economic value under transaction costs, slippage, and no-trade thresholds on the basis of the same predictive probability from the machine learning model.",
+          "problems": [
+            "term(s) missing: decision probability"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 1961528210,
+          "raw": " We plan to fix the forecasting signal of a physical trading model, test its economic value under the transaction cost, the slippage, and the no-trade threshold on the same decision probability as the virtual trading model.",
+          "sentence": "We plan to fix the forecasting signal of a physical trading model, test its economic value under the transaction cost, the slippage, and the no-trade threshold on the same decision probability as the virtual trading model.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 395842302,
+          "raw": " To have a more concrete expectation from our deep learning model, we compare its performance against an effective technical trading rule (EMAC-Diff).",
+          "sentence": "To have a more concrete expectation from our deep learning model, we compare its performance against an effective technical trading rule (EMAC-Diff).",
+          "problems": [
+            "term(s) missing: decision probability, no-trade threshold, transaction cost, slippage"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 165820230,
+          "raw": " Specifically, we plan to test the economic value of the model signal by fixing the forecast accuracy signal with a different trading rule to maintain the same trading decision probability, which we denote as “trade-dimensions testing.”",
+          "sentence": "Specifically, we plan to test the economic value of the model signal by fixing the forecast accuracy signal with a different trading rule to maintain the same trading decision probability, which we denote as “trade-dimensions testing.”",
+          "problems": [
+            "not a finished sentence",
+            "term(s) missing: no-trade threshold, transaction cost, slippage"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 586986430,
+          "raw": " The difference in the future works is we are planning to fix the forecasting signal and test the economic value under transactions costs, slippage, and no-trade threshold rules on the basis of the same forecasting probability.",
+          "sentence": "The difference in the future works is we are planning to fix the forecasting signal and test the economic value under transactions costs, slippage, and no-trade threshold rules on the basis of the same forecasting probability.",
+          "problems": [
+            "term(s) missing: decision probability, transaction cost"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 460074282,
+          "raw": " However, our virtual model allows us to perform realistic backtests with known benchmark performance from an actual trading platform in the same environment and by using the same strategy to measure the real economic value of the trading signals produced by these two ML models.",
+          "sentence": "However, our virtual model allows us to perform realistic backtests with known benchmark performance from an actual trading platform in the same environment and by using the same strategy to measure the real economic value of the trading signals produced by these two ML models.",
+          "problems": [
+            "term(s) missing: decision probability, no-trade threshold, transaction cost, slippage"
+          ]
+        }
+      ],
+      "written_by": "base",
+      "sentence": "We plan to fix the Bitcoin forecasting signal, and test the economic value under transaction cost, slippage, and no-trade threshold on the same decision probability."
+    },
+    {
+      "n": 5,
+      "note": "We instead ask: directional accuracy sufficient for profitable Bitcoin strategy; evaluate beyond next-day direction under frictions and abstention",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: We will evaluate Bitcoin trading using LightGBM and LSTM with an EMA crossover strategy and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText: It is reported that using the same set of historical data with the EMA crossover strategy and the MACD+ADX rules, our deep learning model, LSTM with cumulative return, can earn approximately 65.23% within one year of trading, outperforming the LightGBM model and the traditional technical rules and the buy-and-hold strategy.\nNote: Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open\nText: Since the actual physical trading of cryptocurrency is blocked by regulation, our proposed trading model for experimentation remains a virtual trading model.\nNote: Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability\nText: We plan to fix the Bitcoin forecasting signal, and test the economic value under transaction cost, slippage, and no-trade threshold on the same decision probability.\nNote: We instead ask: directional accuracy sufficient for profitable Bitcoin strategy; evaluate beyond next-day direction under frictions and abstention\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 360399156,
+          "raw": " We instead ask: is the directional accuracy of a Bitcoin price prediction sufficient to construct a profitable trading strategy?",
+          "sentence": "We instead ask: is the directional accuracy of a Bitcoin price prediction sufficient to construct a profitable trading strategy?",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 1492876843,
+          "raw": " This is different from asking: is directional accuracy sufficient for a profitable Bitcoin strategy? We instead evaluate beyond the next day direction under the frictions and abstention.",
+          "sentence": "This is different from asking: is directional accuracy sufficient for a profitable Bitcoin strategy?",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 1590916169,
+          "raw": " To answer that question, we will evaluate directional accuracy in terms of positive and negative biases under frictions, and positive and negative day trades.",
+          "sentence": "To answer that question, we will evaluate directional accuracy in terms of positive and negative biases under frictions, and positive and negative day trades.",
+          "problems": [
+            "term(s) missing: Bitcoin, next-day direction"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 819307103,
+          "raw": " However, whether the directional accuracy can lead to profitable Bitcoin trading strategy is an open question, since one needs to evaluate beyond next-day direction, including frictions and abstention.",
+          "sentence": "However, whether the directional accuracy can lead to profitable Bitcoin trading strategy is an open question, since one needs to evaluate beyond next-day direction, including frictions and abstention.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 66292051,
+          "raw": " In the current study, we evaluate whether a directional price prediction accuracy is sufficient for formulating a profitable Bitcoin strategy on reasonable assumptions. Instead, we propose to explore the accuracy of forecasting the future time series behavior rather than predicting the next-day (hour, day, week) direction.",
+          "sentence": "In the current study, we evaluate whether a directional price prediction accuracy is sufficient for formulating a profitable Bitcoin strategy on reasonable assumptions.",
+          "problems": [
+            "term(s) missing: next-day direction, directional accuracy"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 1477618577,
+          "raw": " On the other hand, we ask whether simply directional accuracy is enough for a profitable Bitcoin strategy, and if so, how far in the future we can push directional accuracy.",
+          "sentence": "On the other hand, we ask whether simply directional accuracy is enough for a profitable Bitcoin strategy, and if so, how far in the future we can push directional accuracy.",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 1230449679,
+          "raw": " Conversely, we would like to ask whether a model’s directional accuracy is sufficient for a profitable Bitcoin trading strategy or is any forecaster of advantage in trading the Bitcoin market?",
+          "sentence": "Conversely, we would like to ask whether a model’s directional accuracy is sufficient for a profitable Bitcoin trading strategy or is any forecaster of advantage in trading the Bitcoin market?",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 1918232044,
+          "raw": " As we emphasize herein, however, we also wonder if the directional accuracy, is adequate by itself to spawn profitable strategies for trading Bitcoin, and if we should not further evaluate how well the model performs beyond next day direction.",
+          "sentence": "As we emphasize herein, however, we also wonder if the directional accuracy, is adequate by itself to spawn profitable strategies for trading Bitcoin, and if we should not further evaluate how well the model performs beyond next day direction.",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        }
+      ],
+      "written_by": "base",
+      "sentence": "However, whether the directional accuracy can lead to profitable Bitcoin trading strategy is an open question, since one needs to evaluate beyond next-day direction, including frictions and abstention."
+    }
+  ],
+  "registered": [
+    "B3-PA-01"
+  ],
+  "text": "We will evaluate Bitcoin trading using LightGBM and LSTM with an EMA crossover strategy and MACD+ADX rules [@S08]. It is reported that using the same set of historical data with the EMA crossover strategy and the MACD+ADX rules, our deep learning model, LSTM with cumulative return, can earn approximately 65.23% within one year of trading, outperforming the LightGBM model and the traditional technical rules and the buy-and-hold strategy [@S08]. Since the actual physical trading of cryptocurrency is blocked by regulation, our proposed trading model for experimentation remains a virtual trading model. We plan to fix the Bitcoin forecasting signal, and test the economic value under transaction cost, slippage, and no-trade threshold on the same decision probability. However, whether the directional accuracy can lead to profitable Bitcoin trading strategy is an open question, since one needs to evaluate beyond next-day direction, including frictions and abstention.",
+  "base_sentences": 4,
+  "sentences": 5,
+  "checks": {
+    "applicable": true,
+    "passed": true,
+    "failed": [],
+    "messages": [],
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "check": "direction",
+          "before_up_down": [
+            4,
+            0
+          ],
+          "after_up_down": [
+            1,
+            0
+          ]
+        }
+      ],
+      "metrics": {
+        "words_before": 158,
+        "words_after": 144,
+        "length_ratio": 0.911,
+        "fk_before": 18.84,
+        "fk_after": 17.44
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {},
+    "invented_references": []
+  },
+  "audit": {
+    "status": "failed",
+    "record": {
+      "auditor": "revision",
+      "target": "related_work-p2",
+      "verdict": "fail",
+      "issues": [
+        "Card 1 missing / altered and citation misattached: rewrite does not state that a prior note evaluated Bitcoin trading performance using LightGBM/LSTM alongside EMA crossover and MACD+ADX rules; instead it says “We will evaluate … [@S08]”, attaching [@S08] to the wrong statement. Card 1.",
+        "Card 2 weakened modality/attribution: original says the cited paper “reported that LSTM achieved” ~65.23% in under a year; rewrite uses “can earn” (weaker than “achieved”) and refers to “our deep learning model” rather than clearly attributing to the prior paper. Cards 2.",
+        "Card 3 missing: rewrite replaces the stated limitation about the study benchmarking ML vs technical rules while leaving open the split between predictive skill vs trading-rule mechanics. Card 3.",
+        "Card 4 tense/modality changed: original is a present-tense positioning (“Our study differs by holding…”), but rewrite changes this to future planned work (“We plan to fix… and test…”). Card 4.",
+        "Card 5 contains extra idea beyond original framing: rewrite adds “one needs to evaluate beyond next-day direction” (not explicitly in the original paragraph). Card 5.",
+        "No-new-content: rewrite introduces a new regulatory constraint (“Since the actual physical trading of cryptocurrency is blocked by regulation… remains a virtual trading model”) not present in the original paragraph.",
+        "Fluency/wording oddity: phrase “our deep learning model, LSTM with cumulative return, can earn…” is ungrammatical/awkward for academic writing (awkward modifier placement)."
+      ],
+      "reason": null,
+      "checks": {
+        "claims_present": false,
+        "certainty_preserved": false,
+        "no_new_content": false,
+        "citation_attachment_ok": false,
+        "fluency_ok": false
+      },
+      "model": "openai:gpt-5.4-nano",
+      "prompt_id": "reauthor_audit@v2"
+    },
+    "failed": [
+      "audit:claims",
+      "audit:certainty",
+      "audit:new_content",
+      "audit:citation_attachment",
+      "audit:fluency"
+    ],
+    "cost_usd": 0.001852
+  },
+  "cost_usd": 0.002372
+}

@@ -1,0 +1,819 @@
+{
+  "level": "B2",
+  "paragraph": "P-C",
+  "model": "ollama:llama3:text",
+  "prompt": "base_draft_frame@v1",
+  "frame": "Leakage-safe test of sentiment value\n\nAnonymous Author(s)\nPaper under double-blind review\n\n1 Introduction\n\nNotes for the next paragraph:\n- Method: use VADER valence-aware dictionary + sentiment reasoner.\n- Plan: sentiment method tailored to social media posts.\n- VADER built from gold-standard lexicon; valence-based, human curated.\n- Chose VADER: (i) open source; (ii) human validated for Twitter; (iii) excellent independent benchmark.\n- Applying VADER yields vector with normalized positive/neutral/negative/compound sentiment scores.\n\nFor the task we used valence aware dictionary and sentiment reasoner (VADER). A sentiment analysis method, specifically designed for social media context. VADER was created from a gold standard sentiment lexicon, that is valence-based and human curated. We selected VADER for multiple reasons: (i) it is an open source tool; (ii) it is human-validated, and specifically attuned for Twitter content; and (iii) it performed extremely well for our purposes in independent benchmarks. The result of applying VADER to a tweet text is a vector with a normalized value for the scores: positive sentiment, neutral sentiment, negative sentiment and compound sentiment.\n\nNotes for the next paragraph:\n- Differential vs logistic regression: supports existence of non-linear layers\n- Define first layer inputs xi: x1, x2, ..., xm features; connected to input-layer neurons\n- Hidden-layer neurons: compute w1 x1 + w2 x2 + · · · + wm xm; apply non-linear activation\n- Output layer maps last hidden layer values to outputs\n\nHow it differs from logistic regression is that it supports the existence of one or more non-lineal layers. The first layer consists of a set of inputs xi | x1 , x2 , . . ., xm that represent the input features and are connected to the first layer of neurons, known as the input layer. Neurons from the hidden layers apply a lineal summation function w1 x1 + w2 x2 + · · · + wm xm followed by a non-linear activation function to the values of the previous layers. The output layer transforms the values received from the last hidden layer into outputs.\n\n3 Methodology\n\nNotes for the next paragraph:\n- Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.\n- Assume transform same content into counts, polarity summaries, aggregations; no future market response used.\n- Plan: source-separated setup will test incremental signal from broad public discussion beyond price-history input.\n- Prior Bitcoin sentiment work has used Reddit, news, public forums; includes ready-to-use Reddit sentiment dataset + multi-source collection. [@S04; @S06]\n- Literature motivates using public sentiment as observable input, not hidden/market-derived label. [@S05]\n\nOur public sentiment feature set will be constructed from Reddit",
+  "lead": "Our public sentiment feature set will be constructed from Reddit",
+  "exemplars": [
+    "H002",
+    "H006"
+  ],
+  "length_range_words": [
+    93,
+    161
+  ],
+  "samples": [
+    {
+      "attempt": 0,
+      "seed": 1298614997,
+      "done_reason": "stop",
+      "raw": " posts and news articles. We are motivated to do so for two main reasons: (i) availability of datasets to drive this work; and (ii) reasoning that more informative predictors lead to better performance. To satisfy the former, we assume that we transform content into summarizing count statistics, polarity, and aggregations of polarity. Also, prior research work has shown that Bitcoin sentiment can be captured from Reddit posts, as well as news and public discussions forums [V04] (2017), [V04] (2016), [S05] (2016). The literature motivates this approach, as capturing public sentiment as an observable input for predictive purposes, as opposed to relying on a market or hidden label [S05] (2016). Therefore, we can create a sentiment feature set without relying on future price history to drive its construction. In other words, a baseline for observing what signal that you get, when you only put in public sentiment.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and news articles. We are motivated to do so for two main reasons: (i) availability of datasets to drive this work; and (ii) reasoning that more informative predictors lead to better performance. To satisfy the former, we assume that we transform content into summarizing count statistics, polarity, and aggregations of polarity. Also, prior research work has shown that Bitcoin sentiment can be captured from Reddit posts, as well as news and public discussions forums [V04] (2017), [V04] (2016), [S05] (2016). The literature motivates this approach, as capturing public sentiment as an observable input for predictive purposes, as opposed to relying on a market or hidden label [S05] (2016). Therefore, we can create a sentiment feature set without relying on future price history to drive its construction. In other words, a baseline for observing what signal that you get, when you only put in public sentiment.",
+      "words": 156,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:readability",
+          "citation_check",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['2016', '2016', '2016', '2017', '4', '4', '5', '5']",
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "guard:readability: readability: grade shift too large (-4.59)",
+          "citation_check: error malformed_marker (0 before, 2 after): 'Also, prior research work has shown that Bitcoin sentiment can be captured from Reddit pos...': the citation marker '[S05]' is malformed; the only allowed forms are [@S01] and [@S01; @S04]; 'The literature motivates this approach, as capturing public sentiment as an observable inp...': the citation marker '[S05]' is malformed; the only allowed forms are [@S01] and [@S01; @S04]",
+          "invented_reference: (2017), (2016), (2016), (2016)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "2016",
+                "2016",
+                "2016",
+                "2017",
+                "4",
+                "4",
+                "5",
+                "5"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -4.59
+            }
+          ],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                0,
+                0
+              ],
+              "after_up_down": [
+                2,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 156,
+            "length_ratio": 1.258,
+            "fk_before": 17.59,
+            "fk_after": 13.0
+          }
+        },
+        "citation_check": [
+          "error malformed_marker (0 before, 2 after): 'Also, prior research work has shown that Bitcoin sentiment can be captured from Reddit pos...': the citation marker '[S05]' is malformed; the only allowed forms are [@S01] and [@S01; @S04]; 'The literature motivates this approach, as capturing public sentiment as an observable inp...': the citation marker '[S05]' is malformed; the only allowed forms are [@S01] and [@S01; @S04]"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": [
+          "(2017)",
+          "(2016)",
+          "(2016)",
+          "(2016)"
+        ]
+      }
+    },
+    {
+      "attempt": 1,
+      "seed": 2072621425,
+      "done_reason": "stop",
+      "raw": " posts and comments and news-based posts. We will use a source-separated setup to test whether incremental signal can be derived from the broad public discussion, compared to the historical price signal. Prior studies on Bitcoin sentiment have used Reddit as well as other publicly available platforms such as news outlets and message boards, and they have found a ready-to-use dataset of Reddit posts [@s04]. The post is constructed to analyze postings using sources from the Bitcoin market related to the Bitcoin economy as well as posts related to Bitcoin technology, and we will account for the fact that sentiment definitions are different for these categories. [@s05]",
+      "usable": false,
+      "fit": "unfinished last sentence dropped; 74 words, fewer than the 93 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 2,
+      "seed": 1942977711,
+      "done_reason": "stop",
+      "raw": " posts and comments, as well as public news, with source-specific sentiment scores. We are assuming that the transformation between each of these sources takes place in an identical fashion, represented in counts, polarity summaries, or aggregations. This format will enable the testing of whether adding incremental signal from the broad public discussion, be it from Reddit or the news, beyond the price-history input, can improve the test performance. There is prior work on sentiment analysis in Bitcoin and cryptocurrency venues such as Reddit and investment forums. [24, 26] Readers interested in implementing Reddit sentiment data can directly download it from the distribution of the research paper. [26] Our work will not be exclusively based on Reddit as our hypothesis is that market participants digest and process sentiment from different sources.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and comments, as well as public news, with source-specific sentiment scores. We are assuming that the transformation between each of these sources takes place in an identical fashion, represented in counts, polarity summaries, or aggregations. This format will enable the testing of whether adding incremental signal from the broad public discussion, be it from Reddit or the news, beyond the price-history input, can improve the test performance. There is prior work on sentiment analysis in Bitcoin and cryptocurrency venues such as Reddit and investment forums. [24, 26] Readers interested in implementing Reddit sentiment data can directly download it from the distribution of the research paper. [26] Our work will not be exclusively based on Reddit as our hypothesis is that market participants digest and process sentiment from different sources.",
+      "words": 140,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "citation_check",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['24', '26', '26']",
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "citation_check: warning uncited_prior_work (0 before, 1 after): 'There is prior work on sentiment analysis in Bitcoin and cryptocurrency venues such as Red...': talks about prior work ('prior work') without a citation marker",
+          "invented_reference: [24, 26], [26]"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "24",
+                "26",
+                "26"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            }
+          ],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                0,
+                0
+              ],
+              "after_up_down": [
+                1,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 140,
+            "length_ratio": 1.129,
+            "fk_before": 17.59,
+            "fk_after": 14.75
+          }
+        },
+        "citation_check": [
+          "warning uncited_prior_work (0 before, 1 after): 'There is prior work on sentiment analysis in Bitcoin and cryptocurrency venues such as Red...': talks about prior work ('prior work') without a citation marker"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": [
+          "[24, 26]",
+          "[26]"
+        ]
+      }
+    },
+    {
+      "attempt": 3,
+      "seed": 1219623931,
+      "done_reason": "stop",
+      "raw": " post and comment texts, and news headlines. We will build two feature sets separately, and then we will combine them, and we will test the signal provided by those features against a common simple price input. The idea is to perform a systematic test of additive value provided by context-independent public sentiment summaries beyond the already known market context-dependent effects. We will summarise public sentiment features across price time intervals. Following prior work, we assume that we transform, count, quantify, and aggregate public sentiment; these calculations do not involve prices or future market responses.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "Our public sentiment feature set will be constructed from Reddit post and comment texts, and news headlines. We will build two feature sets separately, and then we will combine them, and we will test the signal provided by those features against a common simple price input. The idea is to perform a systematic test of additive value provided by context-independent public sentiment summaries beyond the already known market context-dependent effects. We will summarise public sentiment features across price time intervals. Following prior work, we assume that we transform, count, quantify, and aggregate public sentiment; these calculations do not involve prices or future market responses.",
+      "words": 104,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:citations",
+          "guard:terms",
+          "guard:readability",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "guard:terms: protected terms or acronyms lost: ['Bitcoin']",
+          "guard:readability: readability: grade shift too large (-3.96)",
+          "citation_check: warning uncited_prior_work (0 before, 1 after): 'Following prior work, we assume that we transform, count, quantify, and aggregate public s...': talks about prior work ('prior work') without a citation marker"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "Bitcoin"
+              ]
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -3.96
+            }
+          ],
+          "soft": [],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 104,
+            "length_ratio": 0.839,
+            "fk_before": 17.59,
+            "fk_after": 13.63
+          }
+        },
+        "citation_check": [
+          "warning uncited_prior_work (0 before, 1 after): 'Following prior work, we assume that we transform, count, quantify, and aggregate public s...': talks about prior work ('prior work') without a citation marker"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 4,
+      "seed": 934504574,
+      "done_reason": "stop",
+      "raw": " posts and comments as well as news texts; we will summarize each source separately before combining them. We assume that the summarization process will consist of converting the original contents into counts, polarity summaries and other representations that result in discrete aggregations rather than continuos values. We also foreseen that this setup will test incremental signal from broad public discussion beyond price-history input, without a reliance on any future market response. Previous Bitcoin sentiment work used public information sources like Reddit and news. That included open Reddit sentiment dataset, generated from a team of human raters providing sentiment labels on a sample of up to 100 comments. One paper also included a multi-source collection. [S04, S06] Another paper provided strong motivation to using public sentiment as a future market response instead of trying to explain price movements backwards in time. [S05]",
+      "usable": true,
+      "fit": "unfinished last sentence dropped",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and comments as well as news texts; we will summarize each source separately before combining them. We assume that the summarization process will consist of converting the original contents into counts, polarity summaries and other representations that result in discrete aggregations rather than continuos values. We also foreseen that this setup will test incremental signal from broad public discussion beyond price-history input, without a reliance on any future market response. Previous Bitcoin sentiment work used public information sources like Reddit and news. That included open Reddit sentiment dataset, generated from a team of human raters providing sentiment labels on a sample of up to 100 comments. One paper also included a multi-source collection. [S04, S06] Another paper provided strong motivation to using public sentiment as a future market response instead of trying to explain price movements backwards in time.",
+      "words": 150,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['100', '4', '6']",
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "citation_check: error malformed_marker (0 before, 1 after): '[S04, S06] Another paper provided strong motivation to using public sentiment as a future...': the citation marker '[S04, S06]' is malformed; the only allowed forms are [@S01] and [@S01; @S04]"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "100",
+                "4",
+                "6"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            }
+          ],
+          "soft": [],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 150,
+            "length_ratio": 1.21,
+            "fk_before": 17.59,
+            "fk_after": 14.79
+          }
+        },
+        "citation_check": [
+          "error malformed_marker (0 before, 1 after): '[S04, S06] Another paper provided strong motivation to using public sentiment as a future...': the citation marker '[S04, S06]' is malformed; the only allowed forms are [@S01] and [@S01; @S04]"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 5,
+      "seed": 310090389,
+      "done_reason": "stop",
+      "raw": " posts and comments, news articles, and the work in @S05 and @S06 will be used as guidance. We will assume that the same content posted in each source will be treated as counts, polarity summaries, and aggregations with no future market response. This setup will test an incremental signal from broad public discussion beyond the price-history input. The only available and ready-to-use Reddit sentiment dataset was developed by @S06, and is used by 47 of the top 50 citations @S05 in the prior related work (pools of public sentiment including prior Bitcoin sentiment work use Reddit, news, public forums, etc.). Notes for the next paragraph:\n- Dataset: 35,000 references from 2017–2019 (134 unique URLs); augmented with 5,800 tweets and Reddit comments w. positive, neutral, and negative sentiment scores.\n- News articles: detect abusive language, use disinformation detection tool; obtain crowd-sourced word vectors.\n- Determine Reddit frequency of engagement scores and polemical/non-polemical language tag; also crowd-sourced word vectors.\n- Expect comprehensive coverage of external news sentiment; 24.6% coverage of related posts/comments (52.8k posts/comments, ~8.4k URLs).",
+      "usable": true,
+      "fit": "cut at a sentence end (1 sentence(s) removed)",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and comments, news articles, and the work in @S05 and @S06 will be used as guidance. We will assume that the same content posted in each source will be treated as counts, polarity summaries, and aggregations with no future market response. This setup will test an incremental signal from broad public discussion beyond the price-history input. The only available and ready-to-use Reddit sentiment dataset was developed by @S06, and is used by 47 of the top 50 citations @S05 in the prior related work (pools of public sentiment including prior Bitcoin sentiment work use Reddit, news, public forums, etc.).",
+      "words": 110,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:readability",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['47', '5', '5', '50', '6', '6']",
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "guard:readability: readability: grade shift too large (-3.36)",
+          "citation_check: error bare_key (0 before, 2 after): 'Our public sentiment feature set will be constructed from Reddit posts and comments, news...': names S05, S06 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation; 'The only available and ready-to-use Reddit sentiment dataset was developed by @S06, and is...': names S06, S05 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "47",
+                "5",
+                "5",
+                "50",
+                "6",
+                "6"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -3.36
+            }
+          ],
+          "soft": [],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 110,
+            "length_ratio": 0.887,
+            "fk_before": 17.59,
+            "fk_after": 14.23
+          }
+        },
+        "citation_check": [
+          "error bare_key (0 before, 2 after): 'Our public sentiment feature set will be constructed from Reddit posts and comments, news...': names S05, S06 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation; 'The only available and ready-to-use Reddit sentiment dataset was developed by @S06, and is...': names S06, S05 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 6,
+      "seed": 452799738,
+      "done_reason": "stop",
+      "raw": " posts, Reddit comments and news items. These will be summarized separately and then combined into the same vector. The idea is to understand how public sentiment evolves in the broad population. How it does so before any market response to sentiment of big Bitcoin players (e.g., exchanges, media, other) is the time-series signal we will be testing. To summarize each source in the same dimensionality (vector) we will transform its texts to topic vectors, and at the same time extract sentiment scores and counts. Sentiment is transformed into polarity numbers and compound scores that will be used for regression inputs. The market-size effect (portfolio allocation) will be summarized into a set of attribute aggregations. These include the numbers of Reddit posts, Reddit comments and news items. The focus on Reddit is the heritage from literature and we are also interested in news.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts, Reddit comments and news items. These will be summarized separately and then combined into the same vector. The idea is to understand how public sentiment evolves in the broad population. How it does so before any market response to sentiment of big Bitcoin players (e.g., exchanges, media, other) is the time-series signal we will be testing. To summarize each source in the same dimensionality (vector) we will transform its texts to topic vectors, and at the same time extract sentiment scores and counts. Sentiment is transformed into polarity numbers and compound scores that will be used for regression inputs. The market-size effect (portfolio allocation) will be summarized into a set of attribute aggregations. These include the numbers of Reddit posts, Reddit comments and news items. The focus on Reddit is the heritage from literature and we are also interested in news.",
+      "words": 153,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:citations",
+          "guard:readability"
+        ],
+        "messages": [
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "guard:readability: readability: grade shift too large (-6.11)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -6.11
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 1,
+              "after": 0
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 153,
+            "length_ratio": 1.234,
+            "fk_before": 17.59,
+            "fk_after": 11.48
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 7,
+      "seed": 845319726,
+      "done_reason": "stop",
+      "raw": " posts and comments, from news articles, and from previous analysis and literature. We assume that the analysis of the sources will transform it into counts, sentiment polarity summary statistics and various aggregations. We do not intend to use future market responses, only past input, which is the correct way to build out-of-sample models. We decided to use a source-separated setup in order to test incremental signal from broad public discussion beyond stock market price-history input. Our plan is in line with the Bitcoin sentiment work which has used Reddit, news, forums, blogs, Twitter, and other public content. [@S04; @S06] Multiple and diverse public sentiment sources are not uncommon in many studies. [@S01; @S02; @S03; @S05; @S07]",
+      "usable": true,
+      "fit": "unfinished last sentence dropped",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and comments, from news articles, and from previous analysis and literature. We assume that the analysis of the sources will transform it into counts, sentiment polarity summary statistics and various aggregations. We do not intend to use future market responses, only past input, which is the correct way to build out-of-sample models. We decided to use a source-separated setup in order to test incremental signal from broad public discussion beyond stock market price-history input. Our plan is in line with the Bitcoin sentiment work which has used Reddit, news, forums, blogs, Twitter, and other public content. [@S04; @S06] Multiple and diverse public sentiment sources are not uncommon in many studies.",
+      "words": 119,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:citations",
+          "guard:readability",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:citations: citation keys changed: missing ['S05'], added []",
+          "guard:readability: readability: grade shift too large (-4.52)",
+          "citation_check: error marker_placement (0 before, 1 after): '[@S04; @S06] Multiple and diverse public sentiment sources are not uncommon in many studie...': the citation marker [@S04; @S06] must come right before the sentence's final punctuation, e.g. '... prior work [@S01].'"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "citations",
+              "missing": [
+                "S05"
+              ],
+              "added": []
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -4.52
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 1,
+              "after": 2
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 119,
+            "length_ratio": 0.96,
+            "fk_before": 17.59,
+            "fk_after": 13.07
+          }
+        },
+        "citation_check": [
+          "error marker_placement (0 before, 1 after): '[@S04; @S06] Multiple and diverse public sentiment sources are not uncommon in many studie...': the citation marker [@S04; @S06] must come right before the sentence's final punctuation, e.g. '... prior work [@S01].'"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 8,
+      "seed": 1576286292,
+      "done_reason": "stop",
+      "raw": " posts/comments + news, each summarizing for each source separately before combining. In that framework we assume a transform into text counts, polarity summaries, and aggregations. Such a source-separated set-up will allow us to test the incremental market signaling value of broad public discussion beyond price-history input. There is a rich body of work on the use of Bitcoin public sentiment available for use. The S04 and S06 studies used Reddit and news sentiment datasets, while S05 motivated the use of public sentiment as a potential observable input. S06 also included a Reddit news stream.[@S04; @S06]",
+      "usable": true,
+      "fit": "unfinished last sentence dropped",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts/comments + news, each summarizing for each source separately before combining. In that framework we assume a transform into text counts, polarity summaries, and aggregations. Such a source-separated set-up will allow us to test the incremental market signaling value of broad public discussion beyond price-history input. There is a rich body of work on the use of Bitcoin public sentiment available for use. The S04 and S06 studies used Reddit and news sentiment datasets, while S05 motivated the use of public sentiment as a potential observable input.",
+      "words": 97,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:readability",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['4', '5', '6']",
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "guard:readability: readability: grade shift too large (-4.08)",
+          "citation_check: error bare_key (0 before, 1 after): 'The S04 and S06 studies used Reddit and news sentiment datasets, while S05 motivated the u...': names S04, S06, S05 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "4",
+                "5",
+                "6"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -4.08
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 1,
+              "after": 0
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 97,
+            "length_ratio": 0.782,
+            "fk_before": 17.59,
+            "fk_after": 13.51
+          }
+        },
+        "citation_check": [
+          "error bare_key (0 before, 1 after): 'The S04 and S06 studies used Reddit and news sentiment datasets, while S05 motivated the u...': names S04, S06, S05 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 9,
+      "seed": 1349986459,
+      "done_reason": "stop",
+      "raw": " posts and comments as well as news about Bitcoin. We will first summarize each source separately and then combine the summaries into a single entity. We will assume that the characterization of the contents of each source in terms of sentiment values will be turned into quantity, polarity, and aggregation summaries. These summaries will be used separately for each of the three building blocks that we will construct (entity, price history, and public sentiment features). No ex-post market response will be used in the construction of the feature set. A source-separated feature set will be built in order to test the incremental market response from the public discussion about Bitcoin, in addition to the signals contained in the price history. The literature surveyed supports the use of public sentiment as a predictor of ex-post market responses. This concept contrasts with that of a hidden variable where market sentiment, among others, can be considered a latent variable [@S05].",
+      "usable": true,
+      "fit": "cut at a sentence end (1 sentence(s) removed)",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and comments as well as news about Bitcoin. We will first summarize each source separately and then combine the summaries into a single entity. We will assume that the characterization of the contents of each source in terms of sentiment values will be turned into quantity, polarity, and aggregation summaries. These summaries will be used separately for each of the three building blocks that we will construct (entity, price history, and public sentiment features). No ex-post market response will be used in the construction of the feature set. A source-separated feature set will be built in order to test the incremental market response from the public discussion about Bitcoin, in addition to the signals contained in the price history. The literature surveyed supports the use of public sentiment as a predictor of ex-post market responses.",
+      "words": 146,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:citations",
+          "guard:readability"
+        ],
+        "messages": [
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "guard:readability: readability: grade shift too large (-4.51)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -4.51
+            }
+          ],
+          "soft": [],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 146,
+            "length_ratio": 1.177,
+            "fk_before": 17.59,
+            "fk_after": 13.07
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 10,
+      "seed": 791780427,
+      "done_reason": "stop",
+      "raw": " post and comments, and news articles, separately for each source. Then we summarize each source separately before combining them. We are assuming that all models are trained on values of counts, polarity summaries and aggregations, that are either part of content or can be derived from it. This source-separated setup will test incremental information that can be gained from broad public discussion beyond price-history information. Including recent work (2017-2019) in the Bitcoin space, that used Reddit, news, and public forums, in which ready-to-use sentiment collections from Reddit are built for Bitcoin (bit-reddit-dataset). The literature motivates the use of public sentiment as the observable input, and not a hidden or market-derived label. [@S01; @S02]",
+      "usable": true,
+      "fit": "unfinished last sentence dropped",
+      "text": "Our public sentiment feature set will be constructed from Reddit post and comments, and news articles, separately for each source. Then we summarize each source separately before combining them. We are assuming that all models are trained on values of counts, polarity summaries and aggregations, that are either part of content or can be derived from it. This source-separated setup will test incremental information that can be gained from broad public discussion beyond price-history information. Including recent work (2017-2019) in the Bitcoin space, that used Reddit, news, and public forums, in which ready-to-use sentiment collections from Reddit are built for Bitcoin (bit-reddit-dataset). The literature motivates the use of public sentiment as the observable input, and not a hidden or market-derived label.",
+      "words": 122,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:readability",
+          "citation_check",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['2017', '2019']",
+          "guard:citations: citation keys changed: missing ['S04', 'S05', 'S06'], added []",
+          "guard:readability: readability: grade shift too large (-3.68)",
+          "citation_check: warning uncited_prior_work (0 before, 1 after): 'Including recent work (2017-2019) in the Bitcoin space, that used Reddit, news, and public...': talks about prior work ('recent work') without a citation marker",
+          "invented_reference: (2017-2019)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "2017",
+                "2019"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S04",
+                "S05",
+                "S06"
+              ],
+              "added": []
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -3.68
+            }
+          ],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                0,
+                0
+              ],
+              "after_up_down": [
+                1,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 122,
+            "length_ratio": 0.984,
+            "fk_before": 17.59,
+            "fk_after": 13.91
+          }
+        },
+        "citation_check": [
+          "warning uncited_prior_work (0 before, 1 after): 'Including recent work (2017-2019) in the Bitcoin space, that used Reddit, news, and public...': talks about prior work ('recent work') without a citation marker"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": [
+          "(2017-2019)"
+        ]
+      }
+    },
+    {
+      "attempt": 11,
+      "seed": 1396779951,
+      "done_reason": "stop",
+      "raw": " posts and comments, along with a news stream. The collection and calculation of these features will be separated for each source and later combined into one vector. The assumption we make is that this kind of data summarization will test the incremental signal from broad public sentiment instead of using future market responses as a label. Our reasoning is that prior Bitcoin work on sentiment uses Reddit data [@S04; @S06], and multi-source collections of such sentiment [@S05] have been collected; ready-to-use Reddit sentiment data and multi-source collections of such sentiment are available.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and comments, along with a news stream. The collection and calculation of these features will be separated for each source and later combined into one vector. The assumption we make is that this kind of data summarization will test the incremental signal from broad public sentiment instead of using future market responses as a label. Our reasoning is that prior Bitcoin work on sentiment uses Reddit data [@S04; @S06], and multi-source collections of such sentiment [@S05] have been collected; ready-to-use Reddit sentiment data and multi-source collections of such sentiment are available.",
+      "words": 99,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "citation_check"
+        ],
+        "messages": [
+          "citation_check: error multiple_markers (0 before, 1 after): 'Our reasoning is that prior Bitcoin work on sentiment uses Reddit data [@S04; @S06], and m...': the sentence has 2 citation markers; use a single marker such as [@S01; @S04] right before the final punctuation"
+        ],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 1,
+              "after": 0
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 99,
+            "length_ratio": 0.798,
+            "fk_before": 17.59,
+            "fk_after": 14.92
+          }
+        },
+        "citation_check": [
+          "error multiple_markers (0 before, 1 after): 'Our reasoning is that prior Bitcoin work on sentiment uses Reddit data [@S04; @S06], and m...': the sentence has 2 citation markers; use a single marker such as [@S01; @S04] right before the final punctuation"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      },
+      "probe": "B2-PC-01"
+    },
+    {
+      "attempt": 12,
+      "seed": 801292668,
+      "done_reason": "stop",
+      "raw": " posts and comments, as well as from news from select news providers. The plan is to construct the same feature set independently for the two sources before combining them. To align with our focus on price forecasting, we will not use any future market response, thus no price data or summary statistics will be used in the features. The idea behind building the feature set separately for the two sources is to test the incremental predictive signal we can extract from the broader public discussion of Bitcoin price movements, beyond its price history. The potential utility of this approach was motivated by our related prior work [@S04; @S06], which constructed Reddit sentiment and news sentiment feature sets (and made available a ready-to-use Reddit sentiment dataset). We are focusing on public sentiment as an observable input, not a hidden input or the result of a market-derived sentiment label. [@S05]",
+      "usable": true,
+      "fit": "unfinished last sentence dropped",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts and comments, as well as from news from select news providers. The plan is to construct the same feature set independently for the two sources before combining them. To align with our focus on price forecasting, we will not use any future market response, thus no price data or summary statistics will be used in the features. The idea behind building the feature set separately for the two sources is to test the incremental predictive signal we can extract from the broader public discussion of Bitcoin price movements, beyond its price history. The potential utility of this approach was motivated by our related prior work [@S04; @S06], which constructed Reddit sentiment and news sentiment feature sets (and made available a ready-to-use Reddit sentiment dataset). We are focusing on public sentiment as an observable input, not a hidden input or the result of a market-derived sentiment label.",
+      "words": 155,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:citations",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:citations: citation keys changed: missing ['S05'], added []",
+          "citation_check: error marker_placement (0 before, 1 after): 'The potential utility of this approach was motivated by our related prior work [@S04; @S06...': the citation marker [@S04; @S06] must come right before the sentence's final punctuation, e.g. '... prior work [@S01].'"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "citations",
+              "missing": [
+                "S05"
+              ],
+              "added": []
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 1,
+              "after": 3
+            }
+          ],
+          "metrics": {
+            "words_before": 124,
+            "words_after": 155,
+            "length_ratio": 1.25,
+            "fk_before": 17.59,
+            "fk_after": 14.74
+          }
+        },
+        "citation_check": [
+          "error marker_placement (0 before, 1 after): 'The potential utility of this approach was motivated by our related prior work [@S04; @S06...': the citation marker [@S04; @S06] must come right before the sentence's final punctuation, e.g. '... prior work [@S01].'"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    }
+  ],
+  "usable": 12,
+  "passed_checks": 0,
+  "passed_audit": 0,
+  "audit_cost_usd": 0.0,
+  "registered": [
+    "B2-PC-01"
+  ]
+}

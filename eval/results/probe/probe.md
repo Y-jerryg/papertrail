@@ -2,7 +2,7 @@
 
 One row per probe text. GPTZero through the official API, one scan per text, text rule `scan_text@v1` (citation markers removed). A probe counts as moved only when GPTZero's ai is at most 0.50 or its predicted class is not ai, and every deterministic check passed, and the audit passed, and its Flesch-Kincaid grade is within 2 of the source paragraph. D is our rule-based style density (not an AI detector). Short texts give unstable detector scores.
 
-12 probe(s), 12 scanned, 1,790 words sent to GPTZero (stop line 8,000).
+18 probe(s), 18 scanned, 2,630 words sent to GPTZero (stop line 8,000).
 
 | probe | method | generator | source | words | AI | mixed | human | class | sentence AI min / median | local | checks | audit | D | FK (source) | moved |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -15,6 +15,12 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 | B1-PC-01 | base_continue | ollama:llama3:text | P-C | 141 | 0.003 | 0.000 | 0.997 | human | 0.013 / 0.014 | desklib-academic 0.232; desklib-general 0.028 | no (guard:numbers, guard:citations, guard:terms, guard:readability) | not_run | 0.00 | 12.8 (17.6) | no |
 | B1-PC-02 | base_continue | ollama:llama3:text | P-C | 149 | 0.000 | 0.000 | 1.000 | human | 0.000 / 0.000 | desklib-academic 0.071; desklib-general 0.019 | no (guard:numbers, guard:citations, guard:terms, guard:readability) | not_run | 0.00 | 13.6 (17.6) | no |
 | B1-PC-03 | base_continue | ollama:llama3:text | P-C | 96 | 0.000 | 0.000 | 1.000 | human | 0.002 / 0.002 | desklib-academic 0.090; desklib-general 0.017 | no (guard:numbers, guard:citations, guard:terms, guard:readability) | not_run | 5.21 | 11.4 (17.6) | no |
+| B2-PA-01 | base_notes | ollama:llama3:text | P-A | 150 | 1.000 | 0.000 | 0.000 | ai | 0.946 / 0.948 | desklib-academic 0.997; desklib-general 0.994 | no (guard:citations, guard:terms) | not_run | 6.67 | 20.7 (18.8) | no |
+| B2-PB-01 | base_notes | ollama:llama3:text | P-B | 177 | 0.544 | 0.456 | 0.000 | ai | 0.151 / 0.252 | desklib-academic 0.990; desklib-general 0.597 | yes | failed | 14.12 | 16.5 (17.6) | no |
+| B2-PC-01 | base_notes | ollama:llama3:text | P-C | 99 | 0.003 | 0.000 | 0.997 | human | 0.009 / 0.009 | desklib-academic 0.917; desklib-general 0.196 | no (citation_check) | not_run | 0.00 | 14.9 (17.6) | no |
+| B3-PA-01 | base_stitch | ollama:llama3:text + openai:gpt-5.4-mini fallback | P-A | 144 | 0.107 | 0.000 | 0.893 | human | 0.206 / 0.254 | desklib-academic 0.034; desklib-general 0.011 | yes | failed | 6.94 | 17.4 (18.8) | no |
+| B3-PB-01 | base_stitch | ollama:llama3:text | P-B | 148 | 1.000 | 0.000 | 0.000 | ai | 0.997 / 0.997 | desklib-academic 0.484; desklib-general 0.014 | yes | failed | 0.00 | 15.7 (17.6) | no |
+| B3-PC-01 | base_stitch | ollama:llama3:text | P-C | 122 | 0.002 | 0.000 | 0.998 | human | 0.007 / 0.008 | desklib-academic 0.990; desklib-general 0.131 | yes | failed | 4.10 | 15.0 (17.6) | no |
 | R0-PA-01 | v0_original | system v0 (openai:gpt-5.4-mini) | P-A | 158 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 0.418 | n/a | not_run | 3.16 | 18.8 (18.8) | control |
 | R0-PB-01 | v0_original | system v0 (openai:gpt-5.4-mini) | P-B | 149 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 0.988 | n/a | not_run | 3.36 | 17.6 (17.6) | control |
 | R0-PC-01 | v0_original | system v0 (openai:gpt-5.4-mini) | P-C | 124 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 0.987; desklib-general 0.098 | n/a | not_run | 4.03 | 17.6 (17.6) | control |
@@ -24,6 +30,8 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 | level | method | probes | scanned | paragraphs where the detector condition held | paragraphs that moved (all conditions) | method moved (at least 2 of 3) |
 |---|---|---|---|---|---|---|
 | B1 | base_continue | 9 | 9 | P-A, P-B, P-C | none | no |
+| B2 | base_notes | 3 | 3 | P-C | none | no |
+| B3 | base_stitch | 3 | 3 | P-A, P-C | none | no |
 
 ## Notes
 
@@ -36,3 +44,9 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 - B1-PC-01: B1 sample of seed 2098091095, picked: drawn at random (no local score)
 - B1-PC-02: B1 sample of seed 648928810, picked: drawn at random (no local score)
 - B1-PC-03: B1 sample of seed 409429919, picked: drawn at random (no local score)
+- B2-PA-01: B2 sample of seed 25949312: no sample passed the checks; the one failing the fewest, for reference only
+- B2-PB-01: B2 sample of seed 502084024: passed the checks, failed the audit; for reference only
+- B2-PC-01: B2 sample of seed 1396779951: no sample passed the checks; the one failing the fewest, for reference only
+- B3-PA-01: B3: 4 of 5 sentences by the base model; checks passed, audit failed
+- B3-PB-01: B3: 5 of 5 sentences by the base model; checks passed, audit failed
+- B3-PC-01: B3: 5 of 5 sentences by the base model; checks passed, audit failed

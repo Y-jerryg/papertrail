@@ -1,0 +1,1065 @@
+{
+  "level": "B2",
+  "paragraph": "P-A",
+  "model": "ollama:llama3:text",
+  "prompt": "base_draft_frame@v1",
+  "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\n1 Introduction\n\nNotes for the next paragraph:\n- Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\n- Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\n\nAs Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein. In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNotes for the next paragraph:\n- Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\n- Kaiser 2019: time-series study of Bitcoin seasonality patterns.\n- Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\n- ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\n- Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\n- Gap: scarce ML research targeting cryptocurrency price prediction.\n- Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\n\nTraditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018). Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019). While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market. On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018). Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018). However, there is a dearth of machine learning application in the cryptocurrency price prediction literature. In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNotes for the next paragraph:\n- Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules [@S08]\n- Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold [@S08]\n- Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open\n- Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability\n- We instead ask: directional accuracy sufficient for profitable Bitcoin strategy; evaluate beyond next-day direction under frictions and abstention\n\nA more direct comparison appears in a note that evaluated",
+  "lead": "A more direct comparison appears in a note that evaluated",
+  "exemplars": [
+    "H003",
+    "H004"
+  ],
+  "length_range_words": [
+    119,
+    205
+  ],
+  "samples": [
+    {
+      "attempt": 0,
+      "seed": 1015727694,
+      "done_reason": "stop",
+      "raw": " Bitcoin trading strategy. Shang et al. (2018) investigated a cryptocurrency market prediction based on machine learning (e.g., neural networks or light gradient boosting machine (LightGBM)) and deep learning (e.g., Long short-term memory (LSTM) based machine learning) (Shang et al. 2018). In particular, they evaluated the model performance for the cryptocurrency market and evaluated the prediction performance of the time series model (i.e., MACD and ADX) and deep learning models. While that study did report a non-trivial performance improvement of the LSTM based machine learning model over a classical benchmark, its cumulative return increased by approximately 65.23% within a year, they acknowledged their benchmarking against technical trading indicators, and their characterization of performance as skill was limited to directional accuracy.1 The results were interpreted against market risk, both directionality and volatility, and execution risk, which was not explicitly quantified. Our contribution differs in that we fix the forecasting signal and test the economic value under frictions and no trade threshold. Our goal instead is to evaluate the directional accuracy that is sufficient for a profitable Bitcoin trading strategy under frictions.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading strategy. Shang et al. (2018) investigated a cryptocurrency market prediction based on machine learning (e.g., neural networks or light gradient boosting machine (LightGBM)) and deep learning (e.g., Long short-term memory (LSTM) based machine learning) (Shang et al. 2018). In particular, they evaluated the model performance for the cryptocurrency market and evaluated the prediction performance of the time series model (i.e., MACD and ADX) and deep learning models. While that study did report a non-trivial performance improvement of the LSTM based machine learning model over a classical benchmark, its cumulative return increased by approximately 65.23% within a year, they acknowledged their benchmarking against technical trading indicators, and their characterization of performance as skill was limited to directional accuracy.1 The results were interpreted against market risk, both directionality and volatility, and execution risk, which was not explicitly quantified. Our contribution differs in that we fix the forecasting signal and test the economic value under frictions and no trade threshold. Our goal instead is to evaluate the directional accuracy that is sufficient for a profitable Bitcoin trading strategy under frictions.",
+      "words": 193,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['1', '2018', '2018']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['EMA', 'decision probability', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']",
+          "invented_reference: et al, (2018), (Shang et al. 2018)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "1",
+                "2018",
+                "2018"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "EMA",
+                "decision probability",
+                "next-day direction",
+                "no-trade threshold",
+                "slippage",
+                "transaction cost"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                3,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 193,
+            "length_ratio": 1.222,
+            "fk_before": 18.84,
+            "fk_after": 19.33
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": [
+          "et al",
+          "(2018)",
+          "(Shang et al. 2018)"
+        ]
+      }
+    },
+    {
+      "attempt": 1,
+      "seed": 25949312,
+      "done_reason": "stop",
+      "raw": " the performance of Bitcoin trading using the LightGBM and Long Short-Term Memory (LSTM) models against the technical rules for exponential moving average (EMA) crossover and MACD with ADX. The result of the study suggested that the LSTM model can achieve a cumulative return of approximately 65.23% in a year and can significantly outperform the LightGBM model, technical rules, and a buy-and-hold strategy. However, it remains unclear whether the advantage of the LSTM model is predominantly due to the predictive power of the model or whether other components such as the risk management decision may result in better performance. Specifically, the contribution of either the forecasting signal or the decision component such as technical indicators in trading performance is unclear, and whether or not the findings in can be generalized to a wider selection of trading rules and signals remains unclear.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "A more direct comparison appears in a note that evaluated the performance of Bitcoin trading using the LightGBM and Long Short-Term Memory (LSTM) models against the technical rules for exponential moving average (EMA) crossover and MACD with ADX. The result of the study suggested that the LSTM model can achieve a cumulative return of approximately 65.23% in a year and can significantly outperform the LightGBM model, technical rules, and a buy-and-hold strategy. However, it remains unclear whether the advantage of the LSTM model is predominantly due to the predictive power of the model or whether other components such as the risk management decision may result in better performance. Specifically, the contribution of either the forecasting signal or the decision component such as technical indicators in trading performance is unclear, and whether or not the findings in can be generalized to a wider selection of trading rules and signals remains unclear.",
+      "words": 150,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:citations",
+          "guard:terms"
+        ],
+        "messages": [
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['decision probability', 'directional accuracy', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "decision probability",
+                "directional accuracy",
+                "next-day direction",
+                "no-trade threshold",
+                "slippage",
+                "transaction cost"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 1
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                3,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 150,
+            "length_ratio": 0.949,
+            "fk_before": 18.84,
+            "fk_after": 20.67
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": []
+      },
+      "probe": "B2-PA-01"
+    },
+    {
+      "attempt": 2,
+      "seed": 883259061,
+      "done_reason": "stop",
+      "raw": " both Bitcoin trading opportunities and market timing forecasts provided by a Long Short Term Memory (LSTM) model. Rather than directly comparing their performance, they decomposed the drivers of profit, finding that while a technical trading strategy based on exponential moving average (EMA) and moving average convergence divergence (MACD) signals was the most profitable strategy, the lower volume and the relatively easier arbitrage of the less active cryptocurrency market produced no economic value for a Backtesting -on-Future (BoF) strategy at technical indicators compared with a buy-and-hold approach. We feel that this signal transformation remains an important avenue of research, especially in the broader context of the many models mentioned in the survey of Bitcoin price prediction methods. In contrast to that work, the objective of our plan is to fix a training and trading procedure to determine if directional accuracy is sufficient for a profitable Bitcoin strategy (in which case the decomposition noted above may be possible), and to assess its performance under frictions, no-trade thresholds, and loss aversion.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "A more direct comparison appears in a note that evaluated both Bitcoin trading opportunities and market timing forecasts provided by a Long Short Term Memory (LSTM) model. Rather than directly comparing their performance, they decomposed the drivers of profit, finding that while a technical trading strategy based on exponential moving average (EMA) and moving average convergence divergence (MACD) signals was the most profitable strategy, the lower volume and the relatively easier arbitrage of the less active cryptocurrency market produced no economic value for a Backtesting -on-Future (BoF) strategy at technical indicators compared with a buy-and-hold approach. We feel that this signal transformation remains an important avenue of research, especially in the broader context of the many models mentioned in the survey of Bitcoin price prediction methods. In contrast to that work, the objective of our plan is to fix a training and trading procedure to determine if directional accuracy is sufficient for a profitable Bitcoin strategy (in which case the decomposition noted above may be possible), and to assess its performance under frictions, no-trade thresholds, and loss aversion.",
+      "words": 178,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms",
+          "guard:readability"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing ['65.23%'], added []",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['ADX', 'LightGBM', 'cumulative return', 'decision probability', 'next-day direction', 'slippage', 'transaction cost']",
+          "guard:readability: readability: grade shift too large (5.4)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [
+                "65.23%"
+              ],
+              "added": []
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "ADX",
+                "LightGBM",
+                "cumulative return",
+                "decision probability",
+                "next-day direction",
+                "slippage",
+                "transaction cost"
+              ]
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": 5.4
+            }
+          ],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                2,
+                3
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 178,
+            "length_ratio": 1.127,
+            "fk_before": 18.84,
+            "fk_after": 24.24
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 3,
+      "seed": 952848400,
+      "done_reason": "stop",
+      "raw": " several technical trading rules on BTC/USD price data, to be published in this proceedings [S08]. This work, using the LightGBM machine learning algorithm and technical analysis rules (EMA crossover, MACD and ADX), demonstrated the economic value (cumulative return approximately 65.23% in under a year) of Bitcoin price predictions (Nejad and Royce 2019). These results improved upon buy-and-hold performance and outperformed technical analysis rules and a strategy employing moving average convergence divergence (MACD) and average directional movement index (ADX) rules (Nejad and Royce 2019). Our work is the first to benchmark machine learning predictions for Bitcoin prices and technical trading rules on the same asset.",
+      "usable": false,
+      "fit": "115 words, fewer than the 119 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 4,
+      "seed": 1755533910,
+      "done_reason": "stop",
+      "raw": " a Bitcoin trading strategy developed by Shukla et al. (2018).1 The latter (see their Table 2) compared the results between a Long Short Term Memory (LSTM) based trading strategy and a Light Gradient Boosted Machine (LightGBM) algorithm with exponential moving average (EMA) crossover as the trading signal. Further, their technical trading strategy applied a crossover rule between the MACD (Moving Average Convergence/Divergence) and the ADX (Average Directional Index) indicators. The buy-and-hold benchmark and the benchmarking performances shown in their Table 2. are listed and summarized as follows. Over a one-year time horizon, the LSTM based strategy provided a cumulative return of approximately 65.23%. This outperformed all the other performance benchmarks, namely the LightGBM algorithm, the technical rules, and the buy-and-hold benchmark. We note that technical rules exploit the non-linear property of the high volatile crypto-currency prices, which is the same as what we have assumed and further used for generating directional signals to drive our trading strategy. However, a decomposition of the trading strategy performance by exploiting the forecasting directional accuracy and the rule mechanics (namely, transaction cost, slippage, and no-trade threshold) on the same decision probability is yet to be studied, which is what we focus on in our note.",
+      "usable": true,
+      "fit": "cut at a sentence end (1 sentence(s) removed)",
+      "text": "A more direct comparison appears in a note that evaluated a Bitcoin trading strategy developed by Shukla et al. (2018).1 The latter (see their Table 2) compared the results between a Long Short Term Memory (LSTM) based trading strategy and a Light Gradient Boosted Machine (LightGBM) algorithm with exponential moving average (EMA) crossover as the trading signal. Further, their technical trading strategy applied a crossover rule between the MACD (Moving Average Convergence/Divergence) and the ADX (Average Directional Index) indicators. The buy-and-hold benchmark and the benchmarking performances shown in their Table 2. are listed and summarized as follows. Over a one-year time horizon, the LSTM based strategy provided a cumulative return of approximately 65.23%. This outperformed all the other performance benchmarks, namely the LightGBM algorithm, the technical rules, and the buy-and-hold benchmark. We note that technical rules exploit the non-linear property of the high volatile crypto-currency prices, which is the same as what we have assumed and further used for generating directional signals to drive our trading strategy.",
+      "words": 169,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms",
+          "guard:exemplar_overlap",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['1', '2', '2', '2018']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['decision probability', 'directional accuracy', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']",
+          "guard:exemplar_overlap: shares 6 or more consecutive words with example H004: the non linear property of the high volatile crypto currency prices",
+          "invented_reference: et al, (2018)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "1",
+                "2",
+                "2",
+                "2018"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "decision probability",
+                "directional accuracy",
+                "next-day direction",
+                "no-trade threshold",
+                "slippage",
+                "transaction cost"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 0
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                2,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 169,
+            "length_ratio": 1.07,
+            "fk_before": 18.84,
+            "fk_after": 17.18
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {
+          "H004": [
+            "the non linear property of the high volatile crypto currency prices"
+          ]
+        },
+        "invented_references": [
+          "et al",
+          "(2018)"
+        ]
+      }
+    },
+    {
+      "attempt": 5,
+      "seed": 1803228173,
+      "done_reason": "stop",
+      "raw": " the Bitcoin price by a trading system that combined low pass filters using exponential moving averages (EMA) with long short-term memory (LSTM) regression. The note considers a trading strategy that executes long positions when the price surpasses the high of the EMA crossover over the past 50 time steps and short positions when the price falls below the low of the past EMA crossover. Another strategy uses a moving average convergence divergence (MACD) and average directional index (ADX) rules (Balili and Racinet, 2019). The note employed LSTM regression in two ways: in a vanilla model that forecasts a price change into the next day and in a classic model, trained with technical indicators.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "A more direct comparison appears in a note that evaluated the Bitcoin price by a trading system that combined low pass filters using exponential moving averages (EMA) with long short-term memory (LSTM) regression. The note considers a trading strategy that executes long positions when the price surpasses the high of the EMA crossover over the past 50 time steps and short positions when the price falls below the low of the past EMA crossover. Another strategy uses a moving average convergence divergence (MACD) and average directional index (ADX) rules (Balili and Racinet, 2019). The note employed LSTM regression in two ways: in a vanilla model that forecasts a price change into the next day and in a classic model, trained with technical indicators.",
+      "words": 123,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing ['65.23%'], added ['2019', '50']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['LightGBM', 'cumulative return', 'decision probability', 'directional accuracy', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']",
+          "invented_reference: (Balili and Racinet, 2019)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [
+                "65.23%"
+              ],
+              "added": [
+                "2019",
+                "50"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "LightGBM",
+                "cumulative return",
+                "decision probability",
+                "directional accuracy",
+                "next-day direction",
+                "no-trade threshold",
+                "slippage",
+                "transaction cost"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 0
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                1,
+                2
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 123,
+            "length_ratio": 0.778,
+            "fk_before": 18.84,
+            "fk_after": 16.64
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": [
+          "(Balili and Racinet, 2019)"
+        ]
+      }
+    },
+    {
+      "attempt": 6,
+      "seed": 811327338,
+      "done_reason": "stop",
+      "raw": " Bitcoin trading in their work. They compared the performance of LSTM with Exponential Moving Average (EMA) crossover rule and Light Gradient Boosting Machine (LightGBM). In addition to the market timing features, they also used a highly popular technical trading rule, namely, the MACD + ADX rule by Weiner [@S08], where ADX stands for Average Directional Movement Index. They reported that the cumulative return of the LSTM model on the above strategy was about 65.23% in just under one year. In comparison, LightGBM, the technical rules, and buy-and-hold all had negative returns. It should be noted that the benchmarks used in the cited work were different from ours in that we aim to fix the forecasting signal and test its economic value under transaction costs, slippage, and no-trade thresholds, on the same decision probability. This decomposition of performance into the skill component and the implementation component has been a long-standing goal in the financial predictability literature. However, instead of repeating the same benchmarks, we ask the following direct question: Is directional accuracy sufficient for a profitable Bitcoin strategy? In other words, can the directional predictability alone be used to detect profitable trading signals? We evaluate this “sufficiency” for Bitcoin in our work.",
+      "usable": true,
+      "fit": "cut at a sentence end (1 sentence(s) removed)",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading in their work. They compared the performance of LSTM with Exponential Moving Average (EMA) crossover rule and Light Gradient Boosting Machine (LightGBM). In addition to the market timing features, they also used a highly popular technical trading rule, namely, the MACD + ADX rule by Weiner [@S08], where ADX stands for Average Directional Movement Index. They reported that the cumulative return of the LSTM model on the above strategy was about 65.23% in just under one year. In comparison, LightGBM, the technical rules, and buy-and-hold all had negative returns. It should be noted that the benchmarks used in the cited work were different from ours in that we aim to fix the forecasting signal and test its economic value under transaction costs, slippage, and no-trade thresholds, on the same decision probability. This decomposition of performance into the skill component and the implementation component has been a long-standing goal in the financial predictability literature. However, instead of repeating the same benchmarks, we ask the following direct question: Is directional accuracy sufficient for a profitable Bitcoin strategy? In other words, can the directional predictability alone be used to detect profitable trading signals?",
+      "words": 200,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:citations",
+          "guard:terms",
+          "guard:readability",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:citations: citation keys changed: missing ['S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['next-day direction']",
+          "guard:readability: readability: grade shift too large (-4.05)",
+          "citation_check: error marker_placement (0 before, 1 after): 'In addition to the market timing features, they also used a highly popular technical tradi...': the citation marker [@S08] must come right before the sentence's final punctuation, e.g. '... prior work [@S01].'"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "citations",
+              "missing": [
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "next-day direction"
+              ]
+            },
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -4.05
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 1
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                2,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 200,
+            "length_ratio": 1.266,
+            "fk_before": 18.84,
+            "fk_after": 14.79
+          }
+        },
+        "citation_check": [
+          "error marker_placement (0 before, 1 after): 'In addition to the market timing features, they also used a highly popular technical tradi...': the citation marker [@S08] must come right before the sentence's final punctuation, e.g. '... prior work [@S01].'"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 7,
+      "seed": 1536061195,
+      "done_reason": "length",
+      "raw": " technical analysis trading rules for Bitcoin. The authors used a Long-Short Term Memory Network (LSTM) model with an exponential moving average (EMA) crossover with the $50$ day EMA as the input for the machine learning model and compared the performance with a LightGBM machine learning model with the MACD (Moving Average Convergence / Divergence) combined with the ADX (Average Directional Index) trading rules that was derived from the crypto-currency market (Siami-Namini and Namin 2018). The authors also report the performance of a buy-and-hold strategy and the Sharpe ratio of all other strategies. The Long-Short Term Memory (LSTM) based machine learning model (Siami-Namini and Namin 2018) provided a cumulative return of approximately $65.23\\%$ over a one year period in contrast to approximately $29.08\\%$ by LightGBM and $0.12\\%$ for the technical trading rules. The authors conclude that the machine learning model outperformed both the technical trading rules and the buy-and-hold strategies (Siami-Namini and Namin 2018). Nevertheless, the researchers only focus on directional accuracy. Thus, the decomposition of performance into the skill (Khandani et al. 2010) vs. the mechanics (Moskowitz and Grinblatt 1999) is still an open issue. Unlike this note, we instead ask: do trading strategies need directional accuracy beyond the next day and whether that directional accuracy is sufficient for creating profitable trading strategies? Since our work focuses on trading with a univariate machine learning model, we are also not able to take advantage of any reinforcement learning based strategies that were found to outperform the technical trading rules (Siami-Namini and Namin 2018). On the other hand, we improve the machine learning approach by embedding a no-trade threshold so that the machine learning model makes only profitable trading decisions by introducing the gap-open factor (GO-Factor) (Syrop 201",
+      "usable": true,
+      "fit": "unfinished last sentence dropped; cut at a sentence end (2 sentence(s) removed)",
+      "text": "A more direct comparison appears in a note that evaluated technical analysis trading rules for Bitcoin. The authors used a Long-Short Term Memory Network (LSTM) model with an exponential moving average (EMA) crossover with the $50$ day EMA as the input for the machine learning model and compared the performance with a LightGBM machine learning model with the MACD (Moving Average Convergence / Divergence) combined with the ADX (Average Directional Index) trading rules that was derived from the crypto-currency market (Siami-Namini and Namin 2018). The authors also report the performance of a buy-and-hold strategy and the Sharpe ratio of all other strategies. The Long-Short Term Memory (LSTM) based machine learning model (Siami-Namini and Namin 2018) provided a cumulative return of approximately $65.23\\%$ over a one year period in contrast to approximately $29.08\\%$ by LightGBM and $0.12\\%$ for the technical trading rules. The authors conclude that the machine learning model outperformed both the technical trading rules and the buy-and-hold strategies (Siami-Namini and Namin 2018). Nevertheless, the researchers only focus on directional accuracy. Thus, the decomposition of performance into the skill (Khandani et al. 2010) vs. the mechanics (Moskowitz and Grinblatt 1999) is still an open issue.",
+      "words": 194,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing ['65.23%'], added ['0.12', '1999', '2010', '2018', '2018', '2018', '29.08', '50', '65.23']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['decision probability', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']",
+          "invented_reference: (Siami-Namini and Namin 2018), (Siami-Namini and Namin 2018), (Siami-Namini and Namin 2018), (Khandani et al. 2010), (Moskowitz and Grinblatt 1999)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [
+                "65.23%"
+              ],
+              "added": [
+                "0.12",
+                "1999",
+                "2010",
+                "2018",
+                "2018",
+                "2018",
+                "29.08",
+                "50",
+                "65.23"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "decision probability",
+                "next-day direction",
+                "no-trade threshold",
+                "slippage",
+                "transaction cost"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 0
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                2,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 194,
+            "length_ratio": 1.228,
+            "fk_before": 18.84,
+            "fk_after": 16.69
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": [
+          "(Siami-Namini and Namin 2018)",
+          "(Siami-Namini and Namin 2018)",
+          "(Siami-Namini and Namin 2018)",
+          "(Khandani et al. 2010)",
+          "(Moskowitz and Grinblatt 1999)"
+        ]
+      }
+    },
+    {
+      "attempt": 8,
+      "seed": 2031624391,
+      "done_reason": "stop",
+      "raw": " Bitcoin trading on a month-by-month basis. In this study, simple and complicated machine learning and technical trading methods, including long short term memory (LSTM) with exponential moving average (EMA) crossover and the MACD and ADX algorithm (S06), were used to predict the trading direction for a month ahead. The reported result was the cumulative return of the LSTM model, which was approximately 65.23 percent in under a year, outperforming LightGBM, technical rules, and the buy-and-hold benchmark. This study serves as a baseline and indicates that machine learning outperforms technical trading, but the decomposition of the performance skill vs. the rule mechanics is still open. Our approach in this paper is more directed and seeks to fix the prediction signal and test the economic value under transaction cost, slippage, and no-trade thresholds on the same decision probability. In addition, we ask whether directional accuracy is sufficient for a profitable Bitcoin strategy, and we evaluate it beyond the next-day direction under frictions and abstention.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading on a month-by-month basis. In this study, simple and complicated machine learning and technical trading methods, including long short term memory (LSTM) with exponential moving average (EMA) crossover and the MACD and ADX algorithm (S06), were used to predict the trading direction for a month ahead. The reported result was the cumulative return of the LSTM model, which was approximately 65.23 percent in under a year, outperforming LightGBM, technical rules, and the buy-and-hold benchmark. This study serves as a baseline and indicates that machine learning outperforms technical trading, but the decomposition of the performance skill vs. the rule mechanics is still open. Our approach in this paper is more directed and seeks to fix the prediction signal and test the economic value under transaction cost, slippage, and no-trade thresholds on the same decision probability. In addition, we ask whether directional accuracy is sufficient for a profitable Bitcoin strategy, and we evaluate it beyond the next-day direction under frictions and abstention.",
+      "words": 172,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing ['65.23%'], added ['6', '65.23']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "citation_check: error bare_key (0 before, 1 after): 'In this study, simple and complicated machine learning and technical trading methods, incl...': names S06 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [
+                "65.23%"
+              ],
+              "added": [
+                "6",
+                "65.23"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 1
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 172,
+            "length_ratio": 1.089,
+            "fk_before": 18.84,
+            "fk_after": 16.93
+          }
+        },
+        "citation_check": [
+          "error bare_key (0 before, 1 after): 'In this study, simple and complicated machine learning and technical trading methods, incl...': names S06 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 9,
+      "seed": 566359508,
+      "done_reason": "stop",
+      "raw": " Bitcoin trading strategies using machine learning models like LightGBM and LSTM combined with an exponentially moving average (EMA) cross-over signal. MACD and ADX technical trading rules are also utilized in this work [Shintani 2018]. The reported results show that the LSTM model outperformed LightGBM, the technical rules, and buy-and-hold with an approximate cumulative return of 65.23% in under a year. The evaluation shows the superiority of machine learning models for Bitcoin price prediction compared to well-known technical trading rules. However, the decomposition of the performance into skills and rule mechanics is still an open question in the evaluation of machine learning models for Bitcoin price prediction. We also plan to fix the forecasting signal and evaluate the economic value of the trading strategy under transaction cost, slippage, and no-trade threshold on the same decision probability. In our work, we wish to compare machine learning models with traditional technical trading rules on the same benchmark by analyzing the directional accuracy, if any, that would lead to profitable Bitcoin strategies. To this end, we evaluate the forecast accuracy to measure the performance of the machine learning models instead of pursuing the directional accuracy to help determine the strategy.",
+      "usable": true,
+      "fit": "cut at a sentence end (1 sentence(s) removed)",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading strategies using machine learning models like LightGBM and LSTM combined with an exponentially moving average (EMA) cross-over signal. MACD and ADX technical trading rules are also utilized in this work [Shintani 2018]. The reported results show that the LSTM model outperformed LightGBM, the technical rules, and buy-and-hold with an approximate cumulative return of 65.23% in under a year. The evaluation shows the superiority of machine learning models for Bitcoin price prediction compared to well-known technical trading rules. However, the decomposition of the performance into skills and rule mechanics is still an open question in the evaluation of machine learning models for Bitcoin price prediction. We also plan to fix the forecasting signal and evaluate the economic value of the trading strategy under transaction cost, slippage, and no-trade threshold on the same decision probability. In our work, we wish to compare machine learning models with traditional technical trading rules on the same benchmark by analyzing the directional accuracy, if any, that would lead to profitable Bitcoin strategies.",
+      "words": 178,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['2018']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['next-day direction']"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "2018"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "next-day direction"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 1
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                2,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 178,
+            "length_ratio": 1.127,
+            "fk_before": 18.84,
+            "fk_after": 16.2
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 10,
+      "seed": 1631826674,
+      "done_reason": "stop",
+      "raw": " various models for the Bitcoin price on the Asian market and compared with the most successful technical trading rules. This study used a long short-term memory (LSTM) model, which has been proved to outperform light gradient boosting machine (LightGBM) and the simple moving average (SMA) crossover rule with 65.23% cumulative returns within one year. As an extension, we have designed benchmarks to compare the economic value of market timing skill under transaction costs, slippage, and no-trade thresholds on the same decision probabilities. However, our focus is to understand the factors that affect prediction accuracy and not the impact of market imperfections on the excess return.",
+      "usable": false,
+      "fit": "115 words, fewer than the 119 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 11,
+      "seed": 114035797,
+      "done_reason": "stop",
+      "raw": " Bitcoin trading performance and decided for LightGBM over LSTM, despite the fact that LSTM outperformed LightGBM in cumulative return by approximately 65.23% in under a year. The author argued that LSTM should be preferred for lower number of historical data that is needed for training, compared to the previous one. The author further demonstrated that LSTM outperformed the technical trading strategies of the Moving Average Crossover, the MACD and the ADX, as well as a buy-and-hold strategy.",
+      "usable": false,
+      "fit": "87 words, fewer than the 119 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 12,
+      "seed": 1577676837,
+      "done_reason": "stop",
+      "raw": " Bitcoin trades using the LightGBM model with the exponentially moving average (EMA) crossover, and the MACD (Moving Average Convergence/Divergence) indicator with ADX (Average Directional Movement Index) and Volume-weighted Average Price (VWAP)1 threshold rules (The Real Bitcoiner 2019). The experiment showed that the proposed LSTM (Long Short-Term Memory) model based on historical BTC/USD price produced a cumulative return of around 65.23% under a year, outperforming the LightGBM, MACD+ADX rules, and buy-and-hold strategies. We understand their result as a comparison between the approaches of machine learning and technical trading on the same asset. While we acknowledge this broad line of inquiry and would like to resolve it to take advantage of Bitcoin market knowledge if a forecasting signal proves able, we are nonetheless mindful of the issue of rule mechanics. The aforementioned experiment showed that there was approximately a 5% difference in returns between the proposed LSTM model and the LightGBM, with the former being slightly more favorable. A difference in accuracy between the ML model and technical approach could be attributable to the better performance of the former, the latter’s overfitting, or possibly the volume weighted average price threshold rule. In our note, we do not fix the accuracy benchmark and could have ended up favoring the technical approach. We are interested in preserving the direction of trade, but not the hypothetical returns; the focus is on the economic value and empirical performance of a Bitcoin trading strategy under trading frictions and abstention. The resulting returns do not necessarily reflect the findings if the number of trades and the overall trading frequency is equalized. Instead, we ask: Given the overall directional accuracy of a strategy, is there a way to test whether the Bitcoin edge is positive, negative, or nothing?",
+      "usable": true,
+      "fit": "cut at a sentence end (4 sentence(s) removed)",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trades using the LightGBM model with the exponentially moving average (EMA) crossover, and the MACD (Moving Average Convergence/Divergence) indicator with ADX (Average Directional Movement Index) and Volume-weighted Average Price (VWAP)1 threshold rules (The Real Bitcoiner 2019). The experiment showed that the proposed LSTM (Long Short-Term Memory) model based on historical BTC/USD price produced a cumulative return of around 65.23% under a year, outperforming the LightGBM, MACD+ADX rules, and buy-and-hold strategies. We understand their result as a comparison between the approaches of machine learning and technical trading on the same asset. While we acknowledge this broad line of inquiry and would like to resolve it to take advantage of Bitcoin market knowledge if a forecasting signal proves able, we are nonetheless mindful of the issue of rule mechanics. The aforementioned experiment showed that there was approximately a 5% difference in returns between the proposed LSTM model and the LightGBM, with the former being slightly more favorable. A difference in accuracy between the ML model and technical approach could be attributable to the better performance of the former, the latter’s overfitting, or possibly the volume weighted average price threshold rule.",
+      "words": 203,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms",
+          "invented_reference"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['1', '2019', '5%']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['decision probability', 'directional accuracy', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']",
+          "invented_reference: (The Real Bitcoiner 2019)"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "1",
+                "2019",
+                "5%"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "decision probability",
+                "directional accuracy",
+                "next-day direction",
+                "no-trade threshold",
+                "slippage",
+                "transaction cost"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 0
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 203,
+            "length_ratio": 1.285,
+            "fk_before": 18.84,
+            "fk_after": 19.29
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": [
+          "(The Real Bitcoiner 2019)"
+        ]
+      }
+    },
+    {
+      "attempt": 13,
+      "seed": 1425681276,
+      "done_reason": "stop",
+      "raw": " Bitcoin trading performances of the aforementioned LightGBM model against that of a recurrent neural network (RNN)-based long short-term memory (LSTM) model when taking an exponential moving average (EMA) crossover signal as input. While the RNN-LSTM model achieved a cumulative return of approximately 65.23% in under a year, it performed better than the LightGBM, technical rules like the moving average convergence divergence (MACD) (S08) with the average direction indicator (ADX) (S08) rules, and the buy-and-hold benchmark. While the benchmarks a by-product of this work, it remains an open question how the machine learning based trading system decomposes into its individual components. In contrast, we plan to fix the forecasting signal and test the economic value of the resulting directional signal under transaction cost, slippage, and no-trade threshold on the same decision probability. Since the previous related work combined machine learning with technical trading on different assets, we ask instead if directional accuracy is sufficient for a profitable Bitcoin strategy. We will then evaluate trading performances beyond the next-day directional accuracy under these frictions and abstention.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading performances of the aforementioned LightGBM model against that of a recurrent neural network (RNN)-based long short-term memory (LSTM) model when taking an exponential moving average (EMA) crossover signal as input. While the RNN-LSTM model achieved a cumulative return of approximately 65.23% in under a year, it performed better than the LightGBM, technical rules like the moving average convergence divergence (MACD) (S08) with the average direction indicator (ADX) (S08) rules, and the buy-and-hold benchmark. While the benchmarks a by-product of this work, it remains an open question how the machine learning based trading system decomposes into its individual components. In contrast, we plan to fix the forecasting signal and test the economic value of the resulting directional signal under transaction cost, slippage, and no-trade threshold on the same decision probability. Since the previous related work combined machine learning with technical trading on different assets, we ask instead if directional accuracy is sufficient for a profitable Bitcoin strategy. We will then evaluate trading performances beyond the next-day directional accuracy under these frictions and abstention.",
+      "words": 185,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['8', '8']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "citation_check: error bare_key (0 before, 1 after): 'While the RNN-LSTM model achieved a cumulative return of approximately 65.23% in under a y...': names S08 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "8",
+                "8"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 1
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                2,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 185,
+            "length_ratio": 1.171,
+            "fk_before": 18.84,
+            "fk_after": 19.01
+          }
+        },
+        "citation_check": [
+          "error bare_key (0 before, 1 after): 'While the RNN-LSTM model achieved a cumulative return of approximately 65.23% in under a y...': names S08 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "attempt": 14,
+      "seed": 833634575,
+      "done_reason": "stop",
+      "raw": " Bitcoin trading using “LightGBM, LSTM, Exponential Moving Average (EMA) crossover and Moving Average Convergence Divergence + Average Directional Index (MACD+ADX) rule” (S08). The authors reported that the LSTM cumulative return was approximately 65.23% in the under a year and that it “outperformed the LightGBM, technical rules, and a buy-and-hold strategy.” The reason we do not discuss this note in more detail is that its main goal was to compare ML and technical trading systems on the same asset. The main open issue for decomposition into signal skill and rule mechanics remains.",
+      "usable": false,
+      "fit": "101 words, fewer than the 119 needed",
+      "text": null,
+      "words": 0
+    },
+    {
+      "attempt": 15,
+      "seed": 1971764105,
+      "done_reason": "stop",
+      "raw": " Bitcoin price prediction in terms of cumulative return of various crypto trading methods including traditional technical trading rules, multi-scale ML methods like LightGBM, moving average convergence divergence (MACD) + average directional index (ADX) rules, and long short-term memory neural network (LSTM) (S08). They compared and contrasted various ML and technical trading methods and found that the LSTM method gained approximately 65.23% in cumulative return over the time scale of less than a year, outperforming the other methods. We consider a comparison of machine learning methods versus traditional technical trading rules to be a benchmark. The remaining difficulty in attributing and decomposing the predictive performance into skill and error misses is exposed by the fact that the authors themselves note: “A more comprehensive evaluation for cryptocurrencies, however, remains to be studied.” Their technical approach is too unsophisticated to assess true market value by limiting the trials to the task of one step directional forecasts.",
+      "usable": true,
+      "fit": "as generated",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin price prediction in terms of cumulative return of various crypto trading methods including traditional technical trading rules, multi-scale ML methods like LightGBM, moving average convergence divergence (MACD) + average directional index (ADX) rules, and long short-term memory neural network (LSTM) (S08). They compared and contrasted various ML and technical trading methods and found that the LSTM method gained approximately 65.23% in cumulative return over the time scale of less than a year, outperforming the other methods. We consider a comparison of machine learning methods versus traditional technical trading rules to be a benchmark. The remaining difficulty in attributing and decomposing the predictive performance into skill and error misses is exposed by the fact that the authors themselves note: “A more comprehensive evaluation for cryptocurrencies, however, remains to be studied.” Their technical approach is too unsophisticated to assess true market value by limiting the trials to the task of one step directional forecasts.",
+      "words": 162,
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "guard:numbers",
+          "guard:citations",
+          "guard:terms",
+          "citation_check"
+        ],
+        "messages": [
+          "guard:numbers: numbers changed: missing [], added ['8']",
+          "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+          "guard:terms: protected terms or acronyms lost: ['EMA', 'decision probability', 'directional accuracy', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']",
+          "citation_check: error bare_key (0 before, 1 after): 'A more direct comparison appears in a note that evaluated Bitcoin price prediction in term...': names S08 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "numbers",
+              "missing": [],
+              "added": [
+                "8"
+              ]
+            },
+            {
+              "check": "citations",
+              "missing": [
+                "S08",
+                "S08"
+              ],
+              "added": []
+            },
+            {
+              "check": "terms",
+              "missing": [
+                "EMA",
+                "decision probability",
+                "directional accuracy",
+                "next-day direction",
+                "no-trade threshold",
+                "slippage",
+                "transaction cost"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 0
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                4,
+                0
+              ],
+              "after_up_down": [
+                4,
+                1
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 158,
+            "words_after": 162,
+            "length_ratio": 1.025,
+            "fk_before": 18.84,
+            "fk_after": 19.63
+          }
+        },
+        "citation_check": [
+          "error bare_key (0 before, 1 after): 'A more direct comparison appears in a note that evaluated Bitcoin price prediction in term...': names S08 in the running text; refer to the work in words and cite its source key in one marker before the final punctuation"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    }
+  ],
+  "usable": 12,
+  "passed_checks": 0,
+  "passed_audit": 0,
+  "audit_cost_usd": 0.0,
+  "registered": [
+    "B2-PA-01"
+  ]
+}

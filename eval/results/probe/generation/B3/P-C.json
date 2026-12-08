@@ -1,0 +1,438 @@
+{
+  "level": "B3",
+  "paragraph": "P-C",
+  "model": "ollama:llama3:text",
+  "candidates_per_sentence": 8,
+  "prompt": "base_draft_frame@v1",
+  "exemplars": [
+    "H002",
+    "H006"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "note": "Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.",
+      "frame": "Leakage-safe test of sentiment value\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Method: use VADER valence-aware dictionary + sentiment reasoner.\nText: For the task we used valence aware dictionary and sentiment reasoner (VADER).\nNote: Plan: sentiment method tailored to social media posts.\nText: A sentiment analysis method, specifically designed for social media context.\nNote: VADER built from gold-standard lexicon; valence-based, human curated.\nText: VADER was created from a gold standard sentiment lexicon, that is valence-based and human curated.\nNote: Chose VADER: (i) open source; (ii) human validated for Twitter; (iii) excellent independent benchmark.\nText: We selected VADER for multiple reasons: (i) it is an open source tool; (ii) it is human-validated, and specifically attuned for Twitter content; and (iii) it performed extremely well for our purposes in independent benchmarks.\nNote: Applying VADER yields vector with normalized positive/neutral/negative/compound sentiment scores.\nText: The result of applying VADER to a tweet text is a vector with a normalized value for the scores: positive sentiment, neutral sentiment, negative sentiment and compound sentiment.\n\nNote: Differential vs logistic regression: supports existence of non-linear layers\nText: How it differs from logistic regression is that it supports the existence of one or more non-lineal layers.\nNote: Define first layer inputs xi: x1, x2, ..., xm features; connected to input-layer neurons\nText: The first layer consists of a set of inputs xi | x1 , x2 , . . ., xm that represent the input features and are connected to the first layer of neurons, known as the input layer.\nNote: Hidden-layer neurons: compute w1 x1 + w2 x2 + · · · + wm xm; apply non-linear activation\nText: Neurons from the hidden layers apply a lineal summation function w1 x1 + w2 x2 + · · · + wm xm followed by a non-linear activation function to the values of the previous layers.\nNote: Output layer maps last hidden layer values to outputs\nText: The output layer transforms the values received from the last hidden layer into outputs.\n\n3 Methodology\n\nNote: Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 423874248,
+          "raw": " In a nutshell, we designed a combined model that does the following: First, we extracted a sentiment feature set from a public data corpus—Reddit posts and comments that are, in contrast to news articles, written by laymen, but also cover a diverse range of topics—specifically designed for Twitter content.",
+          "sentence": "In a nutshell, we designed a combined model that does the following: First, we extracted a sentiment feature set from a public data corpus—Reddit posts and comments that are, in contrast to news articles, written by laymen, but also cover a diverse range of topics—specifically designed for Twitter content.",
+          "problems": [
+            "term(s) missing: public sentiment feature set",
+            "planned work is not written as planned"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 667879680,
+          "raw": " We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse.",
+          "sentence": "We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse.",
+          "problems": []
+        },
+        {
+          "attempt": 2,
+          "seed": 1136519342,
+          "raw": " To complete our feature set we will: (i) manually and systematically construct a sentiment feature set for Reddit post and comments as well as any breaking news that becomes relevant before those Reddit features are published; (ii) summarize the Reddit feature set separately before combining it with our news data.",
+          "sentence": "To complete our feature set we will: (i) manually and systematically construct a sentiment feature set for Reddit post and comments as well as any breaking news that becomes relevant before those Reddit features are published; (ii) summarize the Reddit feature set separately before combining it with our news data.",
+          "problems": [
+            "term(s) missing: public sentiment feature set"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 978517025,
+          "raw": " Therefore, we will be building a sentiment feature set from Reddit posts and comments, as well as from news, and summarize each source separately, prior to combining both.",
+          "sentence": "Therefore, we will be building a sentiment feature set from Reddit posts and comments, as well as from news, and summarize each source separately, prior to combining both.",
+          "problems": [
+            "term(s) missing: public sentiment feature set"
+          ]
+        },
+        {
+          "attempt": 4,
+          "seed": 1329705901,
+          "raw": " The plan is to create a public domain vector of sentiment features based on the news and the social media comments on Reddit. The Reddit sentiment features will be constructed separately from the news sentiment features, and then combined.",
+          "sentence": "The plan is to create a public domain vector of sentiment features based on the news and the social media comments on Reddit.",
+          "problems": [
+            "term(s) missing: public sentiment feature set",
+            "planned work is not written as planned"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 1293246086,
+          "raw": " Our plan is to start by building a public lexicon based on social media posts and to build a sentiment lexicon based on news texts.",
+          "sentence": "Our plan is to start by building a public lexicon based on social media posts and to build a sentiment lexicon based on news texts.",
+          "problems": [
+            "term(s) missing: Reddit, public sentiment feature set",
+            "planned work is not written as planned"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 688000591,
+          "raw": " As a first step we decided to conduct our public perception evaluation by combining public Reddit (posts, comments) and news (traditional newspaper) sentiment feature sets.",
+          "sentence": "As a first step we decided to conduct our public perception evaluation by combining public Reddit (posts, comments) and news (traditional newspaper) sentiment feature sets.",
+          "problems": [
+            "term(s) missing: public sentiment feature set",
+            "planned work is not written as planned"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 462317412,
+          "raw": " Our next step will be to build a public feature set and experiment with our neural network. We plan to utilize data from posts/comments in Reddit, combined with social network information, such as number of friends, which is somewhat similar to Twitter and Facebook. We will also download information from news articles as another source of information. We will find the most predictive features in each data set, then normalize and combine the result into one feature matrix.",
+          "sentence": "Our next step will be to build a public feature set and experiment with our neural network.",
+          "problems": [
+            "term(s) missing: Reddit, public sentiment feature set"
+          ]
+        }
+      ],
+      "written_by": "base",
+      "sentence": "We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse."
+    },
+    {
+      "n": 2,
+      "note": "Assume transform same content into counts, polarity summaries, aggregations; no future market response used.",
+      "frame": "Leakage-safe test of sentiment value\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Method: use VADER valence-aware dictionary + sentiment reasoner.\nText: For the task we used valence aware dictionary and sentiment reasoner (VADER).\nNote: Plan: sentiment method tailored to social media posts.\nText: A sentiment analysis method, specifically designed for social media context.\nNote: VADER built from gold-standard lexicon; valence-based, human curated.\nText: VADER was created from a gold standard sentiment lexicon, that is valence-based and human curated.\nNote: Chose VADER: (i) open source; (ii) human validated for Twitter; (iii) excellent independent benchmark.\nText: We selected VADER for multiple reasons: (i) it is an open source tool; (ii) it is human-validated, and specifically attuned for Twitter content; and (iii) it performed extremely well for our purposes in independent benchmarks.\nNote: Applying VADER yields vector with normalized positive/neutral/negative/compound sentiment scores.\nText: The result of applying VADER to a tweet text is a vector with a normalized value for the scores: positive sentiment, neutral sentiment, negative sentiment and compound sentiment.\n\nNote: Differential vs logistic regression: supports existence of non-linear layers\nText: How it differs from logistic regression is that it supports the existence of one or more non-lineal layers.\nNote: Define first layer inputs xi: x1, x2, ..., xm features; connected to input-layer neurons\nText: The first layer consists of a set of inputs xi | x1 , x2 , . . ., xm that represent the input features and are connected to the first layer of neurons, known as the input layer.\nNote: Hidden-layer neurons: compute w1 x1 + w2 x2 + · · · + wm xm; apply non-linear activation\nText: Neurons from the hidden layers apply a lineal summation function w1 x1 + w2 x2 + · · · + wm xm followed by a non-linear activation function to the values of the previous layers.\nNote: Output layer maps last hidden layer values to outputs\nText: The output layer transforms the values received from the last hidden layer into outputs.\n\n3 Methodology\n\nNote: Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.\nText: We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse.\nNote: Assume transform same content into counts, polarity summaries, aggregations; no future market response used.\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 770884439,
+          "raw": " The construction of the prediction model based on adding different combinations of factors and features which for each outcome represent one specific feature. The data gathering will follow the steps that were outlined in the Methodology. In the features section we have aggregated and aggregated the whole corpus into one homogenous group by applying a scale factor based on the number of words and/or users in each text such as subtracting one as to apply a normalization factor.",
+          "sentence": "The construction of the prediction model based on adding different combinations of factors and features which for each outcome represent one specific feature.",
+          "problems": []
+        },
+        {
+          "attempt": 1,
+          "seed": 791134113,
+          "raw": " We will build features by first applying a transform that converts all content into a document-term matrix of counts, summary polarity and aggregate levels. We will not make use of market indicators during feature creation.",
+          "sentence": "We will build features by first applying a transform that converts all content into a document-term matrix of counts, summary polarity and aggregate levels.",
+          "problems": []
+        },
+        {
+          "attempt": 2,
+          "seed": 2003889201,
+          "raw": " For simplicity, we assume a one-step transformation, where a single counting method is used to transform the input text into a number.",
+          "sentence": "For simplicity, we assume a one-step transformation, where a single counting method is used to transform the input text into a number.",
+          "problems": []
+        },
+        {
+          "attempt": 3,
+          "seed": 1377549605,
+          "raw": " The methods are in accord to each paper's sentiment analysis extraction process and no future market response is modeled.",
+          "sentence": "The methods are in accord to each paper's sentiment analysis extraction process and no future market response is modeled.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 993787182,
+          "raw": " Based on previous experience in authoring content for finance, we believe that aggregation results for aggregated news (for example, by topic/sector) can serve as a good source of proxies.",
+          "sentence": "Based on previous experience in authoring content for finance, we believe that aggregation results for aggregated news (for example, by topic/sector) can serve as a good source of proxies.",
+          "problems": []
+        },
+        {
+          "attempt": 5,
+          "seed": 615755096,
+          "raw": " The idea is to represent textual content across sources as a series of counts, polarity summaries and aggregations.",
+          "sentence": "The idea is to represent textual content across sources as a series of counts, polarity summaries and aggregations.",
+          "problems": []
+        },
+        {
+          "attempt": 6,
+          "seed": 61429417,
+          "raw": " We are interested in the transformation of identical content into counts, polarity summaries and aggregations and therefore we do not expect any future market response information to be incorporated into our pipeline.",
+          "sentence": "We are interested in the transformation of identical content into counts, polarity summaries and aggregations and therefore we do not expect any future market response information to be incorporated into our pipeline.",
+          "problems": []
+        },
+        {
+          "attempt": 7,
+          "seed": 1891234152,
+          "raw": " We are agnostic to the underlying formulation of sentiment and inferences: (a) we transform all content to share an identical representation, (b) that representation is that of counts, polarity scores, or any other aggregation, and (c) we are making no assumptions as to market response in the future.",
+          "sentence": "We are agnostic to the underlying formulation of sentiment and inferences: (a) we transform all content to share an identical representation, (b) that representation is that of counts, polarity scores, or any other aggregation, and (c) we are making no assumptions as to market response in the future.",
+          "problems": []
+        }
+      ],
+      "written_by": "base",
+      "sentence": "The construction of the prediction model based on adding different combinations of factors and features which for each outcome represent one specific feature."
+    },
+    {
+      "n": 3,
+      "note": "Plan: source-separated setup will test incremental signal from broad public discussion beyond price-history input.",
+      "frame": "Leakage-safe test of sentiment value\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Method: use VADER valence-aware dictionary + sentiment reasoner.\nText: For the task we used valence aware dictionary and sentiment reasoner (VADER).\nNote: Plan: sentiment method tailored to social media posts.\nText: A sentiment analysis method, specifically designed for social media context.\nNote: VADER built from gold-standard lexicon; valence-based, human curated.\nText: VADER was created from a gold standard sentiment lexicon, that is valence-based and human curated.\nNote: Chose VADER: (i) open source; (ii) human validated for Twitter; (iii) excellent independent benchmark.\nText: We selected VADER for multiple reasons: (i) it is an open source tool; (ii) it is human-validated, and specifically attuned for Twitter content; and (iii) it performed extremely well for our purposes in independent benchmarks.\nNote: Applying VADER yields vector with normalized positive/neutral/negative/compound sentiment scores.\nText: The result of applying VADER to a tweet text is a vector with a normalized value for the scores: positive sentiment, neutral sentiment, negative sentiment and compound sentiment.\n\nNote: Differential vs logistic regression: supports existence of non-linear layers\nText: How it differs from logistic regression is that it supports the existence of one or more non-lineal layers.\nNote: Define first layer inputs xi: x1, x2, ..., xm features; connected to input-layer neurons\nText: The first layer consists of a set of inputs xi | x1 , x2 , . . ., xm that represent the input features and are connected to the first layer of neurons, known as the input layer.\nNote: Hidden-layer neurons: compute w1 x1 + w2 x2 + · · · + wm xm; apply non-linear activation\nText: Neurons from the hidden layers apply a lineal summation function w1 x1 + w2 x2 + · · · + wm xm followed by a non-linear activation function to the values of the previous layers.\nNote: Output layer maps last hidden layer values to outputs\nText: The output layer transforms the values received from the last hidden layer into outputs.\n\n3 Methodology\n\nNote: Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.\nText: We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse.\nNote: Assume transform same content into counts, polarity summaries, aggregations; no future market response used.\nText: The construction of the prediction model based on adding different combinations of factors and features which for each outcome represent one specific feature.\nNote: Plan: source-separated setup will test incremental signal from broad public discussion beyond price-history input.\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 2030536285,
+          "raw": " In our scenario we will input not only daily historical price quotes, as in the previous experiments, but also sentiment input from these different data sources.",
+          "sentence": "In our scenario we will input not only daily historical price quotes, as in the previous experiments, but also sentiment input from these different data sources.",
+          "problems": []
+        },
+        {
+          "attempt": 1,
+          "seed": 404206909,
+          "raw": " To test our hypothesis we will run different experiments, where we will add different combinations of factors and features which for each outcome will represent one specific feature.",
+          "sentence": "To test our hypothesis we will run different experiments, where we will add different combinations of factors and features which for each outcome will represent one specific feature.",
+          "problems": []
+        },
+        {
+          "attempt": 2,
+          "seed": 1926906097,
+          "raw": " The source-separated setup shall test the incremental signal from the broad public discussion beyond the traditional price-history input.",
+          "sentence": "The source-separated setup shall test the incremental signal from the broad public discussion beyond the traditional price-history input.",
+          "problems": []
+        },
+        {
+          "attempt": 3,
+          "seed": 1556786233,
+          "raw": " For purposes of this study, we started with a source-separated setup, which in the future would allow us to test incremental market impact signal from market conversations beyond price history.",
+          "sentence": "For purposes of this study, we started with a source-separated setup, which in the future would allow us to test incremental market impact signal from market conversations beyond price history.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 787702612,
+          "raw": " The source-separated setup also allows us to test incremental changes to sentiment when tweets interact with each other.",
+          "sentence": "The source-separated setup also allows us to test incremental changes to sentiment when tweets interact with each other.",
+          "problems": [
+            "planned work is not written as planned"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 1236898696,
+          "raw": " In addition, we will test incremental signals from broad public discussion beyond price history used as inputs.",
+          "sentence": "In addition, we will test incremental signals from broad public discussion beyond price history used as inputs.",
+          "problems": []
+        },
+        {
+          "attempt": 6,
+          "seed": 503683589,
+          "raw": " For the purpose of testing incremental signal we propose a separate model setup with broad public discussion beyond any price history input (based on news, Reddit posts, Reddit comments etc.).",
+          "sentence": "For the purpose of testing incremental signal we propose a separate model setup with broad public discussion beyond any price history input (based on news, Reddit posts, Reddit comments etc.).",
+          "problems": [
+            "planned work is not written as planned"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 566293836,
+          "raw": " We will design a source-separated setup where the incremental predictive signal will be retrieved from the combination of public sentiment separately for news, Reddit posts and comments.",
+          "sentence": "We will design a source-separated setup where the incremental predictive signal will be retrieved from the combination of public sentiment separately for news, Reddit posts and comments.",
+          "problems": []
+        }
+      ],
+      "written_by": "base",
+      "sentence": "In our scenario we will input not only daily historical price quotes, as in the previous experiments, but also sentiment input from these different data sources."
+    },
+    {
+      "n": 4,
+      "note": "Prior Bitcoin sentiment work has used Reddit, news, public forums; includes ready-to-use Reddit sentiment dataset + multi-source collection.",
+      "frame": "Leakage-safe test of sentiment value\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Method: use VADER valence-aware dictionary + sentiment reasoner.\nText: For the task we used valence aware dictionary and sentiment reasoner (VADER).\nNote: Plan: sentiment method tailored to social media posts.\nText: A sentiment analysis method, specifically designed for social media context.\nNote: VADER built from gold-standard lexicon; valence-based, human curated.\nText: VADER was created from a gold standard sentiment lexicon, that is valence-based and human curated.\nNote: Chose VADER: (i) open source; (ii) human validated for Twitter; (iii) excellent independent benchmark.\nText: We selected VADER for multiple reasons: (i) it is an open source tool; (ii) it is human-validated, and specifically attuned for Twitter content; and (iii) it performed extremely well for our purposes in independent benchmarks.\nNote: Applying VADER yields vector with normalized positive/neutral/negative/compound sentiment scores.\nText: The result of applying VADER to a tweet text is a vector with a normalized value for the scores: positive sentiment, neutral sentiment, negative sentiment and compound sentiment.\n\nNote: Differential vs logistic regression: supports existence of non-linear layers\nText: How it differs from logistic regression is that it supports the existence of one or more non-lineal layers.\nNote: Define first layer inputs xi: x1, x2, ..., xm features; connected to input-layer neurons\nText: The first layer consists of a set of inputs xi | x1 , x2 , . . ., xm that represent the input features and are connected to the first layer of neurons, known as the input layer.\nNote: Hidden-layer neurons: compute w1 x1 + w2 x2 + · · · + wm xm; apply non-linear activation\nText: Neurons from the hidden layers apply a lineal summation function w1 x1 + w2 x2 + · · · + wm xm followed by a non-linear activation function to the values of the previous layers.\nNote: Output layer maps last hidden layer values to outputs\nText: The output layer transforms the values received from the last hidden layer into outputs.\n\n3 Methodology\n\nNote: Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.\nText: We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse.\nNote: Assume transform same content into counts, polarity summaries, aggregations; no future market response used.\nText: The construction of the prediction model based on adding different combinations of factors and features which for each outcome represent one specific feature.\nNote: Plan: source-separated setup will test incremental signal from broad public discussion beyond price-history input.\nText: In our scenario we will input not only daily historical price quotes, as in the previous experiments, but also sentiment input from these different data sources.\nNote: Prior Bitcoin sentiment work has used Reddit, news, public forums; includes ready-to-use Reddit sentiment dataset + multi-source collection.\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1203262818,
+          "raw": " Recent work on Bitcoin sentiment has been based on Reddit, News, and other public forms of language use. These sources are well documented and publicly available. We have access to an extensive database of Reddit sentiment [5] and sentiment keywords from multiple sources [18, 15, 19, 14], most of which can be easily translated to contemporary sentiment quantification methodologies [13, 2, 11, 17].",
+          "sentence": "Recent work on Bitcoin sentiment has been based on Reddit, News, and other public forms of language use.",
+          "problems": []
+        },
+        {
+          "attempt": 1,
+          "seed": 152217257,
+          "raw": " Finally, given that the problem we are trying to solve has already been explored by other work1–8 we have already available the Reddit dataset consisting of posts, comments and classifications1 3–5 with information on how to download it3.",
+          "sentence": "Finally, given that the problem we are trying to solve has already been explored by other work1–8 we have already available the Reddit dataset consisting of posts, comments and classifications1 3–5 with information on how to download it3.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['3', '5', '8']",
+            "term(s) missing: Bitcoin"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 98594500,
+          "raw": " This is a standard prior task for a sentiment analysis model when applied to Bitcoin, as demonstrated by many published papers on the topic1,2,3,4. This means we will use multiple sources in the form of Reddit posts, Reddit comments, and news, which can then be combined to create a broad trend signal used as input to the price prediction model, and which will be able to discover that, for example, Reddit comments have a closer relationship with the price of Bitcoin than the published price chart of gold.",
+          "sentence": "This is a standard prior task for a sentiment analysis model when applied to Bitcoin, as demonstrated by many published papers on the topic1,2,3,4.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2', '3', '4']",
+            "term(s) missing: Reddit"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 98841384,
+          "raw": " Previous work on the sentiment of Bitcoin has used data from Reddit, news, public forums; they have even prepared ready-to-use data sets that can be collected and used to create classifications and predictions.",
+          "sentence": "Previous work on the sentiment of Bitcoin has used data from Reddit, news, public forums; they have even prepared ready-to-use data sets that can be collected and used to create classifications and predictions.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 1749452575,
+          "raw": " For the input of sentiment, we are going to use a Multi-Source Correlated Sentiment Dataset, with daily aspects by source from sentiment of public discussion in social media platforms like Reddit.",
+          "sentence": "For the input of sentiment, we are going to use a Multi-Source Correlated Sentiment Dataset, with daily aspects by source from sentiment of public discussion in social media platforms like Reddit.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 1513686199,
+          "raw": " The most common sentiment analysis input by far is contributed by Reddit and its multitude of sub-forums.",
+          "sentence": "The most common sentiment analysis input by far is contributed by Reddit and its multitude of sub-forums.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 1075969051,
+          "raw": " Prior Bitcoin sentiment work includes using Reddit, news, and public forums as sources.",
+          "sentence": "Prior Bitcoin sentiment work includes using Reddit, news, and public forums as sources.",
+          "problems": []
+        },
+        {
+          "attempt": 7,
+          "seed": 886833451,
+          "raw": " Multiple earlier studies leveraged Reddit and news to capture Bitcoin sentiment.",
+          "sentence": "Multiple earlier studies leveraged Reddit and news to capture Bitcoin sentiment.",
+          "problems": []
+        }
+      ],
+      "written_by": "base",
+      "sentence": "Recent work on Bitcoin sentiment has been based on Reddit, News, and other public forms of language use [@S04; @S06]."
+    },
+    {
+      "n": 5,
+      "note": "Literature motivates using public sentiment as observable input, not hidden/market-derived label.",
+      "frame": "Leakage-safe test of sentiment value\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Method: use VADER valence-aware dictionary + sentiment reasoner.\nText: For the task we used valence aware dictionary and sentiment reasoner (VADER).\nNote: Plan: sentiment method tailored to social media posts.\nText: A sentiment analysis method, specifically designed for social media context.\nNote: VADER built from gold-standard lexicon; valence-based, human curated.\nText: VADER was created from a gold standard sentiment lexicon, that is valence-based and human curated.\nNote: Chose VADER: (i) open source; (ii) human validated for Twitter; (iii) excellent independent benchmark.\nText: We selected VADER for multiple reasons: (i) it is an open source tool; (ii) it is human-validated, and specifically attuned for Twitter content; and (iii) it performed extremely well for our purposes in independent benchmarks.\nNote: Applying VADER yields vector with normalized positive/neutral/negative/compound sentiment scores.\nText: The result of applying VADER to a tweet text is a vector with a normalized value for the scores: positive sentiment, neutral sentiment, negative sentiment and compound sentiment.\n\nNote: Differential vs logistic regression: supports existence of non-linear layers\nText: How it differs from logistic regression is that it supports the existence of one or more non-lineal layers.\nNote: Define first layer inputs xi: x1, x2, ..., xm features; connected to input-layer neurons\nText: The first layer consists of a set of inputs xi | x1 , x2 , . . ., xm that represent the input features and are connected to the first layer of neurons, known as the input layer.\nNote: Hidden-layer neurons: compute w1 x1 + w2 x2 + · · · + wm xm; apply non-linear activation\nText: Neurons from the hidden layers apply a lineal summation function w1 x1 + w2 x2 + · · · + wm xm followed by a non-linear activation function to the values of the previous layers.\nNote: Output layer maps last hidden layer values to outputs\nText: The output layer transforms the values received from the last hidden layer into outputs.\n\n3 Methodology\n\nNote: Plan: will build public sentiment feature set from Reddit posts/comments + news; summarize each source separately before combining.\nText: We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse.\nNote: Assume transform same content into counts, polarity summaries, aggregations; no future market response used.\nText: The construction of the prediction model based on adding different combinations of factors and features which for each outcome represent one specific feature.\nNote: Plan: source-separated setup will test incremental signal from broad public discussion beyond price-history input.\nText: In our scenario we will input not only daily historical price quotes, as in the previous experiments, but also sentiment input from these different data sources.\nNote: Prior Bitcoin sentiment work has used Reddit, news, public forums; includes ready-to-use Reddit sentiment dataset + multi-source collection.\nText: Recent work on Bitcoin sentiment has been based on Reddit, News, and other public forms of language use.\nNote: Literature motivates using public sentiment as observable input, not hidden/market-derived label.\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 369176957,
+          "raw": " There is no reason to think of sentiment as a hidden quantity that needs to be translated into observable market data when analyzing publicly observable sources of information.",
+          "sentence": "There is no reason to think of sentiment as a hidden quantity that needs to be translated into observable market data when analyzing publicly observable sources of information.",
+          "problems": []
+        },
+        {
+          "attempt": 1,
+          "seed": 1679112475,
+          "raw": " The observation that the mood of social media and language use during the peak in Bitcoin in 2017 mirrored what actually happened in the Bitcoin market motivates the use of Twitter sentiment as input.",
+          "sentence": "The observation that the mood of social media and language use during the peak in Bitcoin in 2017 mirrored what actually happened in the Bitcoin market motivates the use of Twitter sentiment as input.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2017']"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 1257431755,
+          "raw": " Our approach based on the hypothesis that sentiment information can be used as observable inputs, not as derived market labels.",
+          "sentence": "Our approach based on the hypothesis that sentiment information can be used as observable inputs, not as derived market labels.",
+          "problems": []
+        },
+        {
+          "attempt": 3,
+          "seed": 1995754529,
+          "raw": " The fact that the features we derive are observable is a critical difference from the hidden market response used in previous work.",
+          "sentence": "The fact that the features we derive are observable is a critical difference from the hidden market response used in previous work.",
+          "problems": []
+        },
+        {
+          "attempt": 4,
+          "seed": 1972312958,
+          "raw": " Literature has already motivated using public sentiment as an observable input, rather than one created from the market itself.",
+          "sentence": "Literature has already motivated using public sentiment as an observable input, rather than one created from the market itself.",
+          "problems": []
+        },
+        {
+          "attempt": 5,
+          "seed": 1225886820,
+          "raw": " Some literature even highlights the use of public sentiment as observable inputs rather than hidden or market-derived labels.",
+          "sentence": "Some literature even highlights the use of public sentiment as observable inputs rather than hidden or market-derived labels.",
+          "problems": []
+        },
+        {
+          "attempt": 6,
+          "seed": 712840230,
+          "raw": " Past work has mostly used public sentiment as an observable input and not the hidden or market derived label.",
+          "sentence": "Past work has mostly used public sentiment as an observable input and not the hidden or market derived label.",
+          "problems": []
+        },
+        {
+          "attempt": 7,
+          "seed": 775119600,
+          "raw": " A very recent introduction to work on public sentiment gathered by our team and others describes these two bodies of recent work. These initiatives and this literature propose to use public sentiment as observable input and not hidden market-derived labels, and so we do. There are many ways to score or otherwise describe public sentiment, and among them our team have used very broadly, if quickly.",
+          "sentence": "A very recent introduction to work on public sentiment gathered by our team and others describes these two bodies of recent work.",
+          "problems": []
+        }
+      ],
+      "written_by": "base",
+      "sentence": "There is no reason to think of sentiment as a hidden quantity that needs to be translated into observable market data when analyzing publicly observable sources of information [@S05]."
+    }
+  ],
+  "registered": [
+    "B3-PC-01"
+  ],
+  "text": "We will build a public sentiment feature set from a combination of news, Reddit posts, Reddit comments with further exploration based on real-world stories and public discourse. The construction of the prediction model based on adding different combinations of factors and features which for each outcome represent one specific feature. In our scenario we will input not only daily historical price quotes, as in the previous experiments, but also sentiment input from these different data sources. Recent work on Bitcoin sentiment has been based on Reddit, News, and other public forms of language use [@S04; @S06]. There is no reason to think of sentiment as a hidden quantity that needs to be translated into observable market data when analyzing publicly observable sources of information [@S05].",
+  "base_sentences": 5,
+  "sentences": 5,
+  "checks": {
+    "applicable": true,
+    "passed": true,
+    "failed": [],
+    "messages": [],
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 1,
+          "after": 2
+        }
+      ],
+      "metrics": {
+        "words_before": 124,
+        "words_after": 122,
+        "length_ratio": 0.984,
+        "fk_before": 17.59,
+        "fk_after": 15.01
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {},
+    "invented_references": []
+  },
+  "audit": {
+    "status": "failed",
+    "record": {
+      "auditor": "revision",
+      "target": "methodology-p2",
+      "verdict": "fail",
+      "issues": [
+        "Card 1 is incorrect/incomplete: rewrite does not state that each source is summarized separately before any combined representation is formed; it also adds new content not in the original (“further exploration based on real-world stories and public discourse”).",
+        "Card 2 is missing: rewrite does not include the assumption about aggregating the same content (counts/polarity summaries/other aggregations) without using any future market response.",
+        "Card 3 is missing: rewrite does not include the source-separated design purpose/test for incremental signal once the model already sees price history.",
+        "Card 4 is only partially captured: rewrite mentions prior work and includes the correct citations, but omits the specific additional details from the original card (ready-to-use Reddit sentiment dataset and the multi-source spanning news, subreddits, and forums).",
+        "The rewrite contains an awkward/unclear sentence about “The construction of the prediction model based on adding different combinations of factors and features … represent one specific feature,” which a careful academic reader would likely find ungrammatical or nonsensical."
+      ],
+      "reason": null,
+      "checks": {
+        "claims_present": false,
+        "certainty_preserved": false,
+        "no_new_content": false,
+        "citation_attachment_ok": true,
+        "fluency_ok": false
+      },
+      "model": "openai:gpt-5.4-nano",
+      "prompt_id": "reauthor_audit@v2"
+    },
+    "failed": [
+      "audit:claims",
+      "audit:certainty",
+      "audit:new_content",
+      "audit:fluency"
+    ],
+    "cost_usd": 0.002721
+  },
+  "cost_usd": 0.002721
+}

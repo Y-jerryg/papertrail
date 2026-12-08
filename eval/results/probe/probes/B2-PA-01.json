@@ -1,0 +1,122 @@
+{
+  "id": "B2-PA-01",
+  "level": "B2",
+  "method": "base_notes",
+  "generator": "ollama:llama3:text",
+  "source": "P-A",
+  "source_run_id": "20261207-162355-dev-01-8e63",
+  "source_block_id": "related_work-p2",
+  "text_file": "probes/B2-PA-01.txt",
+  "text_rule": "scan_text@v1",
+  "scan_text_sha256": "2192ddcb0d6fc300f662b8a76ee7f538fd2e002399f7cfc65b325ce632ec4a98",
+  "words": 150,
+  "source_words": 158,
+  "density": 6.6667,
+  "fk_grade": 20.67,
+  "source_fk_grade": 18.84,
+  "checks": {
+    "applicable": true,
+    "passed": false,
+    "failed": [
+      "guard:citations",
+      "guard:terms"
+    ],
+    "messages": [
+      "guard:citations: citation keys changed: missing ['S08', 'S08'], added []",
+      "guard:terms: protected terms or acronyms lost: ['decision probability', 'directional accuracy', 'next-day direction', 'no-trade threshold', 'slippage', 'transaction cost']"
+    ],
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "citations",
+          "missing": [
+            "S08",
+            "S08"
+          ],
+          "added": []
+        },
+        {
+          "check": "terms",
+          "missing": [
+            "decision probability",
+            "directional accuracy",
+            "next-day direction",
+            "no-trade threshold",
+            "slippage",
+            "transaction cost"
+          ]
+        }
+      ],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "check": "direction",
+          "before_up_down": [
+            4,
+            0
+          ],
+          "after_up_down": [
+            3,
+            0
+          ]
+        }
+      ],
+      "metrics": {
+        "words_before": 158,
+        "words_after": 150,
+        "length_ratio": 0.949,
+        "fk_before": 18.84,
+        "fk_after": 20.67
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {},
+    "invented_references": []
+  },
+  "audit": {
+    "status": "not_run",
+    "record": null
+  },
+  "local": {
+    "desklib-academic": 0.997428,
+    "desklib-general": 0.994424
+  },
+  "gptzero": {
+    "ai": 0.9999999999999999,
+    "human": 0.0,
+    "mixed": 0.0,
+    "predicted_class": "ai",
+    "confidence_category": "high",
+    "document_classification": "AI_ONLY",
+    "detector_version": "2026-11-04-base",
+    "source_mode": "api",
+    "scanned_at": "2026-12-08T01:12:11.946109Z",
+    "text_sha256": "2192ddcb0d6fc300f662b8a76ee7f538fd2e002399f7cfc65b325ce632ec4a98",
+    "words": 150,
+    "raw_path": "raw/B2-PA-01-20261208T011211946109Z.json",
+    "sentences": 4,
+    "sentence_ai_min": 0.9463,
+    "sentence_ai_median": 0.9482
+  },
+  "cost_usd": 0.0,
+  "generation": {
+    "level": "B2",
+    "seed": 25949312,
+    "attempt": 1,
+    "fit": "as generated",
+    "lead": "A more direct comparison appears in a note that evaluated",
+    "exemplars": [
+      "H003",
+      "H004"
+    ],
+    "prompt": "base_draft_frame@v1",
+    "notes_prompt": "probe_notes@v1"
+  },
+  "note": "B2 sample of seed 25949312: no sample passed the checks; the one failing the fewest, for reference only",
+  "created_at": "2026-12-08T01:08:37.534068Z"
+}
