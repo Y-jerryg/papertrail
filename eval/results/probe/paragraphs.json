@@ -1,0 +1,277 @@
+{
+  "text_rule": "scan_text@v1",
+  "paragraphs": [
+    {
+      "id": "P-A",
+      "task_id": "DEV-01",
+      "run_id": "20261207-162355-dev-01-8e63",
+      "section": "related_work",
+      "block_id": "related_work-p2",
+      "index": 1,
+      "title": "Forecast accuracy versus tradable Bitcoin edge",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08]. That paper reported that LSTM achieved a cumulative return of approximately 65.23% in under a year and outperformed LightGBM, the technical-analysis strategies, and baseline buy-and-hold [@S08]. The study is informative because it benchmarks machine learning against technical trading rules on the same asset, yet it still leaves open how much of the trading performance comes from raw predictive skill versus the mechanics of the trading rule itself. Our study differs by holding the forecasting signal fixed and examining how its economic value changes when transaction costs, slippage, and a no-trade threshold are imposed on the same decision probability. In that sense, we are not asking only which model predicts next-day direction better; we are asking whether better directional accuracy is enough to justify a profitable Bitcoin strategy once realistic trading frictions and abstention are considered.",
+      "words": 158,
+      "sha256": "1f7744d7871803a6b943971ce49c9990501ab4cc248ffd4c366e6fd726599a7e",
+      "fk_grade": 18.84,
+      "density": 3.1646,
+      "protected_terms": [
+        "Bitcoin",
+        "LightGBM",
+        "LSTM",
+        "ROC-AUC",
+        "MCC",
+        "Sharpe ratio",
+        "Buy&Hold",
+        "MACD",
+        "ADX",
+        "RSI",
+        "EMA",
+        "Google Trends",
+        "XGBoost",
+        "Logistic Regression",
+        "Random Forest",
+        "Time Series Split",
+        "Optuna",
+        "public-data classifier",
+        "logistic regression",
+        "next-day direction",
+        "decision probability",
+        "no-trade threshold",
+        "long-only rule",
+        "long-short rule",
+        "transaction cost",
+        "slippage",
+        "cumulative return",
+        "maximum drawdown",
+        "turnover",
+        "directional accuracy",
+        "holdout period",
+        "Bitcoin daily market data",
+        "technical feature set"
+      ],
+      "cards": [
+        {
+          "n": 1,
+          "claim": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+          "cite": "[@S08]",
+          "numbers": [],
+          "status": "prior_work",
+          "certainty": "states"
+        },
+        {
+          "n": 2,
+          "claim": "That paper reported that LSTM achieved a cumulative return of approximately 65.23% in under a year and outperformed LightGBM, the technical-analysis strategies, and baseline buy-and-hold [@S08].",
+          "cite": "[@S08]",
+          "numbers": [
+            "65.23%",
+            "a year"
+          ],
+          "status": "prior_work",
+          "certainty": "states"
+        },
+        {
+          "n": 3,
+          "claim": "The study is informative because it benchmarks machine learning against technical trading rules on the same asset, yet it still leaves open how much of the trading performance comes from raw predictive skill versus the mechanics of the trading rule itself.",
+          "cite": "",
+          "numbers": [],
+          "status": "limitation",
+          "certainty": "suggests"
+        },
+        {
+          "n": 4,
+          "claim": "Our study differs by holding the forecasting signal fixed and examining how its economic value changes when transaction costs, slippage, and a no-trade threshold are imposed on the same decision probability.",
+          "cite": "",
+          "numbers": [],
+          "status": "our_position",
+          "certainty": "states"
+        },
+        {
+          "n": 5,
+          "claim": "In that sense, we are not asking only which model predicts next-day direction better; we are asking whether better directional accuracy is enough to justify a profitable Bitcoin strategy once realistic trading frictions and abstention are considered.",
+          "cite": "",
+          "numbers": [],
+          "status": "our_position",
+          "certainty": "states"
+        }
+      ],
+      "cards_source": "runs/20261207-162355-dev-01-8e63/chains/R-w/cards/r1/related_work.json"
+    },
+    {
+      "id": "P-B",
+      "task_id": "DEV-01",
+      "run_id": "20261207-162355-dev-01-8e63",
+      "section": "introduction",
+      "block_id": "introduction-p2",
+      "index": 1,
+      "title": "Forecast accuracy versus tradable Bitcoin edge",
+      "text": "At the same time, these studies leave open an important distinction between forecasting quality and tradable usefulness. Directional accuracy, ROC-AUC, and similar classification metrics describe how well a model orders or labels next-day price movement, but they do not by themselves determine whether a trading rule remains profitable after costs or whether abstaining from weak signals improves outcomes. In practice, a model may generate a useful ranking of next-day Bitcoin moves while still producing excessive turnover or weak risk-adjusted returns once positions are actually opened and closed. This matters because a trading rule depends not only on whether the prediction is correct, but also on when the strategy enters the market, how often it trades, and how sensitive it is to frictions such as transaction costs and slippage. A backtest that treats every prediction as an action can therefore blur the line between predictive skill and realizable market edge.",
+      "words": 149,
+      "sha256": "63f36383dfb390982a9297befcbfa970d0244d98bed975e4410465ab98fc7c77",
+      "fk_grade": 17.65,
+      "density": 3.3557,
+      "protected_terms": [
+        "Bitcoin",
+        "LightGBM",
+        "LSTM",
+        "ROC-AUC",
+        "MCC",
+        "Sharpe ratio",
+        "Buy&Hold",
+        "MACD",
+        "ADX",
+        "RSI",
+        "EMA",
+        "Google Trends",
+        "XGBoost",
+        "Logistic Regression",
+        "Random Forest",
+        "Time Series Split",
+        "Optuna",
+        "public-data classifier",
+        "logistic regression",
+        "next-day direction",
+        "decision probability",
+        "no-trade threshold",
+        "long-only rule",
+        "long-short rule",
+        "transaction cost",
+        "slippage",
+        "cumulative return",
+        "maximum drawdown",
+        "turnover",
+        "directional accuracy",
+        "holdout period",
+        "Bitcoin daily market data",
+        "technical feature set"
+      ],
+      "cards": [
+        {
+          "n": 1,
+          "claim": "These studies leave open an important distinction between forecasting quality and tradable usefulness.",
+          "cite": "",
+          "numbers": [],
+          "status": "background",
+          "certainty": "states"
+        },
+        {
+          "n": 2,
+          "claim": "Directional accuracy, ROC-AUC, and similar classification metrics describe ordering or labeling next-day price movement but do not by themselves determine trading rule profitability after costs or abstention outcomes.",
+          "cite": "",
+          "numbers": [],
+          "status": "background",
+          "certainty": "states"
+        },
+        {
+          "n": 3,
+          "claim": "A model may generate a useful ranking of next-day Bitcoin moves while producing excessive turnover or weak risk-adjusted returns once positions are opened and closed.",
+          "cite": "",
+          "numbers": [],
+          "status": "background",
+          "certainty": "states"
+        },
+        {
+          "n": 4,
+          "claim": "A trading rule depends not only on whether the prediction is correct but also on when the strategy enters the market, how often it trades, and sensitivity to frictions such as transaction costs and slippage.",
+          "cite": "",
+          "numbers": [],
+          "status": "background",
+          "certainty": "states"
+        },
+        {
+          "n": 5,
+          "claim": "A backtest that treats every prediction as an action can blur the line between predictive skill and realizable market edge.",
+          "cite": "",
+          "numbers": [],
+          "status": "background",
+          "certainty": "suggests"
+        }
+      ],
+      "cards_source": "runs/20261207-162355-dev-01-8e63/chains/R-w/cards/r1/introduction.json"
+    },
+    {
+      "id": "P-C",
+      "task_id": "DEV-02",
+      "run_id": "20261207-162649-dev-02-8aad",
+      "section": "methodology",
+      "block_id": "methodology-p2",
+      "index": 1,
+      "title": "Leakage-safe test of sentiment value",
+      "text": "Our public sentiment feature set will be constructed from Reddit posts, Reddit comments, and news text drawn from those public sources, with each source summarized separately before any combined representation is formed. We assume that the same content can be transformed into counts, polarity summaries, or other aggregations without using any future market response. This source-separated design will let us test whether broad public discussion carries any incremental signal once the model already sees price history. Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums [@S04; @S06]. That literature motivates using public sentiment as an observable input rather than a hidden or market-derived label [@S05].",
+      "words": 124,
+      "sha256": "10406098b6b6b25af201cccf4d96b2be94bcd76f345146c3637a68077fcc7fb3",
+      "fk_grade": 17.59,
+      "density": 4.0323,
+      "protected_terms": [
+        "Bitcoin",
+        "Reddit",
+        "Google Trends",
+        "DQN",
+        "LSTM",
+        "ARIMA",
+        "RMSE",
+        "Sharpe ratio",
+        "F1-score",
+        "Granger causality",
+        "daily bitcoin direction forecast",
+        "price-only baseline",
+        "price-plus-sentiment model",
+        "public sentiment feature set",
+        "reddit sentiment source",
+        "news sentiment source",
+        "leakage-safe temporal alignment",
+        "walk-forward split",
+        "embargoed test window",
+        "nested hyperparameter tuning",
+        "directional accuracy",
+        "directional F1",
+        "fold-level performance gap",
+        "random-walk baseline",
+        "majority-class baseline"
+      ],
+      "cards": [
+        {
+          "n": 1,
+          "claim": "Our public sentiment feature set will be constructed from Reddit posts, Reddit comments, and news text drawn from those public sources, with each source summarized separately before any combined representation is formed.",
+          "cite": "",
+          "numbers": [],
+          "status": "our_plan",
+          "certainty": "planned"
+        },
+        {
+          "n": 2,
+          "claim": "We assume that the same content can be transformed into counts, polarity summaries, or other aggregations without using any future market response.",
+          "cite": "",
+          "numbers": [],
+          "status": "our_position",
+          "certainty": "states"
+        },
+        {
+          "n": 3,
+          "claim": "This source-separated design will let us test whether broad public discussion carries any incremental signal once the model already sees price history.",
+          "cite": "",
+          "numbers": [],
+          "status": "our_plan",
+          "certainty": "planned"
+        },
+        {
+          "n": 4,
+          "claim": "Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums.",
+          "cite": "[@S04; @S06]",
+          "numbers": [],
+          "status": "prior_work",
+          "certainty": "states"
+        },
+        {
+          "n": 5,
+          "claim": "That literature motivates using public sentiment as an observable input rather than a hidden or market-derived label.",
+          "cite": "[@S05]",
+          "numbers": [],
+          "status": "our_position",
+          "certainty": "suggests"
+        }
+      ],
+      "cards_source": "runs/20261207-162649-dev-02-8aad/chains/R-w/cards/r1/methodology.json"
+    }
+  ],
+  "history": []
+}

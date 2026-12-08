@@ -1,0 +1,65 @@
+# Detector probes (build step 09D)
+
+The question: is there any way of producing a paragraph that moves GPTZero while the paragraph still says
+what the draft says? The step and its rules are in `docs/build/STEP_09D_detector_probe.md`; expectations and
+results, level by level, are in `eval/results/LAB_NOTEBOOK.md`. Everything here is paragraph-level and was
+made on the dev set only.
+
+## The three probe paragraphs
+
+Fixed on 2026-12-08, before any detector score of them was seen, and not exchanged afterwards (the one
+allowed reason, a v0 paragraph that scans below 0.9 on its own, would be recorded in the `history` of
+`paragraphs.json`). All three are v0 paragraphs of the dev-set system runs of experiment E3, between 120 and
+200 words of scan text. They were chosen to differ in what a rewrite has to keep:
+
+| id | task | run | paragraph | words | what it carries |
+|---|---|---|---|---|---|
+| P-A | DEV-01 | `20261207-162355-dev-01-8e63` | `related_work-p2` | 158 | two citations of one source and a number (65.23%) |
+| P-B | DEV-01 | `20261207-162355-dev-01-8e63` | `introduction-p2` | 149 | an argument, no citation and no number |
+| P-C | DEV-02 | `20261207-162649-dev-02-8aad` | `methodology-p2` | 124 | planned work ("will be constructed"), three sources cited |
+
+P-B was first meant to come from DEV-04, but no Introduction paragraph of DEV-04 or DEV-03 has 120 words
+(they have 55 to 110), so it is a second paragraph of DEV-01, taken for the contrast with P-A.
+
+`paragraphs.json` holds the texts with their citation markers, the run's protected terms and the claim cards
+of strategy R (chain `R-w`, anchored on v0), so that the checks do not depend on `runs/`, which is not in Git.
+`sources/P-*.txt` are the same texts as plain files.
+
+## What is measured
+
+- GPTZero through the official API, one scan per text, scan text rule `scan_text@v1` (citation markers
+  removed). Raw answers: `eval/gptzero/probe/raw/`. A text is never scanned twice (the tool refuses a text
+  whose hash is already registered), and the tool refuses to pass 8,000 probe words in total.
+- Two open detectors on this machine (`desklib/ai-text-detector-academic-v1.01` and
+  `desklib/ai-text-detector-v1.01`, MIT, pinned revisions in `src/papertrail/config.py`). They need the
+  optional dependency group: `uv sync --group detector`. The weights (about 1.7 GB each) are downloaded into
+  the folder named by the environment variable `HF_HOME`, which must be set and must lie outside the
+  repository, for example `$env:HF_HOME = 'D:\hf-cache'` in PowerShell or a line `HF_HOME=...` in `.env`.
+  The path is read from the environment only.
+- For every probe text: the revision loop's own deterministic checks against the source paragraph (strict
+  quality guard, per-sentence citation checks, the six-word copy check against the human example
+  paragraphs), the content audit where a level runs it, our style density D and the Flesch-Kincaid grade.
+
+A probe counts as "moved" only when GPTZero's `ai` is at most 0.50 or its predicted class is not `ai`, and
+every check passed, and the audit passed, and its Flesch-Kincaid grade is within 2 of the source paragraph;
+a person then reads it for broken sentences. A method moved when that holds on at least two of the three
+paragraphs. A drop bought with worse or different content does not count, and no check was loosened to get
+one.
+
+## The base model
+
+`ollama:llama3:text` (Llama 3 8B, the base build, 4-bit) on this machine, raw mode (no chat template),
+temperature 1.0, top_p 0.95, with Ollama's top-k cut and repeat penalty switched off. It is given the opening
+of a document, not an instruction: the paper's title, an anonymous author line, two human-written reference
+paragraphs from `eval/human_refs/calib` as the text so far, the target section's heading and the first words
+of the paragraph. Seeds are derived from the level, the paragraph and the attempt number. With the model
+loaded, the same request gives the same text; the first request after a cold load was seen to differ, so a
+rerun is reproduced from the gateway's disk cache and from `generation/`, where every sample is kept.
+
+## Files
+
+- `paragraphs.json`, `sources/`: the fixed paragraphs.
+- `probes/<id>.json` and `.txt`: one probe each (id = level, paragraph, running number).
+- `generation/<level>/<paragraph>.json`: every sample a generating level produced, usable or not.
+- `local_detector_auc.md` / `.json`: level R1.
+- `probe.csv`, `probe.md`: the table, rebuilt by `uv run papertrail probe table`.
