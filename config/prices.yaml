@@ -27,3 +27,12 @@ models:
     output: 0
     checked_on: "2026-12-08"
     source: "local model, not billed"
+  # Build step 09D, level R3 (an instruction model that accepts a temperature; a control, not a pipeline
+  # model). Standard prices read from the official OpenAI pricing page on 2026-12-08 and confirmed by the
+  # user the same day. The page lists the model among the older, deprecated ones; the key still serves it.
+  "openai:gpt-4o-mini":
+    input: 0.15
+    cached_input: 0.075
+    output: 0.60
+    checked_on: "2026-12-08"
+    source: "https://developers.openai.com/api/docs/pricing (standard tier), confirmed by the user"
