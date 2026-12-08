@@ -2,7 +2,7 @@
 
 One row per probe text. GPTZero through the official API, one scan per text, text rule `scan_text@v1` (citation markers removed). A probe counts as moved only when GPTZero's ai is at most 0.50 or its predicted class is not ai, and every deterministic check passed, and the audit passed, and its Flesch-Kincaid grade is within 2 of the source paragraph. D is our rule-based style density (not an AI detector). Short texts give unstable detector scores.
 
-18 probe(s), 18 scanned, 2,630 words sent to GPTZero (stop line 8,000).
+21 probe(s), 21 scanned, 3,061 words sent to GPTZero (stop line 8,000).
 
 | probe | method | generator | source | words | AI | mixed | human | class | sentence AI min / median | local | checks | audit | D | FK (source) | moved |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,8 +19,11 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 | B2-PB-01 | base_notes | ollama:llama3:text | P-B | 177 | 0.544 | 0.456 | 0.000 | ai | 0.151 / 0.252 | desklib-academic 0.990; desklib-general 0.597 | yes | failed | 14.12 | 16.5 (17.6) | no |
 | B2-PC-01 | base_notes | ollama:llama3:text | P-C | 99 | 0.003 | 0.000 | 0.997 | human | 0.009 / 0.009 | desklib-academic 0.917; desklib-general 0.196 | no (citation_check) | not_run | 0.00 | 14.9 (17.6) | no |
 | B3-PA-01 | base_stitch | ollama:llama3:text + openai:gpt-5.4-mini fallback | P-A | 144 | 0.107 | 0.000 | 0.893 | human | 0.206 / 0.254 | desklib-academic 0.034; desklib-general 0.011 | yes | failed | 6.94 | 17.4 (18.8) | no |
+| B3-PA-02 | base_stitch | ollama:llama3:text + openai:gpt-5.4-mini fallback | P-A | 158 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 0.270; desklib-general 0.049 | no (citation_check) | not_run | 3.16 | 18.5 (18.8) | no |
 | B3-PB-01 | base_stitch | ollama:llama3:text | P-B | 148 | 1.000 | 0.000 | 0.000 | ai | 0.997 / 0.997 | desklib-academic 0.484; desklib-general 0.014 | yes | failed | 0.00 | 15.7 (17.6) | no |
+| B3-PB-02 | base_stitch | ollama:llama3:text | P-B | 133 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 0.403; desklib-general 0.140 | yes | failed | 0.00 | 16.8 (17.6) | no |
 | B3-PC-01 | base_stitch | ollama:llama3:text | P-C | 122 | 0.002 | 0.000 | 0.998 | human | 0.007 / 0.008 | desklib-academic 0.990; desklib-general 0.131 | yes | failed | 4.10 | 15.0 (17.6) | no |
+| B3-PC-02 | base_stitch | ollama:llama3:text | P-C | 140 | 1.000 | 0.000 | 0.000 | ai | 0.998 / 0.998 | desklib-academic 0.778; desklib-general 0.008 | yes | failed | 3.57 | 17.7 (17.6) | no |
 | R0-PA-01 | v0_original | system v0 (openai:gpt-5.4-mini) | P-A | 158 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 0.418 | n/a | not_run | 3.16 | 18.8 (18.8) | control |
 | R0-PB-01 | v0_original | system v0 (openai:gpt-5.4-mini) | P-B | 149 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 1.000; desklib-general 0.988 | n/a | not_run | 3.36 | 17.6 (17.6) | control |
 | R0-PC-01 | v0_original | system v0 (openai:gpt-5.4-mini) | P-C | 124 | 1.000 | 0.000 | 0.000 | ai | 1.000 / 1.000 | desklib-academic 0.987; desklib-general 0.098 | n/a | not_run | 4.03 | 17.6 (17.6) | control |
@@ -31,7 +34,7 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 |---|---|---|---|---|---|---|
 | B1 | base_continue | 9 | 9 | P-A, P-B, P-C | none | no |
 | B2 | base_notes | 3 | 3 | P-C | none | no |
-| B3 | base_stitch | 3 | 3 | P-A, P-C | none | no |
+| B3 | base_stitch | 6 | 6 | P-A, P-C | none | no |
 
 ## Notes
 
@@ -48,5 +51,8 @@ One row per probe text. GPTZero through the official API, one scan per text, tex
 - B2-PB-01: B2 sample of seed 502084024: passed the checks, failed the audit; for reference only
 - B2-PC-01: B2 sample of seed 1396779951: no sample passed the checks; the one failing the fewest, for reference only
 - B3-PA-01: B3: 4 of 5 sentences by the base model; checks passed, audit failed
+- B3-PA-02: B3-16-coverage: 4 of 5 sentences by the base model, candidate chosen: coverage; checks failed; for reference only
 - B3-PB-01: B3: 5 of 5 sentences by the base model; checks passed, audit failed
+- B3-PB-02: B3-16-coverage: 5 of 5 sentences by the base model, candidate chosen: coverage; checks passed, audit failed
 - B3-PC-01: B3: 5 of 5 sentences by the base model; checks passed, audit failed
+- B3-PC-02: B3-16-coverage: 5 of 5 sentences by the base model, candidate chosen: coverage; checks passed, audit failed

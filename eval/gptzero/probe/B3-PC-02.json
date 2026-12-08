@@ -1,0 +1,18 @@
+{
+  "id": "B3-PC-02",
+  "ai": 1.0,
+  "human": 0.0,
+  "mixed": 0.0,
+  "predicted_class": "ai",
+  "confidence_category": "high",
+  "document_classification": "AI_ONLY",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-08T01:17:19.949136Z",
+  "text_sha256": "da568f8036879eeaad05f7c7a380dbb4433697824c9e18dee890bab70bc3ff62",
+  "words": 140,
+  "raw_path": "raw/B3-PC-02-20261208T011719949136Z.json",
+  "sentences": 5,
+  "sentence_ai_min": 0.9979,
+  "sentence_ai_median": 0.9982
+}

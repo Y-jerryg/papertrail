@@ -1,0 +1,793 @@
+{
+  "level": "B3-16-coverage",
+  "paragraph": "P-B",
+  "model": "ollama:llama3:text",
+  "candidates_per_sentence": 16,
+  "select": "coverage",
+  "prompt": "base_draft_frame@v1",
+  "exemplars": [
+    "H001",
+    "H005"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "note": "Gap persists: forecast accuracy vs tradable value",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Complexity attribution: multiple interacting factors/uncertainties in markets—economic & political conditions; human behavior.\nText: The complexity of the task can be attributed to the multiple factors and uncertainties that interact in the markets including economic and political conditions, as well as human behavior.\nNote: Predicting market price movements consistently: difficult though possible.\nText: Being able to consistently predict the market price movements is quite difficult, but not impossible.\nNote: Prior academic research: market price movements nonrandom; highly non-linear, dynamic behavior.\nText: According to academic research, movements in the market prices are not random, but behave in a highly non-linear and dynamic way.\nNote: Earlier studies: exact future price not required for profit from financial predictions.\nText: Previous studies have also shown that it is not necessary to be able to foretell the exact value of the future price in order to make profit in financial predictions.\nNote: Practical outcome: predicting market direction rather than value may yield greater profits.\nText: In reality, predicting the market direction as compared to its value can result in higher profits.\n\nNote: Market: high volatility; no closed trading periods; smaller capitalization; abundant market data.\nText: This market is characterized by high volatility, no closed trading periods, relatively smaller capitalization, and high market data availability.\nNote: Crypto-market financial feasibility: documented; underlying algorithms: validated in other fields too.\nText: The financial feasibility of the cryptocurrency market in relation to other markets has been documented and the algorithms upon which the cryptocurrencies operate have been validated in other fields as well.\nNote: Crypto market: independent behavior; yet strongly influenced by Asian economies.\nText: The cryptocurrency market seems to behave independently from the other financial markets, but there is a strongly influenced by Asian economies.\nNote: Mining tech: offers feasible alternative to traditional markets, e.g., gold.\nText: Part of the appeal behind this market is that the technology used for mining cryptocurrency provides feasible alternative to more traditional markets such as gold.\n\nNote: Gap persists: forecast accuracy vs tradable value\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1757100750,
+          "raw": " Even with the success stories of earlier work in market direction and, for that matter, stock price prediction, and with the availability of a lot more market data, the gap between the forecast accuracy and tradable value remains quite substantial.",
+          "sentence": "Even with the success stories of earlier work in market direction and, for that matter, stock price prediction, and with the availability of a lot more market data, the gap between the forecast accuracy and tradable value remains quite substantial.",
+          "problems": [],
+          "note_coverage": 0.8
+        },
+        {
+          "attempt": 1,
+          "seed": 1278182316,
+          "raw": " While the competitive environment may be seen as quite established in terms of forecasting skills, it still seems to be the case that there is a gap present in the market, meaning that while the forecasting skills are deemed to be quite accurate, their value is questioned in a practical context.",
+          "sentence": "While the competitive environment may be seen as quite established in terms of forecasting skills, it still seems to be the case that there is a gap present in the market, meaning that while the forecasting skills are deemed to be quite accurate, their value is questioned in a practical context.",
+          "problems": [],
+          "note_coverage": 0.6
+        },
+        {
+          "attempt": 2,
+          "seed": 538911430,
+          "raw": " This gap persists as you will see in the results of this analysis",
+          "sentence": "This gap persists as you will see in the results of this analysis",
+          "problems": [
+            "not a finished sentence"
+          ],
+          "note_coverage": 0.2
+        },
+        {
+          "attempt": 3,
+          "seed": 568611665,
+          "raw": " This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background.",
+          "sentence": "This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 4,
+          "seed": 1748322628,
+          "raw": " A significant gap persists between the documented accuracy in forecasting and its tradable value.",
+          "sentence": "A significant gap persists between the documented accuracy in forecasting and its tradable value.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 5,
+          "seed": 1058825298,
+          "raw": " In general, a large discrepancy exists between the level of accuracy of the forecasts and the amount of the value that can be traded.",
+          "sentence": "In general, a large discrepancy exists between the level of accuracy of the forecasts and the amount of the value that can be traded.",
+          "problems": [],
+          "note_coverage": 0.6
+        },
+        {
+          "attempt": 6,
+          "seed": 1860877529,
+          "raw": " The gap still exists between accurately predicting and actually using this forecasting capability.",
+          "sentence": "The gap still exists between accurately predicting and actually using this forecasting capability.",
+          "problems": [],
+          "note_coverage": 0.4
+        },
+        {
+          "attempt": 7,
+          "seed": 2089665137,
+          "raw": " Even if we do have many models to estimate short-term changes and tests to see which one has a higher accurate forecast, this does not show that the crypto market has its own distinct features.",
+          "sentence": "Even if we do have many models to estimate short-term changes and tests to see which one has a higher accurate forecast, this does not show that the crypto market has its own distinct features.",
+          "problems": [],
+          "note_coverage": 0.4
+        },
+        {
+          "attempt": 8,
+          "seed": 1680800655,
+          "raw": " A gap still persists regarding the forecast accuracy as compared to the tradable value.",
+          "sentence": "A gap still persists regarding the forecast accuracy as compared to the tradable value.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 9,
+          "seed": 26034445,
+          "raw": " In spite of a lot of research into the forecasting of price movements, the gap still persists between the accuracy of these predictions, and their tradable value.",
+          "sentence": "In spite of a lot of research into the forecasting of price movements, the gap still persists between the accuracy of these predictions, and their tradable value.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 10,
+          "seed": 1938406464,
+          "raw": " Despite all the research done and proposed value of price predictions in prediction markets, the validity of these claims is yet to be proven.",
+          "sentence": "Despite all the research done and proposed value of price predictions in prediction markets, the validity of these claims is yet to be proven.",
+          "problems": [],
+          "note_coverage": 0.2
+        },
+        {
+          "attempt": 11,
+          "seed": 1820012406,
+          "raw": " An ongoing gap has also been identified as to whether accurate forecasts of this market could generate any tradable value.",
+          "sentence": "An ongoing gap has also been identified as to whether accurate forecasts of this market could generate any tradable value.",
+          "problems": [],
+          "note_coverage": 0.8
+        },
+        {
+          "attempt": 12,
+          "seed": 1710520540,
+          "raw": " The current studies investigate this market and seek to address a persistent gap between the general forecast accuracy and the actual tradable value.",
+          "sentence": "The current studies investigate this market and seek to address a persistent gap between the general forecast accuracy and the actual tradable value.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 13,
+          "seed": 937839508,
+          "raw": " This gap has always existed, in relation to the lack of an obvious connection between the currently available information and the way in which financial markets react, in general.",
+          "sentence": "This gap has always existed, in relation to the lack of an obvious connection between the currently available information and the way in which financial markets react, in general.",
+          "problems": [],
+          "note_coverage": 0.0
+        },
+        {
+          "attempt": 14,
+          "seed": 1379649614,
+          "raw": " The gap has persisted between forecast accuracy as compared to the tradable value.",
+          "sentence": "The gap has persisted between forecast accuracy as compared to the tradable value.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 15,
+          "seed": 155520833,
+          "raw": " While the gap persists, research has still shown that accuracy of forecast of crypto-currency prices can be increased by considering the tradable value of crypto-currencies.",
+          "sentence": "While the gap persists, research has still shown that accuracy of forecast of crypto-currency prices can be increased by considering the tradable value of crypto-currencies.",
+          "problems": [],
+          "note_coverage": 1.0
+        }
+      ],
+      "written_by": "base",
+      "sentence": "This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background."
+    },
+    {
+      "n": 2,
+      "note": "ROC-AUC: ranking/labeling ability for next-day returns; metric alone cannot guarantee profitability net of trading frictions or benefit of abstention",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Complexity attribution: multiple interacting factors/uncertainties in markets—economic & political conditions; human behavior.\nText: The complexity of the task can be attributed to the multiple factors and uncertainties that interact in the markets including economic and political conditions, as well as human behavior.\nNote: Predicting market price movements consistently: difficult though possible.\nText: Being able to consistently predict the market price movements is quite difficult, but not impossible.\nNote: Prior academic research: market price movements nonrandom; highly non-linear, dynamic behavior.\nText: According to academic research, movements in the market prices are not random, but behave in a highly non-linear and dynamic way.\nNote: Earlier studies: exact future price not required for profit from financial predictions.\nText: Previous studies have also shown that it is not necessary to be able to foretell the exact value of the future price in order to make profit in financial predictions.\nNote: Practical outcome: predicting market direction rather than value may yield greater profits.\nText: In reality, predicting the market direction as compared to its value can result in higher profits.\n\nNote: Market: high volatility; no closed trading periods; smaller capitalization; abundant market data.\nText: This market is characterized by high volatility, no closed trading periods, relatively smaller capitalization, and high market data availability.\nNote: Crypto-market financial feasibility: documented; underlying algorithms: validated in other fields too.\nText: The financial feasibility of the cryptocurrency market in relation to other markets has been documented and the algorithms upon which the cryptocurrencies operate have been validated in other fields as well.\nNote: Crypto market: independent behavior; yet strongly influenced by Asian economies.\nText: The cryptocurrency market seems to behave independently from the other financial markets, but there is a strongly influenced by Asian economies.\nNote: Mining tech: offers feasible alternative to traditional markets, e.g., gold.\nText: Part of the appeal behind this market is that the technology used for mining cryptocurrency provides feasible alternative to more traditional markets such as gold.\n\nNote: Gap persists: forecast accuracy vs tradable value\nText: This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background.\nNote: ROC-AUC: ranking/labeling ability for next-day returns; metric alone cannot guarantee profitability net of trading frictions or benefit of abstention\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1059127529,
+          "raw": " The main issue is that the ROC-AUC metric does not guarantee that trading at the predicted next-day returns will lead to profits net of trading frictions or the benefits of abstaining from the market altogether.",
+          "sentence": "The main issue is that the ROC-AUC metric does not guarantee that trading at the predicted next-day returns will lead to profits net of trading frictions or the benefits of abstaining from the market altogether.",
+          "problems": [],
+          "note_coverage": 0.5714
+        },
+        {
+          "attempt": 1,
+          "seed": 1070599761,
+          "raw": " However, an AUC, a standard indicator of the ability of the ranking or labeling algorithm to classify the values next day, cannot guarantee the profitability in terms of trading frictions or benefit of abstention.",
+          "sentence": "However, an AUC, a standard indicator of the ability of the ranking or labeling algorithm to classify the values next day, cannot guarantee the profitability in terms of trading frictions or benefit of abstention.",
+          "problems": [
+            "term(s) missing: ROC-AUC"
+          ],
+          "note_coverage": 0.7857
+        },
+        {
+          "attempt": 2,
+          "seed": 1032120404,
+          "raw": " This metric alone cannot guarantee the profitability of the cryptocurrency market next-day returns that are calculated based on the historical background and the estimation of how useful it can be in providing ranking and labeling. The scalability of the model is also limited.",
+          "sentence": "This metric alone cannot guarantee the profitability of the cryptocurrency market next-day returns that are calculated based on the historical background and the estimation of how useful it can be in providing ranking and labeling.",
+          "problems": [
+            "term(s) missing: ROC-AUC"
+          ],
+          "note_coverage": 0.6429
+        },
+        {
+          "attempt": 3,
+          "seed": 976715734,
+          "raw": " A metric called ROC-AUC has been used in order to evaluate the cryptocurrency market performance against the accuracy of forecasting. The ROC-AUC can measure the rank and label for the next-day returns and although it is not enough to guarantee the profitability of the market, it is considered a worthwhile metric.",
+          "sentence": "A metric called ROC-AUC has been used in order to evaluate the cryptocurrency market performance against the accuracy of forecasting.",
+          "problems": [],
+          "note_coverage": 0.0714
+        },
+        {
+          "attempt": 4,
+          "seed": 1215816556,
+          "raw": " The ROC-AUC is a ranking and labeling ability for next-day returns and so, it is difficult to guarantee profitability net of trading frictions in a metric that is based on the ability of a return prediction algorithm to outperform the market.",
+          "sentence": "The ROC-AUC is a ranking and labeling ability for next-day returns and so, it is difficult to guarantee profitability net of trading frictions in a metric that is based on the ability of a return prediction algorithm to outperform the market.",
+          "problems": [],
+          "note_coverage": 0.7143
+        },
+        {
+          "attempt": 5,
+          "seed": 1828295959,
+          "raw": " The ROC-AUC performance criteria looks at the algorithm’s ability to label and rank the returns on the following day, however it does not guarantee that the model would ensure profitability on that day, net of any trading frictions or the benefit of abstention.",
+          "sentence": "The ROC-AUC performance criteria looks at the algorithm’s ability to label and rank the returns on the following day, however it does not guarantee that the model would ensure profitability on that day, net of any trading frictions or the benefit of abstention.",
+          "problems": [],
+          "note_coverage": 0.5714
+        },
+        {
+          "attempt": 6,
+          "seed": 15040079,
+          "raw": " For example, the receiver operating characteristic (ROC)-AUC can be used to quantify the ranking and labeling ability for the market’s next-day returns. Nevertheless, one must be aware that this metric alone does not guarantee profitability with regard to the costs that are involved in the transaction frictions or the benefits that one may obtain from abstaining from trading.",
+          "sentence": "For example, the receiver operating characteristic (ROC)-AUC can be used to quantify the ranking and labeling ability for the market’s next-day returns.",
+          "problems": [
+            "term(s) missing: ROC-AUC"
+          ],
+          "note_coverage": 0.3571
+        },
+        {
+          "attempt": 7,
+          "seed": 1575080825,
+          "raw": " When the accuracy of a model's next-day returns ranking/labeling ability is measured with the ROC-AUC metric alone, this is not enough to guarantee profitability net of trading frictions or the benefit of abstention.",
+          "sentence": "When the accuracy of a model's next-day returns ranking/labeling ability is measured with the ROC-AUC metric alone, this is not enough to guarantee profitability net of trading frictions or the benefit of abstention.",
+          "problems": [],
+          "note_coverage": 0.9286
+        },
+        {
+          "attempt": 8,
+          "seed": 1589481993,
+          "raw": " ROC-AUC is capable of evaluating the model in terms of its ability to rank or label the market prices for the next day, but it is not guaranteed that the results will be profitable when considering the trading frictions and the benefit of not trading at all.",
+          "sentence": "ROC-AUC is capable of evaluating the model in terms of its ability to rank or label the market prices for the next day, but it is not guaranteed that the results will be profitable when considering the trading frictions and the benefit of not trading at all.",
+          "problems": [],
+          "note_coverage": 0.5
+        },
+        {
+          "attempt": 9,
+          "seed": 1632583167,
+          "raw": " The receiver operating characteristic-Area Under the Curve (ROC-AUC) metric provides a measure of the ability of the algorithm’s forecasting ability in relation to the next day’s returns, but it alone cannot guarantee profitability net of trading frictions or the benefits of abstention.",
+          "sentence": "The receiver operating characteristic-Area Under the Curve (ROC-AUC) metric provides a measure of the ability of the algorithm’s forecasting ability in relation to the next day’s returns, but it alone cannot guarantee profitability net of trading frictions or the benefits of abstention.",
+          "problems": [],
+          "note_coverage": 0.8571
+        },
+        {
+          "attempt": 10,
+          "seed": 553636566,
+          "raw": " While the research has shown that an AUC level of ROC is possible if next-day returns are able to be ranked or labeled as neutral or as directional buy or sell, that is not enough. The profitability of the entire analysis cannot be guaranteed with this metric alone, taking into consideration trading frictions that cause the investor to lose on the transaction or the benefit of abstinence in case the trading decisions prove to be inaccurate.",
+          "sentence": "While the research has shown that an AUC level of ROC is possible if next-day returns are able to be ranked or labeled as neutral or as directional buy or sell, that is not enough.",
+          "problems": [
+            "term(s) missing: ROC-AUC"
+          ],
+          "note_coverage": 0.1429
+        },
+        {
+          "attempt": 11,
+          "seed": 1281763693,
+          "raw": " Using the metric ROC-AUC, which determines how well one can rank or label the cryptocurrency prices’ next-day returns, and while this metric alone cannot guarantee profitability, because there are transaction costs, latencies, and more importantly the benefit of abstention, it can be used as an indication of future performance.",
+          "sentence": "Using the metric ROC-AUC, which determines how well one can rank or label the cryptocurrency prices’ next-day returns, and while this metric alone cannot guarantee profitability, because there are transaction costs, latencies, and more importantly the benefit of abstention, it can be used as an indication of future performance.",
+          "problems": [],
+          "note_coverage": 0.6429
+        },
+        {
+          "attempt": 12,
+          "seed": 472074068,
+          "raw": " The ROC-AUC calculation can also be used to assess the forecasting model's ability to distinguish the next-day returns, ranking them from low to high, but such a result should be taken into account along with other elements that can influence profitability such as trading frictions or benefit of abstention.",
+          "sentence": "The ROC-AUC calculation can also be used to assess the forecasting model's ability to distinguish the next-day returns, ranking them from low to high, but such a result should be taken into account along with other elements that can influence profitability such as trading frictions or benefit of abstention.",
+          "problems": [],
+          "note_coverage": 0.6429
+        },
+        {
+          "attempt": 13,
+          "seed": 1147105874,
+          "raw": " The metric ROC-AUC measures the ability to rank and label the next-day returns, but this alone cannot guarantee the profitability net of trading frictions or the benefit of abstention.",
+          "sentence": "The metric ROC-AUC measures the ability to rank and label the next-day returns, but this alone cannot guarantee the profitability net of trading frictions or the benefit of abstention.",
+          "problems": [],
+          "note_coverage": 0.8571
+        },
+        {
+          "attempt": 14,
+          "seed": 345248955,
+          "raw": " The Receiver Operating Characteristics (ROC)-AUC value of this market is known to exhibit high values and thus this metric alone cannot guarantee that future trading will be profitable, net of trading frictions, nor benefit from abstention.",
+          "sentence": "The Receiver Operating Characteristics (ROC)-AUC value of this market is known to exhibit high values and thus this metric alone cannot guarantee that future trading will be profitable, net of trading frictions, nor benefit from abstention.",
+          "problems": [
+            "term(s) missing: ROC-AUC"
+          ],
+          "note_coverage": 0.6429
+        },
+        {
+          "attempt": 15,
+          "seed": 2116302205,
+          "raw": " It has been shown that using the Receiver Operating Characteristics Area Under the Curve (ROC-AUC) is able to identify cryptocurrencies that are able to label the next day return with some kind of certainty.",
+          "sentence": "It has been shown that using the Receiver Operating Characteristics Area Under the Curve (ROC-AUC) is able to identify cryptocurrencies that are able to label the next day return with some kind of certainty.",
+          "problems": [],
+          "note_coverage": 0.1429
+        }
+      ],
+      "written_by": "base",
+      "sentence": "When the accuracy of a model's next-day returns ranking/labeling ability is measured with the ROC-AUC metric alone, this is not enough to guarantee profitability net of trading frictions or the benefit of abstention."
+    },
+    {
+      "n": 3,
+      "note": "Bitcoin ranking may help next-day move selection yet still implies excessive turnover; risk-adjusted returns may suffer post-trade",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Complexity attribution: multiple interacting factors/uncertainties in markets—economic & political conditions; human behavior.\nText: The complexity of the task can be attributed to the multiple factors and uncertainties that interact in the markets including economic and political conditions, as well as human behavior.\nNote: Predicting market price movements consistently: difficult though possible.\nText: Being able to consistently predict the market price movements is quite difficult, but not impossible.\nNote: Prior academic research: market price movements nonrandom; highly non-linear, dynamic behavior.\nText: According to academic research, movements in the market prices are not random, but behave in a highly non-linear and dynamic way.\nNote: Earlier studies: exact future price not required for profit from financial predictions.\nText: Previous studies have also shown that it is not necessary to be able to foretell the exact value of the future price in order to make profit in financial predictions.\nNote: Practical outcome: predicting market direction rather than value may yield greater profits.\nText: In reality, predicting the market direction as compared to its value can result in higher profits.\n\nNote: Market: high volatility; no closed trading periods; smaller capitalization; abundant market data.\nText: This market is characterized by high volatility, no closed trading periods, relatively smaller capitalization, and high market data availability.\nNote: Crypto-market financial feasibility: documented; underlying algorithms: validated in other fields too.\nText: The financial feasibility of the cryptocurrency market in relation to other markets has been documented and the algorithms upon which the cryptocurrencies operate have been validated in other fields as well.\nNote: Crypto market: independent behavior; yet strongly influenced by Asian economies.\nText: The cryptocurrency market seems to behave independently from the other financial markets, but there is a strongly influenced by Asian economies.\nNote: Mining tech: offers feasible alternative to traditional markets, e.g., gold.\nText: Part of the appeal behind this market is that the technology used for mining cryptocurrency provides feasible alternative to more traditional markets such as gold.\n\nNote: Gap persists: forecast accuracy vs tradable value\nText: This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background.\nNote: ROC-AUC: ranking/labeling ability for next-day returns; metric alone cannot guarantee profitability net of trading frictions or benefit of abstention\nText: When the accuracy of a model's next-day returns ranking/labeling ability is measured with the ROC-AUC metric alone, this is not enough to guarantee profitability net of trading frictions or the benefit of abstention.\nNote: Bitcoin ranking may help next-day move selection yet still implies excessive turnover; risk-adjusted returns may suffer post-trade\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 340380797,
+          "raw": " While the ranking may help with the selection of next-day moves, the overall implication is that the prediction model will trade with excessive turnover, and there is no guarantee that risk-adjusted returns will not suffer post-trade.",
+          "sentence": "While the ranking may help with the selection of next-day moves, the overall implication is that the prediction model will trade with excessive turnover, and there is no guarantee that risk-adjusted returns will not suffer post-trade.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ],
+          "note_coverage": 0.75
+        },
+        {
+          "attempt": 1,
+          "seed": 297528119,
+          "raw": " The Bitcoin ranking may help to select the next-day move but excessive turnover still implies and the risk-adjusted returns may suffer afterwards.",
+          "sentence": "The Bitcoin ranking may help to select the next-day move but excessive turnover still implies and the risk-adjusted returns may suffer afterwards.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 2,
+          "seed": 2065248222,
+          "raw": " The method of using Bitcoin alone to help select the next-day move can be helpful, but it will still result in excessive turnover, potentially causing lower risk-adjusted returns post-trade.",
+          "sentence": "The method of using Bitcoin alone to help select the next-day move can be helpful, but it will still result in excessive turnover, potentially causing lower risk-adjusted returns post-trade.",
+          "problems": [],
+          "note_coverage": 0.8125
+        },
+        {
+          "attempt": 3,
+          "seed": 2058850288,
+          "raw": " Relying on bitcoin ranking for the next-day move selection helps identify profit-making possibilities; yet this approach is likely to involve an excessive turnover and it may impair the risk-adjusted returns after trading costs are taken into account.",
+          "sentence": "Relying on bitcoin ranking for the next-day move selection helps identify profit-making possibilities; yet this approach is likely to involve an excessive turnover and it may impair the risk-adjusted returns after trading costs are taken into account.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ],
+          "note_coverage": 0.625
+        },
+        {
+          "attempt": 4,
+          "seed": 1621646498,
+          "raw": " Even if it were able to give us the correct ranking, the model's next-day-move selection may not be profitable in the end, due to the excessive trading turnover it would entail. Moreover, there are always risks that may occur after trading, such as stop-loss orders being hit due to excessive volatility.",
+          "sentence": "Even if it were able to give us the correct ranking, the model's next-day-move selection may not be profitable in the end, due to the excessive trading turnover it would entail.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ],
+          "note_coverage": 0.375
+        },
+        {
+          "attempt": 5,
+          "seed": 120436931,
+          "raw": " While the ranking may help with selecting the next-day move, in Bitcoin, it nevertheless implies excessive turnover and risk-adjusted returns will likely suffer post-trade.",
+          "sentence": "While the ranking may help with selecting the next-day move, in Bitcoin, it nevertheless implies excessive turnover and risk-adjusted returns will likely suffer post-trade.",
+          "problems": [],
+          "note_coverage": 0.9375
+        },
+        {
+          "attempt": 6,
+          "seed": 155235000,
+          "raw": " A model's next-day move selection can be enhanced with Bitcoin ranking, however, excessive turnover occurs even in highly-ranked cases, and risk-adjusted returns may suffer post-trade.",
+          "sentence": "A model's next-day move selection can be enhanced with Bitcoin ranking, however, excessive turnover occurs even in highly-ranked cases, and risk-adjusted returns may suffer post-trade.",
+          "problems": [],
+          "note_coverage": 0.8125
+        },
+        {
+          "attempt": 7,
+          "seed": 1591860519,
+          "raw": " To predict the move of the Bitcoin price on the following day with greater confidence may help make next-day selections yet still implies excessive turnover while risk-adjusted returns may suffer post-trade. Hence, the forecasting of price movements has become a very challenging task.",
+          "sentence": "To predict the move of the Bitcoin price on the following day with greater confidence may help make next-day selections yet still implies excessive turnover while risk-adjusted returns may suffer post-trade.",
+          "problems": [],
+          "note_coverage": 0.9375
+        },
+        {
+          "attempt": 8,
+          "seed": 1987885831,
+          "raw": " Even if one can select next-day moves that exceed the average with the help of the Bitcoin ranking, it may still imply excessive turnover, and this can result in a decrease in risk-adjusted returns after trading.",
+          "sentence": "Even if one can select next-day moves that exceed the average with the help of the Bitcoin ranking, it may still imply excessive turnover, and this can result in a decrease in risk-adjusted returns after trading.",
+          "problems": [],
+          "note_coverage": 0.6875
+        },
+        {
+          "attempt": 9,
+          "seed": 948086439,
+          "raw": " The ability to select the next-day movement by choosing among the ranks of prices forecasted is possible, yet this means a certain amount of excessive turnover. Such profitability may not be achieved from a risk-adjusted return standpoint.",
+          "sentence": "The ability to select the next-day movement by choosing among the ranks of prices forecasted is possible, yet this means a certain amount of excessive turnover.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ],
+          "note_coverage": 0.25
+        },
+        {
+          "attempt": 10,
+          "seed": 1496113791,
+          "raw": " The Bitcoin ranking may help in the selection of the next-day moves yet this implies excessive turnover which would result in reducing returns, risk-adjusted ones which would be lower in the post-trade.",
+          "sentence": "The Bitcoin ranking may help in the selection of the next-day moves yet this implies excessive turnover which would result in reducing returns, risk-adjusted ones which would be lower in the post-trade.",
+          "problems": [],
+          "note_coverage": 0.8125
+        },
+        {
+          "attempt": 11,
+          "seed": 629541324,
+          "raw": " Even if we are able to rank Bitcoin for next-day returns selection, excessive turnover may still remain, which leads to the suffering of the risk-adjusted returns post trade.",
+          "sentence": "Even if we are able to rank Bitcoin for next-day returns selection, excessive turnover may still remain, which leads to the suffering of the risk-adjusted returns post trade.",
+          "problems": [],
+          "note_coverage": 0.75
+        },
+        {
+          "attempt": 12,
+          "seed": 839039440,
+          "raw": " While ranking in the cryptocurrency market could help select moves for next-day selection yet it still implies excessive turnover and risk-adjusted returns may suffer.",
+          "sentence": "While ranking in the cryptocurrency market could help select moves for next-day selection yet it still implies excessive turnover and risk-adjusted returns may suffer.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ],
+          "note_coverage": 0.75
+        },
+        {
+          "attempt": 13,
+          "seed": 1302719635,
+          "raw": " While a Bitcoin ranking may help in the selection of a next-day move, this still indicates excessive turnover and may suffer in terms of risk-adjusted returns after a trading transaction.",
+          "sentence": "While a Bitcoin ranking may help in the selection of a next-day move, this still indicates excessive turnover and may suffer in terms of risk-adjusted returns after a trading transaction.",
+          "problems": [],
+          "note_coverage": 0.8125
+        },
+        {
+          "attempt": 14,
+          "seed": 854121068,
+          "raw": " Even though ranking with this model for the next-day move selection may result in an enhanced profit from selecting the right move, this is at the cost of an excessive turnover and a possible subsequent risk-adjusted return drop after trading.",
+          "sentence": "Even though ranking with this model for the next-day move selection may result in an enhanced profit from selecting the right move, this is at the cost of an excessive turnover and a possible subsequent risk-adjusted return drop after trading.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ],
+          "note_coverage": 0.5625
+        },
+        {
+          "attempt": 15,
+          "seed": 1925882642,
+          "raw": " Bitcoin's particular ranking may help with next-day move selection, yet it implies excessively high turnover and the risk-adjusted returns may suffer if it is traded.",
+          "sentence": "Bitcoin's particular ranking may help with next-day move selection, yet it implies excessively high turnover and the risk-adjusted returns may suffer if it is traded.",
+          "problems": [],
+          "note_coverage": 0.8125
+        }
+      ],
+      "written_by": "base",
+      "sentence": "While the ranking may help with selecting the next-day move, in Bitcoin, it nevertheless implies excessive turnover and risk-adjusted returns will likely suffer post-trade."
+    },
+    {
+      "n": 4,
+      "note": "Profit depends on timing/trading frequency; sensitivity to transaction cost and slippage can erase gains despite correct forecasts",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Complexity attribution: multiple interacting factors/uncertainties in markets—economic & political conditions; human behavior.\nText: The complexity of the task can be attributed to the multiple factors and uncertainties that interact in the markets including economic and political conditions, as well as human behavior.\nNote: Predicting market price movements consistently: difficult though possible.\nText: Being able to consistently predict the market price movements is quite difficult, but not impossible.\nNote: Prior academic research: market price movements nonrandom; highly non-linear, dynamic behavior.\nText: According to academic research, movements in the market prices are not random, but behave in a highly non-linear and dynamic way.\nNote: Earlier studies: exact future price not required for profit from financial predictions.\nText: Previous studies have also shown that it is not necessary to be able to foretell the exact value of the future price in order to make profit in financial predictions.\nNote: Practical outcome: predicting market direction rather than value may yield greater profits.\nText: In reality, predicting the market direction as compared to its value can result in higher profits.\n\nNote: Market: high volatility; no closed trading periods; smaller capitalization; abundant market data.\nText: This market is characterized by high volatility, no closed trading periods, relatively smaller capitalization, and high market data availability.\nNote: Crypto-market financial feasibility: documented; underlying algorithms: validated in other fields too.\nText: The financial feasibility of the cryptocurrency market in relation to other markets has been documented and the algorithms upon which the cryptocurrencies operate have been validated in other fields as well.\nNote: Crypto market: independent behavior; yet strongly influenced by Asian economies.\nText: The cryptocurrency market seems to behave independently from the other financial markets, but there is a strongly influenced by Asian economies.\nNote: Mining tech: offers feasible alternative to traditional markets, e.g., gold.\nText: Part of the appeal behind this market is that the technology used for mining cryptocurrency provides feasible alternative to more traditional markets such as gold.\n\nNote: Gap persists: forecast accuracy vs tradable value\nText: This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background.\nNote: ROC-AUC: ranking/labeling ability for next-day returns; metric alone cannot guarantee profitability net of trading frictions or benefit of abstention\nText: When the accuracy of a model's next-day returns ranking/labeling ability is measured with the ROC-AUC metric alone, this is not enough to guarantee profitability net of trading frictions or the benefit of abstention.\nNote: Bitcoin ranking may help next-day move selection yet still implies excessive turnover; risk-adjusted returns may suffer post-trade\nText: While the ranking may help with selecting the next-day move, in Bitcoin, it nevertheless implies excessive turnover and risk-adjusted returns will likely suffer post-trade.\nNote: Profit depends on timing/trading frequency; sensitivity to transaction cost and slippage can erase gains despite correct forecasts\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1665553217,
+          "raw": " The profit you make will depend on timing and the trading frequency used, and you must be extremely sensitive to transaction cost and slippage, otherwise you might lose everything despite correct forecasts.",
+          "sentence": "The profit you make will depend on timing and the trading frequency used, and you must be extremely sensitive to transaction cost and slippage, otherwise you might lose everything despite correct forecasts.",
+          "problems": [],
+          "note_coverage": 0.8571
+        },
+        {
+          "attempt": 1,
+          "seed": 201280697,
+          "raw": " The profit does depend on the timing and trading frequency, while the risk-adjusted returns become extremely sensitive to transaction costs and slippage, which can erase all potential gains despite correct forecast.",
+          "sentence": "The profit does depend on the timing and trading frequency, while the risk-adjusted returns become extremely sensitive to transaction costs and slippage, which can erase all potential gains despite correct forecast.",
+          "problems": [],
+          "note_coverage": 0.9286
+        },
+        {
+          "attempt": 2,
+          "seed": 891682385,
+          "raw": " Profit depends on timing and trading frequency and the returns can be highly sensitive to transaction cost and slippage can completely erase gains despite correct forecasts.",
+          "sentence": "Profit depends on timing and trading frequency and the returns can be highly sensitive to transaction cost and slippage can completely erase gains despite correct forecasts.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 3,
+          "seed": 1693749280,
+          "raw": " Profit depends on the timing and trading frequency of the model, and its sensitivity to transaction costs and slippage can erase gains despite correct forecasts.",
+          "sentence": "Profit depends on the timing and trading frequency of the model, and its sensitivity to transaction costs and slippage can erase gains despite correct forecasts.",
+          "problems": [],
+          "note_coverage": 0.9286
+        },
+        {
+          "attempt": 4,
+          "seed": 1622814335,
+          "raw": " Whether profit is made depends heavily upon the timing/trading frequency with which the signals are incorporated into the trading strategy. Transaction cost and slippage sensitivity can erase all gains even if the forecasts are correct.",
+          "sentence": "Whether profit is made depends heavily upon the timing/trading frequency with which the signals are incorporated into the trading strategy.",
+          "problems": [
+            "term(s) missing: transaction cost, slippage"
+          ],
+          "note_coverage": 0.3571
+        },
+        {
+          "attempt": 5,
+          "seed": 1500480504,
+          "raw": " Profit depends on timing and trading frequency, and the risk of strategy failure grows as the number of different moving averages (weighted) increases.",
+          "sentence": "Profit depends on timing and trading frequency, and the risk of strategy failure grows as the number of different moving averages (weighted) increases.",
+          "problems": [
+            "term(s) missing: transaction cost, slippage"
+          ],
+          "note_coverage": 0.3571
+        },
+        {
+          "attempt": 6,
+          "seed": 735083884,
+          "raw": " It has been known that the profit from trading depends not just on the exact frequency of trading, but also on the timing of individual trades. Other sensitivities to transaction cost and slippage can easily erase any gains that are made, despite correct forecasts.",
+          "sentence": "It has been known that the profit from trading depends not just on the exact frequency of trading, but also on the timing of individual trades.",
+          "problems": [
+            "term(s) missing: transaction cost, slippage"
+          ],
+          "note_coverage": 0.3571
+        },
+        {
+          "attempt": 7,
+          "seed": 1966763476,
+          "raw": " Profitability does depend on the timing and trading frequency as well as the sensitivity to the transaction costs and slippage which can erase all gains despite correct forecasts.",
+          "sentence": "Profitability does depend on the timing and trading frequency as well as the sensitivity to the transaction costs and slippage which can erase all gains despite correct forecasts.",
+          "problems": [],
+          "note_coverage": 0.9286
+        },
+        {
+          "attempt": 8,
+          "seed": 1812484019,
+          "raw": " The amount of profit that can be earned depends on the timing and frequency with which one executes trades and the sensitivity to transaction cost and slippage can also erase gains despite the availability of correct forecasts.",
+          "sentence": "The amount of profit that can be earned depends on the timing and frequency with which one executes trades and the sensitivity to transaction cost and slippage can also erase gains despite the availability of correct forecasts.",
+          "problems": [],
+          "note_coverage": 0.9286
+        },
+        {
+          "attempt": 9,
+          "seed": 891833031,
+          "raw": " Profit depends on the timing and trading frequency and any sensitivity to transaction costs and slippage can erase any gains despite the presence of the correct forecasts.",
+          "sentence": "Profit depends on the timing and trading frequency and any sensitivity to transaction costs and slippage can erase any gains despite the presence of the correct forecasts.",
+          "problems": [],
+          "note_coverage": 0.9286
+        },
+        {
+          "attempt": 10,
+          "seed": 930666400,
+          "raw": " Profit depends on the timing and the frequency of trading, and sensitivity to transaction costs and slippage can easily erase gains even if the forecasting accuracy is accurate.",
+          "sentence": "Profit depends on the timing and the frequency of trading, and sensitivity to transaction costs and slippage can easily erase gains even if the forecasting accuracy is accurate.",
+          "problems": [],
+          "note_coverage": 0.7857
+        },
+        {
+          "attempt": 11,
+          "seed": 659353717,
+          "raw": " The profitability depends on the timing/trading frequency and sensitivity to transaction cost and slippage can erase gains despite correct forecasts.",
+          "sentence": "The profitability depends on the timing/trading frequency and sensitivity to transaction cost and slippage can erase gains despite correct forecasts.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 12,
+          "seed": 114526393,
+          "raw": " The profitability of the forecast depends on the timing/trading frequency of the strategy. However, the sensitivity to transaction cost and slippage can erase gains despite the correct forecasts.",
+          "sentence": "The profitability of the forecast depends on the timing/trading frequency of the strategy.",
+          "problems": [
+            "term(s) missing: transaction cost, slippage"
+          ],
+          "note_coverage": 0.4286
+        },
+        {
+          "attempt": 13,
+          "seed": 329815285,
+          "raw": " The profitability depends on the timing and trading frequency and is not immune to the sensitivity to the transaction cost and slippage, and the losses arising due to the instabilities inherent in any model can negate the gains even if the forecasts were correct.",
+          "sentence": "The profitability depends on the timing and trading frequency and is not immune to the sensitivity to the transaction cost and slippage, and the losses arising due to the instabilities inherent in any model can negate the gains even if the forecasts were correct.",
+          "problems": [],
+          "note_coverage": 0.8571
+        },
+        {
+          "attempt": 14,
+          "seed": 241053656,
+          "raw": " Achieving profitability will depend on the time involved in the trading frequency as well as the sensitivity to transaction costs and slippage.",
+          "sentence": "Achieving profitability will depend on the time involved in the trading frequency as well as the sensitivity to transaction costs and slippage.",
+          "problems": [],
+          "note_coverage": 0.5
+        },
+        {
+          "attempt": 15,
+          "seed": 122871214,
+          "raw": " The timing of the trade, as well as the trading frequency, are also crucial in making a profit, and the sensitivity of the cryptocurrency price to transaction cost and slippage can erode the gains despite correct forecasts.",
+          "sentence": "The timing of the trade, as well as the trading frequency, are also crucial in making a profit, and the sensitivity of the cryptocurrency price to transaction cost and slippage can erode the gains despite correct forecasts.",
+          "problems": [],
+          "note_coverage": 0.8571
+        }
+      ],
+      "written_by": "base",
+      "sentence": "Profit depends on timing and trading frequency and the returns can be highly sensitive to transaction cost and slippage can completely erase gains despite correct forecasts."
+    },
+    {
+      "n": 5,
+      "note": "Backtest assumes action each prediction; predictive skill vs achievable edge may blur",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Complexity attribution: multiple interacting factors/uncertainties in markets—economic & political conditions; human behavior.\nText: The complexity of the task can be attributed to the multiple factors and uncertainties that interact in the markets including economic and political conditions, as well as human behavior.\nNote: Predicting market price movements consistently: difficult though possible.\nText: Being able to consistently predict the market price movements is quite difficult, but not impossible.\nNote: Prior academic research: market price movements nonrandom; highly non-linear, dynamic behavior.\nText: According to academic research, movements in the market prices are not random, but behave in a highly non-linear and dynamic way.\nNote: Earlier studies: exact future price not required for profit from financial predictions.\nText: Previous studies have also shown that it is not necessary to be able to foretell the exact value of the future price in order to make profit in financial predictions.\nNote: Practical outcome: predicting market direction rather than value may yield greater profits.\nText: In reality, predicting the market direction as compared to its value can result in higher profits.\n\nNote: Market: high volatility; no closed trading periods; smaller capitalization; abundant market data.\nText: This market is characterized by high volatility, no closed trading periods, relatively smaller capitalization, and high market data availability.\nNote: Crypto-market financial feasibility: documented; underlying algorithms: validated in other fields too.\nText: The financial feasibility of the cryptocurrency market in relation to other markets has been documented and the algorithms upon which the cryptocurrencies operate have been validated in other fields as well.\nNote: Crypto market: independent behavior; yet strongly influenced by Asian economies.\nText: The cryptocurrency market seems to behave independently from the other financial markets, but there is a strongly influenced by Asian economies.\nNote: Mining tech: offers feasible alternative to traditional markets, e.g., gold.\nText: Part of the appeal behind this market is that the technology used for mining cryptocurrency provides feasible alternative to more traditional markets such as gold.\n\nNote: Gap persists: forecast accuracy vs tradable value\nText: This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background.\nNote: ROC-AUC: ranking/labeling ability for next-day returns; metric alone cannot guarantee profitability net of trading frictions or benefit of abstention\nText: When the accuracy of a model's next-day returns ranking/labeling ability is measured with the ROC-AUC metric alone, this is not enough to guarantee profitability net of trading frictions or the benefit of abstention.\nNote: Bitcoin ranking may help next-day move selection yet still implies excessive turnover; risk-adjusted returns may suffer post-trade\nText: While the ranking may help with selecting the next-day move, in Bitcoin, it nevertheless implies excessive turnover and risk-adjusted returns will likely suffer post-trade.\nNote: Profit depends on timing/trading frequency; sensitivity to transaction cost and slippage can erase gains despite correct forecasts\nText: Profit depends on timing and trading frequency and the returns can be highly sensitive to transaction cost and slippage can completely erase gains despite correct forecasts.\nNote: Backtest assumes action each prediction; predictive skill vs achievable edge may blur\nText:",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1149898019,
+          "raw": " The backtest also assumes that someone will act each time the predictions are delivered without accounting for the fact that the rewards are diluted by trading costs and the distortion introduced by other traders reacting to the prediction.",
+          "sentence": "The backtest also assumes that someone will act each time the predictions are delivered without accounting for the fact that the rewards are diluted by trading costs and the distortion introduced by other traders reacting to the prediction.",
+          "problems": [],
+          "note_coverage": 0.375
+        },
+        {
+          "attempt": 1,
+          "seed": 1617712019,
+          "raw": " A backtest assumes that action is taken on each prediction while the skill of forecasting, as against an achievable edge, may sometimes tend to blur.",
+          "sentence": "A backtest assumes that action is taken on each prediction while the skill of forecasting, as against an achievable edge, may sometimes tend to blur.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 2,
+          "seed": 1455883789,
+          "raw": " What this study does in part, is to blur the line between predictive skill and achievable edge.",
+          "sentence": "What this study does in part, is to blur the line between predictive skill and achievable edge.",
+          "problems": [],
+          "note_coverage": 0.625
+        },
+        {
+          "attempt": 3,
+          "seed": 1996552452,
+          "raw": " The backtest, which assumes action is taken each time based on the predictions, illustrates that there can be a blur between predictive skill and achievable edge.",
+          "sentence": "The backtest, which assumes action is taken each time based on the predictions, illustrates that there can be a blur between predictive skill and achievable edge.",
+          "problems": [],
+          "note_coverage": 1.0
+        },
+        {
+          "attempt": 4,
+          "seed": 747669603,
+          "raw": " Assuming the action is taken each time the prediction is made, one can only determine the actual precision of the predictive skill. However, the true relation between prediction skill and achievable edge may be difficult to discern.",
+          "sentence": "Assuming the action is taken each time the prediction is made, one can only determine the actual precision of the predictive skill.",
+          "problems": [],
+          "note_coverage": 0.375
+        },
+        {
+          "attempt": 5,
+          "seed": 1721606666,
+          "raw": " It also seems that a backtest assumption that the actions are always taken based on the predictions can blur the distinction between predictive skill and an achievable edge.",
+          "sentence": "It also seems that a backtest assumption that the actions are always taken based on the predictions can blur the distinction between predictive skill and an achievable edge.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 6,
+          "seed": 428454873,
+          "raw": " The backtest assumes that the strategy takes action on every prediction, thus, it is possible to have an unachievable edge due to technical difficulties such as slippage, etc. It is also likely that predictive skill will be not as good as the theoretical edge.",
+          "sentence": "The backtest assumes that the strategy takes action on every prediction, thus, it is possible to have an unachievable edge due to technical difficulties such as slippage, etc.",
+          "problems": [],
+          "note_coverage": 0.625
+        },
+        {
+          "attempt": 7,
+          "seed": 220018521,
+          "raw": " A backtest that assumes action each prediction period could obscure the distinction between predictive skill and the achievable trading edge.",
+          "sentence": "A backtest that assumes action each prediction period could obscure the distinction between predictive skill and the achievable trading edge.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 8,
+          "seed": 7145447,
+          "raw": " Any backtest assumes immediate action each time a prediction is made, but there can be a considerable gap between predictive skill and the achievable edge, thereby blurring the picture.",
+          "sentence": "Any backtest assumes immediate action each time a prediction is made, but there can be a considerable gap between predictive skill and the achievable edge, thereby blurring the picture.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 9,
+          "seed": 309901220,
+          "raw": " In the backtest, when an action is taken at the culmination of the prediction model's execution, the predictive skill may differ from the achievable edge.",
+          "sentence": "In the backtest, when an action is taken at the culmination of the prediction model's execution, the predictive skill may differ from the achievable edge.",
+          "problems": [],
+          "note_coverage": 0.75
+        },
+        {
+          "attempt": 10,
+          "seed": 701125849,
+          "raw": " When a backtest assumes action on each prediction, skill may not result in achievable edge.",
+          "sentence": "When a backtest assumes action on each prediction, skill may not result in achievable edge.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 11,
+          "seed": 1454772513,
+          "raw": " Blurring the line between predictive skill and achievable edge is the fact that the reported simulated backtest assumes action is taken for each prediction.",
+          "sentence": "Blurring the line between predictive skill and achievable edge is the fact that the reported simulated backtest assumes action is taken for each prediction.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 12,
+          "seed": 1710954282,
+          "raw": " A backtest assumes that an investor will take action on each prediction provided by a model, but actual achievable edge may blur with this approach.",
+          "sentence": "A backtest assumes that an investor will take action on each prediction provided by a model, but actual achievable edge may blur with this approach.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 13,
+          "seed": 446957869,
+          "raw": " If backtesting assumes action on each prediction, the distinction between forecast accuracy and achievable edge may blur.",
+          "sentence": "If backtesting assumes action on each prediction, the distinction between forecast accuracy and achievable edge may blur.",
+          "problems": [],
+          "note_coverage": 0.875
+        },
+        {
+          "attempt": 14,
+          "seed": 1740066310,
+          "raw": " The backtest of such a model will entail action on each prediction, with the skillful predictions possibly blurring the achievable edge.",
+          "sentence": "The backtest of such a model will entail action on each prediction, with the skillful predictions possibly blurring the achievable edge.",
+          "problems": [],
+          "note_coverage": 0.625
+        },
+        {
+          "attempt": 15,
+          "seed": 1334096426,
+          "raw": " The backtest is not assuming action each prediction, and there is a blurring between predictive skill and achievable edge.",
+          "sentence": "The backtest is not assuming action each prediction, and there is a blurring between predictive skill and achievable edge.",
+          "problems": [],
+          "note_coverage": 0.75
+        }
+      ],
+      "written_by": "base",
+      "sentence": "A backtest assumes that action is taken on each prediction while the skill of forecasting, as against an achievable edge, may sometimes tend to blur."
+    }
+  ],
+  "registered": [
+    "B3-PB-02"
+  ],
+  "text": "This gap persists even in the market for cryptocurrency, between forecast accuracy and the tradable value that is calculated based on the historical background. When the accuracy of a model's next-day returns ranking/labeling ability is measured with the ROC-AUC metric alone, this is not enough to guarantee profitability net of trading frictions or the benefit of abstention. While the ranking may help with selecting the next-day move, in Bitcoin, it nevertheless implies excessive turnover and risk-adjusted returns will likely suffer post-trade. Profit depends on timing and trading frequency and the returns can be highly sensitive to transaction cost and slippage can completely erase gains despite correct forecasts. A backtest assumes that action is taken on each prediction while the skill of forecasting, as against an achievable edge, may sometimes tend to blur.",
+  "base_sentences": 5,
+  "sentences": 5,
+  "checks": {
+    "applicable": true,
+    "passed": true,
+    "failed": [],
+    "messages": [],
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 2,
+          "after": 1
+        }
+      ],
+      "metrics": {
+        "words_before": 149,
+        "words_after": 133,
+        "length_ratio": 0.893,
+        "fk_before": 17.65,
+        "fk_after": 16.79
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {},
+    "invented_references": []
+  },
+  "audit": {
+    "status": "failed",
+    "record": {
+      "auditor": "revision",
+      "target": "introduction-p2",
+      "verdict": "fail",
+      "issues": [
+        "Card 3: Strengthened modality/likelihood from weaker 'may'/'can' to more assertive 'will likely suffer post-trade.'",
+        "Card 4: Added/strengthened effect beyond the original—original says trading outcomes are 'sensitive to frictions such as transaction costs and slippage,' while rewrite adds 'can completely erase gains despite correct forecasts.'",
+        "Card 1: Added extra, non-equivalent wording: 'tradable value that is calculated based on the historical background' does not appear in the original paragraph."
+      ],
+      "reason": null,
+      "checks": {
+        "claims_present": true,
+        "certainty_preserved": false,
+        "no_new_content": false,
+        "citation_attachment_ok": true,
+        "fluency_ok": true
+      },
+      "model": "openai:gpt-5.4-nano",
+      "prompt_id": "reauthor_audit@v2"
+    },
+    "failed": [
+      "audit:certainty",
+      "audit:new_content"
+    ],
+    "cost_usd": 0.001694
+  },
+  "cost_usd": 0.001694
+}
