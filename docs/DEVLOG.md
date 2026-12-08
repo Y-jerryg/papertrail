@@ -2693,3 +2693,43 @@ R7-lite 不成。步骤 09D 的最后判定：31 个探针，没有方法"动了
 - 评估素材：编造引用检查只在生成文本的层级里跑（B2、B3、B4、R3、R7），贴进来的聊天界面文本没过它；"通用改写从不降 D"按轮次看不对（DEV-01 第 3 轮低 0.4%），改成"没有一轮达到 3% 的增益规则"；不做四个样本和 18 格是用户（构建者）一个人的决定，我第一轮改写时写成了"团队决定"，没有依据，已改。
 - 交接页：★ 漏标了两行（交付文件、人改探针段落）；组员当读者的话答卷必须在开始做幻灯片和彩排之前交回，原来只写了一般规则；公开仓库之前要先扫密钥（`scripts/check_secrets.py` 还没写）并做干净检出；"demo 链接"指什么还没有答复，也没有任何部署；GPTZero 的密钥只在构建者的 `.env` 里、途径在预注册草稿里还是待定；HE 臂的范围两份文件说法不同（协议说只做演示任务一篇，E2 另排了两个开发任务）。
 - DECISIONS D-115 里"两条测试删掉了"加了更正（删的是一条，另一条改写并改名）。
+
+## [2026-12-08 13:10] 密钥扫描脚本 `scripts/check_secrets.py`（STEP_16 C 部分；用户要求，提前做）
+
+**做了什么**
+- 先按用户要求提交了 `docs/TEAM_OVERVIEW.md` 和 `docs/TEAM_TECHNICAL_BRIEF.md`（`1458c9f`；提交前确认过两份文件里没有密钥形态的字符串）。
+- 写了 `scripts/check_secrets.py`：把 `.env` 里密钥的值读进内存（DECISIONS D-116），在四个地方搜：已跟踪文件（主工作区和两个关联的 worktree）、全部 Git 历史（`log --all -p`，加入和删除的行、提交说明）、对象库里的全部对象（含不可达的）、`runs/`。另外搜两种通用形态：OpenAI 密钥（`sk-` 开头）和 `*_API_KEY=` 后跟像密钥的值。只报告位置，不打印匹配的内容。
+- 测试 `tests/test_check_secrets.py`，15 条，全部在临时仓库里用假值，每条都断言输出里没有密钥的任何 6 字符片段。
+
+**怎么做的、遇到的问题**：第一次真跑之前，请了三轮只读审查代理（不读 `.env`，只在临时仓库里用假值做实验），每轮都实测复现出问题：
+| 轮次 | 主要问题 | 怎么修的 |
+|---|---|---|
+| 1 | `.env` 里一行把 `=` 打成 `:` 或漏了 `=`，整个值会被当成"名字"打印出来（严重）；用户自己的 Git 配置（`suppressBlankEmpty`、`showRoot`、`noprefix`、`quotePath`）会让历史扫描漏掉内容；提交说明里有一行以 `diff --git` 开头时后面就不扫了；PowerShell 写的 UTF-16 文件搜不到；多行值、解析失败的行、注释掉的旧密钥、环境变量里的值都没搜；文件名里含密钥会被打印；worktree 没扫 | git 用固定设置运行并按 `@@` 行的行数解析；提交说明用结束标记；UTF-16 先解码；改用 python-dotenv 的逐行解析器，拿到重复、注释、出错的行；环境变量里同名的值也搜；文件名含密钥片段就隐去 |
+| 2 | 名字规则还是能被绕过：`=` 打成 `_` 且值里带 `=` 时，"名字_值"会被打印（严重）；worktree 路径、短密钥出现在文件名里时会漏出；注释里不规整的写法被静默跳过；文本里只有半截密钥时被误标为"不是 `.env` 的值"；`.env` 行号偏早；JSON 里 `\n` 后的 `sk-` 被漏掉；只含空白的值造成误报 | 名字只打印 `.env.example` 里有的，其余按行号称呼；片段长度改为 6，短值整个当片段；注释里按带密钥词的名字找赋值，再找像密钥的长串；半截密钥按所属变量报告、不给占位符判断；行号加上前面的空行；`sk-` 允许出现在转义序列后面 |
+| 3（真跑之后） | 所有新式 OpenAI 密钥都以公开的 `sk-proj-` 开头，前缀里的片段让测试里的假密钥被报成"含有真实密钥的一部分" | 跳过完全落在公开前缀里的片段 |
+- 归类：都是我们自己的 bug，第一版写得太乐观。教训：凡是要碰真实密钥的工具，先让人专门找"怎样才能让它漏出来"，并且用假值实测，再用真值跑。这次三轮里有两处严重的泄露路径，都是在真跑之前发现的。
+
+**证据**（原样输出在 `build/acceptance/check_secrets_run.txt`）
+```
+Searching for 3 secret value(s) and two generic shapes (openai-key-shape, api-key-assignment). Values stay in memory and are never printed.
+  searched: OPENAI_API_KEY (value from .env)
+  searched: S2_API_KEY (value from .env)
+  searched: GPTZERO_API_KEY (value from .env)
+  not searched: APP_PASSCODE: empty in .env
+[tracked files] 622 file(s): 7 hit(s)
+[tracked files, worktree 1: ...\wt12b] 370 file(s): 7 hit(s)
+[tracked files, worktree 2: ...\wt13] 338 file(s): 7 hit(s)
+[git history] 101 commit(s) on all refs, log -p --all: 7 hit(s)
+[git objects] 1746 object(s), unreachable ones included: 22 hit(s)
+[runs/] 3005 file(s): 0 hit(s)
+Result: 50 hit(s). Nothing that matched was printed; open the locations above yourself.
+```
+- **结论：`.env` 里三个密钥的值在任何地方都没有出现**（50 处里没有一处是"value from .env"或"contains part of this value"）。
+- 50 处命中全部来自三个测试里故意写成密钥形态的假值：`tests/test_llm.py:484`（检查账本和缓存不存密钥的测试，35 个字符的假密钥，在公开前缀之外与真实密钥没有任何 6 字符的重合）、`tests/test_smoke.py:40、43`（检查 doctor 不打印密钥）、`tests/test_store.py:64–66`（检查清单文件不含密钥）。其余是同样内容在两个 worktree、历史和对象库里的重复。我是在把密钥形态的串遮住之后看的上下文，没有看过这些串本身。
+- 收尾检查：`uv run pytest -q` → `1135 passed in 379.71s`（多出的 15 条是这个脚本的测试）；`ruff check .` → `All checks passed!`；`ruff format --check .` → 全部已格式化。
+
+**没有做的**：没有改那三个测试的假值，也没有给脚本加"已知假值"的白名单，所以现在的退出码是 1，不是 0。要让它变成干净的 0，得二选一：把那三处假值改成不像密钥的写法，或者加白名单（按文件和行，并在输出里注明）。改测试数据属于测试的改动，没有问用户之前我不动。cache/ 和 ledger/ 用户没要求，没有扫。
+
+**花费**：0 美元（不调用任何模型）。
+
+**以后再说**：上面的白名单或改假值；扫 `cache/`、`ledger/`；把这个脚本接进打包前的检查清单（STEP_16 第 96 行）。
