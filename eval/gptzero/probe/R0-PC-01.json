@@ -1,0 +1,18 @@
+{
+  "id": "R0-PC-01",
+  "ai": 1.0,
+  "human": 0.0,
+  "mixed": 0.0,
+  "predicted_class": "ai",
+  "confidence_category": "high",
+  "document_classification": "AI_ONLY",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-08T00:47:45.272428Z",
+  "text_sha256": "10406098b6b6b25af201cccf4d96b2be94bcd76f345146c3637a68077fcc7fb3",
+  "words": 124,
+  "raw_path": "raw/R0-PC-01-20261208T004745272428Z.json",
+  "sentences": 5,
+  "sentence_ai_min": 0.9999,
+  "sentence_ai_median": 1.0
+}

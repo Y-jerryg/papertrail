@@ -33,9 +33,12 @@ of strategy R (chain `R-w`, anchored on v0), so that the checks do not depend on
 - Two open detectors on this machine (`desklib/ai-text-detector-academic-v1.01` and
   `desklib/ai-text-detector-v1.01`, MIT, pinned revisions in `src/papertrail/config.py`). They need the
   optional dependency group: `uv sync --group detector`. The weights (about 1.7 GB each) are downloaded into
-  the folder named by the environment variable `HF_HOME`, which must be set and must lie outside the
-  repository, for example `$env:HF_HOME = 'D:\hf-cache'` in PowerShell or a line `HF_HOME=...` in `.env`.
-  The path is read from the environment only.
+  the Hugging Face cache, which must be named by an environment variable (`HF_HOME`, or `HF_HUB_CACHE` /
+  `HUGGINGFACE_HUB_CACHE` for the hub folder itself) and must lie outside the repository, for example
+  `$env:HF_HOME = 'D:\hf-cache'` in PowerShell or a line `HF_HOME=...` in `.env`. The path is read from the
+  environment only; the tool refuses to download when none of the variables is set. Level R1 found that
+  neither detector qualifies on our paragraphs (`local_detector_auc.md`), so their scores are reported but
+  rank nothing.
 - For every probe text: the revision loop's own deterministic checks against the source paragraph (strict
   quality guard, per-sentence citation checks, the six-word copy check against the human example
   paragraphs), the content audit where a level runs it, our style density D and the Flesch-Kincaid grade.
