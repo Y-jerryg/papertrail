@@ -108,7 +108,7 @@ def run_probe_generate(
     select: str = "first",
     out: TextIO | None = None,
 ) -> int:
-    from papertrail import config, probe, probe_controlled, probe_generate, probe_local
+    from papertrail import config, probe, probe_controlled, probe_generate, probe_judged, probe_local
     from papertrail.llm import LLMGateway
     from papertrail.tools import base_model
 
@@ -126,7 +126,8 @@ def run_probe_generate(
             )
     scorer = _local_scorer() if rank_by else None
     gateway = LLMGateway(node=f"probe/{level}")
-    print(f"Level {level} with {gateway.model_for(base_model.ROLE)} at {config.ollama_host()}", file=out)
+    if level != "R3":
+        print(f"Level {level} with {gateway.model_for(base_model.ROLE)} at {config.ollama_host()}", file=out)
 
     def say(line: str) -> None:
         print(line, file=out)
@@ -147,6 +148,27 @@ def run_probe_generate(
                     f"{record['passed_checks']} passed the checks, {record['passed_audit']} of the audited "
                     f"ones passed the audit (audit cost ${record['audit_cost_usd']:.4f})"
                 )
+            elif level == "R3":
+                from papertrail import probe_instruct
+
+                record = probe_instruct.generate_r3(gateway, source, progress=say)
+                summary = (
+                    f"{len(record['samples'])} candidate(s) from {record['model']} at temperature "
+                    f"{record['temperature']:g}; {record['passed_checks']} passed the checks "
+                    f"(cost ${record['cost_usd']:.4f})"
+                )
+            elif level == "B4":
+                record = probe_judged.generate_b4(gateway, client, source, progress=say)
+                if record.get("failed"):
+                    summary = record["failed"]
+                else:
+                    checks = record["checks"]
+                    outcome = "passed" if checks["passed"] else "FAILED: " + ", ".join(checks["failed"])
+                    audit = (record["audit"] or {}).get("status", "not run")
+                    summary = (
+                        f"{record['base_sentences']} of {record['sentences']} sentence(s) by the base model; "
+                        f"checks {outcome}; audit {audit} (cost ${record['cost_usd']:.4f})"
+                    )
             else:
                 record = probe_controlled.generate_b3(
                     gateway, client, source, candidates=candidates, select=select, progress=say
@@ -215,6 +237,47 @@ def run_probe_scan(
     return 0
 
 
+def run_probe_audit(*, probes: str, out: TextIO | None = None) -> int:
+    """The content audit (``reauthor_audit``) of registered probes that came from outside the generating
+    levels, e.g. a person's rewrite. The verdict is stored in the probe; a probe is audited once."""
+    from papertrail import probe, probe_controlled
+    from papertrail.llm import LLMGateway
+
+    out, _ = _streams(out, None)
+    known = {record["id"]: record for record in probe.read_probes()}
+    wanted = _ids(probes) or []
+    missing = [probe_id for probe_id in wanted if probe_id not in known]
+    if missing or not wanted:
+        raise probe.ProbeError(f"unknown probe(s): {', '.join(missing) or '(none given)'}")
+    gateway = LLMGateway(node="probe/audit")
+    for probe_id in wanted:
+        record = known[probe_id]
+        if record["method"] == "v0_original":
+            raise probe.ProbeError(f"{probe_id} is the control; there is nothing to audit")
+        if record["audit"]["status"] != probe.AUDIT_NOT_RUN:
+            print(f"{probe_id}: already audited ({record['audit']['status']})", file=out)
+            continue
+        result = probe_controlled.audit_text(
+            gateway,
+            probe.paragraph(record["source"]),
+            probe.probe_text(record),
+            soft_flags=(record["checks"].get("quality_guard") or {}).get("soft", []),
+        )
+        probe.update_probe(
+            probe_id,
+            audit={"status": result["status"], "record": result["record"]},
+            cost_usd=round(float(record.get("cost_usd") or 0.0) + result["cost_usd"], 6),
+        )
+        print(
+            f"{probe_id}: audit {result['status']}"
+            + (f" ({', '.join(result['failed'])})" if result["failed"] else ""),
+            file=out,
+        )
+        for issue in (result["record"] or {}).get("issues", []):
+            print(f"    - {issue}", file=out)
+    return 0
+
+
 def run_probe_table(*, out: TextIO | None = None) -> int:
     from papertrail import probe
 
@@ -254,6 +317,8 @@ def _dispatch(args: argparse.Namespace) -> int:
             )
         if action == "auc":
             return run_probe_auc()
+        if action == "audit":
+            return run_probe_audit(probes=args.probes)
         if action == "scan":
             return run_probe_scan(which=args.detector, probes=args.probes, max_words=args.max_words)
         return run_probe_table()
@@ -308,7 +373,7 @@ def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
     generate = actions.add_parser(
         "generate", help="base-model samples for a level; registers the ones to scan"
     )
-    generate.add_argument("--level", required=True, choices=["B1", "B2", "B3"])
+    generate.add_argument("--level", required=True, choices=["B1", "B2", "B3", "B4", "R3"])
     generate.add_argument("--candidates", type=int, help="B3: one-sentence samples per sentence (default 8)")
     generate.add_argument(
         "--select",
@@ -334,6 +399,12 @@ def add_probe_parser(sub: Any) -> argparse.ArgumentParser:
     scan.add_argument("--max-words", type=int, help="refuse to send more words than this in one command")
     scan.set_defaults(func=_dispatch)
 
+    audit = actions.add_parser(
+        "audit", help="run the content audit on registered probes (e.g. a person's text)"
+    )
+    audit.add_argument("--probes", required=True, help="comma-separated probe ids")
+    audit.set_defaults(func=_dispatch)
+
     table = actions.add_parser("table", help="write probe.csv and probe.md")
     table.set_defaults(func=_dispatch)
     return parser
@@ -343,6 +414,7 @@ __all__ = [
     "add_probe_parser",
     "run_probe_add",
     "run_probe_auc",
+    "run_probe_audit",
     "run_probe_generate",
     "run_probe_init",
     "run_probe_scan",

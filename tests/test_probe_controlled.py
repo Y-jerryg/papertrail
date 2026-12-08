@@ -386,3 +386,165 @@ def test_b3_can_take_the_passing_candidate_that_covers_most_of_its_note(env):
     assert "candidate chosen: coverage" in stored["note"]
     with pytest.raises(probe.ProbeError, match="unknown selection"):
         probe_controlled.generate_b3(make_gateway(fake()), None, probe.paragraph("P-A"), select="best")  # type: ignore[arg-type]
+
+
+# =========================================================================== B4 (probe_judged)
+def test_the_opening_of_a_sentence_ends_with_its_first_verb_group_and_has_three_to_six_words():
+    from papertrail import probe_judged
+
+    cases = {
+        "That paper reported that LSTM achieved a cumulative return [@S08].": "That paper reported",
+        "The study is informative because it benchmarks machine learning.": "The study is",
+        "In that sense, we are not asking only which model predicts better.": "In that sense, we are not",
+        "In practice, a model may generate a useful ranking of moves.": "In practice, a model may generate",
+        "At the same time, these studies leave open a distinction.": "At the same time, these studies",
+        "We assume that the same content can be transformed into counts.": "We assume that",
+        "Our public sentiment feature set will be built from posts.": "Our public sentiment feature set will",
+        SENTENCES[0]: "Sentiment features from 2,500 tweets improved",
+        SENTENCES[1]: "These gains were",
+        "It works well here.": "It",  # three words are always left for the model
+    }
+    for sentence, opening in cases.items():
+        assert probe_judged.sentence_opening(sentence) == opening
+        assert sentence.startswith(opening)  # the words are the sentence's own, unchanged
+    assert (
+        probe_judged.is_verb("reported,")
+        and probe_judged.is_verb("Will")
+        and not probe_judged.is_verb("studies")
+    )
+    kind = probe_judged.statement_kind({"status": "our_plan", "certainty": "planned"})
+    assert "plan to do" in kind and kind.endswith("It is planned (will, plan to).")
+    assert "earlier study by other authors" in probe_judged.statement_kind(
+        {"status": "prior_work", "certainty": "states"}
+    )
+
+
+def judge(request: BackendRequest) -> dict[str, Any]:
+    """Passes a sentence unless it contains the word "wrongly"."""
+    sentence = prompt_of(request).split("Sentence: ", 1)[1].splitlines()[0]
+    ok = "wrongly" not in sentence
+    return {
+        "says_the_note": True,
+        "attribution_ok": ok,
+        "plan_or_done_ok": True,
+        "nothing_added": True,
+        "reasons": [] if ok else ["attributed to the authors"],
+    }
+
+
+B4_ONE = "Sentiment features from 2,500 tweets improved directional accuracy by a full 3.2 points."
+B4_TWO = "These gains were compared with technical indicators alone."
+
+
+def test_b4_gives_the_opening_asks_the_judge_and_takes_the_first_sentence_it_passes(env):
+    from papertrail import probe_judged
+
+    base = Base(
+        {
+            1: [
+                " accuracy a lot.",
+                " directional accuracy, wrongly, by 3.2 points.",
+                B4_ONE.split("improved")[1],
+            ],
+            2: [B4_TWO.split("were")[1]],
+        }
+    )
+    llm = fake(probe_sentence_check=judge)
+    with base.client() as client:
+        record = probe_judged.generate_b4(make_gateway(llm), client, probe.paragraph("P-A"))
+    first, second = record["steps"]
+    assert (
+        first["opening"] == "Sentiment features from 2,500 tweets improved"
+        and second["opening"] == "These gains were"
+    )
+    assert base.prompts[1].endswith(
+        f"Note: {NOTES[0]}\nText: {first['opening']}"
+    )  # after the warm-up request
+    assert [bool(c["problems"]) for c in first["candidates"]] == [True, False, False]
+    assert "judge" not in first["candidates"][0]  # failed the sentence checks: the judge was not asked
+    assert first["candidates"][1]["judge"]["passed"] is False
+    assert first["candidates"][1]["judge"]["reasons"] == ["attributed to the authors"]
+    assert first["candidates"][2]["judge"]["passed"] is True
+    assert (first["candidates_sampled"], second["candidates_sampled"]) == (3, 1)  # sampling stops at a pass
+    assert first["sentence"] == B4_ONE.replace("points.", "points [@S02].") and first["written_by"] == "base"
+    assert second["sentence"] == B4_TWO.replace("alone.", "alone [@S02].")
+    asked = [prompt_of(r) for r in llm.requests if r.prompt_id == "probe_sentence_check"]
+    assert len(asked) == 3 and f"Note: {NOTES[0]}" in asked[0] and SENTENCES[0] not in asked[0]
+    (stored,) = probe.read_probes()
+    assert stored["id"] == "B4-PA-01" and stored["method"] == "base_stitch_judged" and stored["level"] == "B4"
+    assert stored["checks"]["passed"] and stored["audit"]["status"] == probe.AUDIT_PASSED
+    assert stored["generation"]["openings"] == [first["opening"], second["opening"]]
+    assert "B4: 2 of 2 sentences by the base model" in stored["note"]
+    assert (probe.results_dir() / "generation" / "B4" / "P-A.json").is_file()
+
+
+def test_b4_falls_back_to_the_writer_and_the_claim_card_when_no_candidate_is_passed(env, monkeypatch):
+    from papertrail import probe_judged
+
+    monkeypatch.setattr(config, "PROBE_B4_CANDIDATES", 3)
+    base = Base({1: [B4_ONE.split("improved")[1]], 2: [" wrongly compared with technical indicators alone."]})
+    written = "Those gains were set against technical indicators taken on their own."
+    llm = fake(probe_sentence_check=judge, probe_card_sentence=written)
+    with base.client() as client:
+        record = probe_judged.generate_b4(make_gateway(llm), client, probe.paragraph("P-A"))
+    second = record["steps"][1]
+    assert second["candidates_sampled"] == 3 and second["written_by"] == "writer_fallback"
+    assert second["sentence"] == written.replace("own.", "own [@S02].") and record["base_sentences"] == 1
+    asked = prompt_of(next(r for r in llm.requests if r.prompt_id == "probe_card_sentence"))
+    assert (
+        "status: " in asked and "These gains were measured against technical indicators" in asked
+    )  # the card
+    (stored,) = probe.read_probes()
+    assert (
+        stored["generation"]["written_by"] == ["base", "writer_fallback"]
+        and "fallback" in stored["generator"]
+    )
+    assert "B4: 1 of 2 sentences by the base model" in stored["note"]
+
+
+# =========================================================================== R3 and the audit command
+def test_r3_asks_the_named_model_at_the_high_temperature_and_registers_what_passes(env, monkeypatch):
+    from papertrail import probe_instruct
+
+    with pytest.raises(probe.ProbeError, match="PAPERTRAIL_SAMPLER_MODEL is not set"):
+        probe_instruct.generate_r3(make_gateway(fake()), probe.paragraph("P-A"))
+    monkeypatch.setenv(config.SAMPLER_MODEL_VAR, "openai:gpt-4o-mini")
+    answer = {"candidate_1": KEPT.replace("3.2", "4.1"), "candidate_2": KEPT, "candidate_3": KEPT + " More."}
+    llm = fake(reauthor_write=answer)
+    record = probe_instruct.generate_r3(make_gateway(llm), probe.paragraph("P-A"))
+    writes = [r for r in llm.requests if r.prompt_id == "reauthor_write"]
+    assert len(writes) == 2 and record["calls"] == 2  # three candidates per call, four are kept
+    assert {r.model for r in writes} == {"openai:gpt-4o-mini"} and {r.params.temperature for r in writes} == {
+        1.3
+    }
+    assert all(r.params.reasoning_effort is None for r in writes)
+    assert "Claim cards" in prompt_of(writes[0]) or "cards" in prompt_of(writes[0])
+    assert [s["candidate"] for s in record["samples"]] == [1, 2, 3, 4]
+    assert (
+        "guard:numbers" in record["samples"][0]["checks"]["failed"]
+        and record["samples"][1]["checks"]["passed"]
+    )
+    (stored,) = probe.read_probes()
+    assert stored["id"] == "R3-PA-01" and stored["method"] == "temp_instruct" and stored["cost_usd"] > 0
+    assert stored["generator"] == "openai:gpt-4o-mini at temperature 1.3"
+    assert stored["audit"]["status"] == probe.AUDIT_PASSED and "R3 candidate 2 of 4" in stored["note"]
+
+
+def test_the_audit_command_audits_a_registered_text_once(env, monkeypatch, capsys):
+    from papertrail import llm as llm_module
+    from papertrail import probe_command
+
+    backend = fake()
+    monkeypatch.setattr(llm_module, "LLMGateway", lambda **_kwargs: make_gateway(backend))
+    probe.add_probe(method="human_edit", source=probe.paragraph("P-A"), text=KEPT, generator="person")
+    assert probe_command.run_probe_audit(probes="R5-PA-01") == 0
+    assert "R5-PA-01: audit passed" in capsys.readouterr().out
+    stored = probe.read_probes()[0]
+    assert stored["audit"]["status"] == probe.AUDIT_PASSED and stored["cost_usd"] > 0
+    assert probe.moved(stored | {"gptzero": {"ai": 0.1, "predicted_class": "mixed"}})[0]
+    assert (
+        probe_command.run_probe_audit(probes="R5-PA-01") == 0 and "already audited" in capsys.readouterr().out
+    )
+    assert len([r for r in backend.requests if r.prompt_id == "reauthor_audit"]) == 1
+    with pytest.raises(probe.ProbeError, match="unknown probe"):
+        probe_command.run_probe_audit(probes="R9-PA-01")

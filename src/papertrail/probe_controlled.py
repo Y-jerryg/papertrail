@@ -304,9 +304,12 @@ def b3_frame(
     examples: Sequence[Sequence[Mapping[str, Any]]],
     target: Sequence[Mapping[str, Any]],
     fixed: Sequence[str],
+    *,
+    opening: str = "",
 ) -> str:
     """Every note followed by its sentence; ends after the note of sentence ``len(fixed) + 1`` of the
-    target, where the model writes that sentence."""
+    target, where the model writes that sentence. With ``opening`` (level B4) the frame ends with the first
+    words of that sentence, and the model only finishes it."""
     parts = [B3_INTRO, "", probe_generate.PRIOR_HEADING, ""]
     for notes in examples:
         for entry in notes:
@@ -316,7 +319,7 @@ def b3_frame(
     lines = []
     for entry, sentence in zip(target, fixed, strict=False):
         lines += [f"{NOTE_LABEL} {entry['note']}", f"{TEXT_LABEL} {strip_citations(sentence).strip()}"]
-    lines += [f"{NOTE_LABEL} {target[len(fixed)]['note']}", TEXT_LABEL]
+    lines += [f"{NOTE_LABEL} {target[len(fixed)]['note']}", f"{TEXT_LABEL} {opening}".rstrip()]
     return load_prompt(DRAFT_FRAME_PROMPT_ID).render(
         {"title": source.title, "draft": draft + "\n".join(lines)}
     )

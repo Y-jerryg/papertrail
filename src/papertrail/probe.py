@@ -61,6 +61,10 @@ METHODS: dict[str, tuple[str, str]] = {
     "base_continue": ("B1", "base model, plain continuation from the paragraph's first words"),
     "base_notes": ("B2", "base model, continuation after the author's notes (claim cards)"),
     "base_stitch": ("B3", "base model, sentence by sentence from the claim cards"),
+    "base_stitch_judged": (
+        "B4",
+        "base model, sentence by sentence with a given opening and a judge check per sentence",
+    ),
     "temp_instruct": ("R3", "instruction model at a high temperature, from the claim cards"),
     "small_rewriter": ("R4", "open rewriting model"),
     "human_edit": ("R5", "rewritten by a person"),

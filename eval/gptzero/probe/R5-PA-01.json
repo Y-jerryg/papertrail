@@ -1,0 +1,18 @@
+{
+  "id": "R5-PA-01",
+  "ai": 0.003829015534813558,
+  "human": 0.0,
+  "mixed": 0.9961709844651864,
+  "predicted_class": "mixed",
+  "confidence_category": "high",
+  "document_classification": "MIXED",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-08T01:51:31.520852Z",
+  "text_sha256": "a4f1ea9149b64eae2e12c7870f85747e7ef7fee9fbcfd22b62584658ad62426a",
+  "words": 165,
+  "raw_path": "raw/R5-PA-01-20261208T015131520852Z.json",
+  "sentences": 6,
+  "sentence_ai_min": 0.9998,
+  "sentence_ai_median": 0.9999
+}

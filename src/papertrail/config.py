@@ -793,6 +793,14 @@ PROBE_B2_SCANS = 3
 # B3: sentence by sentence. One-sentence continuations sampled per sentence, and their token limit.
 PROBE_B3_CANDIDATES = 8
 PROBE_B3_MAX_TOKENS = 110
+# B4 (added after B3, outside the step file's decision table): at most this many candidates per
+# sentence, sampled one at a time until the judge passes one.
+PROBE_B4_CANDIDATES = 16
+# R3: an instruction model that accepts a temperature, named by this variable only (no default).
+SAMPLER_MODEL_VAR = "PAPERTRAIL_SAMPLER_MODEL"
+PROBE_SAMPLER_TEMPERATURE = 1.3
+PROBE_SAMPLER_CANDIDATES = 4
+PROBE_SAMPLER_MAX_TOKENS = 3000
 # Open detectors that run on this machine (Hugging Face, MIT licence, DeBERTa-v3-large, safetensors weights).
 # The revision pins the exact files; the weights are downloaded into HF_HOME, which must be set and must
 # lie outside the repository (the path is read from the environment only).

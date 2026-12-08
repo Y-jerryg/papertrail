@@ -1,0 +1,235 @@
+{
+  "level": "R3",
+  "paragraph": "P-B",
+  "model": "openai:gpt-4o-mini",
+  "temperature": 1.3,
+  "prompt": "reauthor_write@v2",
+  "exemplars": [
+    "H001",
+    "H005"
+  ],
+  "calls": 2,
+  "samples": [
+    {
+      "candidate": 1,
+      "text": "Prior studies concentrate on the ability to classify next-day Bitcoin price movements using metrics such as ROC-AUC, emphasizing directional accuracy and ordering without directly relating to profitability post-execution. Importantly, while a model can accurately rank these anticipated price changes, excessive turnover and weak risk-adjusted returns can undermine its practical utility in trading scenarios. A successful trading rule entails more than mere correct predictions; it is heavily influenced by the entry timing in the market, frequency of trades, and sensitivity to transaction costs and slippage. Treating every generated prediction as an actionable trade can blur the important distinction between predictive skill and an actual market edge, thus leaving open an essential examination of this relationship. Consequently, a clear divergence seems to exist between the quality of forecasts and their tradable beneficial outcomes.",
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "citation_check"
+        ],
+        "messages": [
+          "citation_check: warning uncited_prior_work (0 before, 1 after): 'Prior studies concentrate on the ability to classify next-day Bitcoin price movements usin...': talks about prior work ('Prior studies') without a citation marker"
+        ],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 1
+            }
+          ],
+          "metrics": {
+            "words_before": 149,
+            "words_after": 131,
+            "length_ratio": 0.879,
+            "fk_before": 17.65,
+            "fk_after": 19.58
+          }
+        },
+        "citation_check": [
+          "warning uncited_prior_work (0 before, 1 after): 'Prior studies concentrate on the ability to classify next-day Bitcoin price movements usin...': talks about prior work ('Prior studies') without a citation marker"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    },
+    {
+      "candidate": 2,
+      "text": "Studies in Bitcoin price forecasting predominantly explore directional classification results, yet they frequently overlook the crucial separation between forecasting quality and its actual tradable usefulness. The reliance on metrics such as ROC-AUC can illustrate the ability to predict next-day price movements accurately, but this does not guarantee that such predictions translate to profitable trading after accounting for transaction costs and slippage. A model's proficiency in ranking potential price changes does not inherently assure that trading entries will yield favorable results, especially considering turnover or risk-adjusted returns. Therefore, when predictions made are treated as routine trading actions, there arises a risk of confusing genuine insight with ephemeral market advantage, highlighting the need for a refined assessment of forecasting outputs. Ultimately, both the accuracy of directional predictions and the corresponding trading strategies must collaborate to realize a path toward defined market success.",
+      "checks": {
+        "applicable": true,
+        "passed": true,
+        "failed": [],
+        "messages": [],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                1,
+                0
+              ],
+              "after_up_down": [
+                0,
+                0
+              ]
+            },
+            {
+              "check": "certainty",
+              "note": "all hedges removed; check that no claim was strengthened"
+            }
+          ],
+          "metrics": {
+            "words_before": 149,
+            "words_after": 140,
+            "length_ratio": 0.94,
+            "fk_before": 17.65,
+            "fk_after": 20.28
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": []
+      },
+      "audit": {
+        "status": "failed",
+        "record": {
+          "auditor": "revision",
+          "target": "introduction-p2",
+          "verdict": "fail",
+          "issues": [
+            "Claim 2 missing the abstention/abstaining-from-weak-signals aspect: rewrite only discusses profitability after transaction costs and slippage (cards concerned: 2).",
+            "Claim 4 missing the entry-timing component (“when the strategy enters the market”): rewrite focuses on turnover/risk-adjusted returns and frictions but not entry timing (card: 4).",
+            "Claim 5 loses the specific “backtest” framing (“A backtest that treats every prediction as an action…”): rewrite instead says “when predictions … treated as routine trading actions” without the backtest context (card: 5).",
+            "Original claim 1 is modal/epistemic (“leave open … distinction”); rewrite strengthens to a behavioral assertion (“frequently overlook the crucial separation”), changing certainty (card: 1).",
+            "Rewrite adds prescriptive/forward-looking content not present in the original (e.g., “highlighting the need for a refined assessment” and “must collaborate to realize a path toward defined market success”) (no card numbers; overall no_new_content)."
+          ],
+          "reason": null,
+          "checks": {
+            "claims_present": false,
+            "certainty_preserved": false,
+            "no_new_content": false,
+            "citation_attachment_ok": true,
+            "fluency_ok": true
+          },
+          "model": "openai:gpt-5.4-nano",
+          "prompt_id": "reauthor_audit@v2"
+        },
+        "failed": [
+          "audit:claims",
+          "audit:certainty",
+          "audit:new_content"
+        ],
+        "cost_usd": 0.001258
+      },
+      "probe": "R3-PB-01"
+    },
+    {
+      "candidate": 3,
+      "text": "Many Bitcoin forecast studies highlight directional classification proficiency but often neglect an important distinction: the difference between quantitative forecasting quality and its practical trading utility. While metrics such as ROC-AUC can quantify directional accuracy, they fail to ensure that trading strategies based on these predictions are profitable once transaction costs and slippage are factored in. Furthermore, a model demonstrating an ability to rank next-day price movements might still generate high turnover and exhibit diminished risk-adjusted returns. Effective trading rules must consider not just the correctness of predictions, but also crucial operational elements, such as when to enter the market and transaction sensitivity. The familiarity of treating each prediction as an individual trading action blurs the line between predictive ability and actual market advantage, emphasizing the necessity to separate forecast quality from the practicality of tradability. These distinctions remain vital as trading strategies evolve within the Bitcoin landscape.",
+      "checks": {
+        "applicable": true,
+        "passed": true,
+        "failed": [],
+        "messages": [],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                1,
+                0
+              ],
+              "after_up_down": [
+                0,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 149,
+            "words_after": 147,
+            "length_ratio": 0.987,
+            "fk_before": 17.65,
+            "fk_after": 19.33
+          }
+        },
+        "citation_check": [],
+        "exemplar_overlap": {},
+        "invented_references": []
+      },
+      "audit": {
+        "status": "failed",
+        "record": {
+          "auditor": "revision",
+          "target": "introduction-p2",
+          "verdict": "fail",
+          "issues": [
+            "Certainty/modality not preserved: Card 5 (\"can blur\") is rewritten as a categorical present-tense claim (“blurs the line...”), weakening the original “can” (suggests possibility rather than certainty).",
+            "Certainty/modality not preserved: Card 1 (“these studies leave open…”) is rewritten as “often neglect…,” which shifts the modality/strength from leaving open/unspecified to an attributed omission/neglect."
+          ],
+          "reason": null,
+          "checks": {
+            "claims_present": true,
+            "certainty_preserved": false,
+            "no_new_content": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true
+          },
+          "model": "openai:gpt-5.4-nano",
+          "prompt_id": "reauthor_audit@v2"
+        },
+        "failed": [
+          "audit:certainty"
+        ],
+        "cost_usd": 0.000908
+      }
+    },
+    {
+      "candidate": 4,
+      "text": "The existing literature indicates that these studies leave open an important distinction between forecasting quality and tradable usefulness. While directional accuracy, ROC-AUC, and similar classification metrics provide insight into the labeling of next-day price movement, they fail to fully illuminate the profitability of trading rules, especially after accounting for costs or abstention outcomes. Therefore, a model can produce a good ranking of potential next-day Bitcoin moves but may also result in excessive turnover or inadequate risk-adjusted returns once market positions are executed. This happens because a successful trading rule hinges not only on the correctness of a prediction but also on the timing of market entry, trade frequency, and the account of frictions like transaction costs and slippage. Consequently, backtests that analyze every prediction as an actionable trade can blur the critical line between predictive skill and the actual market edge one might hope to achieve.",
+      "checks": {
+        "applicable": true,
+        "passed": false,
+        "failed": [
+          "citation_check"
+        ],
+        "messages": [
+          "citation_check: warning uncited_prior_work (0 before, 1 after): 'The existing literature indicates that these studies leave open an important distinction b...': talks about prior work ('existing literature') without a citation marker"
+        ],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "direction",
+              "before_up_down": [
+                1,
+                0
+              ],
+              "after_up_down": [
+                0,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 149,
+            "words_after": 146,
+            "length_ratio": 0.98,
+            "fk_before": 17.65,
+            "fk_after": 19.07
+          }
+        },
+        "citation_check": [
+          "warning uncited_prior_work (0 before, 1 after): 'The existing literature indicates that these studies leave open an important distinction b...': talks about prior work ('existing literature') without a citation marker"
+        ],
+        "exemplar_overlap": {},
+        "invented_references": []
+      }
+    }
+  ],
+  "passed_checks": 2,
+  "cost_usd": 0.003047,
+  "registered": [
+    "R3-PB-01"
+  ]
+}

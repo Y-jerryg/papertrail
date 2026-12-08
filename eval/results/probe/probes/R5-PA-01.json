@@ -1,0 +1,106 @@
+{
+  "id": "R5-PA-01",
+  "level": "R5",
+  "method": "human_edit",
+  "generator": "person (the user)",
+  "source": "P-A",
+  "source_run_id": "20261207-162355-dev-01-8e63",
+  "source_block_id": "related_work-p2",
+  "text_file": "probes/R5-PA-01.txt",
+  "text_rule": "scan_text@v1",
+  "scan_text_sha256": "a4f1ea9149b64eae2e12c7870f85747e7ef7fee9fbcfd22b62584658ad62426a",
+  "words": 165,
+  "source_words": 158,
+  "density": 3.0303,
+  "fk_grade": 16.59,
+  "source_fk_grade": 18.84,
+  "checks": {
+    "applicable": true,
+    "passed": false,
+    "failed": [
+      "guard:terms"
+    ],
+    "messages": [
+      "guard:terms: protected terms or acronyms lost: ['decision probability', 'directional accuracy', 'next-day direction']"
+    ],
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "terms",
+          "missing": [
+            "decision probability",
+            "directional accuracy",
+            "next-day direction"
+          ]
+        }
+      ],
+      "soft": [
+        {
+          "check": "direction",
+          "before_up_down": [
+            4,
+            0
+          ],
+          "after_up_down": [
+            4,
+            1
+          ]
+        }
+      ],
+      "metrics": {
+        "words_before": 158,
+        "words_after": 165,
+        "length_ratio": 1.044,
+        "fk_before": 18.84,
+        "fk_after": 16.59
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {}
+  },
+  "audit": {
+    "status": "passed",
+    "record": {
+      "auditor": "revision",
+      "target": "related_work-p2",
+      "verdict": "pass",
+      "issues": [],
+      "reason": null,
+      "checks": {
+        "claims_present": true,
+        "certainty_preserved": true,
+        "no_new_content": true,
+        "citation_attachment_ok": true,
+        "fluency_ok": true
+      },
+      "model": "openai:gpt-5.4-nano",
+      "prompt_id": "reauthor_audit@v2"
+    }
+  },
+  "local": {
+    "desklib-academic": 0.999985,
+    "desklib-general": 0.999839
+  },
+  "gptzero": {
+    "ai": 0.003829015534813558,
+    "human": 0.0,
+    "mixed": 0.9961709844651864,
+    "predicted_class": "mixed",
+    "confidence_category": "high",
+    "document_classification": "MIXED",
+    "detector_version": "2026-11-04-base",
+    "source_mode": "api",
+    "scanned_at": "2026-12-08T01:51:31.520852Z",
+    "text_sha256": "a4f1ea9149b64eae2e12c7870f85747e7ef7fee9fbcfd22b62584658ad62426a",
+    "words": 165,
+    "raw_path": "raw/R5-PA-01-20261208T015131520852Z.json",
+    "sentences": 6,
+    "sentence_ai_min": 0.9998,
+    "sentence_ai_median": 0.9999
+  },
+  "cost_usd": 0.00064,
+  "generation": null,
+  "note": "R5: P-A rewritten by hand by the user; also E0's U4",
+  "created_at": "2026-12-08T01:50:52.777686Z"
+}

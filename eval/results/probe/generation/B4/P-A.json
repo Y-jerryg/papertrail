@@ -1,0 +1,1066 @@
+{
+  "level": "B4",
+  "paragraph": "P-A",
+  "model": "ollama:llama3:text",
+  "judge_model": "openai:gpt-5.4-nano",
+  "max_candidates_per_sentence": 16,
+  "prompt": "base_draft_frame@v1",
+  "check_prompt": "probe_sentence_check@v1",
+  "exemplars": [
+    "H003",
+    "H004"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "note": "Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules",
+      "opening": "A more direct comparison appears",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: A more direct comparison appears",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 864436201,
+          "raw": " in the work by, who implemented a machine learning model using LightGBM and compared it with a similar model that uses LSTMs and a Fast Fourier Transform (FFT) based approach for their signal processing, which is based on the input of both past and present EMAs using EMA crossover. They proposed a trading model that uses MACD+ADX rules as the feature space to feed the model (Bayram et al. 2019).",
+          "sentence": "A more direct comparison appears in the work by, who implemented a machine learning model using LightGBM and compared it with a similar model that uses LSTMs and a Fast Fourier Transform (FFT) based approach for their signal processing, which is based on the input of both past and present EMAs using EMA crossover.",
+          "problems": [
+            "term(s) missing: Bitcoin, MACD, ADX"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 724385033,
+          "raw": " in, where an ensemble scheme combines the results of a linear autoregressive model with long short term memory (LSTM) model on daily and hourly logs of BitStamp exchange with moving average convergence divergence (MACD) and Average Directional Index (ADX) rules to decide the optimal window for the time-lagged linear regression. The study also compares the ensemble approach with the LightGBM (Gradient Boosting Machine with decision tree leaves) where the original exchange data has been used to create artificial features based on the “profit and loss” (P",
+          "sentence": "A more direct comparison appears in, where an ensemble scheme combines the results of a linear autoregressive model with long short term memory (LSTM) model on daily and hourly logs of BitStamp exchange with moving average convergence divergence (MACD) and Average Directional Index (ADX) rules to decide the optimal window for the time-lagged linear regression.",
+          "problems": [
+            "term(s) missing: Bitcoin, LightGBM, EMA"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 762253950,
+          "raw": " in the work by Massa et al. (2018). It exploits trading data and employs Long Short-Term Memory (LSTM) coupled with the Exponential Moving Average (EMA) crossover to benchmark a learning-to-rank model (LightGBM) (Shao et al. 2015) against the Moving Average Convergence/Divergence (MACD) plus Average Direction Index (ADX) rules (Massa et al. 2018).",
+          "sentence": "A more direct comparison appears in the work by Massa et al. (2018).",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2018']",
+            "term(s) missing: Bitcoin, LightGBM, LSTM, MACD, ADX, EMA",
+            "a reference of its own: et al, (2018)"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 262403683,
+          "raw": " in “Understanding the Effect of Moving Average Convergence-Divergence (MACD) with Average Directional Index (ADX) Rules on Bitcoin Trading.” Similarly, BDEVE (LSTM with EMA crossover) was compared with the LightGBM model in the paper “An Analysis of Financial Risk Predicted by Machine Learning Models in Bitcoin Trading” (Decimals 2020).",
+          "sentence": "A more direct comparison appears in “Understanding the Effect of Moving Average Convergence-Divergence (MACD) with Average Directional Index (ADX) Rules on Bitcoin Trading.”",
+          "problems": [
+            "not a finished sentence",
+            "term(s) missing: LightGBM, LSTM, EMA"
+          ]
+        },
+        {
+          "attempt": 4,
+          "seed": 1609305662,
+          "raw": " in Kumar et al. (2017). Kumar et al. (2017) designed a prediction system to evaluate Bitcoin trading by combining long short term memory (LSTM) and exponential moving average (EMA) and also tested random forest, extreme gradient boosting (XGBoost), and the linear support vector machine. On the other hand, the authors of this paper (Chang et al. 2019) proposed a time series LSTM model which includes the open, high, low, and close information. The LSTM network employed open to close,",
+          "sentence": "A more direct comparison appears in Kumar et al. (2017).",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2017']",
+            "term(s) missing: Bitcoin, LightGBM, LSTM, MACD, ADX, EMA",
+            "a reference of its own: et al, (2017)"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 401583501,
+          "raw": " in ; there, the authors consider two trading signals, the most popular being LightGBM, and the second, neural network-based algorithms, both trained to predict the future.",
+          "sentence": "A more direct comparison appears in ; there, the authors consider two trading signals, the most popular being LightGBM, and the second, neural network-based algorithms, both trained to predict the future.",
+          "problems": [
+            "term(s) missing: Bitcoin, LSTM, MACD, ADX, EMA"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 1906911425,
+          "raw": " in the paper by (Kim et al. 2019), in which the authors employ (a) LightGBM and LSTM regressors to evaluate Bitcoin price forecasting based on traditional technical indicators such as MACD and (b) examine the effect of predictive modeling (E-) moving average crossover patterns and ADX technical indicators.",
+          "sentence": "A more direct comparison appears in the paper by (Kim et al. 2019), in which the authors employ (a) LightGBM and LSTM regressors to evaluate Bitcoin price forecasting based on traditional technical indicators such as MACD and (b) examine the effect of predictive modeling (E-) moving average crossover patterns and ADX technical indicators.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2019']",
+            "term(s) missing: EMA",
+            "a reference of its own: (Kim et al. 2019)"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 1998395740,
+          "raw": " in Aciach et al. (2018). The authors investigated a trading performance by adopting two machine learning-based prediction models: light Gradient Boosted Machine (LightGBM) and Long-Short Term Memory (LSTM). In this context, “trading performance” refers to an ability to predict price fluctuations and take profit, while simultaneously preventing from incurring trading losses. The evaluation is carried out by considering two technical market indicators for entry/exit in a trade: the Moving Average Convergence/Divergence (MACD) and the Average",
+          "sentence": "A more direct comparison appears in Aciach et al. (2018).",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2018']",
+            "term(s) missing: Bitcoin, LightGBM, LSTM, MACD, ADX, EMA",
+            "a reference of its own: et al, (2018)"
+          ]
+        },
+        {
+          "attempt": 8,
+          "seed": 253417141,
+          "raw": " in the work of Velas et al. (2018), in which long short-term memory (LSTM) and exponential moving average (EMA) crossover rule outperform LightGBM, which is commonly used in the cryptocurrency trading practice, and monetary (MACD) and technical (ADX) rules by 18–22% in the profit factor and mean absolute trade return, respectively, for one week ahead prediction.",
+          "sentence": "A more direct comparison appears in the work of Velas et al. (2018), in which long short-term memory (LSTM) and exponential moving average (EMA) crossover rule outperform LightGBM, which is commonly used in the cryptocurrency trading practice, and monetary (MACD) and technical (ADX) rules by 18–22% in the profit factor and mean absolute trade return, respectively, for one week ahead prediction.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['18', '2018', '22%']",
+            "term(s) missing: Bitcoin",
+            "a reference of its own: et al, (2018)"
+          ]
+        },
+        {
+          "attempt": 9,
+          "seed": 366794289,
+          "raw": " to be the work by Wang et al. (2019), wherein they employ various ensemble models, including the famous Gradient Boosting Machine (GBM), and Light Gradient Boosting Machine (LightGBM) to evaluate the future trading decisions of Bitcoin prices in the open cryptocurrency market. For this purpose, they used Long Short Term Memory (LSTM) deep neural network with an EMA crossover as the top model and support vector machines as weak models. They also consider the moving average convergence divergence (MACD) and ADX (Average Directional",
+          "sentence": "A more direct comparison appears to be the work by Wang et al. (2019), wherein they employ various ensemble models, including the famous Gradient Boosting Machine (GBM), and Light Gradient Boosting Machine (LightGBM) to evaluate the future trading decisions of Bitcoin prices in the open cryptocurrency market.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2019']",
+            "term(s) missing: LSTM, MACD, ADX, EMA",
+            "a reference of its own: et al, (2019)"
+          ]
+        },
+        {
+          "attempt": 10,
+          "seed": 1598699421,
+          "raw": " in Marino et al. (2019) who examined the evaluation of Bitcoin trading with the Light Gradient Boosting Machine (LightGBM) framework as well as the recurrent neural network model LSTM with exponential moving average (EMA) crossover and their combination with MACD+ADX rules.",
+          "sentence": "A more direct comparison appears in Marino et al. (2019) who examined the evaluation of Bitcoin trading with the Light Gradient Boosting Machine (LightGBM) framework as well as the recurrent neural network model LSTM with exponential moving average (EMA) crossover and their combination with MACD+ADX rules.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2019']",
+            "a reference of its own: et al, (2019)"
+          ]
+        },
+        {
+          "attempt": 11,
+          "seed": 1265951848,
+          "raw": " in , where the authors evaluate the Bitcoin trading performances of an adaptive LSTM and LightGBM learning models along with the popular EMA crossover rule. Although the authors provided an additional traditional auto-regressive moving average model as their baseline, no conclusion could be drawn on the better predictor among the candidates, as the statistical difference is minimal.",
+          "sentence": "A more direct comparison appears in , where the authors evaluate the Bitcoin trading performances of an adaptive LSTM and LightGBM learning models along with the popular EMA crossover rule.",
+          "problems": [
+            "term(s) missing: MACD, ADX"
+          ]
+        },
+        {
+          "attempt": 12,
+          "seed": 1305432319,
+          "raw": " in the work of , which illustrates that that deep learning based methods such as LightGBM (Ke et al. 2017) can perform better than Long Short Term Memory (LSTM) based methods such as CTPredictor and EMA crossover (Su et al. 2018) as the trading window increases for predicting Bitcoin price. Similarly, our model does show better performance than MACD+ADX (Wu and Lai 2018) trading rules for the traditional (intraday) trading interval at the Bitcoin Exchange.",
+          "sentence": "A more direct comparison appears in the work of , which illustrates that that deep learning based methods such as LightGBM (Ke et al. 2017) can perform better than Long Short Term Memory (LSTM) based methods such as CTPredictor and EMA crossover (Su et al. 2018) as the trading window increases for predicting Bitcoin price.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2017', '2018']",
+            "term(s) missing: MACD, ADX",
+            "a reference of its own: (Ke et al. 2017), (Su et al. 2018)"
+          ]
+        },
+        {
+          "attempt": 13,
+          "seed": 485379224,
+          "raw": " to be the deep learning works by (and references therein). to determine significant high-frequency trading opportunities.",
+          "sentence": "A more direct comparison appears to be the deep learning works by (and references therein). to determine significant high-frequency trading opportunities.",
+          "problems": [
+            "term(s) missing: Bitcoin, LightGBM, LSTM, MACD, ADX, EMA"
+          ]
+        },
+        {
+          "attempt": 14,
+          "seed": 1175635997,
+          "raw": " in the work of Fang and Lim (2018), which utilizes trading rules based on the Moving Average Convergence Divergence (MACD) oscillator indicator and the Average Directional Movement Index (ADX) indicator.",
+          "sentence": "A more direct comparison appears in the work of Fang and Lim (2018), which utilizes trading rules based on the Moving Average Convergence Divergence (MACD) oscillator indicator and the Average Directional Movement Index (ADX) indicator.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2018']",
+            "term(s) missing: Bitcoin, LightGBM, LSTM, EMA",
+            "a reference of its own: (2018)"
+          ]
+        },
+        {
+          "attempt": 15,
+          "seed": 544801944,
+          "raw": " in (Xu et al. 2018) where we find that an improved LightGBM model matched the accuracy of LSTM with EMA crossover. Also, the authors discuss the potential gains in trading on unobserved behavior and markets.",
+          "sentence": "A more direct comparison appears in (Xu et al. 2018) where we find that an improved LightGBM model matched the accuracy of LSTM with EMA crossover.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2018']",
+            "term(s) missing: Bitcoin, MACD, ADX",
+            "a reference of its own: (Xu et al. 2018)"
+          ]
+        }
+      ],
+      "candidates_sampled": 16,
+      "passed_sentence_checks": 0,
+      "fallback": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "probe_card_sentence@v1",
+            "cache_key": "7ecabc1aa5504c74bf700aada36824e9378172235cdf3c92e6c6055cfbd76fed",
+            "cache_hit": false,
+            "cost_usd": 0.000585,
+            "problems": [],
+            "reply": "Prior work reported a more direct comparison in a note that assessed Bitcoin trading performance with LightGBM and LSTM alongside EMA crossover and MACD+ADX rules."
+          }
+        ],
+        "problems_left": [],
+        "cost_usd": 0.000585
+      },
+      "written_by": "writer_fallback",
+      "sentence": "Prior work reported a more direct comparison in a note that assessed Bitcoin trading performance with LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08]."
+    },
+    {
+      "n": 2,
+      "note": "Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold",
+      "opening": "That paper reported",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: Prior work reported a more direct comparison in a note that assessed Bitcoin trading performance with LightGBM and LSTM alongside EMA crossover and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText: That paper reported",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 667562023,
+          "raw": " that the LSTM achieved a cumulative return of approximately 65.23% in under a year.",
+          "sentence": "That paper reported that the LSTM achieved a cumulative return of approximately 65.23% in under a year.",
+          "problems": [
+            "term(s) missing: LightGBM"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 1517850584,
+          "raw": " that the cumulative return for the LSTM was approximately 65.23% in under a year, outperforming the LightGBM, technical rules, and buy-and-hold (Sharma et al. 2018).",
+          "sentence": "That paper reported that the cumulative return for the LSTM was approximately 65.23% in under a year, outperforming the LightGBM, technical rules, and buy-and-hold (Sharma et al. 2018).",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2018']",
+            "a reference of its own: (Sharma et al. 2018)"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 850199962,
+          "raw": " a cumulative return of nearly 65.23% in less than a year for the LSTM model, whereas the accumulated return for LightGBM, technical rules, and the buy-and-hold strategy were approximately 13.51%, 5.81%, and −7.81%, respectively.",
+          "sentence": "That paper reported a cumulative return of nearly 65.23% in less than a year for the LSTM model, whereas the accumulated return for LightGBM, technical rules, and the buy-and-hold strategy were approximately 13.51%, 5.81%, and −7.81%, respectively.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['13.51%', '5.81%', '7.81%']"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 838146825,
+          "raw": " a cumulative return of approximately 65.23% in under a year with the LSTM and outperformed the original technical rules, buy-and-hold, and the LightGBM, which yields about 58.6%.",
+          "sentence": "That paper reported a cumulative return of approximately 65.23% in under a year with the LSTM and outperformed the original technical rules, buy-and-hold, and the LightGBM, which yields about 58.6%.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['58.6%']"
+          ]
+        },
+        {
+          "attempt": 4,
+          "seed": 1076485766,
+          "raw": " an LSTM cumulative return of approximately 65.23% in under a year, which outperforms all the technical rules, buy-and-hold, LightGBM, and our method.",
+          "sentence": "That paper reported an LSTM cumulative return of approximately 65.23% in under a year, which outperforms all the technical rules, buy-and-hold, LightGBM, and our method.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": true,
+              "plan_or_done_ok": true,
+              "nothing_added": false
+            },
+            "reasons": [
+              "The note does not mention outperforming “our method,” but the sentence adds it (“and our method”)."
+            ],
+            "cost_usd": 0.00045445,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 5,
+          "seed": 2057817867,
+          "raw": " cumulative returns of approximately 65.23% in under a year with LSTM-based Bitcoin trading, outperforming LightGBM, technical trading rules, and buy-and-hold (Ghaemalivadeh et al. 2019).Bitcoin trading.",
+          "sentence": "That paper reported cumulative returns of approximately 65.23% in under a year with LSTM-based Bitcoin trading, outperforming LightGBM, technical trading rules, and buy-and-hold (Ghaemalivadeh et al. 2019).Bitcoin trading.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['2019']",
+            "a reference of its own: (Ghaemalivadeh et al. 2019)"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 1045839530,
+          "raw": " that a one-year historical validation of our time horizon had approximately a cumulative return of 65.23%. This result exceeded the cumulative returns reported by the application of LightGBM, the technical rules, and the buy-and-hold methods that we tested.",
+          "sentence": "That paper reported that a one-year historical validation of our time horizon had approximately a cumulative return of 65.23%.",
+          "problems": [
+            "term(s) missing: LightGBM, LSTM"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 1670503326,
+          "raw": " that a long short-term memory (LSTM) model had cumulative returns of approximately 65.23% in under a year, which outperformed LightGBM and all technical rules (support and resistance, moving average crossover, momentum, volatility, and buy-and-hold) over the same benchmark period, and had equivalent returns to manual trading.",
+          "sentence": "That paper reported that a long short-term memory (LSTM) model had cumulative returns of approximately 65.23% in under a year, which outperformed LightGBM and all technical rules (support and resistance, moving average crossover, momentum, volatility, and buy-and-hold) over the same benchmark period, and had equivalent returns to manual trading.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": true,
+              "plan_or_done_ok": true,
+              "nothing_added": false
+            },
+            "reasons": [
+              "Adds details not in the note: the specific technical-rule list (support/resistance, moving average crossover, momentum, volatility) and the claim of “equivalent returns to manual trading.”"
+            ],
+            "cost_usd": 0.0004167,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 8,
+          "seed": 1046189332,
+          "raw": " that the simple LSTM model that merely added a rolling window of lagged (near) future price values could produce strong relative gains (cumulative returns were approximately 65.23% in under a year) compared to LightGBM, technical rules and buy-and-hold.",
+          "sentence": "That paper reported that the simple LSTM model that merely added a rolling window of lagged (near) future price values could produce strong relative gains (cumulative returns were approximately 65.23% in under a year) compared to LightGBM, technical rules and buy-and-hold.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": true,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "nothing_added is false: the sentence adds extra methodological detail (“rolling window of lagged (near) future price values” and “merely added”) that is not in the note.",
+              "plan_or_done_ok is false: it weakens the note’s plain reported outcome by using modal language (“could produce”) rather than stating the reported results as directly."
+            ],
+            "cost_usd": 0.00069785,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 9,
+          "seed": 841477131,
+          "raw": " an approximate cumulative return of 65.23% over a year using LSTM based price prediction. The method outperformed machine learning algorithms like LightGBM and multiple traditional trading rules for Bitcoin price prediction such as EMA crossover and MACD+ADX.",
+          "sentence": "That paper reported an approximate cumulative return of 65.23% over a year using LSTM based price prediction.",
+          "problems": [
+            "term(s) missing: LightGBM"
+          ]
+        },
+        {
+          "attempt": 10,
+          "seed": 633985804,
+          "raw": " that the LSTM-based approach had a cumulative return of approximately 65.23% in under a year of trading, and it outperformed LightGBM, technical rules, and a simple buy-and-hold approach (the baseline).",
+          "sentence": "That paper reported that the LSTM-based approach had a cumulative return of approximately 65.23% in under a year of trading, and it outperformed LightGBM, technical rules, and a simple buy-and-hold approach (the baseline).",
+          "problems": [],
+          "judge": {
+            "passed": true,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": true,
+              "plan_or_done_ok": true,
+              "nothing_added": true
+            },
+            "reasons": [
+              "All factual elements match the note: LSTM cumulative return ~65.23% in under a year; comparison vs LightGBM, technical rules, and buy-and-hold/baseline.",
+              "The sentence attributes the claim using 'That paper reported', aligning with the note’s description of it being from earlier authors.",
+              "It presents the statement plainly with the same certainty and not as the current authors’ work.",
+              "No extra numbers, methods, names, references, or claims beyond what the note contains are added."
+            ],
+            "cost_usd": 0.00025855,
+            "cache_hit": false
+          }
+        }
+      ],
+      "candidates_sampled": 11,
+      "passed_sentence_checks": 4,
+      "written_by": "base",
+      "sentence": "That paper reported that the LSTM-based approach had a cumulative return of approximately 65.23% in under a year of trading, and it outperformed LightGBM, technical rules, and a simple buy-and-hold approach (the baseline) [@S08]."
+    },
+    {
+      "n": 3,
+      "note": "Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open",
+      "opening": "The study is",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: Prior work reported a more direct comparison in a note that assessed Bitcoin trading performance with LightGBM and LSTM alongside EMA crossover and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText: That paper reported that the LSTM-based approach had a cumulative return of approximately 65.23% in under a year of trading, and it outperformed LightGBM, technical rules, and a simple buy-and-hold approach (the baseline).\nNote: Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open\nText: The study is",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1058638807,
+          "raw": " our take on that paper, a recent study in the machine learning methods application for Bitcoin trading.",
+          "sentence": "The study is our take on that paper, a recent study in the machine learning methods application for Bitcoin trading.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": true,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "The note claims the paper’s contribution/position is that benchmarking ML vs technical trading on the same asset and decomposing performance into skill vs rule mechanics remains open; the sentence instead describes the study as a “recent” ML-methods Bitcoin trading study and does not mention benchmarks, decomposition, the “open” status, or the technical-trading comparison.",
+              "The sentence does not hedge/reflect the “remains open” framing; it makes a direct description (“is our take on that paper… recent study…”) rather than expressing what earlier work leaves open.",
+              "The sentence adds details not present in the note—e.g., it specifies “Bitcoin trading” and characterizes the work as “a recent study.”"
+            ],
+            "cost_usd": 0.00045445,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 1,
+          "seed": 2096629264,
+          "raw": " potentially applicable to other security classes, though we may still have a way to go before we fully understand cryptocurrency prices and trade them to our maximum skill.",
+          "sentence": "The study is potentially applicable to other security classes, though we may still have a way to go before we fully understand cryptocurrency prices and trade them to our maximum skill.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "Mismatch: the note says an open problem about benchmarking ML vs technical trading on the same asset and decomposing skill vs rule mechanics; the sentence instead discusses applicability to other security classes and how much is understood about cryptocurrency prices.",
+              "Attribution issue: the sentence does not attribute the statement to “what earlier work leaves open/does not do” or to the authors’ framing; it’s a general claim about applicability and remaining understanding.",
+              "The sentence hedges about applicability/understanding but it is not presented as the specific “remains open” gap described in the note (benchmarking/decomposition).",
+              "The sentence adds new content not in the note: other security classes and cryptocurrency price understanding/trading to maximum skill."
+            ],
+            "cost_usd": 0.0003854,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 2,
+          "seed": 232430731,
+          "raw": " somewhat backwards, as the technical trading rules were derived from use of the LSTM, with no inspection of the resulting rule mechanics or decomposition of the contributions to overall performance.",
+          "sentence": "The study is somewhat backwards, as the technical trading rules were derived from use of the LSTM, with no inspection of the resulting rule mechanics or decomposition of the contributions to overall performance.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "says_the_note is false: the note frames an open problem (“remains open”) about skill vs rule mechanics and benchmarks ML vs technical trading on the same asset, while the sentence instead criticizes the study as “somewhat backwards” and focuses on how the rules were derived (LSTM) and that they were not inspected.",
+              "attribution_ok is false: the note describes the authors’ framing of what earlier work leaves open; the sentence does not attribute anything to earlier work or to that earlier-work framing—it speaks about “The study” (the current paper) without the note’s “earlier work leaves open” context.",
+              "plan_or_done_ok is false: the note is hedged/open-ended (“remains open”); the sentence presents a more definitive methodological characterization (rules “were derived” from LSTM; “no inspection” occurred), which is stronger and not equivalent to the hedged “remains open.”",
+              "nothing_added is false: the sentence adds new specifics not in the note, including that technical trading rules were derived from an LSTM and that the lack of decomposition is because of “no inspection of the resulting rule mechanics” tied to that derivation; it also omits the note’s same-asset benchmark comparison (ML vs technical trading)."
+            ],
+            "cost_usd": 0.00065245,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 3,
+          "seed": 615058239,
+          "raw": " limited as the accuracy and skill of the different methods are not separately reported. It is also an open question whether benchmarks of ML vs technical trading on a common asset could provide a decomposition of the performance into rule mechanics and skill.",
+          "sentence": "The study is limited as the accuracy and skill of the different methods are not separately reported.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "says_the_note: The note frames an open question (“remains open”) about decomposing performance (skill vs rule mechanics) in ML vs technical trading benchmarks; the sentence instead states a specific limitation about reporting (accuracy/skill not separately reported) and omits the “benchmark ML vs technical trading on the same asset” and “remains open” framing.",
+              "attribution_ok: The sentence does not attribute this claim to the authors’ perspective or to earlier work; it is stated without attribution.",
+              "plan_or_done_ok: The note is explicitly hedged (“remains open”), whereas the sentence is presented as a concrete limitation (“is limited as…”), making it stronger and not equivalently hedged.",
+              "nothing_added: The sentence introduces extra specifics (“accuracy” and “different methods”) that are not explicitly present in the note as written."
+            ],
+            "cost_usd": 0.0006899,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 4,
+          "seed": 2010293264,
+          "raw": " an interesting benchmark of machine learning and technical trading on the same asset.",
+          "sentence": "The study is an interesting benchmark of machine learning and technical trading on the same asset.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": true
+            },
+            "reasons": [
+              "The note claims the issue remains open; the sentence instead says the study is an interesting benchmark, not that the comparison leaves an open question.",
+              "The sentence does not include hedging like “suggests/appears/indicates” in the sense required by the note’s “remains open”; it reads as a positive evaluation rather than an uncertainty statement."
+            ],
+            "cost_usd": 0.00021345,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 5,
+          "seed": 1114342804,
+          "raw": " limited in the fact that it pits machine learning against technical trading rules in a kind of challenge match, but a key contribution is that it decouples the two mechanisms, skill and luck, and puts a clear focus on the skillful technical trading rules.",
+          "sentence": "The study is limited in the fact that it pits machine learning against technical trading rules in a kind of challenge match, but a key contribution is that it decouples the two mechanisms, skill and luck, and puts a clear focus on the skillful technical trading rules.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": true,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "says_the_note: The sentence claims the paper makes a key contribution by decoupling mechanisms (skill and luck) and focusing on skillful rules, but the note says the decomposition of performance (skill vs rule mechanics) remains open.",
+              "plan_or_done_ok: The note frames the issue as still open/uncertain, while the sentence presents decoupling as a key completed contribution (stronger/done rather than open).",
+              "nothing_added: The sentence adds details not in the note (e.g., “challenge match,” and “skill and luck,” plus the emphasis on “skillful technical trading rules”)."
+            ],
+            "cost_usd": 0.00073335,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 6,
+          "seed": 750700644,
+          "raw": " part of our larger effort that benchmarks machine learning and technical trading algorithms against each other on the same cryptocurrency trading asset.",
+          "sentence": "The study is part of our larger effort that benchmarks machine learning and technical trading algorithms against each other on the same cryptocurrency trading asset.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "says_the_note: The note also says the decomposition of performance into “skill vs rule mechanics” remains open, but the sentence only describes benchmarking and omits the open problem.",
+              "attribution_ok: The note frames the point as something earlier work leaves open “as the authors of this paper see it,” while the sentence attributes the claim to the authors’ own “larger effort,” not to what earlier work leaves open.",
+              "plan_or_done_ok: The note is about an open/hedged gap (“remains open”), but the sentence states a concrete study purpose (“is part of our larger effort”) rather than saying that the decomposition remains open.",
+              "nothing_added: The sentence adds details not in the note (e.g., “part of our larger effort” and the specificity “cryptocurrency trading asset”)."
+            ],
+            "cost_usd": 0.00070775,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 7,
+          "seed": 2097714913,
+          "raw": " focused primarily on comparing deep learning algorithms against technical trading rules. The authors could have achieved a deeper analysis by including a training set decomposition into a skill component and a rule-mechanical component, as detailed in the work by . This could have helped the authors to break down the performance to determine which factor was the most responsible for the trading outcome.",
+          "sentence": "The study is focused primarily on comparing deep learning algorithms against technical trading rules.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": true,
+              "nothing_added": false
+            },
+            "reasons": [
+              "Attribution missing: the note frames the claim as what earlier work leaves open/does not do, but the sentence just states the study focus without referencing that context.",
+              "Not all aspects covered: the note emphasizes the remaining open decomposition of performance (skill vs rule mechanics) and benchmarks on the same asset; the sentence only mentions comparing deep learning to technical trading rules, omitting the 'remains open' and decomposition element."
+            ],
+            "cost_usd": 0.0002293,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 8,
+          "seed": 1970340635,
+          "raw": " valuable in that it set up an experimental environment in which machine learning and technical trading rules operate on the same asset but in isolation from each other; however, the decomposition of the performance between “machine learning skill” and rule “mechanics” and learning remains open in its current form.",
+          "sentence": "The study is valuable in that it set up an experimental environment in which machine learning and technical trading rules operate on the same asset but in isolation from each other; however, the decomposition of the performance between “machine learning skill” and rule “mechanics” and learning remains open in its current form.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": false,
+              "plan_or_done_ok": true,
+              "nothing_added": false
+            },
+            "reasons": [
+              "The sentence does not frame this as something that earlier work leaves open; it instead talks about the study’s setup and that the decomposition remains open, without attributing the “left open by earlier work” aspect.",
+              "The sentence adds extra details not in the note (e.g., calling the study “valuable” and describing an “experimental environment” where the ML and technical trading operate “in isolation from each other”)."
+            ],
+            "cost_usd": 0.0005858,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 9,
+          "seed": 7010629,
+          "raw": " our original take on the topic of evaluating algorithmic trading in the context of cryptocurrencies by comparing the predictive accuracy of machine learning to the performance of technical trading rules, and it is complementary to the work already done; the latter’s work on rule development can be extended to a broader range of exchange-traded Bitcoin futures.",
+          "sentence": "The study is our original take on the topic of evaluating algorithmic trading in the context of cryptocurrencies by comparing the predictive accuracy of machine learning to the performance of technical trading rules, and it is complementary to the work already done; the latter’s work on rule development can be extended to a broader range of exchange-traded Bitcoin futures.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "says_the_note: The note says the question remains open about benchmarking ML vs technical trading on the same asset and decomposing skill vs rule mechanics; the sentence instead claims this study is their original take/comparison of predictive accuracy vs rule performance and does not mention the “remains open” aspect or the skill-vs-mechanics decomposition.",
+              "attribution_ok: The note frames the statement as what earlier work leaves open; the sentence does not present the topic as an open gap left by earlier work, instead positioning it as the authors’ original approach and as complementary to prior rule development.",
+              "plan_or_done_ok: The note is explicitly hedged (“Our take… remains open”); the sentence is phrased as definitive/complete (“is our original take… by comparing… and it is complementary”), with no equivalent hedging about openness.",
+              "nothing_added: The sentence adds details not in the note—predictive accuracy wording, cryptocurrency context, and extension to a broader range of exchange-traded Bitcoin futures—none of which are stated in the note."
+            ],
+            "cost_usd": 0.00076075,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 10,
+          "seed": 1936120846,
+          "raw": " valuable, but the performance benchmarks ML and technical trading on the same asset and uncovers the yield of long-short short-short trading, but the decomposition of this performance into skills and rule mechanics remains an open question.",
+          "sentence": "The study is valuable, but the performance benchmarks ML and technical trading on the same asset and uncovers the yield of long-short short-short trading, but the decomposition of this performance into skills and rule mechanics remains an open question.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": false,
+              "plan_or_done_ok": true,
+              "nothing_added": false
+            },
+            "reasons": [
+              "Does not attribute the “remains open” point to what earlier work leaves open / what other authors did not do; it states it generally and instead frames part of it as what the study uncovers.",
+              "Adds claims not in the note: that the study is “valuable,” that it “uncovers the yield of long-short short-short trading,” and the specific long-short/short-short phrasing."
+            ],
+            "cost_usd": 0.0007128,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 11,
+          "seed": 827587044,
+          "raw": " more an apples-to-apples comparison. The result is interesting, but what really caught our attention was their disclaimer that they were not sure about the source of its alpha.",
+          "sentence": "The study is more an apples-to-apples comparison.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": true
+            },
+            "reasons": [
+              "says_the_note is false because the sentence claims the study is an apples-to-apples comparison, whereas the note is about open questions: benchmark ML vs technical trading on the same asset and decomposing performance into skill vs rule mechanics.",
+              "attribution_ok is false because the sentence does not attribute the “earlier work leaves open” framing to earlier authors or to anyone in particular.",
+              "plan_or_done_ok is false because it states a methodological characterization (“more an apples-to-apples comparison”) rather than expressing what earlier work leaves open or a hedged open issue like “remains open,” “suggests,” or “appears.”"
+            ],
+            "cost_usd": 0.00028225,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 12,
+          "seed": 497473876,
+          "raw": " interesting as it highlights the importance of understanding the overall asset and not just the model, and how model selection and overall performance may not be directly correlated. However, there is an open question of whether the model outperformed certain trading rules because of its mechanics (such as momentum, range, or long/short) or because of some skill an intelligent decision maker brought about, and we aim to address the latter.",
+          "sentence": "The study is interesting as it highlights the importance of understanding the overall asset and not just the model, and how model selection and overall performance may not be directly correlated.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": true
+            },
+            "reasons": [
+              "Does not attribute the claim to earlier work or the authors’ viewpoint; it’s phrased as the study’s significance rather than stating what earlier work leaves open or the paper’s specific position.",
+              "It is not a direct “remains open / left open” statement; it asserts an interpretive lesson (“importance of understanding the overall asset” / “model selection and performance may not be directly correlated”), which is stronger and different from the note’s open question about decomposed skill vs rule mechanics on the same-asset benchmarks.",
+              "The note suggests an open benchmark/decomposition question; the sentence instead gives general qualitative takeaways about asset/model correlation."
+            ],
+            "cost_usd": 0.00028665,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 13,
+          "seed": 877167008,
+          "raw": " interesting and the work paved the way for future research; however, a comparison of machine learning and technical trading on the same asset remains a subject of future study. Decomposing the predictive performance into rule skill and rule mechanics has been deferred.",
+          "sentence": "The study is interesting and the work paved the way for future research; however, a comparison of machine learning and technical trading on the same asset remains a subject of future study.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": true,
+              "nothing_added": false
+            },
+            "reasons": [
+              "Missing part of the note: the decomposition of performance (skill vs rule mechanics) remains open is not mentioned.",
+              "Attribution mismatch: the note frames it as something earlier work leaves open “as the authors of this paper see it,” but the sentence does not reference earlier work or explicitly link the claim to that context.",
+              "The sentence adds extra claims not in the note (“The study is interesting” and “paved the way for future research”)."
+            ],
+            "cost_usd": 0.0005933,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 14,
+          "seed": 2067410568,
+          "raw": " commendable but the benchmarks are flawed because it assesses machine learning and technical trading on the same asset (Bitcoin).",
+          "sentence": "The study is commendable but the benchmarks are flawed because it assesses machine learning and technical trading on the same asset (Bitcoin).",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "The note says the remaining open question is about benchmarks comparing ML vs technical trading on the same asset and decomposing performance into skill vs rule mechanics; the sentence only mentions the benchmarks being flawed due to using the same asset, omitting the “skill vs rule mechanics” decomposition and the “remains open” framing.",
+              "Attribution is not to “earlier work” as described in the question; it is phrased as the speaker’s judgment (“The study is commendable but the benchmarks are flawed …”), with no explicit link to earlier work or the authors’ openness.",
+              "The note uses hedged language (“Our take,” “remains open”); the sentence asserts a firm flaw (“benchmarks are flawed”), which is stronger than “open/what is left open.”",
+              "The sentence introduces an explicit artifact/target “Bitcoin” and adds evaluative wording (“commendable”) not present in the note (the note mentions ML vs technical trading on same asset but not Bitcoin specifically)."
+            ],
+            "cost_usd": 0.00037255,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 15,
+          "seed": 1090082292,
+          "raw": " not all encompassing since it benchmarks only ML approaches against technical trading algorithms on the same asset. The performance breakup into skill versus trading rules, however, is still under research.",
+          "sentence": "The study is not all encompassing since it benchmarks only ML approaches against technical trading algorithms on the same asset.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": false,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "The sentence asserts a limitation (“not all encompassing”) that is not stated in the note; the note only says the open question remains regarding benchmark comparison and decomposition (skill vs rule mechanics).",
+              "The sentence treats the omission as a fact about the study design (“it benchmarks only ML approaches...”), whereas the note frames the issue as still open/remaining unanswered.",
+              "No “hedged/open” phrasing is used; the note is explicitly hedged and framed as what remains open.",
+              "Attribution/stance relative to what earlier work leaves open is not included; the sentence does not indicate it is the authors’ view of what earlier work leaves open."
+            ],
+            "cost_usd": 0.0002855,
+            "cache_hit": false
+          }
+        }
+      ],
+      "candidates_sampled": 16,
+      "passed_sentence_checks": 16,
+      "fallback": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "probe_card_sentence@v1",
+            "cache_key": "fd4f635594af163d2e6c747cfe5df376fb7b3418ef1a57212e79f7993e70f99b",
+            "cache_hit": false,
+            "cost_usd": 0.00063675,
+            "problems": [],
+            "reply": "Although that study is useful in that it compares machine learning methods with technical trading rules on the same asset, it still leaves unclear how much of the observed trading performance is attributable to the underlying predictive accuracy rather than to the design of the trading rule itself."
+          }
+        ],
+        "problems_left": [],
+        "cost_usd": 0.000637
+      },
+      "written_by": "writer_fallback",
+      "sentence": "Although that study is useful in that it compares machine learning methods with technical trading rules on the same asset, it still leaves unclear how much of the observed trading performance is attributable to the underlying predictive accuracy rather than to the design of the trading rule itself."
+    },
+    {
+      "n": 4,
+      "note": "Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability",
+      "opening": "Our study differs",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: Prior work reported a more direct comparison in a note that assessed Bitcoin trading performance with LightGBM and LSTM alongside EMA crossover and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText: That paper reported that the LSTM-based approach had a cumulative return of approximately 65.23% in under a year of trading, and it outperformed LightGBM, technical rules, and a simple buy-and-hold approach (the baseline).\nNote: Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open\nText: Although that study is useful in that it compares machine learning methods with technical trading rules on the same asset, it still leaves unclear how much of the observed trading performance is attributable to the underlying predictive accuracy rather than to the design of the trading rule itself.\nNote: Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability\nText: Our study differs",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 1289526291,
+          "raw": " from the cited work in that we fix a particular forecast and observe how the trading rule’s mechanics affect the realized economic outcome.",
+          "sentence": "Our study differs from the cited work in that we fix a particular forecast and observe how the trading rule’s mechanics affect the realized economic outcome.",
+          "problems": [
+            "term(s) missing: decision probability, no-trade threshold, transaction cost, slippage"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 852995103,
+          "raw": " from that one in a few ways: we seek to fix the forecasting signal used for trading and then test how much economic value is delivered by that signal under various transaction costs, slippage, and no-trade thresholds on a uniform decision probability; by maintaining a consistent decision probability, we can focus on the economic performance of the market timing signal, instead of its generating accuracy.",
+          "sentence": "Our study differs from that one in a few ways: we seek to fix the forecasting signal used for trading and then test how much economic value is delivered by that signal under various transaction costs, slippage, and no-trade thresholds on a uniform decision probability; by maintaining a consistent decision probability, we can focus on the economic performance of the market timing signal, instead of its generating accuracy.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": true,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "Plan/done: The sentence uses “we seek to … and then test,” which reads as intention/sequence of work (planned future action) rather than a plain present-tense positioning exactly as in the note.",
+              "Nothing added: It adds “instead of its generating accuracy,” which is not included in the note (and also adds extra framing like “differs from that one in a few ways”)."
+            ],
+            "cost_usd": 0.0007054,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 2,
+          "seed": 639789068,
+          "raw": " in that we fix the forecasting signal and test the economic value of different trading approaches under transaction costs, slippage, and a no-trade threshold that depends on the same decision probability.",
+          "sentence": "Our study differs in that we fix the forecasting signal and test the economic value of different trading approaches under transaction costs, slippage, and a no-trade threshold that depends on the same decision probability.",
+          "problems": [],
+          "judge": {
+            "passed": true,
+            "answers": {
+              "says_the_note": true,
+              "attribution_ok": true,
+              "plan_or_done_ok": true,
+              "nothing_added": true
+            },
+            "reasons": [],
+            "cost_usd": 0.0001303,
+            "cache_hit": false
+          }
+        }
+      ],
+      "candidates_sampled": 3,
+      "passed_sentence_checks": 2,
+      "written_by": "base",
+      "sentence": "Our study differs in that we fix the forecasting signal and test the economic value of different trading approaches under transaction costs, slippage, and a no-trade threshold that depends on the same decision probability."
+    },
+    {
+      "n": 5,
+      "note": "We instead ask: directional accuracy sufficient for profitable Bitcoin strategy; evaluate beyond next-day direction under frictions and abstention",
+      "opening": "In that sense, we are not",
+      "frame": "Forecast accuracy versus tradable Bitcoin edge\n\nAnonymous Author(s)\nPaper under double-blind review\n\nWorking draft. Each note is followed by the sentence written from it.\n\n1 Introduction\n\nNote: Bitcoin framed as financial asset; trade across exchanges like stock; many researchers: analyze factors driving price, explain fluctuation patterns; analytical + experimental approaches; cite representative prior studies\nText: As Bitcoin has been considered to be a financial asset and is traded through many cryptocurrency exchanges like a stock market, many researchers have investigated various factors that affect the Bitcoin price and the patterns behind its fluctuations using various analytical and experimental methods; for example, see the works by the authors of and references therein.\nNote: Recent machine-learning progress: proposals of deep-learning Bitcoin price prediction models\nText: In particular, due to the recent advances in machine learning, many deep learning-based prediction models for the Bitcoin price have been proposed.\n\nNote: Traditional baseline: AR; MA; SES; ARIMA univariate time-series forecasting; 2018 mention.\nText: Traditional time series prediction methods include univariate autoregressive (AR), univariate moving average (MA), simple exponential smoothing (SES), and autoregressive integrated moving average (ARIMA) (Siami-Namini and Namin 2018).\nNote: Kaiser 2019: time-series study of Bitcoin seasonality patterns.\nText: Kaiser (2019) used time series models to investigate seasonality patterns in Bitcoin trading (Kaiser 2019).\nNote: Seasonal: ARIMA; SARIMA appropriate for seasonality; yet time-series miss long-term dependence under high volatility.\nText: While seasonal ARIMA or SARIMA models are suitable to investigate seasonality, time series models fail to capture long term dependencies in the presence of high volatility, which is an inherent characteristic of a cryptocurrency market.\nNote: ML: iterative optimization via gradient descent; hyper parameter tuning selects best optima; 2018 mention.\nText: On the contrary, machine learning methods like neural networks use iterative optimization algorithms like “gradient descent” along with hyper parameter tuning to determine the best fitted optima (Siami-Namini and Namin 2018).\nNote: Recent ML: asset price/return prediction; non-linearity added (2005; 2009; 2015; 2018) boosts accuracy over traditional time-series.\nText: Thus, machine learning methods have been applied for asset price/return prediction in recent years by incorporating non-linearity (Enke and Thawornwong 2005; Huang et al. 2005; Sheta et al. 2015; Chang et al. 2009) with prediction accuracy higher than traditional time series models (McNally et al. 2018; Siami-Namini and Namin 2018).\nNote: Gap: scarce ML research targeting cryptocurrency price prediction.\nText: However, there is a dearth of machine learning application in the cryptocurrency price prediction literature.\nNote: Contrast: ARMA linear models vs AI captures non-linear behavior of high volatile crypto-currency prices.\nText: In contrast to traditional linear statistical models such as ARMA, the artificial intelligence approach enables us to capture the non-linear property of the high volatile crypto-currency prices.\n\n2 Related Work\n\nNote: Related-work note: evaluate Bitcoin trading; LightGBM vs LSTM with EMA crossover; MACD+ADX rules\nText: Prior work reported a more direct comparison in a note that assessed Bitcoin trading performance with LightGBM and LSTM alongside EMA crossover and MACD+ADX rules.\nNote: Reported: LSTM cumulative return approximately 65.23% in under a year; outperforms LightGBM, technical rules, buy-and-hold\nText: That paper reported that the LSTM-based approach had a cumulative return of approximately 65.23% in under a year of trading, and it outperformed LightGBM, technical rules, and a simple buy-and-hold approach (the baseline).\nNote: Our take: benchmarks ML vs technical trading on same asset; decomposition of performance—skill vs rule mechanics—remains open\nText: Although that study is useful in that it compares machine learning methods with technical trading rules on the same asset, it still leaves unclear how much of the observed trading performance is attributable to the underlying predictive accuracy rather than to the design of the trading rule itself.\nNote: Difference: plan: fix forecasting signal; test economic value under transaction cost, slippage, no-trade threshold on same decision probability\nText: Our study differs in that we fix the forecasting signal and test the economic value of different trading approaches under transaction costs, slippage, and a no-trade threshold that depends on the same decision probability.\nNote: We instead ask: directional accuracy sufficient for profitable Bitcoin strategy; evaluate beyond next-day direction under frictions and abstention\nText: In that sense, we are not",
+      "candidates": [
+        {
+          "attempt": 0,
+          "seed": 569855778,
+          "raw": " interested in directional accuracy per se but rather in whether the directional accuracy is sufficient for profitable strategy design. To be sure, we are interested in evaluating our model beyond the next day under frictions and abstention.",
+          "sentence": "In that sense, we are not interested in directional accuracy per se but rather in whether the directional accuracy is sufficient for profitable strategy design.",
+          "problems": [
+            "term(s) missing: Bitcoin, next-day direction"
+          ]
+        },
+        {
+          "attempt": 1,
+          "seed": 1054882626,
+          "raw": " interested in the next-day directional accuracy alone, since most decision-making strategies would stop there.",
+          "sentence": "In that sense, we are not interested in the next-day directional accuracy alone, since most decision-making strategies would stop there.",
+          "problems": [
+            "term(s) missing: Bitcoin"
+          ]
+        },
+        {
+          "attempt": 2,
+          "seed": 303395280,
+          "raw": " asking whether directional accuracy is sufficient for a profitable Bitcoin strategy.",
+          "sentence": "In that sense, we are not asking whether directional accuracy is sufficient for a profitable Bitcoin strategy.",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 3,
+          "seed": 2096217685,
+          "raw": " concerned with the relative accuracy of different forecasting methods, which has been evaluated extensively in the literature; we instead ask whether a directional accuracy of about 50% is sufficient to produce a profitable Bitcoin strategy.",
+          "sentence": "In that sense, we are not concerned with the relative accuracy of different forecasting methods, which has been evaluated extensively in the literature; we instead ask whether a directional accuracy of about 50% is sufficient to produce a profitable Bitcoin strategy.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['50%']",
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 4,
+          "seed": 1265235929,
+          "raw": " interested in whether directional Bitcoin predictions are useful. Instead, we ask if directional accuracy is sufficient for a profitable Bitcoin strategy and whether directional accuracy is sufficient for profitable Bitcoin strategies and if directional predictions are sufficient for profitable Bitcoin strategies.",
+          "sentence": "In that sense, we are not interested in whether directional Bitcoin predictions are useful.",
+          "problems": [
+            "term(s) missing: next-day direction, directional accuracy"
+          ]
+        },
+        {
+          "attempt": 5,
+          "seed": 1232309400,
+          "raw": " evaluating how much profit we can make on Bitcoin tomorrow using a rule that buys or sells on the next up or down day (i.e., if the trend is still the same), but rather we are asking whether even directional accuracy is sufficient to render profitable Bitcoin strategies. To that end, we evaluate beyond a one-day-ahead direction decision on how Bitcoin prices change under market frictions and abstention.",
+          "sentence": "In that sense, we are not evaluating how much profit we can make on Bitcoin tomorrow using a rule that buys or sells on the next up or down day (i.e., if the trend is still the same), but rather we are asking whether even directional accuracy is sufficient to render profitable Bitcoin strategies.",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 6,
+          "seed": 374262432,
+          "raw": " so much interested in the direction as in the profitability of Bitcoin strategies that rely on such forecasts.",
+          "sentence": "In that sense, we are not so much interested in the direction as in the profitability of Bitcoin strategies that rely on such forecasts.",
+          "problems": [
+            "term(s) missing: next-day direction, directional accuracy"
+          ]
+        },
+        {
+          "attempt": 7,
+          "seed": 1742382766,
+          "raw": " asking whether directional accuracy is sufficient for a profitable Bitcoin strategy; rather, we are asking whether directional accuracy beyond the next day is sufficient for profitable Bitcoin strategy under specific transaction frictions, such as transaction costs, slippage, and abstention, all within the bounds of a realistic trading rule.",
+          "sentence": "In that sense, we are not asking whether directional accuracy is sufficient for a profitable Bitcoin strategy; rather, we are asking whether directional accuracy beyond the next day is sufficient for profitable Bitcoin strategy under specific transaction frictions, such as transaction costs, slippage, and abstention, all within the bounds of a realistic trading rule.",
+          "problems": [
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 8,
+          "seed": 709184254,
+          "raw": " interested in whether machine learning outperforms technical trading rules or a naive buy-and-hold approach; rather, we ask if the market’s directional accuracy is sufficient for a profitable strategy and whether there is any further room for additional improvements in directional accuracy.",
+          "sentence": "In that sense, we are not interested in whether machine learning outperforms technical trading rules or a naive buy-and-hold approach; rather, we ask if the market’s directional accuracy is sufficient for a profitable strategy and whether there is any further room for additional improvements in directional accuracy.",
+          "problems": [
+            "term(s) missing: Bitcoin, next-day direction"
+          ]
+        },
+        {
+          "attempt": 9,
+          "seed": 897126119,
+          "raw": " merely asking whether a directional prediction is profitable for a simple long/short strategy but instead evaluating the actual forecasting accuracy beyond its capacity to simply predict the next day’s direction.",
+          "sentence": "In that sense, we are not merely asking whether a directional prediction is profitable for a simple long/short strategy but instead evaluating the actual forecasting accuracy beyond its capacity to simply predict the next day’s direction.",
+          "problems": [
+            "term(s) missing: Bitcoin, next-day direction, directional accuracy"
+          ]
+        },
+        {
+          "attempt": 10,
+          "seed": 41560887,
+          "raw": " directly answering the question of whether directional accuracy is sufficient for a profitable Bitcoin trading strategy; rather, we extend the framework beyond the testing of next-day directional accuracy into the territory of transaction costs, slippage, and abstention.",
+          "sentence": "In that sense, we are not directly answering the question of whether directional accuracy is sufficient for a profitable Bitcoin trading strategy; rather, we extend the framework beyond the testing of next-day directional accuracy into the territory of transaction costs, slippage, and abstention.",
+          "problems": [],
+          "judge": {
+            "passed": false,
+            "answers": {
+              "says_the_note": false,
+              "attribution_ok": true,
+              "plan_or_done_ok": false,
+              "nothing_added": false
+            },
+            "reasons": [
+              "plan_or_done_ok: The note is phrased as a proposed “we instead ask … evaluate…”, i.e., a directive/approach. The sentence reads as a fully executed choice/extension (“we extend the framework”), implying what was already done rather than stating the alternative research question/approach.",
+              "nothing_added: The note mentions “evaluate beyond next-day direction under frictions and abstention.” The sentence adds specific examples/terms—“transaction costs, slippage” (more detail than the note’s “frictions”)—so it is not perfectly limited to the note’s content."
+            ],
+            "cost_usd": 0.0002821,
+            "cache_hit": false
+          }
+        },
+        {
+          "attempt": 11,
+          "seed": 243370024,
+          "raw": " interested in comparing trading performance on the same forecast but rather in using forecasts with the same directional accuracy across multiple horizon lengths to evaluate the impact of frictions and abstentions on profit.",
+          "sentence": "In that sense, we are not interested in comparing trading performance on the same forecast but rather in using forecasts with the same directional accuracy across multiple horizon lengths to evaluate the impact of frictions and abstentions on profit.",
+          "problems": [
+            "term(s) missing: Bitcoin, next-day direction"
+          ]
+        },
+        {
+          "attempt": 12,
+          "seed": 1775056447,
+          "raw": " trying to match the reported 65.23% return of the LSTM-based trading approach but are instead asking whether directional accuracy is enough to generate a profitable Bitcoin trading strategy and evaluating how far it can go in matching that return beyond forecasting only the next-day price direction under frictions and abstentions.",
+          "sentence": "In that sense, we are not trying to match the reported 65.23% return of the LSTM-based trading approach but are instead asking whether directional accuracy is enough to generate a profitable Bitcoin trading strategy and evaluating how far it can go in matching that return beyond forecasting only the next-day price direction under frictions and abstentions.",
+          "problems": [
+            "numbers differ from the note: missing none, added ['65.23%']",
+            "term(s) missing: next-day direction"
+          ]
+        },
+        {
+          "attempt": 13,
+          "seed": 1017681700,
+          "raw": " directly asking whether directional accuracy is sufficient for developing a profitable trading strategy.",
+          "sentence": "In that sense, we are not directly asking whether directional accuracy is sufficient for developing a profitable trading strategy.",
+          "problems": [
+            "term(s) missing: Bitcoin, next-day direction"
+          ]
+        },
+        {
+          "attempt": 14,
+          "seed": 1900067456,
+          "raw": " asking whether directional accuracy is sufficient to generate profitable investment decisions but rather how well those decisions perform when the future is uncertain and policy choice is subject to frictions.",
+          "sentence": "In that sense, we are not asking whether directional accuracy is sufficient to generate profitable investment decisions but rather how well those decisions perform when the future is uncertain and policy choice is subject to frictions.",
+          "problems": [
+            "term(s) missing: Bitcoin, next-day direction"
+          ]
+        },
+        {
+          "attempt": 15,
+          "seed": 2071632151,
+          "raw": " as interested in Bitcoin direction as in the economic value of an approach whose trading signal captures (in a predictive sense) the direction of Bitcoin’s next-day movement.",
+          "sentence": "In that sense, we are not as interested in Bitcoin direction as in the economic value of an approach whose trading signal captures (in a predictive sense) the direction of Bitcoin’s next-day movement.",
+          "problems": [
+            "term(s) missing: next-day direction, directional accuracy"
+          ]
+        }
+      ],
+      "candidates_sampled": 16,
+      "passed_sentence_checks": 1,
+      "fallback": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "probe_card_sentence@v1",
+            "cache_key": "b252f8c2e3a6a59d58707244e05f2105c05f6e8ff7a282ebbf0bb9d4777a6f0e",
+            "cache_hit": false,
+            "cost_usd": 0.00078675,
+            "problems": [],
+            "reply": "In this study, we are not concerned solely with which model predicts Bitcoin next-day direction more accurately; rather, we ask whether higher directional accuracy is sufficient to support a profitable Bitcoin strategy once realistic trading frictions and the option to abstain from trading are taken into account."
+          }
+        ],
+        "problems_left": [],
+        "cost_usd": 0.000787
+      },
+      "written_by": "writer_fallback",
+      "sentence": "In this study, we are not concerned solely with which model predicts Bitcoin next-day direction more accurately; rather, we ask whether higher directional accuracy is sufficient to support a profitable Bitcoin strategy once realistic trading frictions and the option to abstain from trading are taken into account."
+    }
+  ],
+  "registered": [
+    "B4-PA-01"
+  ],
+  "text": "Prior work reported a more direct comparison in a note that assessed Bitcoin trading performance with LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08]. That paper reported that the LSTM-based approach had a cumulative return of approximately 65.23% in under a year of trading, and it outperformed LightGBM, technical rules, and a simple buy-and-hold approach (the baseline) [@S08]. Although that study is useful in that it compares machine learning methods with technical trading rules on the same asset, it still leaves unclear how much of the observed trading performance is attributable to the underlying predictive accuracy rather than to the design of the trading rule itself. Our study differs in that we fix the forecasting signal and test the economic value of different trading approaches under transaction costs, slippage, and a no-trade threshold that depends on the same decision probability. In this study, we are not concerned solely with which model predicts Bitcoin next-day direction more accurately; rather, we ask whether higher directional accuracy is sufficient to support a profitable Bitcoin strategy once realistic trading frictions and the option to abstain from trading are taken into account.",
+  "base_sentences": 2,
+  "sentences": 5,
+  "checks": {
+    "applicable": true,
+    "passed": true,
+    "failed": [],
+    "messages": [],
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 158,
+        "words_after": 188,
+        "length_ratio": 1.19,
+        "fk_before": 18.84,
+        "fk_after": 20.35
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {},
+    "invented_references": []
+  },
+  "audit": {
+    "status": "passed",
+    "record": {
+      "auditor": "revision",
+      "target": "related_work-p2",
+      "verdict": "pass",
+      "issues": [],
+      "reason": null,
+      "checks": {
+        "claims_present": true,
+        "certainty_preserved": true,
+        "no_new_content": true,
+        "citation_attachment_ok": true,
+        "fluency_ok": true
+      },
+      "model": "openai:gpt-5.4-nano",
+      "prompt_id": "reauthor_audit@v2"
+    },
+    "failed": [],
+    "cost_usd": 0.00092
+  },
+  "cost_usd": 0.01382
+}

@@ -67,8 +67,13 @@ rerun is reproduced from the gateway's disk cache and from `generation/`, where 
   passed both the checks and the content audit, and GPTZero's verdict came back towards AI the closer a
   text followed its notes: all three paragraphs of the rerun that picks the closest candidate scan as
   AI 1.000.
-- So far no method moved by the definition above. The rewrite by a person (R5) and the
-  high-temperature instruction model (R3) are still to be scanned.
+- A further level added after those results, outside the step file's decision table (B4: the first words
+  of every sentence given by code, a judge model checking each candidate sentence against its note), keeps
+  the content better (one paragraph passed the audit) and scans as AI 1.000 on all three paragraphs.
+- An instruction model at temperature 1.3 (R3) scans as AI 1.000 on all three.
+- The user's own rewrite of P-A (R5) is classed as mixed (AI 0.004, mixed 0.996) and passed the audit, but
+  it replaced three protected terms, so it does not count either.
+- No method moved by the definition above.
 
 ## Files
 
@@ -77,7 +82,9 @@ rerun is reproduced from the gateway's disk cache and from `generation/`, where 
 - `generation/<level>/<paragraph>.json`: every sample a generating level produced, usable or not
   (`B1` plain continuation, `B2` a paragraph from the author's notes, `B3` sentence by sentence with the
   first passing candidate of eight, `B3-16-coverage` the rerun with sixteen candidates and the candidate
-  that covers most of its note).
+  that covers most of its note, `B4` the added level with given openings and a judge check per sentence,
+  `R3` the instruction model at temperature 1.3).
+- `human/`: texts written by a person (`P-A.edit.txt` is the user's rewrite of P-A, level R5).
 - `notes/`: the author's notes of the three paragraphs and of the human example paragraphs shown with
   them (prompt `probe_notes`). They are made from the sentences, not taken from strategy R's claim cards,
   because most of those repeat the sentence itself.

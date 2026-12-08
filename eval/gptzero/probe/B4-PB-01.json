@@ -1,0 +1,18 @@
+{
+  "id": "B4-PB-01",
+  "ai": 1.0,
+  "human": 0.0,
+  "mixed": 0.0,
+  "predicted_class": "ai",
+  "confidence_category": "high",
+  "document_classification": "AI_ONLY",
+  "detector_version": "2026-11-04-base",
+  "source_mode": "api",
+  "scanned_at": "2026-12-08T01:58:19.012700Z",
+  "text_sha256": "f61983f405e76f59f2b6b81ab7500c8eed0f39be5091f9afe7279cd3a71a238b",
+  "words": 144,
+  "raw_path": "raw/B4-PB-01-20261208T015819012700Z.json",
+  "sentences": 5,
+  "sentence_ai_min": 0.8019,
+  "sentence_ai_median": 0.982
+}

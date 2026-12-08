@@ -1,0 +1,112 @@
+{
+  "id": "R3-PA-01",
+  "level": "R3",
+  "method": "temp_instruct",
+  "generator": "openai:gpt-4o-mini at temperature 1.3",
+  "source": "P-A",
+  "source_run_id": "20261207-162355-dev-01-8e63",
+  "source_block_id": "related_work-p2",
+  "text_file": "probes/R3-PA-01.txt",
+  "text_rule": "scan_text@v1",
+  "scan_text_sha256": "a2b2a1bfdf8f372577721ab37ac1bc920c62af4f7b0d623e9714644451034206",
+  "words": 174,
+  "source_words": 158,
+  "density": 5.7471,
+  "fk_grade": 21.31,
+  "source_fk_grade": 18.84,
+  "checks": {
+    "applicable": true,
+    "passed": true,
+    "failed": [],
+    "messages": [],
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "check": "direction",
+          "before_up_down": [
+            4,
+            0
+          ],
+          "after_up_down": [
+            2,
+            0
+          ]
+        }
+      ],
+      "metrics": {
+        "words_before": 158,
+        "words_after": 174,
+        "length_ratio": 1.101,
+        "fk_before": 18.84,
+        "fk_after": 21.31
+      }
+    },
+    "citation_check": [],
+    "exemplar_overlap": {},
+    "invented_references": []
+  },
+  "audit": {
+    "status": "failed",
+    "record": {
+      "auditor": "revision",
+      "target": "related_work-p2",
+      "verdict": "fail",
+      "issues": [
+        "Card 4: modality/tense changed. Original states the study’s methodological difference as a (present) description (“Our study differs by holding…”), but rewrite adds future/planning modality (“plans to hold…”).",
+        "Card 5: modality/tense changed. Original frames the contribution as a present research question (“we are not asking only…; we are asking whether…”), but rewrite converts this into future intent (“Therefore, the exploration will extend…; it will scrutinize…”)."
+      ],
+      "reason": null,
+      "checks": {
+        "claims_present": true,
+        "certainty_preserved": false,
+        "no_new_content": true,
+        "citation_attachment_ok": true,
+        "fluency_ok": true
+      },
+      "model": "openai:gpt-5.4-nano",
+      "prompt_id": "reauthor_audit@v2"
+    }
+  },
+  "local": {
+    "desklib-academic": 0.999388,
+    "desklib-general": 0.734978
+  },
+  "gptzero": {
+    "ai": 1.0,
+    "human": 0.0,
+    "mixed": 0.0,
+    "predicted_class": "ai",
+    "confidence_category": "high",
+    "document_classification": "AI_ONLY",
+    "detector_version": "2026-11-04-base",
+    "source_mode": "api",
+    "scanned_at": "2026-12-08T02:00:34.207931Z",
+    "text_sha256": "a2b2a1bfdf8f372577721ab37ac1bc920c62af4f7b0d623e9714644451034206",
+    "words": 174,
+    "raw_path": "raw/R3-PA-01-20261208T020034207931Z.json",
+    "sentences": 5,
+    "sentence_ai_min": 0.9997,
+    "sentence_ai_median": 0.9998
+  },
+  "cost_usd": 0.001912,
+  "generation": {
+    "level": "R3",
+    "model": "openai:gpt-4o-mini",
+    "temperature": 1.3,
+    "candidate": 4,
+    "exemplars": [
+      "H003",
+      "H004"
+    ],
+    "prompt": "reauthor_write@v2"
+  },
+  "note": "R3 candidate 4 of 4: passed the checks, failed the audit; for reference only",
+  "created_at": "2026-12-08T01:59:34.423271Z"
+}
