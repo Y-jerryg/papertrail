@@ -13,7 +13,8 @@
 <line x1="70" y1="50.0" x2="940" y2="50.0" stroke="#ddd"/>
 <text x="64" y="54.0" text-anchor="end">100</text>
 <text x="178.8" y="358" text-anchor="middle">DEV-01</text>
-<text x="106.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<rect x="91.8" y="50.0" width="26.7" height="290.0" fill="#4c4c4c"><title>DEV-01 B0: 100</title></rect>
+<text x="105.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
 <rect x="120.8" y="50.0" width="26.7" height="290.0" fill="#1f77b4"><title>DEV-01 v0: 100</title></rect>
 <text x="134.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
 <rect x="149.8" y="50.0" width="26.7" height="290.0" fill="#ff7f0e"><title>DEV-01 G: 100</title></rect>
@@ -39,7 +40,8 @@
 <text x="657.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
 <text x="686.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
 <text x="831.2" y="358" text-anchor="middle">DEV-04</text>
-<text x="758.8" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
+<rect x="744.2" y="50.0" width="26.7" height="290.0" fill="#4c4c4c"><title>DEV-04 B0: 100</title></rect>
+<text x="757.6" y="47.0" text-anchor="middle" font-size="10">100.00</text>
 <rect x="773.2" y="50.0" width="26.7" height="290.0" fill="#1f77b4"><title>DEV-04 v0: 100</title></rect>
 <text x="786.6" y="47.0" text-anchor="middle" font-size="10">100.00</text>
 <rect x="802.2" y="50.0" width="26.7" height="290.0" fill="#ff7f0e"><title>DEV-04 G: 100</title></rect>

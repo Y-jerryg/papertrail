@@ -1,6 +1,6 @@
 # Evaluation report: dev split
 
-Generated 2026-12-07 17:51 UTC by `papertrail eval report --split dev` from `runs.json` and the run archives. DEVELOPMENT set: these tasks were used to build and tune the system. Not a held-out result.
+Generated 2026-12-08 00:25 UTC by `papertrail eval report --split dev` from `runs.json` and the run archives. DEVELOPMENT set: these tasks were used to build and tune the system. Not a held-out result.
 
 Tasks: 4. Arms: B0, v0, G, O, H, R (B0 baseline: same model, brief only, one call; v0: the system's checked first draft; G generic rewrite, control; O targeted edits; H humanizer agent; R claim-based rewrite; definitions in eval/PROTOCOL.md section 3). All arms of a task start from the same v0.
 
@@ -142,12 +142,12 @@ Primary metric: the AI probability of the whole paper (`class_probabilities.ai`)
 
 | Task | B0 | v0 | G | O | H | R |
 |---|---|---|---|---|---|---|
-| DEV-01 |  | 100.0% (api, 2031 w) | 100.0% (api, 2031 w) | 100.0% (api, 2033 w) | 100.0% (api, 2014 w) | 100.0% (api, 1924 w) |
+| DEV-01 | 100.0% (api, 2045 w) | 100.0% (api, 2031 w) | 100.0% (api, 2031 w) | 100.0% (api, 2033 w) | 100.0% (api, 2014 w) | 100.0% (api, 1924 w) |
 | DEV-02 |  |  |  |  |  |  |
 | DEV-03 |  |  |  |  |  |  |
-| DEV-04 |  | 100.0% (api, 2023 w) | 100.0% (api, 2023 w) | 100.0% (api, 2029 w) | 100.0% (api, 2011 w) | 100.0% (api, 1930 w) |
+| DEV-04 | 100.0% (api, 1972 w) | 100.0% (api, 2023 w) | 100.0% (api, 2023 w) | 100.0% (api, 2029 w) | 100.0% (api, 2011 w) | 100.0% (api, 1930 w) |
 
-Empty cells: 14 x pending: not scanned yet.
+Empty cells: 12 x pending: not scanned yet.
 
 Change against v0 (percentage points of the AI probability):
 
@@ -222,7 +222,7 @@ By task type (mean, range and number of tasks; no significance test with this fe
 
 | Group | Arm | Tasks done | D | D change vs v0 | Citation keys resolved (%) | GPTZero AI (%) |
 |---|---|---|---|---|---|---|
-| area_only | B0 | 3/3 | 8.08 (4.56 to 10.62; n=3) |  |  |  |
+| area_only | B0 | 3/3 | 8.08 (4.56 to 10.62; n=3) |  |  | 100.0 (100.0 to 100.0; n=2) |
 | area_only | v0 | 3/3 | 8.67 (7.02 to 10.59; n=3) |  | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
 | area_only | G | 3/3 | 8.67 (7.02 to 10.59; n=3) | 0.00 (0.00 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
 | area_only | O | 3/3 | 5.87 (4.68 to 7.02; n=3) | -2.80 (-4.68 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=2) |
@@ -239,13 +239,13 @@ By domain (mean, range and number of tasks; no significance test with this few t
 
 | Group | Arm | Tasks done | D | D change vs v0 | Citation keys resolved (%) | GPTZero AI (%) |
 |---|---|---|---|---|---|---|
-| bitcoin | B0 | 3/3 | 8.27 (5.14 to 10.62; n=3) |  |  |  |
+| bitcoin | B0 | 3/3 | 8.27 (5.14 to 10.62; n=3) |  |  | 100.0 (100.0 to 100.0; n=1) |
 | bitcoin | v0 | 3/3 | 7.89 (6.06 to 10.59; n=3) |  | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
 | bitcoin | G | 3/3 | 7.89 (6.06 to 10.59; n=3) | 0.00 (0.00 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
 | bitcoin | O | 3/3 | 5.75 (4.33 to 7.02; n=3) | -2.14 (-4.68 to 0.00; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
 | bitcoin | H | 3/3 | 7.61 (5.85 to 9.43; n=3) | -0.28 (-1.15 to 0.53; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
 | bitcoin | R | 3/3 | 6.36 (2.08 to 10.91; n=3) | -1.52 (-4.94 to 0.33; n=3) | 100.0 (100.0 to 100.0; n=3) | 100.0 (100.0 to 100.0; n=1) |
-| other | B0 | 1/1 | 4.56 (4.56 to 4.56; n=1) |  |  |  |
+| other | B0 | 1/1 | 4.56 (4.56 to 4.56; n=1) |  |  | 100.0 (100.0 to 100.0; n=1) |
 | other | v0 | 1/1 | 8.40 (8.40 to 8.40; n=1) |  | 100.0 (100.0 to 100.0; n=1) | 100.0 (100.0 to 100.0; n=1) |
 | other | G | 1/1 | 8.40 (8.40 to 8.40; n=1) | 0.00 (0.00 to 0.00; n=1) | 100.0 (100.0 to 100.0; n=1) | 100.0 (100.0 to 100.0; n=1) |
 | other | O | 1/1 | 4.68 (4.68 to 4.68; n=1) | -3.72 (-3.72 to -3.72; n=1) | 100.0 (100.0 to 100.0; n=1) | 100.0 (100.0 to 100.0; n=1) |
@@ -277,7 +277,7 @@ Agreement with GPTZero over every scanned unit (whole papers and sections, all a
 
 | Scanned units | Spread of AI probability (points) | Spearman rho (D, AI probability) | Reading |
 |---|---|---|---|
-| 10 | 0.0 |  | cannot be judged: the AI probabilities span only 0.0 percentage points, so a rank correlation carries no information |
+| 12 | 0.0 |  | cannot be judged: the AI probabilities span only 0.0 percentage points, so a rank correlation carries no information |
 
 Units scanned both in v0 and in a final version: D and the AI probability moved the same way in 0, opposite ways in 0; at least one of the two did not move in 8.
 
@@ -287,14 +287,14 @@ Not available: no scored reader study (`papertrail study build`, then `papertrai
 
 ## 12. Failures
 
-`eval/failures.jsonl` holds 620 case(s); 606 belong to this split's runs or tasks.
+`eval/failures.jsonl` holds 626 case(s); 606 belong to this split's runs or tasks.
 
 | Type | Cases | Of this split | Detected by | Status | Highest severity |
 |---|---|---|---|---|---|
-| revision_rejected_hard | 201 | 200 | guard 201 | open 201 | 1 |
+| revision_rejected_hard | 202 | 200 | guard 202 | open 202 | 1 |
 | no_gain | 151 | 150 | guard 144, runtime 7 | open 150, fixed 1 | 2 |
-| revision_rejected_audit | 109 | 104 | audit 109 | open 100, fixed 9 | 1 |
-| claim_unsupported | 47 | 45 | audit 45, build_agent 2 | open 47 | 2 |
+| revision_rejected_audit | 112 | 104 | audit 112 | open 103, fixed 9 | 1 |
+| claim_unsupported | 49 | 45 | audit 47, build_agent 2 | open 49 | 2 |
 | readability_out_of_band | 26 | 26 | guard 26 | open 26 | 1 |
 | other | 25 | 25 | guard 12, build_agent 9, runtime 3, human 1 | fixed 13, open 12 | 3 |
 | score_regression | 18 | 17 | runtime 18 | open 17, fixed 1 | 1 |

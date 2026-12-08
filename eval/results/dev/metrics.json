@@ -1,6 +1,6 @@
 {
   "split": "dev",
-  "generated_at": "2026-12-07T17:51:41.750496Z",
+  "generated_at": "2026-12-08T00:25:57.437908Z",
   "arms": [
     "B0",
     "v0",
@@ -90,11 +90,17 @@
       "run_elapsed_s": 0.016,
       "gptzero": {
         "full": {
-          "state": "pending",
+          "state": "scanned",
           "words": 2045,
           "unit_id": "20261207-162355-dev-01-fb3e/v0/full",
-          "ai": null,
-          "reason": "pending: not scanned yet"
+          "ai": 1.0,
+          "reason": null,
+          "human": 0.0,
+          "mixed": 0.0,
+          "predicted_class": "ai",
+          "mode": "api",
+          "scanned_on": "2026-12-08",
+          "via": null
         },
         "abstract": {
           "state": "pending",
@@ -2404,11 +2410,17 @@
       "run_elapsed_s": 24.406,
       "gptzero": {
         "full": {
-          "state": "pending",
+          "state": "scanned",
           "words": 1972,
           "unit_id": "20261207-163552-dev-04-0ed8/v0/full",
-          "ai": null,
-          "reason": "pending: not scanned yet"
+          "ai": 1.0,
+          "reason": null,
+          "human": 0.0,
+          "mixed": 0.0,
+          "predicted_class": "ai",
+          "mode": "api",
+          "scanned_on": "2026-12-08",
+          "via": null
         },
         "abstract": {
           "state": "pending",
