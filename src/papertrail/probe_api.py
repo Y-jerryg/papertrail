@@ -78,9 +78,18 @@ STEP_NODES = (NODE, "probe/audit")
 PROMPTS: dict[str, tuple[str, str, str]] = {
     "user": ("probe_rewrite_user", "probe_rewrite_user_keep", "paragraph"),
     "generic": ("revise_generic", "probe_rewrite_generic_keep", "text"),
+    # R7-lite (the user's last attempt): the user's request plus one line that names what to keep and asks
+    # for the paragraph only. It has no second step: the keep requirement is already in it.
+    "lite": ("probe_rewrite_user_lite", "probe_rewrite_user_lite", "paragraph"),
 }
 #: What the keep lines say when the paragraph has no citation marker, in the language of each prompt.
-NO_MARKERS = {"user": "无（这段话里没有引用标记）", "generic": "none (this text has no citation marker)"}
+NO_MARKERS = {
+    "user": "无（这段话里没有引用标记）",
+    "lite": "无（这段话里没有引用标记）",
+    "generic": "none (this text has no citation marker)",
+}
+NO_NUMBERS = "无（这段话里没有数字）"
+NO_TERMS = "无"
 _BLOCK_RE = re.compile(r"\n\s*\n")
 _LATIN_WORD_RE = re.compile(r"[A-Za-z]{2,}")
 _CJK_RE = re.compile(r"[㐀-鿿　-〿＀-￯]")
@@ -155,7 +164,7 @@ def markers_text(key: str, source: probe.ProbeParagraph) -> str:
     counts = kept_markers(source)
     if not counts:
         return NO_MARKERS[key]
-    if key == "user":
+    if key in ("user", "lite"):
         return "、".join(f"{marker}（出现 {n} 次）" for marker, n in counts.items())
     return ", ".join(f"{marker} ({n} time{'s' if n != 1 else ''})" for marker, n in counts.items())
 
@@ -164,6 +173,13 @@ def prompt_and_variables(key: str, source: probe.ProbeParagraph, *, keep: bool) 
     """The prompt id and its variables for one request."""
     first, with_keep, variable = PROMPTS[key]
     variables = {variable: source.text}
+    if key == "lite":
+        from papertrail.nodes.revision import numbers_in
+
+        variables["terms"] = "、".join(kept_terms(source)) or NO_TERMS
+        variables["numbers"] = "、".join(dict.fromkeys(numbers_in(source.text))) or NO_NUMBERS
+        variables["markers"] = markers_text(key, source)
+        return first, variables
     if not keep:
         return first, variables
     variables["terms"] = ("、" if key == "user" else ", ").join(kept_terms(source))
@@ -521,11 +537,6 @@ def best_combination(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     return ranked[0]
 
 
-def chat_samples(records: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
-    """The scanned chat-interface rewrites (method ``chat_rewrite``), in id order."""
-    return [r for r in records if r["method"] == "chat_rewrite" and r.get("gptzero")]
-
-
 __all__ = [
     "LEVEL",
     "METHOD",
@@ -535,7 +546,6 @@ __all__ = [
     "ModelSpec",
     "audit_bound_usd",
     "best_combination",
-    "chat_samples",
     "combinations",
     "extract_paragraph",
     "generate_r7",

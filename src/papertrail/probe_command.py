@@ -149,22 +149,6 @@ def run_probe_generate(
         specs = probe_api.parse_models(models)
         keys = probe_api.parse_prompts(prompts)
         limit = config.PROBE_R7_STEP_BUDGET_USD if budget is None else budget
-        records = probe.read_probes()
-        first = [r for r in probe_api.chat_samples(records) if r["id"].startswith("RC-")]
-        needed = config.PROBE_R7_CHAT_SAMPLES_FIRST
-        if len(first) < needed:
-            raise probe.ProbeError(
-                f"the user's order is to scan the {needed} further chat-interface samples first; "
-                f"{len(first)} scanned chat_rewrite probe(s) with an RC- id so far. Register them (`probe "
-                "add --method chat_rewrite`), audit and scan them, then run R7"
-            )
-        all_ai = all(r["gptzero"]["ai"] >= config.PROBE_R7_ALL_AI_FROM for r in first)
-        if all_ai and (keep or keys != ["user"] or len(specs) != 1):
-            raise probe.ProbeError(
-                f"all {len(first)} chat-interface samples scan as AI 1.000, so by the user's rule R7 runs "
-                "only the user's prompt with the closest model on the three paragraphs and then stops: "
-                "give --prompts user, one --models entry and no --keep"
-            )
         print(
             f"Level R7, {'second step (keep lines)' if keep else 'first step'}: prompts {', '.join(keys)}; "
             f"models {'; '.join(s.label for s in specs)}; step budget ${limit:.2f}, of which "

@@ -820,11 +820,8 @@ PROBE_R7_MAX_TOKENS: dict[str | None, int] = {None: 1500, "low": 2000, "medium":
 # together). The command reads what the step has spent from the ledger and stops before a sample whose
 # worst case would pass it.
 PROBE_R7_STEP_BUDGET_USD = 0.50
-# The user's order: the four further chat-interface samples are scanned first. If GPTZero's ai is 1.000
-# on all four (to three decimals, i.e. at least this), R7 runs only the user's prompt with the closest
-# model on the three paragraphs and stops; otherwise all combinations and then the second step.
-PROBE_R7_CHAT_SAMPLES_FIRST = 4
-PROBE_R7_ALL_AI_FROM = 0.9995
+# (Until 2026-12-08 the command also refused to run before four further chat-interface samples were
+# scanned. The user dropped those samples and that condition; DECISIONS D-115.)
 # Open detectors that run on this machine (Hugging Face, MIT licence, DeBERTa-v3-large, safetensors weights).
 # The revision pins the exact files; the weights are downloaded into HF_HOME, which must be set and must
 # lie outside the repository (the path is read from the environment only).

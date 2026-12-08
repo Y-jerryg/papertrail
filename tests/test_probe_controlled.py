@@ -917,40 +917,9 @@ class ScoreByText:
         return json.dumps(body).encode("utf-8")
 
 
-def chat_texts() -> list[str]:
-    return [KEPT.replace("raised", verb) for verb in ("lifted", "improved", "increased", "pushed up")]
-
-
-def test_the_r7_command_waits_for_the_four_chat_samples_and_follows_the_users_branch_rule(
+def test_the_r7_command_runs_the_given_combinations_and_reports_the_verdict_per_combination(
     env, monkeypatch, capsys
 ):
-    from papertrail import llm as llm_module
-    from papertrail import probe_command
-
-    backend = fake(probe_rewrite_user=KEPT, revise_generic=REWRITE + REWRITE_TWO)
-    monkeypatch.setattr(llm_module, "LLMGateway", lambda **_kwargs: make_gateway(backend))
-    run = probe_command.run_probe_generate
-    both = {"level": "R7", "models": f"{SOL}@high,{BIG}", "prompts": "user,generic"}
-    with pytest.raises(probe.ProbeError, match="scan the 4 further chat-interface samples first; 0 scanned"):
-        run(**both)
-    for text in chat_texts():
-        probe.add_probe(method="chat_rewrite", source=probe.paragraph("P-A"), text=text, generator="chat")
-    with pytest.raises(probe.ProbeError, match="0 scanned"):  # registered, not yet scanned
-        run(**both)
-    probe.scan_gptzero(ScoreByText(), max_words=1000)  # all four are AI 1.000
-    with pytest.raises(probe.ProbeError, match="runs only the user's prompt with the closest model"):
-        run(**both)
-    with pytest.raises(probe.ProbeError, match="runs only the user's prompt"):
-        run(level="R7", models=f"{SOL}@high", prompts="user", keep=True)
-    assert backend.requests == []
-    assert run(level="R7", models=f"{SOL}@high", prompts="user") == 0
-    out = capsys.readouterr().out
-    assert "Registered R7-PA-01; 0 failed; 0 cell(s) skipped" in out and "step budget $0.50" in out
-    assert probe_command.run_probe_best() == 0
-    assert "No best combination yet" in capsys.readouterr().out  # no sample on P-B and P-C in this archive
-
-
-def test_the_r7_command_runs_every_combination_when_a_chat_sample_is_not_classed_ai(env, monkeypatch, capsys):
     from papertrail import llm as llm_module
     from papertrail import probe_command
 
@@ -960,12 +929,13 @@ def test_the_r7_command_runs_every_combination_when_a_chat_sample_is_not_classed
     backend = fake(probe_rewrite_user=KEPT, revise_generic=generic)
     monkeypatch.setattr(llm_module, "LLMGateway", lambda **_kwargs: make_gateway(backend))
     probe.add_probe(method="v0_original", source=probe.paragraph("P-A"), text=SOURCE_TEXT, generator="v0")
-    for text in chat_texts():
-        probe.add_probe(method="chat_rewrite", source=probe.paragraph("P-A"), text=text, generator="chat")
-    probe.scan_gptzero(ScoreByText(low=("lifted",)), max_words=1000)  # one of the four is classed mixed
+    # no chat-interface sample is needed first any more (the user dropped that condition, DECISIONS D-115)
     code = probe_command.run_probe_generate(level="R7", models=f"{SOL}@high,{BIG}", prompts="user,generic")
     out = capsys.readouterr().out
-    assert code == 0 and "Registered R7-PA-01, R7-PA-02, R7-PA-03; 1 failed" in out
+    assert code == 0 and "Registered R7-PA-01, R7-PA-02, R7-PA-03; 1 failed; 0 cell(s) skipped" in out
+    assert "step budget $0.50" in out
+    assert probe_command.run_probe_best() == 0
+    assert "No best combination yet" in capsys.readouterr().out  # nothing is scanned yet
     probe.scan_gptzero(ScoreByText(low=("pushed directional",)), max_words=1000)
     assert probe_command.run_probe_best() == 0
     out = capsys.readouterr().out
@@ -974,3 +944,31 @@ def test_the_r7_command_runs_every_combination_when_a_chat_sample_is_not_classed
     assert "paragraphs that moved by section 4: P-A" in out and "combination moved: no" in out
     _csv, md_path = probe.write_table()
     assert "is not the verdict of that level" in md_path.read_text(encoding="utf-8")
+    with pytest.raises(probe.ProbeError, match="needs --models and --prompts"):
+        probe_command.run_probe_generate(level="R7")
+
+
+def test_the_lite_prompt_is_the_users_request_plus_one_line_naming_what_to_keep(env):
+    from papertrail import probe_api
+    from papertrail.llm import load_prompt
+
+    source = probe.paragraph("P-A")
+    prompt_id, variables = probe_api.prompt_and_variables("lite", source, keep=False)
+    rendered = load_prompt(prompt_id).render(variables)
+    assert prompt_id == "probe_rewrite_user_lite" and probe_api.parse_prompts("lite") == ["lite"]
+    lines = rendered.split("\n")
+    assert lines[0] == SOURCE_TEXT and lines[1] == "把这段话改成人写的，并且降低ai率" and len(lines) == 3
+    terms = "、".join(probe_api.kept_terms(source))
+    assert lines[2] == (
+        "要求：以下术语、数字、引用标记原样保留（引用标记按出现次数保留），只输出改写后的段落。"
+        f"术语：{terms}。数字：2,500、3.2。引用标记：[@S02]（出现 2 次）。"
+    )
+    bare = probe.ProbeParagraph.from_dict(
+        source.to_dict() | {"text": "Plain words without anything to keep."}
+    )
+    _prompt, variables = probe_api.prompt_and_variables("lite", bare, keep=False)
+    assert variables["numbers"].startswith("无") and variables["markers"].startswith("无")
+    record = r7(fake(probe_rewrite_user_lite=KEPT), f"{SOL}@high", ["lite"])
+    (sample,) = record["samples"]
+    assert sample["prompt"] == "probe_rewrite_user_lite@v1" and sample["probe"] == "R7-PA-01"
+    assert probe.read_probes()[0]["generation"]["prompt_key"] == "lite"
