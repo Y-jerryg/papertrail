@@ -9,7 +9,9 @@ default (pyproject: ``-m 'not live'``). This makes ``uv run pytest`` free of API
 from __future__ import annotations
 
 import importlib.util
+import os
 import socket
+from pathlib import Path
 
 import pytest
 
@@ -21,6 +23,20 @@ collect_ignore = (
     if importlib.util.find_spec("torch") and importlib.util.find_spec("transformers")
     else ["test_local_detector.py"]
 )
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Create the parent folder of ``--basetemp`` before any test asks for a temporary folder.
+
+    pyproject.toml puts the test temp folders in ``build/pytest-tmp`` (DECISIONS D-022 #11), and ``build/`` is
+    git-ignored, so a fresh clone has no ``build/``. pytest creates the basetemp folder itself but not its
+    parents, which made every test that uses ``tmp_path`` fail at setup in a clean checkout and in CI
+    (BLOCKERS B-019). The path is resolved the way pytest resolves it: relative to the working directory.
+    """
+    basetemp = config.option.basetemp
+    if basetemp:
+        Path(os.path.abspath(str(basetemp))).parent.mkdir(parents=True, exist_ok=True)
+
 
 KEY_VARS = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "S2_API_KEY", "GPTZERO_API_KEY")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", ""}

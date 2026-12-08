@@ -2733,3 +2733,45 @@ Result: 50 hit(s). Nothing that matched was printed; open the locations above yo
 **花费**：0 美元（不调用任何模型）。
 
 **以后再说**：上面的白名单或改假值；扫 `cache/`、`ledger/`；把这个脚本接进打包前的检查清单（STEP_16 第 96 行）。
+
+## [2026-12-08 14:08] 修 B-019：干净检出里 pytest 起不来（GitHub CI 两次失败的原因）
+
+**背景**：用户报告 GitHub CI 在提交 `b882fb3` 和 `1563b93` 上两次失败（ubuntu 和 windows），判断是 B-019，同意修。要求：先在干净克隆里复现，修根因，不跳过或放宽任何测试；干净克隆里如果还有别的问题，先列出来不动。
+
+**复现**（本机，`git clone D:\Dev\papertrail` 到临时目录，提交 `1563b93`，克隆里没有 `build/`）
+- `uv sync --locked` 成功；`uv run ruff check .` → `All checks passed!`
+- `uv run pytest -q` → `1 skipped, 1130 errors in 36.30s`。每个 error 都在准备阶段，原样：
+```
+self = WindowsPath('D:/Temp/claude/s/917857650851/scratchpad/clean-clone/build/pytest-tmp')
+mode = 448, parents = False, exist_ok = False
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\Temp\\claude\\s\\917857650851\\scratchpad\\clean-clone\\build\\pytest-tmp'
+```
+- **根因**：`pyproject.toml` 的 `addopts` 里有 `--basetemp=build/pytest-tmp`（D-022 第 11 条，让测试临时目录留在仓库内被忽略的 `build/` 下），而 `build/` 被 `.gitignore` 忽略，干净检出里没有。本机安装的 pytest 9.2.0 在 `_pytest/tmpdir.py` 的 `getbasetemp()` 里只调用 `basetemp.mkdir(mode=0o700)`，不建上级目录，于是每个用到 `tmp_path` 的测试（几乎全部，因为 `conftest.py` 里自动使用的隔离夹具就用 `tmp_path`）都在准备阶段失败。主目录里 `build/` 一直存在，所以只在干净检出和 CI 里暴露。归类：我们的 bug（配置和 `.gitignore` 的组合）。
+
+**修法的选择**
+| 修法 | 为什么选 / 不选 |
+|---|---|
+| **`tests/conftest.py` 的 `pytest_configure` 里先建好 `--basetemp` 的上级目录（选这个）** | 修在根因上；临时目录位置不变（仍符合 D-022 第 11 条）；以后有人删了 `build/`，或者用命令行另指一个 `--basetemp`，照样能跑；几行代码，不改任何测试 |
+| 在仓库里放 `build/.gitkeep`，`.gitignore` 加例外 | 被忽略的目录变成部分被跟踪；本地清掉 `build/` 之后又会坏 |
+| 去掉 `--basetemp`，回到系统临时目录 | 违背 D-022 第 11 条（不在仓库外增删文件），改了行为 |
+| 只在 CI 里加一步建目录 | 只修 CI；课程评分人从干净检出直接 `uv run`，他们那边照样坏 |
+- 路径按 pytest 自己的方式解析（相对当前工作目录取绝对路径），和 `getbasetemp()` 一致。
+- 回归测试 `tests/test_pytest_setup.py`：在一个还不存在的目录下指定 `--basetemp`，用子进程跑一条真实测试（`test_smoke.py` 里一条用 `tmp_path` 的）。**修之前先跑过，失败**，报的就是上面那个 `FileNotFoundError`；修之后通过。
+
+**验证**（第二个全新的干净克隆，只放进 `tests/conftest.py` 和 `tests/test_pytest_setup.py` 两个改动）
+- `uv sync --locked` 成功；`uv run ruff check .` → `All checks passed!`
+- `uv run pytest -q` → `1131 passed, 1 skipped in 515.20s (0:08:35)`
+- 本机检出：见本条末尾。
+
+**干净克隆里和本机不同、但不是失败的两处**（按用户要求只列出，没有动）
+1. **跳过 1 条**：`tests/test_ui_real_archive.py:33` — "the real run 20261203-195706-dev-01-b224 is not on this machine"。它用本机 `runs/` 里的一次真实运行（`runs/` 不在仓库里），干净克隆和 CI 里永远跳过。
+2. **少 4 条**：`tests/test_local_detector.py` 只在装了可选依赖组 `detector`（torch、transformers）时才收集（`conftest.py` 的 `collect_ignore`，步骤 09D 有意这样做）。CI 只跑 `uv sync --locked`，不装这个组，所以这 4 条在 CI 里不会跑。本机 1136 条 = 干净克隆 1132 条 + 这 4 条。
+
+**没有验证的**：ubuntu。本机只能复现 windows；按根因，ubuntu 的失败应该是同一个原因（同一个 `mkdir`），但修后 ubuntu 上有没有别的、只在 Linux 出现的失败，要看下一次 CI。
+
+**教训**：一份交付物要求"干净检出可运行"，就要在干净检出里跑过才算数。B-019 在 12/08 凌晨就由分身在 worktree 里撞到并登记了，但一直没人在真正的干净克隆里跑一遍，直到 CI 失败。
+
+**花费**：0 美元。
+
+**收尾检查**：本机 `uv run pytest -q` → `1136 passed in 281.49s`（含新增的回归测试 1 条和 `detector` 组的 4 条）；`uv run ruff check .` 和 `ruff format --check .` 通过。
