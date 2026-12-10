@@ -3,6 +3,10 @@
 The first ten tests are the reference golden cases, moved here unchanged from
 reference/test_reference.py. The tests after them were added in step 08 (configuration file,
 per-word weights, Markdown sections, the ``lint`` command).
+
+Every test here is about style rule set v1, the reference implementation's rules, and names it
+explicitly (``lint`` below, ``V1``, ``--lint-rules v1``): since D-117 the default rule set is v2, which is
+tested in tests/test_style_lint_v2.py.
 """
 
 from __future__ import annotations
@@ -15,7 +19,13 @@ import pytest
 
 from papertrail import cli
 from papertrail.tools import style_lint as sl
-from papertrail.tools.style_lint import lint
+
+V1 = {"rule_set": "v1"}
+
+
+def lint(text: str, config: dict | None = None) -> sl.StyleReport:
+    """``style_lint.lint`` with rule set v1 named explicitly (a config may still override any other key)."""
+    return sl.lint(text, {**V1, **(config or {})})
 
 
 def cats(text: str) -> dict[str, float]:
@@ -115,7 +125,7 @@ SAMPLE = (
 
 
 def test_default_config_has_no_target_and_no_word_weights():
-    cfg = sl.resolve_config()
+    cfg = sl.resolve_config(V1)
     assert cfg["target_density"] is None and cfg["word_weights"] == {}
     assert cfg["weights"] == sl.DEFAULT_CONFIG["weights"]
 
@@ -123,7 +133,7 @@ def test_default_config_has_no_target_and_no_word_weights():
 def test_empty_or_resolved_config_gives_the_default_result():
     expected = lint(SAMPLE).to_dict()
     assert lint(SAMPLE, {}).to_dict() == expected
-    assert lint(SAMPLE, sl.resolve_config()).to_dict() == expected
+    assert lint(SAMPLE, sl.resolve_config(V1)).to_dict() == expected
 
 
 def test_weights_and_thresholds_come_from_the_config():
@@ -189,7 +199,7 @@ def test_word_weights_refine_a_rule_word_by_word():
 )
 def test_invalid_configurations_are_rejected(config):
     with pytest.raises(sl.StyleConfigError):
-        sl.resolve_config(config)
+        sl.resolve_config({**V1, **config})
     with pytest.raises(sl.StyleConfigError):
         lint(SAMPLE, config)
 
@@ -203,7 +213,7 @@ def test_load_config_reads_a_partial_json_file(tmp_path):
         "target_density": 12.5,
     }
     path.write_text(json.dumps(data), encoding="utf-8")
-    cfg = sl.load_config(path)
+    cfg = sl.load_config(path, rule_set="v1")
     assert cfg["target_density"] == 12.5
     assert cfg["weights"]["triad_weak"] == 0.0 and isinstance(cfg["weights"]["triad_weak"], float)
     assert cfg["weights"]["triad_strong"] == 1.0
@@ -253,7 +263,7 @@ def test_split_sections_at_level_one_and_two_headings():
 
 
 def test_document_density_is_total_weight_over_total_words():
-    results = dict(sl.lint_markdown(DRAFT))
+    results = dict(sl.lint_markdown(DRAFT, V1))
     assert (results["Abstract"].words, results["Abstract"].weighted_total) == (5, 1.5)
     assert (results["Methodology"].words, results["Methodology"].weighted_total) == (12, 0.0)
     total = sl.combine_reports(results.values())
@@ -275,8 +285,9 @@ def test_sentence_stats():
 def test_cli_lint_prints_categories_density_and_findings(tmp_path, capsys):
     path = tmp_path / "v0.md"
     path.write_text(DRAFT, encoding="utf-8")
-    assert cli.main(["lint", "--file", str(path)]) == 0
+    assert cli.main(["lint", "--file", str(path), "--lint-rules", "v1"]) == 0
     out = capsys.readouterr().out
+    assert "Rule set: v1" in out
     assert "not an AI detector" in out
     assert "Config: built-in initial values (not calibrated)" in out
     assert "Target density: not set" in out
@@ -294,7 +305,7 @@ def test_cli_lint_uses_a_config_file(tmp_path, capsys):
     config = tmp_path / "style.json"
     settings = {"word_weights": {"lexical": {"leverage": 0.0}}, "target_density": 100.0}
     config.write_text(json.dumps(settings), encoding="utf-8")
-    assert cli.main(["lint", "--file", str(draft), "--config", str(config)]) == 0
+    assert cli.main(["lint", "--file", str(draft), "--config", str(config), "--lint-rules", "v1"]) == 0
     out = capsys.readouterr().out
     assert f"Config: {config}" in out
     assert "Target density: 100.0 (reached)" in out  # 1000 * 1.0 / 17 = 58.82
@@ -323,7 +334,7 @@ def test_file_with_a_bom_or_crlf_gives_the_same_result(tmp_path):
     outputs = []
     for path in (plain, bom):
         out = io.StringIO()
-        assert sl.run_lint(path, out=out) == 0
+        assert sl.run_lint(path, rule_set="v1", out=out) == 0
         outputs.append(out.getvalue().split("\n", 1)[1])  # drop the first line, which names the file
     assert outputs[0] == outputs[1]
     assert "contentless_transition" in outputs[1]

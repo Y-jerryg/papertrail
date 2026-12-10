@@ -1,5 +1,5 @@
-"""Style rule set v2 (the lint v2 experiment, branch exp/lint-v2): one hit and one miss per new rule, the
-switch, the sources, a phrase counted once, and rule set v1 left exactly as it was.
+"""Style rule set v2 (the default since D-117): one hit and one miss per new rule, the switch, the sources,
+a phrase counted once, and rule set v1 still available and unchanged.
 
 Offline: the revise test uses FakeLLM through the helpers of tests/test_revise.py.
 """
@@ -19,6 +19,7 @@ from papertrail.tools.style_lint import lint
 from tests.test_revise import answers, make_gateway, revisable_store
 
 V2 = {"rule_set": "v2"}
+V1 = {"rule_set": "v1"}
 
 
 def v2_matches(text: str, category: str) -> list[str]:
@@ -105,6 +106,15 @@ def test_negative_parallelism_hint_keeps_both_halves_and_other_forms_are_flagged
     assert v2_matches("The test is not simply a replication.", "negative_parallelism")
 
 
+def test_instead_of_is_flagged_like_rather_than():
+    # A supplement to Wikipedia's literal list: the writer swapped "rather than" for "instead of" to lower
+    # the score in the first v2 runs.
+    assert v2_matches("We use daily instead of hourly data.", "negative_parallelism") == ["instead of"]
+    assert v2_matches("We use daily data, not hourly data.", "negative_parallelism") == []
+    assert v2_matches("Instead, we use daily data.", "negative_parallelism") == []
+    assert [f for f in lint("We use daily instead of hourly data.", V1).findings] == []
+
+
 def test_highlight_counts_as_a_verb_only():
     assert v2_matches("Figure 2 highlights the 2021 peak.", "ai_vocab") == ["highlights"]
     assert v2_matches("The highlight of the data is the 2021 peak.", "ai_vocab") == []
@@ -144,12 +154,19 @@ def test_a_longer_pattern_around_a_counted_phrase_still_counts():
 
 
 # =========================================================================== the switch and the weights
-def test_rule_set_v1_resolves_exactly_as_before():
-    assert sl.resolve_config() == sl.resolve_config({"rule_set": "v1"})
-    assert "rule_set" not in sl.resolve_config()
-    assert set(sl.resolve_config()["weights"]) == set(sl.DEFAULT_CONFIG["weights"])
+def test_v2_is_the_default_and_v1_stays_available_unchanged():
+    assert sl.DEFAULT_RULE_SET == "v2"
+    assert sl.resolve_config() == sl.resolve_config(V2) and sl.resolve_config()["rule_set"] == "v2"
+    v1 = sl.resolve_config(V1)
+    assert v1["rule_set"] == "v1" and sl.resolve_config(v1) == v1  # resolving again keeps v1
+    assert v1["weights"] == sl.DEFAULT_CONFIG["weights"]
+    # a v1 chain's input hash uses the configuration as it was before rule set v2 existed
+    assert sl.hash_form(v1) == {k: v for k, v in v1.items() if k != "rule_set"}
+    assert set(sl.hash_form(v1)) == set(sl.DEFAULT_CONFIG)
+    assert sl.hash_form(sl.resolve_config())["rule_set"] == "v2"
     text = "The halving marks a shift. In practice, fees rose, highlighting demand rather than supply."
-    report = lint(text)
+    assert {f.source for f in lint(text).findings} >= {"wikipedia", "extra"}
+    report = lint(text, V1)
     assert all(f.category in sl.CATEGORIES for f in report.findings)
     assert list(report.by_category()) == list(sl.CATEGORIES)
     assert all("source" not in f for f in report.to_dict()["findings"])
@@ -157,12 +174,12 @@ def test_rule_set_v1_resolves_exactly_as_before():
 
 def test_rule_set_v2_weights_and_the_weak_triad():
     cfg = sl.resolve_config(V2)
-    assert cfg["rule_set"] == "v2" and sl.rule_set_of(cfg) == "v2" and sl.rule_set_of({}) == "v1"
+    assert cfg["rule_set"] == "v2" and sl.rule_set_of(cfg) == "v2" and sl.rule_set_of({}) == "v2"
     assert cfg["weights"]["triad_weak"] == 0.0 and cfg["weights"]["triad_strong"] == 1.0
     assert all(cfg["weights"][c] == 0.5 for c in sl.V2_CATEGORIES)
     assert sl.resolve_config(cfg) == cfg  # resolving again changes nothing
     weak = "The pipeline covers collection, cleaning, and labelling."
-    assert [(f.rule, f.weight) for f in lint(weak).findings] == [("triad_weak", 0.5)]
+    assert [(f.rule, f.weight) for f in lint(weak, V1).findings] == [("triad_weak", 0.5)]
     assert [(f.rule, f.weight) for f in lint(weak, V2).findings] == [("triad_weak", 0.0)]
     strong = "The framework is robust, scalable, and efficient."
     assert ("triad_strong", 1.0) in [(f.rule, f.weight) for f in lint(strong, V2).findings]
@@ -171,7 +188,7 @@ def test_rule_set_v2_weights_and_the_weak_triad():
         sl.resolve_config({"rule_set": "v2", "weights": {"triad_weak": 0.5}})["weights"]["triad_weak"] == 0.5
     )
     with pytest.raises(sl.StyleConfigError, match="unknown weight"):
-        sl.resolve_config({"weights": {"significance": 0.5}})
+        sl.resolve_config({"rule_set": "v1", "weights": {"significance": 0.5}})
     with pytest.raises(sl.StyleConfigError, match="rule_set"):
         sl.resolve_config({"rule_set": "v3"})
 
@@ -192,8 +209,9 @@ def test_load_config_applies_the_switch_before_the_file(tmp_path):
     path = tmp_path / "style.json"
     path.write_text(json.dumps({"weights": {"ai_vocab": 0.25}}), encoding="utf-8")
     with pytest.raises(sl.StyleConfigError, match="unknown weight"):
-        sl.load_config(path)  # rule set v1 has no ai_vocab
-    cfg = sl.load_config(path, rule_set="v2")
+        sl.load_config(path, rule_set="v1")  # rule set v1 has no ai_vocab
+    cfg = sl.load_config(path)  # the default, v2
+    assert cfg == sl.load_config(path, rule_set="v2")
     assert cfg["weights"]["ai_vocab"] == 0.25 and cfg["weights"]["triad_weak"] == 0.0
     path.write_text(json.dumps({"rule_set": "v1"}), encoding="utf-8")
     with pytest.raises(sl.StyleConfigError, match="names rule_set 'v1'"):
@@ -203,10 +221,10 @@ def test_load_config_applies_the_switch_before_the_file(tmp_path):
 def test_lint_command_switch(tmp_path, capsys):
     path = tmp_path / "draft.md"
     path.write_text("## Introduction\n\nIn practice, the halving marks a shift.\n", encoding="utf-8")
-    assert cli.main(["lint", "--file", str(path)]) == 0
+    assert cli.main(["lint", "--file", str(path), "--lint-rules", "v1"]) == 0
     plain = capsys.readouterr().out
-    assert "Rule set" not in plain and "significance" not in plain
-    assert cli.main(["lint", "--file", str(path), "--lint-rules", "v2"]) == 0
+    assert "Rule set: v1" in plain and "significance" not in plain
+    assert cli.main(["lint", "--file", str(path)]) == 0  # v2 is the default
     text = capsys.readouterr().out
     assert "Rule set: v2" in text
     assert 'significance/significance  weight 0.5  "marks a shift"  (wikipedia)' in text
@@ -214,12 +232,10 @@ def test_lint_command_switch(tmp_path, capsys):
 
 
 # =========================================================================== the chain records the rule set
-def test_revise_with_rule_set_v2_records_it_in_the_settings_and_the_input_hash():
+def test_revise_records_the_rule_set_in_the_settings_and_the_input_hash():
     store = revisable_store()
     out = io.StringIO()
-    code = run_revise_command(
-        store.run_id, strategy="O", rounds=1, out=out, gateway=make_gateway(answers()), lint_rules="v2"
-    )
+    code = run_revise_command(store.run_id, strategy="O", rounds=1, out=out, gateway=make_gateway(answers()))
     assert code == 0 and "Style rules: v2" in out.getvalue()
     v2_report = read_loop_report(store, "O")
     assert v2_report.settings["lint_rule_set"] == "v2"
@@ -227,19 +243,28 @@ def test_revise_with_rule_set_v2_records_it_in_the_settings_and_the_input_hash()
     assert "significance" in v2_report.start.by_category
 
     code = run_revise_command(
-        store.run_id, strategy="O", rounds=1, chain="O-v1", out=io.StringIO(), gateway=make_gateway(answers())
+        store.run_id,
+        strategy="O",
+        rounds=1,
+        chain="O-v1",
+        out=io.StringIO(),
+        gateway=make_gateway(answers()),
+        lint_rules="v1",
     )
     assert code == 0
     v1_report = read_loop_report(store, "O-v1")
-    assert (
-        "lint_rule_set" not in v1_report.settings
-        and "rule_set" not in v1_report.settings["lint_config_values"]
-    )
+    assert v1_report.settings["lint_rule_set"] == "v1"
     assert "significance" not in v1_report.start.by_category
     # the same chain name with the other rule set is another input: refused, nothing replaced
     err = io.StringIO()
     code = run_revise_command(
-        store.run_id, strategy="O", rounds=1, out=io.StringIO(), err=err, gateway=make_gateway(answers())
+        store.run_id,
+        strategy="O",
+        rounds=1,
+        out=io.StringIO(),
+        err=err,
+        gateway=make_gateway(answers()),
+        lint_rules="v1",
     )
     assert code == 2 and "other inputs" in err.getvalue()
 
@@ -251,3 +276,10 @@ def test_cli_parses_the_switch():
     assert parser.parse_args(["revise", "--run-id", "x", "--strategy", "O"]).lint_rules is None
     with pytest.raises(SystemExit):
         parser.parse_args(["lint", "--file", "x.md", "--lint-rules", "v3"])
+
+
+def test_the_ui_names_every_category_of_both_rule_sets():
+    from papertrail.ui import wording
+
+    assert set(sl.CATEGORIES) | set(sl.V2_CATEGORIES) <= set(wording.CATEGORY_NAMES)
+    assert all(wording.category_name(c) != c for c in sl.V2_CATEGORIES)

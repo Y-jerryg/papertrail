@@ -524,6 +524,21 @@ CATEGORY_NAMES: dict[str, str] = {
     "transition": "Contentless transitions",
     "lexical": "Other: LLM-favoured words",
     "construction": "Other: stock constructions",
+    # Style rule set v2 (the default): rules from Wikipedia's "Signs of AI writing" ...
+    "significance": "Wikipedia: inflated significance",
+    "superficial_ing": "Wikipedia: shallow -ing phrases",
+    "vague_connection": "Wikipedia: vague connections",
+    "ai_vocab": "Wikipedia: AI vocabulary",
+    "copula_avoidance": "Wikipedia: avoiding is / are / has",
+    "negative_parallelism": "Wikipedia: 'not X but Y' contrasts",
+    "corrective_framing": "Wikipedia: corrective framing",
+    "vague_attribution": "Wikipedia: vague attribution",
+    "stiff_synonym": "Wikipedia: stiff synonyms",
+    # ... and four extra rules that are not Wikipedia's.
+    "about_the_document": "Extra: writing about the document",
+    "staged_opener": "Extra: staged openers",
+    "repeated_opening": "Extra: repeated sentence openings",
+    "borrowed_authority": "Extra: borrowed authority",
 }
 COURSE_CATEGORIES = ("scaffolding", "hedge_stack", "triad", "promo", "symmetry", "transition")
 

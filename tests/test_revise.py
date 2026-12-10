@@ -461,7 +461,7 @@ def test_a_drop_below_the_minimum_gain_is_a_plateau_and_the_version_is_kept_as_n
 
     def generic(request: llm.BackendRequest) -> str:
         text = generic_text_of(request)  # unchanged sections are rejected as "unchanged"
-        return text.replace("drawn sustained interest", "drawn steady interest")
+        return text.replace("drawn sustained interest", "drawn lasting interest")
 
     fake = answers(generic=generic)
     result = run_revision_chain(store, make_gateway(fake), "G", 2)
@@ -643,8 +643,8 @@ def toggling_generic(request: llm.BackendRequest) -> str:
     """G answer that swaps one word back and forth: accepted at the block level, D unchanged."""
     text = generic_text_of(request)
     if "drawn sustained interest" in text:
-        return text.replace("drawn sustained interest", "drawn steady interest")
-    return text.replace("drawn steady interest", "drawn sustained interest")
+        return text.replace("drawn sustained interest", "drawn lasting interest")
+    return text.replace("drawn lasting interest", "drawn sustained interest")
 
 
 def test_a_chain_stopped_between_its_report_and_its_stage_record_is_finished_without_any_call():

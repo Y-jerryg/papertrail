@@ -8,9 +8,10 @@ import json
 import pytest
 
 from papertrail import config
-from papertrail.evalkit import baseline, report, runner, sampling
+from papertrail.evalkit import baseline, metrics, report, runner, sampling
 from papertrail.evalkit.tasks import EvalInputError
-from papertrail.nodes.style_loop import read_loop_report
+from papertrail.nodes import run_data
+from papertrail.nodes.style_loop import read_chain_version, read_loop_report
 from papertrail.schemas import ContractViolation
 from papertrail.store import RunStore, append_failure
 from tests.eval_fixtures import run_offline
@@ -66,6 +67,14 @@ def test_the_report_has_every_table_and_says_what_is_missing_instead_of_filling_
     system = RunStore.open(arms["v0"]["run_id"])
     o_final = read_loop_report(system, "O").final.density
     assert f"{o_final:.2f}" in text and next(r for r in done if r["arm"] == "O")["density"] == o_final
+    # the rule set of every D is named; the changed-sentence share of each chain is its own table
+    assert "style rule set v2" in text
+    o_row = next(r for r in done if r["arm"] == "O")
+    o_version = read_chain_version(system, "O", read_loop_report(system, "O").final_version_id)
+    assert o_row["changed_share"] == metrics.changed_share(o_version, run_data.read_v0(system))
+    assert next(r for r in done if r["arm"] == "v0")["changed_share"] is None
+    changed = text.split("Changed sentences:")[1].split("By symptom category")[0]
+    assert "| Task | O | H | R |" in changed and f"{100 * o_row['changed_share']:.1f}%" in changed
     csv_text = (folder / report.METRICS_CSV).read_text(encoding="utf-8")
     assert (
         csv_text.splitlines()[0].startswith("task_id,brief_type,domain,arm,status")

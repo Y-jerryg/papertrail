@@ -158,9 +158,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--lint-rules",
         choices=("v1", "v2"),
         default=None,
-        help="style rule set: v1 (default, unchanged) or v2 (lint v2 experiment: adds rules from Wikipedia's "
-        '"Signs of AI writing" and four extra rules, sets triad_weak to 0; recorded in the chain\'s '
-        "settings and input hash)",
+        help="style rule set: v2 (default: the original rules plus rules from Wikipedia's "
+        '"Signs of AI writing" and four extra rules, triad_weak at 0) or v1 (the original rules); '
+        "recorded in the chain's settings and input hash",
     )
     lint.set_defaults(func=_cmd_lint)
 
@@ -249,9 +249,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--lint-rules",
         choices=("v1", "v2"),
         default=None,
-        help="style rule set: v1 (default, unchanged) or v2 (lint v2 experiment: adds rules from Wikipedia's "
-        '"Signs of AI writing" and four extra rules, sets triad_weak to 0; recorded in the chain\'s '
-        "settings and input hash)",
+        help="style rule set: v2 (default: the original rules plus rules from Wikipedia's "
+        '"Signs of AI writing" and four extra rules, triad_weak at 0) or v1 (the original rules); '
+        "recorded in the chain's settings and input hash",
     )
     revise.set_defaults(func=_cmd_revise)
 

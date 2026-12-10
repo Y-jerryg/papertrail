@@ -278,9 +278,16 @@ def _paired(
 def _style_section(rows: Sequence[Mapping[str, Any]], arms: Sequence[str], tasks: Sequence[str]) -> list[str]:
     by = _index(rows)
     density = [[task, *[_num((by.get((task, arm)) or {}).get("density")) for arm in arms]] for task in tasks]
+    present = {name for row in rows for name in (row.get("by_category") or {})}
     categories = [
         *metrics.COURSE_CATEGORIES,
         *[c for c in metrics.CATEGORIES if c not in metrics.COURSE_CATEGORIES],
+        *[c for c in metrics.V2_CATEGORIES if c in present],
+    ]
+    chain_arms = [a for a in arms if a not in ("B0", "v0")]
+    changed = [
+        [task, *[_pct((by.get((task, arm)) or {}).get("changed_share")) for arm in chain_arms]]
+        for task in tasks
     ]
     by_category = []
     for arm in arms:
@@ -297,7 +304,8 @@ def _style_section(rows: Sequence[Mapping[str, Any]], arms: Sequence[str], tasks
         "## 4. Style diagnostics (M4) and readability (M6)",
         "",
         "D: weighted flagged patterns per 1,000 words, lower is better. This is our own diagnostic, with the "
-        "linter's built-in (uncalibrated) thresholds. It is not an AI-detector score.",
+        f"linter's built-in (uncalibrated) thresholds and style rule set {metrics.lint_rule_set()}. It is "
+        "not an AI-detector score. Every D in this report uses that one rule set, before and after.",
         "",
         *table(["Task", *arms], density),
         "",
@@ -306,6 +314,11 @@ def _style_section(rows: Sequence[Mapping[str, Any]], arms: Sequence[str], tasks
         *_paired(
             rows, [a for a in arms if a not in ("B0",)], tasks, lambda r: (r or {}).get("density"), "D", 2
         ),
+        "",
+        "Changed sentences: share of the final version's sentences that are not a sentence of v0 (whitespace "
+        "aside; 0.0% when no round was accepted):",
+        "",
+        *table(["Task", *chain_arms], changed),
         "",
         "By symptom category (mean weighted patterns per 1,000 words over the tasks with a result):",
         "",
@@ -952,6 +965,7 @@ def _metrics_csv(rows: Sequence[Mapping[str, Any]]) -> str:
         "words_total",
         "density",
         "fk_grade",
+        "changed_share",
         "cite_keys",
         "cite_key_validity",
         "gptzero_full_ai",

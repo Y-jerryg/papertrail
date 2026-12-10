@@ -19,16 +19,19 @@ Added in step 08 (D-034). With the default configuration ``lint`` gives exactly 
   the way SPEC §9 defines the draft score D = 1000 x total weight / total words.
 - ``run_lint``: ``uv run papertrail lint --file <path> [--config <json>]``.
 
-Rule set v2 (the lint v2 experiment, branch ``exp/lint-v2``). Rule set v1 above stays the default and is
-unchanged: its resolved configuration has no ``rule_set`` key, its findings carry no ``source`` and its
-reports list the eight categories only, so chains, scores and tests made with it keep their hashes and
-files. ``{"rule_set": "v2"}`` (``lint --lint-rules v2``, ``revise --lint-rules v2``) switches on:
+Rule set v2 is the default since the lint v2 decision (DECISIONS D-117); rule set v1 above stays
+available (``{"rule_set": "v1"}``, ``--lint-rules v1``) and unchanged: its findings carry no ``source``, its
+reports list the eight categories only, and a chain's input hash uses the v1 configuration without the
+``rule_set`` key (``hash_form``), so the v1 chains archived before v2 keep their hashes. A resolved
+configuration always names its rule set, so resolving it again never changes it. Rule set v2 adds:
 
 - nine rules from Wikipedia's "Signs of AI writing" (``source`` "wikipedia"), taken literally from the
   experiment's task list (no synonyms added) and four supplementary rules (``source`` "extra"), each its own
   category with weight 0.5 and a one-sentence hint for the writer (``V2_CATEGORIES``, ``V2_HINTS``);
 - ``triad_weak`` at weight 0 (a deliberate departure from Wikipedia, which still counts three-item lists:
   on the dev set the writer deleted real list items to break such lists);
+- "instead of" in ``negative_parallelism``, a supplement to Wikipedia's literal list: in the first v2 runs
+  the writer lowered the score by swapping "rather than" for "instead of";
 - ``source`` "v1" on the findings of the rules carried over from v1.
 
 A phrase is counted once: a v2 match that lies wholly inside a span an earlier rule already counted in the
@@ -218,7 +221,7 @@ CONSTRUCTION = [
 # ---------------------------------------------------------------- rule set v2 (lint v2 experiment)
 RULE_SET_KEY = "rule_set"
 RULE_SETS = ("v1", "v2")
-DEFAULT_RULE_SET = "v1"
+DEFAULT_RULE_SET = "v2"
 
 SOURCE_WIKIPEDIA = "wikipedia"
 SOURCE_EXTRA = "extra"
@@ -351,6 +354,9 @@ _V2_PHRASES: dict[str, list[re.Pattern[str]]] = {
             r"\bnot (?:just|merely|simply)\b",
             r"\bnot\b[^;.]{1,80};\s*(?:it is|we are)\b",
             r"\brather than\b",
+            # Not on Wikipedia's list: added after the first v2 runs, where the writer swapped "rather than"
+            # for "instead of" to lower the score without changing the construction.
+            r"\binstead of\b",
         ]
     ],
     "corrective_framing": [
@@ -539,14 +545,22 @@ def resolve_config(config: Mapping[str, Any] | None = None) -> dict[str, Any]:
         resolved[key] = _number(given.get(key, DEFAULT_CONFIG[key]), key, low, high)
     target = given.get("target_density")
     resolved["target_density"] = None if target is None else float(_number(target, "target_density"))
-    if rule_set != DEFAULT_RULE_SET:  # v1 resolves exactly as before step v2: no rule_set key
-        resolved[RULE_SET_KEY] = rule_set
+    resolved[RULE_SET_KEY] = rule_set  # always named, so resolving again keeps the rule set
     return resolved
 
 
 def rule_set_of(cfg: Mapping[str, Any]) -> str:
-    """The rule set of a configuration ("v1" when it names none)."""
+    """The rule set of a configuration (the default, v2, when it names none)."""
     return str(cfg.get(RULE_SET_KEY, DEFAULT_RULE_SET))
+
+
+def hash_form(cfg: Mapping[str, Any]) -> dict[str, Any]:
+    """The configuration as it enters a chain's input hash. A v1 configuration is hashed without the
+    ``rule_set`` key, exactly as before rule set v2 existed, so the archived v1 chains keep their hashes."""
+    data = dict(cfg)
+    if rule_set_of(data) == "v1":
+        data.pop(RULE_SET_KEY, None)
+    return data
 
 
 def load_config(path: str | Path, *, rule_set: str | None = None) -> dict[str, Any]:
@@ -1004,12 +1018,13 @@ def run_lint(
     say(f"Style diagnostics for {path}")
     say(DISCLAIMER)
     say(f"Config: {config_path if config_path is not None else 'built-in initial values (not calibrated)'}")
-    if rule_set_of(cfg) != DEFAULT_RULE_SET:
+    if rule_set_of(cfg) == "v2":
         say(
-            f"Rule set: {rule_set_of(cfg)} (the v1 rules, triad_weak at weight "
-            f"{cfg['weights']['triad_weak']:g}, plus the Wikipedia and extra rules; each finding names its "
-            "source)"
+            f"Rule set: v2 (the v1 rules, triad_weak at weight {cfg['weights']['triad_weak']:g}, plus the "
+            "Wikipedia and extra rules; each finding names its source)"
         )
+    else:
+        say("Rule set: v1 (the original rules)")
     if target is None:
         say("Target density: not set")
     else:

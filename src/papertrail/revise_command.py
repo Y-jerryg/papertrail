@@ -376,11 +376,10 @@ def run_revise_command(
         + ("; --keep-going: an experiment chain that does not stop at a plateau" if keep_going else ""),
         file=out,
     )
-    if (
-        options is not None
-        and (options.lint_config or {}).get(RULE_SET_KEY, DEFAULT_RULE_SET) != DEFAULT_RULE_SET
-    ):
-        print(f"Style rules: {options.lint_config[RULE_SET_KEY]} (lint v2 experiment)", file=out)
+    rule_set = (
+        (options.lint_config or {}).get(RULE_SET_KEY, DEFAULT_RULE_SET) if options else DEFAULT_RULE_SET
+    )
+    print(f"Style rules: {rule_set}", file=out)
     started = time.monotonic()
     calls_start = len(store.read_jsonl(CALLS_FILE, missing_ok=True))
     try:

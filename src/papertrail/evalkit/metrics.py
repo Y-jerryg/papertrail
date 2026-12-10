@@ -31,7 +31,7 @@ from papertrail.nodes.revision import score_sections
 from papertrail.nodes.style_loop import loop_report_path, read_chain_version, read_loop_report
 from papertrail.schemas import SECTION_NAMES, ContractViolation, DraftVersion, LoopReport
 from papertrail.store import RunStore
-from papertrail.tools.style_lint import CATEGORIES, lint, resolve_config
+from papertrail.tools.style_lint import CATEGORIES, V2_CATEGORIES, lint, resolve_config, rule_set_of
 
 SUPPORT_AUDIT_FILE = "audit/support_v0.json"
 #: The six symptom classes the course names, in the linter's category names (the linter also has two
@@ -40,9 +40,34 @@ COURSE_CATEGORIES = ("scaffolding", "hedge_stack", "triad", "promo", "symmetry",
 
 
 def lint_config() -> dict[str, Any]:
-    """The linter configuration every evaluation number uses: the built-in values (not calibrated yet; a
-    calibrated threshold file would be passed here once step 08's calibration exists)."""
+    """The linter configuration every evaluation number uses: the built-in values of the default rule set
+    (v2 since D-117; not calibrated yet: a calibrated threshold file would be passed here once step 08's
+    calibration exists)."""
     return resolve_config(None)
+
+
+def lint_rule_set() -> str:
+    """The style rule set of :func:`lint_config` (named in the report)."""
+    return rule_set_of(lint_config())
+
+
+def _sentences(version: DraftVersion) -> list[str]:
+    return [
+        textutils.normalize_text(sentence)
+        for section in version.sections
+        for paragraph in textutils.split_paragraphs(section.text)
+        for sentence in textutils.split_sentences(paragraph)
+    ]
+
+
+def changed_share(version: DraftVersion, v0: DraftVersion) -> float | None:
+    """Share of the version's sentences that are not a sentence of v0, whitespace aside (the measure of
+    strategy R's rewrite ratio, for every arm). None for a version without sentences."""
+    known = set(_sentences(v0))
+    mine = _sentences(version)
+    if not mine:
+        return None
+    return round(sum(sentence not in known for sentence in mine) / len(mine), 6)
 
 
 # =========================================================================== one version
@@ -195,6 +220,7 @@ def _empty_row(task_id: str, entry: Mapping[str, Any], arm: str) -> dict[str, An
         "by_category": None,
         "density_by_section": None,
         "fk_grade": None,
+        "changed_share": None,
         "cite_keys": None,
         "cite_key_validity": None,
         "support_audit": None,
@@ -292,6 +318,7 @@ def _system_row(
             row["run_elapsed_s"] = round(row["elapsed_s"] + v0_record["elapsed_s"], 3)
         if report.final_version_id == run_data.V0_ID:
             row["notes"].append("no round was accepted: the final version is v0")
+        row["changed_share"] = changed_share(version, run_data.read_v0(store))
     row["version_id"] = version.version_id
     row.update(version_numbers(version))
     row.update(
@@ -372,6 +399,9 @@ def text_density(text: str) -> tuple[float, int]:
 __all__ = [
     "CATEGORIES",
     "COURSE_CATEGORIES",
+    "V2_CATEGORIES",
+    "changed_share",
+    "lint_rule_set",
     "chain_counts",
     "citation_keys",
     "collect_rows",

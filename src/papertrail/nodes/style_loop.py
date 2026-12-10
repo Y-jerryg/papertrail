@@ -94,7 +94,7 @@ from papertrail.schemas import (
 )
 from papertrail.store import BRIEF_FILE, ArchiveError, RunStore, append_failure_once, file_sha256, input_hash
 from papertrail.tools.citations import CitationContext
-from papertrail.tools.style_lint import DEFAULT_RULE_SET, resolve_config, rule_set_of
+from papertrail.tools.style_lint import hash_form, resolve_config, rule_set_of
 
 STAGE_PREFIX = "style_loop"
 # 2: an edit rejected in an earlier round of the chain stays rejected and is not audited again (trial run 1 on
@@ -385,7 +385,7 @@ def chain_input_hash(
                 "exemplar_types": dict(config.REAUTHOR_EXEMPLAR_TYPE),
             },
             exemplar_pool=pool_fingerprint(exemplars or {}),
-            lint_config=dict(cfg),
+            lint_config=hash_form(cfg),
             **extra,
         )
     if strategy == "H":
@@ -406,7 +406,7 @@ def chain_input_hash(
                 "grade_band": list(guard.grade_band) if guard.grade_band else None,
             },
             upstream_skill={"commit": config.HUMANIZER_COMMIT, "sha256": config.HUMANIZER_SKILL_SHA256},
-            lint_config=dict(cfg),
+            lint_config=hash_form(cfg),
         )
     return input_hash(
         stage=STAGE_PREFIX,
@@ -426,19 +426,16 @@ def chain_input_hash(
             "grade_band": list(guard.grade_band) if guard.grade_band else None,
             "min_unflagged_kept": guard.min_unflagged_kept,
         },
-        lint_config=dict(cfg),
+        lint_config=hash_form(cfg),
         **extra,
     )
 
 
 def _settings(loop: _Loop, gateway: LLMGateway) -> dict[str, Any]:
-    """The loop report's settings. The style rule set is named only when it is not v1 (the lint v2
-    experiment), so that the settings of v1 chains stay exactly as they were; its rules and weights are in
-    ``lint_config_values`` and in the chain's input hash either way."""
+    """The loop report's settings, with the style rule set named (its rules and weights are in
+    ``lint_config_values`` and in the chain's input hash)."""
     settings = _strategy_settings(loop, gateway)
-    rule_set = rule_set_of(loop.cfg)
-    if rule_set != DEFAULT_RULE_SET:
-        settings["lint_rule_set"] = rule_set
+    settings["lint_rule_set"] = rule_set_of(loop.cfg)
     return settings
 
 

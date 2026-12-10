@@ -778,10 +778,10 @@ def test_the_repository_reference_paragraphs_pass_the_checks_that_strategy_r_dep
 def toggling(request: llm.BackendRequest) -> str:
     """A generic rewrite that changes every section every round and never changes the style score."""
     text = generic_text_of(request)
-    if "drawn steady interest" in text:
-        return text.replace("drawn steady interest", "drawn sustained interest")
+    if "drawn lasting interest" in text:
+        return text.replace("drawn lasting interest", "drawn sustained interest")
     if "drawn sustained interest" in text:
-        return text.replace("drawn sustained interest", "drawn steady interest")
+        return text.replace("drawn sustained interest", "drawn lasting interest")
     return text
 
 
