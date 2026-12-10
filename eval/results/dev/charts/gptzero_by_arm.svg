@@ -17,8 +17,7 @@
 <text x="105.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
 <rect x="120.8" y="50.0" width="26.7" height="290.0" fill="#1f77b4"><title>DEV-01 v0: 100</title></rect>
 <text x="134.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
-<rect x="149.8" y="50.0" width="26.7" height="290.0" fill="#ff7f0e"><title>DEV-01 G: 100</title></rect>
-<text x="163.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
+<text x="164.2" y="336" text-anchor="middle" fill="#999" font-size="10">n/a</text>
 <rect x="178.8" y="50.0" width="26.7" height="290.0" fill="#2ca02c"><title>DEV-01 O: 100</title></rect>
 <text x="192.1" y="47.0" text-anchor="middle" font-size="10">100.00</text>
 <rect x="207.8" y="50.0" width="26.7" height="290.0" fill="#9467bd"><title>DEV-01 H: 100</title></rect>

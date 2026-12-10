@@ -307,6 +307,17 @@ def _style_section(rows: Sequence[Mapping[str, Any]], arms: Sequence[str], tasks
         f"linter's built-in (uncalibrated) thresholds and style rule set {metrics.lint_rule_set()}. It is "
         "not an AI-detector score. Every D in this report uses that one rule set, before and after.",
         "",
+        *(
+            [
+                "Rule set v2: the original rules (triad_weak at weight 0) plus nine rules taken literally "
+                "from Wikipedia's \"Signs of AI writing\" and four extra rules that are not Wikipedia's; "
+                'the rule negative_parallelism also counts "instead of", a supplement to Wikipedia\'s '
+                "literal list.",
+                "",
+            ]
+            if metrics.lint_rule_set() == "v2"
+            else []
+        ),
         *table(["Task", *arms], density),
         "",
         "Change against v0 (same task, same v0):",

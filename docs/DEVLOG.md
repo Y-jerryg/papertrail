@@ -2803,3 +2803,25 @@ E           FileNotFoundError: [WinError 3] The system cannot find the path spec
 **花费**：OpenAI 0.500957 美元（账本 3.568381 → 4.069338；H-w2 0.2424，R-w2 0.1516，O-w2 0.1070，G-w2 0，G 全部命中缓存）。GPTZero API 7,771 词。
 
 **验收**：`uv run pytest -q` → `1163 passed, 1 warning in 480.12s`（警告是 pydantic 库自身的弃用提示，出在 `tests/test_humanizer.py` 的缓存回放测试里；改动后的第一次全量运行是 `1163 passed in 616.79s`，没有这条警告）；`uv run ruff check .` → `All checks passed!`。
+
+## [2026-12-10 10:00] 规则集 v2 成为默认，开发集结果用 v2 重做（分支 `exp/lint-v2`，合并进 main）
+
+**背景**：用户决定 v2 成为系统默认规则，开发集 4 个题目的结果全部用 v2 重做并覆盖原结果；只收紧检查，不放宽任何守卫、审计或接受规则（D-117）。流程简化：不先给计划，DEVLOG 一条，DECISIONS 一条。预算 OpenAI ≤ 2 美元、GPTZero ≤ 18,000 词。任务第 6 步提到"上面三条新守卫"，但第 1 步只有 a 一条；问了用户，回答"只做 a"。上一轮自己发起的只读验证工作流（多代理复查 w2 链）在开始这个任务时停掉了，结果没有采用。
+
+**做了什么**
+- 第 1 步：`negative_parallelism` 加 "instead of"（对 Wikipedia 字面清单的补充，报告第 4 节写明），测试 `test_instead_of_is_flagged_like_rather_than`。
+- 第 2 步（`38314af`）：`DEFAULT_RULE_SET = "v2"`，流水线、CLI（`lint`、`revise`）、评估报告和界面评分默认 v2，`--lint-rules v1` 仍可用。解析后的配置总写明 `rule_set`；链的输入哈希里 v1 配置不带这个键（`hash_form`），v2 之前存档的 v1 链哈希不变。`tests/test_style_lint.py`（参考实现的 golden 用例和步骤 08 的配置测试）显式指定 v1。界面 `CATEGORY_NAMES` 补上 13 个新类别；`examples/runs/` 没动，回放只读事件、不重新评分。报告第 4 节写明规则集，并新增"改动的句子比例"表（终稿里不在 v0 中的句子占比，和策略 R 的 rewrite ratio 定义相同），`metrics.csv` 加 `changed_share` 列。
+- 第 3 步：快照 `eval/results/plateau_lint_v1/`（`dev_lint_v1/` 已有）。`eval run --split dev --arms G,O,H,R --chains G=G-v2,O=O-v2,H=H-v2,R=R-v2`（20/20 完成，B0、v0 复用）；`eval report --split dev` 覆盖 `eval/results/dev/`。平台期在 DEV-01、DEV-04 上用 `revise` 跑 G5-v2（`--keep-going`）、O5-v2、R5-v2（最多 5 轮），`eval plateau --chains G5-v2,O5-v2,R5-v2` 覆盖 `eval/results/plateau/`。两条命令都用命令级环境变量把单次运行上限调到 1.50 美元、总上限设为 6.06 美元（账本 + 2），没有动 `.env`。
+- 第 4 步：GPTZero 官方 API 13,726 词：DEV-01 的 v0 六节、O-v2-v2 全文和六节、R-v2-v2、H-v2-v1 全文；DEV-04 的 O-v2-v1、H-v2-v1 全文。DEV-04 的 R-v2-v2 与已扫的 R-w2-v2 逐字相同，沿用旧记录；DEV-01 的 v0 全文已有记录。全部 ai = 1。
+- 第 5 步：`scripts/accepted_edits.py` 写出 `eval/results/dev/accepted_edits_O.md`：O-v2 链 18 个被接受的候选、41 处改动，逐处列改前改后原文。
+
+**结果**（`eval/results/dev/report.md`）：D（v2）四题平均：初稿 10.30，O 5.05，R 5.73，H 9.76，G 10.12，基线 6.26；改动句子比例平均：O 24.0%，R 62.3%，H 7.8%，G 12.3%。GPTZero 扫过的 10 篇全文和 12 个分节全是 100% AI。平台期：G5-v2 DEV-01 13.29 → 12.57、DEV-04 10.87 → 11.02；O5-v2 3.13（第 3 轮停）、6.74（第 2 轮停）；R5-v2 2.91（5 轮）、4.67（第 4 轮增益不足 3%）。
+
+**问题与处理**
+- 改默认后 5 条测试失败。4 条是循环机制测试（平台期、keep-going、断点续跑）：夹具把 "sustained" 换成 "steady"，而 "steady" 是 v2 的 AI 词汇，分数因此上升。改成换 "lasting"（v2 不标），断言不动。第 5 条是我自己写的 `load_config` 测试，按新默认改。
+- 改决策编号时用 `sed` 批量把 D-115 换成 D-117，误改了两处原本引用 D-115 的旧注释（`config.py`、`test_probe_controlled.py`），确认只有这一处差异后用 `git checkout --` 还原。教训：批量替换前先列出所有命中。
+- O-v2 终稿里仍有上一轮记下的那类删改（被接受的候选大多来自缓存，和 O-w2 相同），这次没有加新守卫（用户决定只做 a）。
+
+**花费**：OpenAI 0.282307 美元（账本 4.069338 → 4.351645；R5-v2 0.2043，H-v2 0.0349，O-v2 0.0259，R-v2 0.0139，O5-v2 0.0033，G-v2 和 G5-v2 全部命中缓存为 0）。GPTZero API 13,726 词。
+
+**验收**：`uv run pytest -q` → `1165 passed in 486.68s`；`uv run ruff check .` → `All checks passed!`。

@@ -2,17 +2,7 @@
 
 10 case(s) chosen by `papertrail eval report` to cover as many failure types as possible (PROTOCOL section 7). They are candidates: pick at least 10 for the evaluation report, including ones that are not fixed, and write each analysis yourself.
 
-## 1. revision_rejected_hard (F-20261207-170623-3d91)
-
-- Stage: style_loop; severity 1; detected by guard; status open
-- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/R5/candidates/r3/experiments-p2.json
-- Summary: Strategy R round 3, experiments-p2, candidate 3: rejected (guard:citations). guard:citations: citation keys changed: missing ['S04', 'S07'], added []. Original: 'On the annotated subset, we will measure precision, recall, and F1 for claim-support detection against the human labels. We will also use expert annotations and supporting evidence to compare automatic judgments against...' Candidate: 'Using expert annotations and supporting evidence, we will compare automatic judgments against human labels, following related work on faithfulness and relevance evaluation and on fine-grained scientific claim verificatio...'
-- Recorded root cause: (none recorded)
-- Recorded fix: (none recorded)
-
-Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
-
-## 2. no_gain (F-20261203-181248-2663)
+## 1. no_gain (F-20261203-181248-2663)
 
 - Stage: thin_slice; severity 2; detected by runtime; status open
 - Run: 20261203-181248-dev-01-ae83; task: DEV-01; evidence: runs/20261203-181248-dev-01-ae83/thin_slice/summary.json
@@ -22,13 +12,23 @@ Analysis (to be written by a person): what happened; in which stage; root cause;
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
 
-## 3. revision_rejected_audit (F-20261207-170623-9115)
+## 2. revision_rejected_hard (F-20261210-014055-1e8d)
 
-- Stage: style_loop; severity 1; detected by audit; status open
-- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/R5/candidates/r3/conclusion-p1.json
-- Summary: Strategy R round 3, conclusion-p1, candidate 1: rejected (audit:certainty). audit:certainty: certainty_preserved is false (Certainty/strength changed for card 3: original says the metric "can serve" (conditional possibility), but rewrite says "we suggest that it will be" (more committed/stronger future claim).). Original: 'Reliable attribution matters because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [...' Candidate: 'Reliable attribution matters because citation errors can weaken trust and leave readers with misplaced confidence in retrieval-augmented systems, while accurate citations direct readers toward the evidence [@S01; @S17]....'
+- Stage: style_loop; severity 1; detected by guard; status open
+- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/R5-v2/candidates/r4/experiments-p2.json
+- Summary: Strategy R round 4, experiments-p2, candidate 3: rejected (guard:citations). guard:citations: citation keys changed: missing ['S04', 'S07'], added []. Original: 'On the annotated subset, we will measure precision, recall, and F1 for claim-support detection against the human labels. We will also use expert annotations and supporting evidence to compare automatic judgments against...' Candidate: 'On the annotated subset, we will measure precision, recall, and F1 for claim-support detection against the human labels, while expert annotations and supporting evidence will be used to compare automatic judgments agains...'
 - Recorded root cause: (none recorded)
 - Recorded fix: (none recorded)
+
+Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
+
+## 3. revision_rejected_audit (F-20261208-011908-5dff)
+
+- Stage: probe; severity 2; detected by audit; status accepted_limitation
+- Run: -; task: DEV-01; evidence: eval/results/probe/generation/B3/P-A.json
+- Summary: Step 09D B3, P-A: the paragraph stitched from base-model sentences passes the strict guard (numbers, terms, citation keys) but fails all five audit checks. Sentence 1 turns 'a note that evaluated ... [@S08]' into 'We will evaluate ... [@S08]', so the citation is attached to the authors' own plan; sentence 3 invents 'the actual physical trading of cryptocurrency is blocked by regulation'.
+- Recorded root cause: The note of sentence 1 ('Related-work note: evaluate Bitcoin trading; ...') lost who did the work, and a base model continues plausibly rather than faithfully; the sentence checks see numbers and terms, not meaning.
+- Recorded fix: None: the audit is what caught it. Probe reported as not moved.
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
 
@@ -42,17 +42,27 @@ Analysis (to be written by a person): what happened; in which stage; root cause;
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
 
-## 5. readability_out_of_band (F-20261207-170623-54c8)
+## 5. readability_out_of_band (F-20261210-014055-5cd5)
 
 - Stage: style_loop; severity 1; detected by guard; status open
-- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/R5/candidates/r3/introduction-p2.json
-- Summary: Strategy R round 3, introduction-p2, candidate 2: rejected (guard:readability). guard:readability: readability: grade shift too large (4.49). Original: 'These findings suggest that strong-looking citations do not guarantee that every statement in an answer is actually supported. Existing factuality metrics such as FActScore and citation recall can also overestimate factu...' Candidate: 'Existing factuality metrics such as FActScore and citation recall can also overestimate factuality when paragraphs contain entity ambiguity or other cases that are difficult to judge as a whole, which motivates a finer-g...'
+- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/R5-v2/candidates/r4/methodology-p3.json
+- Summary: Strategy R round 4, methodology-p3, candidate 3: rejected (guard:readability). guard:readability: readability: grade shift too large (3.32). Original: 'We will compare this method against baseline citation-quality scores computed on the same responses, including citation recall and FActScore-style support measures, together with related faithfulness-style metrics. This...' Candidate: 'We will compare this method against baseline citation-quality scores computed on the same responses, including citation recall and FActScore-style support measures, together with related faithfulness-style metrics, using...'
 - Recorded root cause: (none recorded)
 - Recorded fix: (none recorded)
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
 
-## 6. other (F-20261207-170546-2b5b)
+## 6. score_regression (F-20261210-013918-3cab)
+
+- Stage: style_loop; severity 1; detected by runtime; status open
+- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/G5-v2/loop_report.json
+- Summary: Strategy G round 4: plateau. D 11.0240 -> 11.0728 (rose; at least 3% needed) with 2 accepted candidate(s) (section:methodology, section:experiments); the round's version is archived with accepted=false and the chain went on from it (--keep-going, an experiment chain).
+- Recorded root cause: (none recorded)
+- Recorded fix: (none recorded)
+
+Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
+
+## 7. other (F-20261207-170546-2b5b)
 
 - Stage: style_loop/R5; severity 3; detected by runtime; status open
 - Run: 20261207-162355-dev-01-8e63; task: DEV-01; evidence: runs/20261207-162355-dev-01-8e63/failures/style_loop_R5_20261207T170546730573Z.json
@@ -62,17 +72,17 @@ Analysis (to be written by a person): what happened; in which stage; root cause;
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
 
-## 7. score_regression (F-20261207-170548-fc57)
+## 8. guard_false_negative (F-20261210-004431-bc07)
 
-- Stage: style_loop; severity 1; detected by runtime; status open
-- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/G5-fix/loop_report.json
-- Summary: Strategy G round 4: plateau. D 9.0642 -> 9.1043 (rose; at least 3% needed) with 2 accepted candidate(s) (section:methodology, section:experiments); the round's version is archived with accepted=false and the chain went on from it (--keep-going, an experiment chain).
-- Recorded root cause: (none recorded)
+- Stage: style_loop; severity 2; detected by build_agent; status open
+- Run: 20261207-164027-dev-04-48c4; task: DEV-04; evidence: runs/20261207-164027-dev-04-48c4/chains/O-w2/versions/O-w2-v1.json; runs/20261207-164027-dev-04-48c4/chains/O-w2/audit/revision_r1.json
+- Summary: Lint v2 experiment, chain O-w2 round 1, experiments (section item): the claim 'This comparison is necessary because' was deleted: 'This comparison is necessary because prior work has argued that citation recall ...' -> 'Prior work has argued that citation recall ...'. The revision audit passed it; the phrase is absent from the final version.
+- Recorded root cause: Likely (not verified): the strategy-O prompts allow deleting a flagged phrase, the work item was a whole section, and the revision audit did not treat this change as a change of meaning.
 - Recorded fix: (none recorded)
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
 
-## 8. evidence_not_verbatim (F-20261207-163326-d70a)
+## 9. evidence_not_verbatim (F-20261207-163326-d70a)
 
 - Stage: read; severity 1; detected by guard; status open
 - Run: 20261207-163253-dev-03-8dec; task: DEV-03; evidence: runs/20261207-163253-dev-03-8dec/evidence_report.json
@@ -82,22 +92,12 @@ Analysis (to be written by a person): what happened; in which stage; root cause;
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
 
-## 9. number_mismatch (F-20261207-160946-f739)
+## 10. number_mismatch (F-20261207-160946-f739)
 
 - Stage: verify; severity 1; detected by guard; status open
 - Run: 20261207-160906-dev-01-f175; task: DEV-01; evidence: runs/20261207-160906-dev-01-f175/verify_report.json
 - Summary: related_work sentence repaired before v0: 'A more direct comparison appears in a 2025 note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].'. Problem: the number(s) 2025 appear in no evidence quote of the cited source(s) S08. Repaired as: 'A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].'
 - Recorded root cause: (none recorded)
-- Recorded fix: (none recorded)
-
-Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.
-
-## 10. guard_false_positive (F-20261207-163853-a426)
-
-- Stage: style_loop; severity 3; detected by build_agent; status open
-- Run: 20261207-162649-dev-02-8aad; task: DEV-02; evidence: runs/20261207-162649-dev-02-8aad/chains/O/audit/revision_r1.json
-- Summary: The revision audit answered every pair, but its verdicts were thrown away and the candidates rejected as audit:missing. The judge returns the pair id as the whole heading it was shown, e.g. 'Pair 1 (Introduction, paragraph 2)'; normalize_pair_id only strips a leading 'Pair' and trailing punctuation, so the id is '1 (Introduction, paragraph 2', which is not the asked id '1'. The re-ask gets the same ids. In tonight's dev runs (E3 and E1) this hit 13 candidates in four audit calls: DEV-01 chain O round 2 (3) and its replay O5 (3), DEV-02 chain O round 1 (4, every candidate that reached the audit, so the chain stopped with no_accepted_changes) and DEV-03 chain G round 1 (3). Reading the archived replies by the leading number: 8 of the 13 verdicts pass all three checks, 5 fail one. Found by the build agent; the counts come from the archived audit files.
-- Recorded root cause: nodes/revision.py normalize_pair_id does not handle an id followed by the heading's parenthesis. Present since step 09 (the 12/04 case F-20261204-001713-6542 was the same symptom; B-016 guessed at key order). Strategies O and G use this audit; H and R have their own.
 - Recorded fix: (none recorded)
 
 Analysis (to be written by a person): what happened; in which stage; root cause; did the system catch it itself (guard or audit); what would change with more time.

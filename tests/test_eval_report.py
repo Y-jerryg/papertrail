@@ -68,7 +68,7 @@ def test_the_report_has_every_table_and_says_what_is_missing_instead_of_filling_
     o_final = read_loop_report(system, "O").final.density
     assert f"{o_final:.2f}" in text and next(r for r in done if r["arm"] == "O")["density"] == o_final
     # the rule set of every D is named; the changed-sentence share of each chain is its own table
-    assert "style rule set v2" in text
+    assert "style rule set v2" in text and "a supplement to Wikipedia's literal list" in text
     o_row = next(r for r in done if r["arm"] == "O")
     o_version = read_chain_version(system, "O", read_loop_report(system, "O").final_version_id)
     assert o_row["changed_share"] == metrics.changed_share(o_version, run_data.read_v0(system))

@@ -7,11 +7,22 @@ PaperTrail is a research-paper drafting agent built for the NTU SC6117 Capstone 
   and writes a six-section draft (Abstract, Introduction, Related Work, Methodology, Experiments,
   Conclusion) whose citations all point to retrieved papers.
 - **Second half, it should not read like an LLM:** a write → score → revise loop lowers the density of
-  six style symptoms while guards make sure numbers, citations and claims survive every revision.
+  AI-style patterns while guards make sure numbers, citations and claims survive every revision. The
+  default style rules (rule set v2) are the course's six symptoms plus nine rules taken literally from
+  Wikipedia's "Signs of AI writing" list and four extra rules; "instead of" is added to Wikipedia's
+  "not X but Y" list because the writer used it to dodge "rather than". Rule set v1 (the six symptoms
+  only) stays available with `--lint-rules v1`.
   Two strategies are available: **O** (targeted revision loop) and **H** (humanizer rewrite agent).
   GPTZero scores before and after revision are recorded with the exact text they belong to.
 
-> Status: under construction (MVP, build steps 01–12 + 09B). Sections marked *(planned)* do not work yet.
+> Status: MVP built (build steps 01–13, 09B–09D); the held-out evaluation and the deliverables
+> (steps 14–17) are not done yet. Sections marked *(planned)* do not work yet.
+>
+> Dev-set results (4 tasks, style rule set v2, [`eval/results/dev/report.md`](eval/results/dev/report.md)):
+> the style density D (lower is better) falls from 10.30 on the first drafts to 5.05 with strategy O and
+> 5.73 with R (means); H gives 9.76 and the generic rewrite G 10.12. GPTZero rates every scanned text
+> 100% AI: the first drafts, the O, H and R final versions and the plain baseline of two tasks (10 full
+> texts) and the 12 sections of one task's first draft and O version.
 >
 > **Team members:** start with [`docs/README.md`](docs/README.md) (in Chinese). It points to the three documents you need.
 

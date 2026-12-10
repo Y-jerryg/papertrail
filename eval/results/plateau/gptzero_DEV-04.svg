@@ -25,22 +25,17 @@
 <text x="418.0" y="43.0" text-anchor="middle" font-size="10">100.00</text>
 <circle cx="940.0" cy="50.0" r="3.5" fill="#4c4c4c"/>
 <text x="940.0" y="43.0" text-anchor="middle" font-size="10">100.00</text>
-<polyline points="70.0,50.0 244.0,50.0" fill="none" stroke="#1f77b4" stroke-width="2"/>
 <circle cx="70.0" cy="50.0" r="3.5" fill="#1f77b4"/>
 <text x="70.0" y="43.0" text-anchor="middle" font-size="10">100.00</text>
-<circle cx="244.0" cy="50.0" r="3.5" fill="#1f77b4"/>
-<text x="244.0" y="43.0" text-anchor="middle" font-size="10">100.00</text>
-<polyline points="70.0,50.0 418.0,50.0 592.0,50.0" fill="none" stroke="#ff7f0e" stroke-width="2"/>
+<polyline points="70.0,50.0 418.0,50.0" fill="none" stroke="#ff7f0e" stroke-width="2"/>
 <circle cx="70.0" cy="50.0" r="3.5" fill="#ff7f0e"/>
 <text x="70.0" y="43.0" text-anchor="middle" font-size="10">100.00</text>
 <circle cx="418.0" cy="50.0" r="3.5" fill="#ff7f0e"/>
 <text x="418.0" y="43.0" text-anchor="middle" font-size="10">100.00</text>
-<circle cx="592.0" cy="50.0" r="3.5" fill="#ff7f0e"/>
-<text x="592.0" y="43.0" text-anchor="middle" font-size="10">100.00</text>
 <rect x="70" y="398" width="12" height="12" fill="#4c4c4c"/>
-<text x="86" y="408">G5-fix (G; stop: max_rounds after round 5)</text>
-<rect x="394" y="398" width="12" height="12" fill="#1f77b4"/>
-<text x="410" y="408">O5-fix (O; stop: no_accepted_changes after round 2)</text>
-<rect x="781" y="398" width="12" height="12" fill="#ff7f0e"/>
-<text x="797" y="408">R5-w (R; stop: plateau after round 3)</text>
+<text x="86" y="408">G5-v2 (G; stop: max_rounds after round 5)</text>
+<rect x="387" y="398" width="12" height="12" fill="#1f77b4"/>
+<text x="403" y="408">O5-v2 (O; stop: no_accepted_changes after round 2)</text>
+<rect x="767" y="398" width="12" height="12" fill="#ff7f0e"/>
+<text x="783" y="408">R5-v2 (R; stop: plateau after round 4)</text>
 </svg>

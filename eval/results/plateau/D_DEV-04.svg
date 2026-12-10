@@ -5,50 +5,52 @@
 <line x1="70" y1="340.0" x2="940" y2="340.0" stroke="#ddd"/>
 <text x="64" y="344.0" text-anchor="end">0</text>
 <line x1="70" y1="267.5" x2="940" y2="267.5" stroke="#ddd"/>
-<text x="64" y="271.5" text-anchor="end">2.5</text>
+<text x="64" y="271.5" text-anchor="end">5</text>
 <line x1="70" y1="195.0" x2="940" y2="195.0" stroke="#ddd"/>
-<text x="64" y="199.0" text-anchor="end">5</text>
+<text x="64" y="199.0" text-anchor="end">10</text>
 <line x1="70" y1="122.5" x2="940" y2="122.5" stroke="#ddd"/>
-<text x="64" y="126.5" text-anchor="end">7.5</text>
+<text x="64" y="126.5" text-anchor="end">15</text>
 <line x1="70" y1="50.0" x2="940" y2="50.0" stroke="#ddd"/>
-<text x="64" y="54.0" text-anchor="end">10</text>
+<text x="64" y="54.0" text-anchor="end">20</text>
 <text x="70.0" y="358" text-anchor="middle">v0</text>
 <text x="244.0" y="358" text-anchor="middle">round 1</text>
 <text x="418.0" y="358" text-anchor="middle">round 2</text>
 <text x="592.0" y="358" text-anchor="middle">round 3</text>
 <text x="766.0" y="358" text-anchor="middle">round 4</text>
 <text x="940.0" y="358" text-anchor="middle">round 5</text>
-<polyline points="70.0,96.3 244.0,68.6 418.0,76.1 592.0,77.1 766.0,76.0 940.0,76.5" fill="none" stroke="#4c4c4c" stroke-width="2"/>
-<circle cx="70.0" cy="96.3" r="3.5" fill="#4c4c4c"/>
-<text x="70.0" y="89.3" text-anchor="middle" font-size="10">8.40</text>
-<circle cx="244.0" cy="68.6" r="3.5" fill="#4c4c4c"/>
-<text x="244.0" y="61.6" text-anchor="middle" font-size="10">9.36</text>
-<circle cx="418.0" cy="76.1" r="3.5" fill="#4c4c4c"/>
-<text x="418.0" y="69.1" text-anchor="middle" font-size="10">9.10</text>
-<circle cx="592.0" cy="77.1" r="3.5" fill="#4c4c4c"/>
-<text x="592.0" y="70.1" text-anchor="middle" font-size="10">9.06</text>
-<circle cx="766.0" cy="76.0" r="3.5" fill="#4c4c4c"/>
-<text x="766.0" y="69.0" text-anchor="middle" font-size="10">9.10</text>
-<circle cx="940.0" cy="76.5" r="3.5" fill="#4c4c4c"/>
-<text x="940.0" y="69.5" text-anchor="middle" font-size="10">9.09</text>
-<polyline points="70.0,96.3 244.0,204.2" fill="none" stroke="#1f77b4" stroke-width="2"/>
-<circle cx="70.0" cy="96.3" r="3.5" fill="#1f77b4"/>
-<text x="70.0" y="89.3" text-anchor="middle" font-size="10">8.40</text>
-<circle cx="244.0" cy="204.2" r="3.5" fill="#1f77b4"/>
-<text x="244.0" y="197.2" text-anchor="middle" font-size="10">4.68</text>
-<polyline points="70.0,96.3 244.0,121.7 418.0,182.2 592.0,182.5" fill="none" stroke="#ff7f0e" stroke-width="2"/>
-<circle cx="70.0" cy="96.3" r="3.5" fill="#ff7f0e"/>
-<text x="70.0" y="89.3" text-anchor="middle" font-size="10">8.40</text>
-<circle cx="244.0" cy="121.7" r="3.5" fill="#ff7f0e"/>
-<text x="244.0" y="114.7" text-anchor="middle" font-size="10">7.53</text>
-<circle cx="418.0" cy="182.2" r="3.5" fill="#ff7f0e"/>
-<text x="418.0" y="175.2" text-anchor="middle" font-size="10">5.44</text>
-<circle cx="592.0" cy="182.5" r="3.5" fill="#ff7f0e"/>
-<text x="592.0" y="175.5" text-anchor="middle" font-size="10">5.43</text>
+<polyline points="70.0,182.3 244.0,165.0 418.0,172.4 592.0,180.2 766.0,179.4 940.0,179.8" fill="none" stroke="#4c4c4c" stroke-width="2"/>
+<circle cx="70.0" cy="182.3" r="3.5" fill="#4c4c4c"/>
+<text x="70.0" y="175.3" text-anchor="middle" font-size="10">10.87</text>
+<circle cx="244.0" cy="165.0" r="3.5" fill="#4c4c4c"/>
+<text x="244.0" y="158.0" text-anchor="middle" font-size="10">12.07</text>
+<circle cx="418.0" cy="172.4" r="3.5" fill="#4c4c4c"/>
+<text x="418.0" y="165.4" text-anchor="middle" font-size="10">11.56</text>
+<circle cx="592.0" cy="180.2" r="3.5" fill="#4c4c4c"/>
+<text x="592.0" y="173.2" text-anchor="middle" font-size="10">11.02</text>
+<circle cx="766.0" cy="179.4" r="3.5" fill="#4c4c4c"/>
+<text x="766.0" y="172.4" text-anchor="middle" font-size="10">11.07</text>
+<circle cx="940.0" cy="179.8" r="3.5" fill="#4c4c4c"/>
+<text x="940.0" y="172.8" text-anchor="middle" font-size="10">11.05</text>
+<polyline points="70.0,182.3 244.0,242.3" fill="none" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="70.0" cy="182.3" r="3.5" fill="#1f77b4"/>
+<text x="70.0" y="175.3" text-anchor="middle" font-size="10">10.87</text>
+<circle cx="244.0" cy="242.3" r="3.5" fill="#1f77b4"/>
+<text x="244.0" y="235.3" text-anchor="middle" font-size="10">6.74</text>
+<polyline points="70.0,182.3 244.0,197.0 418.0,257.2 592.0,272.1 766.0,272.3" fill="none" stroke="#ff7f0e" stroke-width="2"/>
+<circle cx="70.0" cy="182.3" r="3.5" fill="#ff7f0e"/>
+<text x="70.0" y="175.3" text-anchor="middle" font-size="10">10.87</text>
+<circle cx="244.0" cy="197.0" r="3.5" fill="#ff7f0e"/>
+<text x="244.0" y="190.0" text-anchor="middle" font-size="10">9.87</text>
+<circle cx="418.0" cy="257.2" r="3.5" fill="#ff7f0e"/>
+<text x="418.0" y="250.2" text-anchor="middle" font-size="10">5.71</text>
+<circle cx="592.0" cy="272.1" r="3.5" fill="#ff7f0e"/>
+<text x="592.0" y="265.1" text-anchor="middle" font-size="10">4.69</text>
+<circle cx="766.0" cy="272.3" r="3.5" fill="#ff7f0e"/>
+<text x="766.0" y="265.3" text-anchor="middle" font-size="10">4.67</text>
 <rect x="70" y="398" width="12" height="12" fill="#4c4c4c"/>
-<text x="86" y="408">G5-fix (G; stop: max_rounds after round 5)</text>
-<rect x="394" y="398" width="12" height="12" fill="#1f77b4"/>
-<text x="410" y="408">O5-fix (O; stop: no_accepted_changes after round 2)</text>
-<rect x="781" y="398" width="12" height="12" fill="#ff7f0e"/>
-<text x="797" y="408">R5-w (R; stop: plateau after round 3)</text>
+<text x="86" y="408">G5-v2 (G; stop: max_rounds after round 5)</text>
+<rect x="387" y="398" width="12" height="12" fill="#1f77b4"/>
+<text x="403" y="408">O5-v2 (O; stop: no_accepted_changes after round 2)</text>
+<rect x="767" y="398" width="12" height="12" fill="#ff7f0e"/>
+<text x="783" y="408">R5-v2 (R; stop: plateau after round 4)</text>
 </svg>
