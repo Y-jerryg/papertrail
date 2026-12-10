@@ -56,7 +56,7 @@ def _cmd_budget(_: argparse.Namespace) -> int:
 def _cmd_lint(args: argparse.Namespace) -> int:
     from papertrail.tools.style_lint import run_lint
 
-    return run_lint(args.file, config_path=args.config)
+    return run_lint(args.file, config_path=args.config, rule_set=args.lint_rules)
 
 
 def _cmd_search(args: argparse.Namespace) -> int:
@@ -102,6 +102,7 @@ def _cmd_revise(args: argparse.Namespace) -> int:
         rounds=args.rounds,
         chain=args.chain,
         keep_going=args.keep_going,
+        lint_rules=args.lint_rules,
     )
 
 
@@ -153,6 +154,14 @@ def build_parser() -> argparse.ArgumentParser:
     lint = sub.add_parser("lint", help="style diagnostics for a Markdown or text file (not an AI detector)")
     lint.add_argument("--file", required=True, help="Markdown or text file; # and ## headings split sections")
     lint.add_argument("--config", help="JSON file with weights, thresholds, word_weights, target_density")
+    lint.add_argument(
+        "--lint-rules",
+        choices=("v1", "v2"),
+        default=None,
+        help="style rule set: v1 (default, unchanged) or v2 (lint v2 experiment: adds rules from Wikipedia's "
+        '"Signs of AI writing" and four extra rules, sets triad_weak to 0; recorded in the chain\'s '
+        "settings and input hash)",
+    )
     lint.set_defaults(func=_cmd_lint)
 
     search = sub.add_parser(
@@ -235,6 +244,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="experiments only (O, G, R): do not stop at a plateau; every round starts from the latest "
         "version whether or not it met the gain rule, until --rounds. The final version stays the last one "
         "that met the rule",
+    )
+    revise.add_argument(
+        "--lint-rules",
+        choices=("v1", "v2"),
+        default=None,
+        help="style rule set: v1 (default, unchanged) or v2 (lint v2 experiment: adds rules from Wikipedia's "
+        '"Signs of AI writing" and four extra rules, sets triad_weak to 0; recorded in the chain\'s '
+        "settings and input hash)",
     )
     revise.set_defaults(func=_cmd_revise)
 

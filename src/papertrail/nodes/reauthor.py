@@ -57,7 +57,7 @@ import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from typing import Any
 
 from papertrail import config
@@ -283,7 +283,7 @@ class ParagraphWork:
             "kind": "paragraph",
             "section": self.section,
             "why": self.why,
-            "findings": [asdict(f) for f in self.findings],
+            "findings": [f.to_dict() for f in self.findings],
             "sentence_findings": [],
         }
 
@@ -801,7 +801,7 @@ def _rejected_record(
             "candidate": shown.text if shown is not None else "",
             "candidate_number": shown.number if shown is not None else None,
             "candidates_file": candidates_file,
-            "findings": [asdict(f) for f in work.findings],
+            "findings": [f.to_dict() for f in work.findings],
             "sentence_findings": [],
             "checks": shown.checks if shown is not None else {},
             "soft_flags": shown.soft_flags if shown is not None else [],

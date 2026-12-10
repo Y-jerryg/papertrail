@@ -94,7 +94,7 @@ from papertrail.schemas import (
 )
 from papertrail.store import BRIEF_FILE, ArchiveError, RunStore, append_failure_once, file_sha256, input_hash
 from papertrail.tools.citations import CitationContext
-from papertrail.tools.style_lint import resolve_config
+from papertrail.tools.style_lint import DEFAULT_RULE_SET, resolve_config, rule_set_of
 
 STAGE_PREFIX = "style_loop"
 # 2: an edit rejected in an earlier round of the chain stays rejected and is not audited again (trial run 1 on
@@ -432,6 +432,17 @@ def chain_input_hash(
 
 
 def _settings(loop: _Loop, gateway: LLMGateway) -> dict[str, Any]:
+    """The loop report's settings. The style rule set is named only when it is not v1 (the lint v2
+    experiment), so that the settings of v1 chains stay exactly as they were; its rules and weights are in
+    ``lint_config_values`` and in the chain's input hash either way."""
+    settings = _strategy_settings(loop, gateway)
+    rule_set = rule_set_of(loop.cfg)
+    if rule_set != DEFAULT_RULE_SET:
+        settings["lint_rule_set"] = rule_set
+    return settings
+
+
+def _strategy_settings(loop: _Loop, gateway: LLMGateway) -> dict[str, Any]:
     guard = loop.options.guard
     if loop.strategy == "R":
         pool = loop.exemplars or {}

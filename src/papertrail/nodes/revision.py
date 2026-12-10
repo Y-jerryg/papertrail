@@ -45,7 +45,7 @@ import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 from papertrail import config
@@ -188,8 +188,8 @@ class WorkItem:
             "target": self.target,
             "kind": self.kind,
             "section": self.section,
-            "findings": [asdict(f) for f in self.findings],
-            "sentence_findings": [asdict(f) for f in self.sentence_findings],
+            "findings": [f.to_dict() for f in self.findings],
+            "sentence_findings": [f.to_dict() for f in self.sentence_findings],
         }
 
 

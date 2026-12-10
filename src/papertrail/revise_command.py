@@ -23,6 +23,7 @@ never replaced (D-061).
 
 from __future__ import annotations
 
+import dataclasses
 import sys
 import time
 from typing import Any, TextIO
@@ -48,6 +49,7 @@ from papertrail.nodes.style_loop import (
 )
 from papertrail.schemas import CallRecord, LoopReport, RevisionRound, StyleScore
 from papertrail.store import CALLS_FILE, ArchiveError, RunStore, ledger_path, read_jsonl
+from papertrail.tools.style_lint import DEFAULT_RULE_SET, RULE_SET_KEY
 
 
 def _categories(score: StyleScore) -> str:
@@ -335,10 +337,12 @@ def run_revise_command(
     gateway: LLMGateway | None = None,
     options: RevisionOptions | None = None,
     keep_going: bool = False,
+    lint_rules: str | None = None,
 ) -> int:
     """Returns 0 when the chain finished (any stop reason, including a plateau), 1 when it failed (the
     message says why and how to resume), 2 on unusable input (unknown run, no v0, bad arguments, a chain
-    that exists with other inputs)."""
+    that exists with other inputs). ``lint_rules`` "v2" scores and revises with style rule set v2 (the lint
+    v2 experiment); None or "v1" leaves everything as it was."""
     out = sys.stdout if out is None else out
     err = sys.stderr if err is None else err
     try:
@@ -359,6 +363,11 @@ def run_revise_command(
             "H": config.HUMANIZER_DEFAULT_ROUNDS,
             "R": config.REAUTHOR_DEFAULT_ROUNDS,
         }.get(strategy, config.mode_params(manifest.mode).max_revision_rounds)
+    if lint_rules is not None and lint_rules != DEFAULT_RULE_SET:
+        base = options or RevisionOptions()
+        options = dataclasses.replace(
+            base, lint_config={**(base.lint_config or {}), RULE_SET_KEY: lint_rules}
+        )
     name = chain or strategy
     label = STRATEGY_LABELS.get(strategy, strategy)
     print(
@@ -367,6 +376,11 @@ def run_revise_command(
         + ("; --keep-going: an experiment chain that does not stop at a plateau" if keep_going else ""),
         file=out,
     )
+    if (
+        options is not None
+        and (options.lint_config or {}).get(RULE_SET_KEY, DEFAULT_RULE_SET) != DEFAULT_RULE_SET
+    ):
+        print(f"Style rules: {options.lint_config[RULE_SET_KEY]} (lint v2 experiment)", file=out)
     started = time.monotonic()
     calls_start = len(store.read_jsonl(CALLS_FILE, missing_ok=True))
     try:

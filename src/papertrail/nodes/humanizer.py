@@ -40,7 +40,7 @@ import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from typing import Any
 
 from papertrail import config
@@ -621,8 +621,8 @@ def work_items(parent: DraftVersion, reports: Mapping[str, Any]) -> list[dict[st
                 "target": f"section:{section.name}",
                 "kind": "section",
                 "section": section.name,
-                "findings": [asdict(f) for f in found if f.paragraph < 0],
-                "sentence_findings": [asdict(f) for f in found if f.paragraph >= 0],
+                "findings": [f.to_dict() for f in found if f.paragraph < 0],
+                "sentence_findings": [f.to_dict() for f in found if f.paragraph >= 0],
             }
         )
     return items
