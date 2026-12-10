@@ -2775,3 +2775,31 @@ E           FileNotFoundError: [WinError 3] The system cannot find the path spec
 **花费**：0 美元。
 
 **收尾检查**：本机 `uv run pytest -q` → `1136 passed in 281.49s`（含新增的回归测试 1 条和 `detector` 组的 4 条）；`uv run ruff check .` 和 `ruff format --check .` 通过。
+
+## [2026-12-10 08:50] 实验：风格诊断器规则集 v2（分支 `exp/lint-v2`）
+
+**背景**：用户授权的快速实验（流程简化：不先给计划，DEVLOG 只写这一条，不写 DECISIONS；预算 OpenAI ≤ 2 美元、GPTZero ≤ 12,000 词）。v1 规则在 4 个开发 v0 上只标出 5.5%–16.0% 的句子，修改循环改得很少。目标：按 Wikipedia "Signs of AI writing"（2026 年 10 月版）加规则，在 4 个开发题目上重跑四条修改链，看 B0、v0、G、O、H、R 里有没有可行的。
+
+**做了什么**
+- 快照：`eval/results/dev/` 原样复制为 `eval/results/dev_lint_v1/`（blob 与原文件相同，`8f2ea53`）。`eval/results/dev/` 全程没有改动。
+- 规则集 v2（`src/papertrail/tools/style_lint.py`，`4135746`）：9 条 Wikipedia 规则 + 4 条补充规则，各自成一类，权重 0.5，各带一句修改提示；`triad_weak` 设为 0；每条 finding 带 `source`（wikipedia / extra；沿用的 v1 规则标 v1）。同一处文字只记一次。开关是 lint 配置键 `rule_set`（`lint` 和 `revise` 的 `--lint-rules v2`），写进链的输入哈希和 loop_report 的 settings（`lint_rule_set`）。v1 的配置、记录和哈希都不变：用改前、改后的代码各算一遍 40 条已存档链的输入哈希，结果相同（22 条与存档一致；18 条不一致的都是阶段版本更早的旧链，改前的代码算出来也不一致）。
+- 测试：`tests/test_style_lint_v2.py` 27 条（13 条规则各一个命中、一个不命中，另有开关、来源、只记一次、v1 不变、`revise` 记录 settings 和哈希）。
+- 实验脚本 `scripts/lint_v2_experiment.py`（selfcheck / run / summary，`8510b95`）。没有用 `eval run`：它会改写 `eval/results/dev/runs.json`，和"不许覆盖"冲突。脚本调用同一个 `run_revision_chain`，轮数取 `EVAL_ARM_ROUNDS`，链名 G-w2、O-w2、H-w2、R-w2，状态写在 `eval/results/lint_v2/runs.json`（`c28b92c`）。B0 和 v0 没有重新生成，只用 v2 重新打分。
+- 运行时用命令级环境变量把单次运行上限临时调到 1.00 美元（DEV-04 已花 0.42，原上限 0.60 不够），同时把总上限临时降到 5.55 美元（账本 3.568 + 2），由网关保证本实验不超过 2 美元。没有动 `.env`。
+
+**结果**（全文 `eval/results/lint_v2/summary.md`，`95fd9c8`）
+- 自检（v0 句子被标出的比例）：只算 Wikipedia 规则 12.7%–16.0%（预期约 13–18%）；加上补充规则 15.2%–25.3%（预期约 25–40%，三个题目低于预期）。没有超过 60%，所以没有收紧，也没有为凑比例加短语。
+- 改动多了：O-w2 句子改动 8.3%–47.6%（v1 的 O-fix 是 0%–25.6%）；R-w2 41.6%–77.0%；H-w2 2.7%–12.2%；G-w2 只有 DEV-01 有版本被接受。
+- GPTZero（官方 API，7,771 词）：DEV-01、DEV-04 的 O-w2、R-w2 终稿四份全是 ai = 1（原始返回 `ai: 1, human: 0, mixed: 0`），所以第二步没有跑。按事先定的标准，六种做法都是"不可行"（G、H 没有扫描）。
+- 读 O-w2 被接受的改动（negative_parallelism 的全部 16 处和 3 个例句；其余没有逐条读）时，发现 13 处守卫和审计都放过的问题：删掉"rather than …"半句 5 处，删整句 1 处，删其他对照或论断 2 处，去掉对前人工作的归属 1 处，改掉对前人做法的描述 1 处，把假设写成陈述并删一个对照 1 处，把计划中的工作写成现在时陈述 2 处。逐条记入 `eval/failures.jsonl`（11 条 guard_false_negative、2 条 status_upgrade，build_agent）。另有 4 处把 "rather than" 换成 v2 不标的 "instead of"：句式没变，分数下降。链运行时自动记的 123 条拒绝记录也已提交（`e0cee65`）。
+
+**问题与处理**
+- summary 第一版的例句只看段落项，并按相似度对齐单句：DEV-02 的一例看起来像删掉了半句和引用，实际是拆成了两句。改成对整段或整节的句子列表做 diff，显示整个改动区域，并加上节级工作项。
+- 补充规则的短语在 humanizer SKILL.md 第 2、7、17、25 节里并没有原样出现；按任务列出的短语实现，没有从 SKILL.md 另加短语。
+- 删内容的可能原因（未验证）：策略 O 的提示允许"删掉被标的短语"，与 negative_parallelism 的提示"两半都保留"冲突；节级工作项的长度守卫按整节计算，删一句仍在 0.75–1.30 之内；审计没有把这些算作意思改变。
+
+**以后再说**：审计对删掉对照半句、删掉"we assume"、计划改现在时都不敏感；"rather than"换成"instead of"能降分而句式不变。都不在本次范围内，没有改守卫、审计提示或接受规则。
+
+**花费**：OpenAI 0.500957 美元（账本 3.568381 → 4.069338；H-w2 0.2424，R-w2 0.1516，O-w2 0.1070，G-w2 0，G 全部命中缓存）。GPTZero API 7,771 词。
+
+**验收**：`uv run pytest -q` → `1163 passed, 1 warning in 480.12s`（警告是 pydantic 库自身的弃用提示，出在 `tests/test_humanizer.py` 的缓存回放测试里；改动后的第一次全量运行是 `1163 passed in 616.79s`，没有这条警告）；`uv run ruff check .` → `All checks passed!`。
