@@ -52,6 +52,7 @@ SOURCE_STATE = ROOT / "eval" / "results" / "dev_lint_v1" / "runs.json"
 OUT_DIR = ROOT / "eval" / "results" / "lint_v2"
 STATE = OUT_DIR / "runs.json"
 SUMMARY = OUT_DIR / "summary.md"
+NP_EDITS = OUT_DIR / "negative_parallelism_edits.md"
 RULES = {sl.RULE_SET_KEY: "v2"}
 SUFFIX = "-w2"
 ARMS = ("G", "O", "H", "R")
@@ -242,6 +243,13 @@ def _pct(value: float | None) -> str:
     return "" if value is None else f"{100 * value:.1f}%"
 
 
+def _ai_cell(cell: dict[str, Any]) -> str:
+    """A chain's GPTZero cell; when its final version is v0 the score is v0's scan of the same text."""
+    if cell.get("ai") is None:
+        return ""
+    return _pct(cell["ai"]) + (" (final = v0: v0's scan)" if cell.get("is_v0") else "")
+
+
 def gptzero_full(store: RunStore, version: DraftVersion) -> tuple[float | None, int | None]:
     unit = metrics.gptzero_units(store, version).get("full", {})
     return unit.get("ai"), unit.get("words")
@@ -262,21 +270,39 @@ def _chain_row(store: RunStore, chain: str, v0: DraftVersion, cfg: dict[str, Any
         "fk": fk_grade(body_text(final)),
         "ai": ai,
         "ai_words": words,
+        "is_v0": report.final_version_id == run_data.V0_ID,
     }
 
 
-def _aligned(before: str, after_paragraph: str) -> str | None:
-    """The sentence of ``after_paragraph`` most like ``before`` (None when nothing is close)."""
-    best, best_ratio = None, 0.0
-    for sentence in split_sentences(after_paragraph):
-        ratio = difflib.SequenceMatcher(None, before, sentence).ratio()
-        if ratio > best_ratio:
-            best, best_ratio = sentence, ratio
-    return best if best_ratio >= 0.4 else None
+def _flat_sentences(text: str) -> list[tuple[int, int, str]]:
+    return [
+        (p_idx, s_idx, sentence)
+        for p_idx, paragraph in enumerate(split_paragraphs(text))
+        for s_idx, sentence in enumerate(split_sentences(paragraph))
+    ]
+
+
+def _edited_region(
+    before_text: str, after_text: str, paragraph: int, sentence: int
+) -> tuple[list[str], list[str]]:
+    """The sentences around the flagged one that the edit replaced, and what replaced them (a diff of the
+    two sentence lists, so a split or merged sentence shows in full). Empty lists when the sentence is
+    unchanged."""
+    before = _flat_sentences(before_text)
+    after = [s for _, _, s in _flat_sentences(after_text)]
+    index = next((i for i, (p, s, _) in enumerate(before) if (p, s) == (paragraph, sentence)), None)
+    if index is None:
+        return [], []
+    old = [s for _, _, s in before]
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, after, autojunk=False).get_opcodes():
+        if tag != "equal" and i1 <= index < i2:
+            return old[i1:i2], after[j1:j2]
+    return [], []
 
 
 def example_edits(store: RunStore, chain: str) -> list[dict[str, Any]]:
-    """Accepted paragraph edits of a chain that are in its final version: one entry per v2 finding."""
+    """Accepted edits of a chain's accepted rounds, one entry per v2 finding: the sentences the edit replaced
+    around the flagged one and the sentences that replaced them, exactly as archived."""
     report = read_loop_report(store, chain)
     found: list[dict[str, Any]] = []
     for record in report.rounds:
@@ -286,22 +312,46 @@ def example_edits(store: RunStore, chain: str) -> list[dict[str, Any]]:
         child = read_chain_version(store, chain, record.version_id)
         accepted = {d.target for d in record.decisions if d.accepted}
         for item in record.work_items:
-            if item["kind"] != "paragraph" or item["target"] not in accepted:
+            if item["target"] not in accepted:
                 continue
-            section, index = item["section"], int(item["target"].rsplit("-p", 1)[1]) - 1
-            before_par = parent.section(section).blocks[index].text
-            after_par = child.section(section).blocks[index].text
-            sentences = split_sentences(before_par)
-            for f in item["findings"]:
-                if f.get("source") not in ("wikipedia", "extra") or not 0 <= f["sentence"] < len(sentences):
+            section = item["section"]
+            if item["kind"] == "paragraph":
+                index = int(item["target"].rsplit("-p", 1)[1]) - 1
+                before_text = parent.section(section).blocks[index].text
+                after_text = child.section(section).blocks[index].text
+                located = [(f, 0, f["sentence"]) for f in item["findings"]]
+            else:
+                before_text, after_text = parent.section(section).text, child.section(section).text
+                located = [(f, f["paragraph"], f["sentence"]) for f in item["sentence_findings"]]
+            for f, paragraph, sentence in located:
+                if f.get("source") not in ("wikipedia", "extra"):
                     continue
-                before = sentences[f["sentence"]]
-                after = _aligned(before, after_par)
-                if after is not None and after != before:
+                old, new = _edited_region(before_text, after_text, paragraph, sentence)
+                if old:
                     found.append(
-                        {"category": f["category"], "match": f["match"], "before": before, "after": after}
+                        {
+                            "category": f["category"],
+                            "match": f["match"],
+                            "before": old,
+                            "after": new,
+                            "round": record.round,
+                            "target": item["target"],
+                        }
                     )
     return found
+
+
+def logged_problems() -> list[dict[str, Any]]:
+    """The failure cases this experiment logged for accepted edits (content deleted, meaning or status
+    changed) that the guards and the revision audit let through."""
+    path = ROOT / "eval" / "failures.jsonl"
+    cases = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [
+        case
+        for case in cases
+        if case.get("type") in ("guard_false_negative", "status_upgrade")
+        and case.get("summary", "").startswith("Lint v2 experiment")
+    ]
 
 
 def cmd_summary(_: argparse.Namespace) -> int:
@@ -343,7 +393,7 @@ def cmd_summary(_: argparse.Namespace) -> int:
     say("# Lint v2 experiment: summary")
     say("")
     say(
-        f"Generated {utc_now()[:16].replace('T', ' ')} UTC by `uv run python scripts/lint_v2_experiment.py "
+        f"Generated {utc_now():%Y-%m-%d %H:%M} UTC by `uv run python scripts/lint_v2_experiment.py "
         "summary` from the run archives. Dev tasks only (DEV-01 to DEV-04), branch `exp/lint-v2`."
     )
     say("")
@@ -359,6 +409,22 @@ def cmd_summary(_: argparse.Namespace) -> int:
         'weight 0 in v2, although Wikipedia\'s "Signs of AI writing" still counts lists of three as a sign. '
         "Reason given for the experiment: in 3 of the 8 meaning-audit rejections on the dev set the writer "
         "had deleted real list items to break such a list. `triad_strong` keeps weight 1."
+    )
+    say("")
+    say(
+        "**Where the rules come from.** Rules 1-9 (`wikipedia`) are the phrase lists of the task, taken from "
+        'Wikipedia\'s "Signs of AI writing" (October 2026 version) literally, without added synonyms. Rules '
+        "10-13 (`extra`) are not Wikipedia's: their phrases are the ones the task lists; the "
+        "humanizer skill's sections 2, 7, 17 and 25 "
+        "(`src/papertrail/prompts/third_party/humanizer/SKILL.md`) describe these patterns but do not "
+        "contain these phrases word for word, so nothing was added from them."
+    )
+    say("")
+    say(
+        "**GPTZero.** Step 3 scanned the final versions of O-w2 and R-w2 on DEV-01 and DEV-04 (the "
+        "tasks whose v0 was scanned before). All four came back at 100%, so the second step (the other "
+        "two tasks and their v0) was not run; G-w2 and H-w2 were not scanned. Words sent: 7,771 "
+        "(budget 12,000). Raw answers: `runs/<run_id>/scores/gptzero/raw/`."
     )
     say("")
     # ------------------------------------------------------------------ main table
@@ -386,7 +452,7 @@ def cmd_summary(_: argparse.Namespace) -> int:
             version = cell["final"].version_id
             say(
                 f"| {task_id} | {arm} | {arm}{SUFFIX} / {version} | {cell['d_before']:.2f} -> "
-                f"{cell['d_after']:.2f} | {_pct(cell['changed'])} | {cell['fk']:.2f} | {_pct(cell['ai'])} |"
+                f"{cell['d_after']:.2f} | {_pct(cell['changed'])} | {cell['fk']:.2f} | {_ai_cell(cell)} |"
             )
     say("")
     say(
@@ -434,7 +500,10 @@ def cmd_summary(_: argparse.Namespace) -> int:
         values = [sum(n for (s, _), n in counts[t].items() if s == src) for t in TASKS]
         say(f"| **{src}** | all | " + " | ".join(str(v) for v in values) + f" | {sum(values)} |")
     say("")
-    say("Share of v0 sentences with at least one finding (weight above 0):")
+    say(
+        "Share of v0 sentences with at least one finding (weight above 0). The task expected about 13-18% "
+        "for the Wikipedia rules alone and about 25-40% with the extra rules added:"
+    )
     say("")
     say("| Rules | " + " | ".join(TASKS) + " |")
     say("|---|" + "---|" * len(TASKS))
@@ -519,7 +588,21 @@ def cmd_summary(_: argparse.Namespace) -> int:
         if "missing" not in rows[task_id]["O"]:
             for example in example_edits(system_store(task_id, source), f"O{SUFFIX}"):
                 pool.append({**example, "task": task_id})
+    pool.sort(key=lambda e: len(e["before"]) + len(e["after"]))
     shown: list[dict[str, Any]] = []
+
+    def pick(wanted: str) -> dict[str, Any] | None:
+        fits = [
+            e
+            for e in pool
+            if e["category"] == wanted
+            and len(e["before"]) <= 2
+            and len(e["after"]) <= 3
+            and all(s["before"] != e["before"] for s in shown)
+        ]
+        fresh = [e for e in fits if all(s["task"] != e["task"] for s in shown)]  # another task first
+        return (fresh or fits or [None])[0]
+
     for wanted in (
         "negative_parallelism",
         "copula_avoidance",
@@ -533,17 +616,65 @@ def cmd_summary(_: argparse.Namespace) -> int:
     ):
         if len(shown) == 3:
             break
-        for example in pool:
-            if example["category"] == wanted and all(e["before"] != example["before"] for e in shown):
-                shown.append(example)
-                break
+        chosen = pick(wanted)
+        if chosen is not None:
+            shown.append(chosen)
     if not shown:
         say("No accepted O-w2 edit with a v2 finding (nothing to show).")
     for number, example in enumerate(shown, start=1):
-        say(f'{number}. {example["task"]}, rule `{example["category"]}` (flagged: "{example["match"]}")')
-        say(f"   - before: {example['before']}")
-        say(f"   - after: {example['after']}")
+        say(
+            f'{number}. {example["task"]}, rule `{example["category"]}` (flagged: "{example["match"]}"), '
+            f"round {example['round']}, work item `{example['target']}`"
+        )
+        say(f"   - before: {' '.join(example['before'])}")
+        say(f"   - after: {' '.join(example['after']) if example['after'] else '(deleted)'}")
     say("")
+    np_edits = [e for e in pool if e["category"] == "negative_parallelism"]
+    np_edits.sort(key=lambda e: (e["task"], e["round"], e["target"]))
+    swaps = [
+        e
+        for e in np_edits
+        if "rather than" in " ".join(e["before"]).lower()
+        and "rather than" not in " ".join(e["after"]).lower()
+        and "instead of" in " ".join(e["after"]).lower()
+    ]
+    say(
+        f"All {len(np_edits)} accepted O-w2 edits of a sentence flagged `negative_parallelism` are listed "
+        f'verbatim in `{NP_EDITS.name}`. In {len(swaps)} of them "rather than" became "instead of", which '
+        "rule set v2 does not flag: the construction stays and the score falls."
+    )
+    say("")
+    problems = logged_problems()
+    say(
+        "Problems in accepted O-w2 edits that the guards and the revision audit let through, found by "
+        "reading the edits (all the negative_parallelism edits above and the three examples; the other "
+        "accepted edits were not read one by one). Each is logged in `eval/failures.jsonl` (detected by "
+        "build_agent): "
+        f"{len(problems)} case(s), "
+        + ", ".join(f"{n} {t}" for t, n in sorted(Counter(c["type"] for c in problems).items()))
+        + "."
+    )
+    say("")
+    for case in problems:
+        say(f"- {case['task_id']}, `{case['id']}` ({case['type']}): {case['summary'].split(' Before:')[0]}")
+    say("")
+    np_lines = [
+        "# Lint v2 experiment: accepted O-w2 edits of sentences flagged negative_parallelism",
+        "",
+        "Generated by `uv run python scripts/lint_v2_experiment.py summary` from the run archives. Each "
+        "entry: the sentences the accepted edit replaced around the flagged sentence, and what replaced "
+        "them, exactly as archived (round's parent version -> round's version).",
+        "",
+    ]
+    for number, example in enumerate(np_edits, start=1):
+        np_lines.append(
+            f"{number}. {example['task']}, round {example['round']}, work item `{example['target']}`, "
+            f'flagged: "{example["match"]}"'
+        )
+        np_lines.append(f"   - before: {' '.join(example['before'])}")
+        np_lines.append(f"   - after: {' '.join(example['after']) if example['after'] else '(deleted)'}")
+    NP_EDITS.parent.mkdir(parents=True, exist_ok=True)
+    NP_EDITS.write_text("\n".join(np_lines) + "\n", encoding="utf-8")
     # ------------------------------------------------------------------ verdict
     say("## 5. Verdict (criteria fixed before the run)")
     say("")
@@ -566,7 +697,8 @@ def cmd_summary(_: argparse.Namespace) -> int:
             ais.append(ai)
             if ai is not None and base is not None:
                 drops.append(base - ai)
-            cells.append(f"{_pct(base)} -> {_pct(ai)}" if ai is not None else f"{_pct(base)} -> not scanned")
+            shown = _ai_cell(cell) if arm in ARMS and "missing" not in cell else _pct(ai)
+            cells.append(f"{_pct(base)} -> {shown}" if ai is not None else f"{_pct(base)} -> not scanned")
         # any other scanned task counts for "promising" too
         for task_id in TASKS:
             if task_id in FIRST_SCAN_TASKS:
