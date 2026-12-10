@@ -96,10 +96,15 @@ def ask_replay(run_id: str) -> None:
     st.session_state[REPLAY_NOW] = True
 
 
+#: Widths of a row of the paper list: title, cost, time, then Open, Replay and Download (wide enough for
+#: their labels at a 1280-pixel window).
+ROW_COLUMNS = [5, 1.1, 1.3, 1.1, 1.2, 1.5]
+
+
 def paper_row(item: data.RunSummary) -> None:
     ref = data.find_run(item.run_id)
     title, cost, took, open_col, replay_col, download_col = st.columns(
-        [6, 1.2, 1.4, 1, 1, 1.3], vertical_alignment="center"
+        ROW_COLUMNS, vertical_alignment="center"
     )
     with title:
         st.markdown(f"**{common.md_escape(item.name)}**")
@@ -173,7 +178,7 @@ def history() -> None:
     if not found:
         st.info(f"No paper matches “{query}”. Clear the search box to see all {len(summaries)} papers.")
         return
-    head = st.columns([6, 1.2, 1.4, 1, 1, 1.3])
+    head = st.columns(ROW_COLUMNS)
     for column, text in zip(head, ("Paper", "Cost", "Time", "", "", ""), strict=True):
         if text:
             column.caption(text)

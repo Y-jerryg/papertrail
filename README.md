@@ -88,12 +88,14 @@ The stages can also be run one by one: `papertrail scout`, `ideate`, `draft`, `r
 uv run streamlit run app.py      # then open http://localhost:8501 (another port: add --server.port 8502)
 ```
 
-The sidebar picks the paper that every page shows; its ID is also in the page address, so a refresh keeps
-it. With a paper selected, every page starts with the same five-step strip (Brief, Papers & idea, First draft,
-Revision, Evaluation & export: each step done, in progress, waiting for you, not started or failed) and one
+The sidebar shows the name, then the paper that every page shows, then the four pages; the paper's ID is
+also in the page address, so a refresh keeps it. With a paper selected, every page starts with the same
+five-step strip (Brief, Papers & idea, First draft, Revision, Evaluation & export: each step done, in
+progress, waiting for you, not started or failed), drawn as stations on a line, and one highlighted
 sentence that says what comes next. Four pages:
 
-- **Start**: without a paper, the form (three example buttons fill it): research area, an optional idea of
+- **Start**: without a paper, a picture of the five steps, **Open an example paper** (a finished example in
+  one click) and the form (three example buttons fill it): research area, an optional idea of
   your own, the depth (quick or full, with what past papers of that depth took), how the draft is revised
   (targeted edits, humanizer agent or full rewrite) and whether PaperTrail or you pick the idea; then
   **Start drafting**. With a paper selected: its stages with their times while it is written, the idea cards
@@ -128,6 +130,12 @@ O) and `20261203-235704-dev-01-c743` (humanizer agent, strategy H). They are rea
 **Replay this paper**): its steps come back in their original order, at their original pace (long pauses
 shortened) or faster, read from the run folder alone. A replay calls no model and costs nothing.
 
+### Look
+
+Colours, fonts and the hidden developer toolbar are set in `.streamlit/config.toml`; the stylesheet is
+`src/papertrail/ui/theme.py` (presentation only). The fonts are served by the app itself from
+`static/fonts/`, so the interface looks the same on every machine and needs no network for them.
+
 ### Passcode
 
 Set `APP_PASSCODE` in `.env` and the app asks for it before showing anything (needed whenever the app can be
@@ -143,6 +151,7 @@ reached from other machines). The passcode is never displayed.
 | `docs/` | spec, build steps, development log, decisions, blockers |
 | `eval/` | development and held-out tasks, evaluation protocol, failure log |
 | `examples/runs/` | two complete example runs (read-only in the UI, replayable without a key) |
+| `.streamlit/`, `static/fonts/` | the web interface's theme and its fonts (see `static/fonts/README.md`) |
 | `runs/`, `cache/`, `ledger/` | run archives, HTTP/LLM caches and the cost ledger (all git-ignored) |
 
 ## Development
@@ -160,3 +169,6 @@ Strategy H uses the writing guidance of [humanizer](https://github.com/blader/hu
 `src/papertrail/prompts/third_party/humanizer/`, pinned to upstream commit
 `a32f24407364c74c812b43c15926d638bee1e072` (main on 2026-11-19) and downloaded on 2026-12-04; the code checks
 their SHA-256 before every use (`docs/DECISIONS.md` D-065).
+
+The web interface uses IBM Plex Sans, IBM Plex Mono (IBM Corp.) and Literata (The Literata Project Authors),
+all under the SIL Open Font License 1.1; the files and licence texts are in `static/fonts/`.

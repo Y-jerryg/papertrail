@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from papertrail.ui import common, data, live_view, progress, state, wording
+from papertrail.ui import common, data, live_view, progress, state, theme, wording
 from papertrail.ui.shell import PAGE_FILES
 
 NEXT_KEY = "strip_next"
@@ -51,11 +51,13 @@ def hint_for(ref: data.RunRef, prog: progress.Progress) -> progress.Hint:
 
 def step_columns(ref: data.RunRef, prog: progress.Progress, page: str) -> None:
     """The five steps: symbol, number and title, the state in words under it. A finished step is a link to
-    its page; the current step is bold."""
-    for column, step in zip(st.columns(5), prog.steps, strict=True):
+    its page; the current step is bold. The named containers only give the stylesheet something to hold on to
+    (:mod:`papertrail.ui.theme` draws the steps as stations on a line); words and symbols say the state."""
+    columns = st.container(key=theme.STEPS_KEY).columns(5)
+    for column, step in zip(columns, prog.steps, strict=True):
         label = f"{wording.step_symbol(step.state)} {step.number} {step.title}"
         words = wording.step_state_words(step.state)
-        with column:
+        with column, st.container(key=theme.step_key(step.number, step.state)):
             if step.state == wording.STATE_DONE and step.page != page:
                 st.page_link(
                     PAGE_FILES[step.page],
@@ -72,15 +74,16 @@ def step_columns(ref: data.RunRef, prog: progress.Progress, page: str) -> None:
 
 def next_line(ref: data.RunRef, prog: progress.Progress, page: str) -> None:
     guide = progress.guide(prog, page=page, hint=hint_for(ref, prog))
-    if guide.label and guide.page:
-        left, right = st.columns([5, 2], vertical_alignment="center")
-        left.markdown(guide.text)
-        if right.button(guide.label, key=f"{NEXT_KEY}_{page}", type="primary", width="stretch"):
-            st.switch_page(PAGE_FILES[guide.page], query_params={state.RUN_PARAM: ref.run_id})
-    elif guide.label and guide.anchor:
-        st.markdown(f"{guide.text} [{guide.label} ↓](#{guide.anchor})")
-    else:
-        st.markdown(guide.text)
+    with st.container(key=theme.NEXT_KEY):
+        if guide.label and guide.page:
+            left, right = st.columns([5, 2], vertical_alignment="center")
+            left.markdown(guide.text)
+            if right.button(guide.label, key=f"{NEXT_KEY}_{page}", type="primary", width="stretch"):
+                st.switch_page(PAGE_FILES[guide.page], query_params={state.RUN_PARAM: ref.run_id})
+        elif guide.label and guide.anchor:
+            st.markdown(f"{guide.text} [{guide.label} ↓](#{guide.anchor})")
+        else:
+            st.markdown(guide.text)
 
 
 def header(ref: data.RunRef, *, page: str) -> data.RunSummary:
@@ -95,7 +98,7 @@ def header(ref: data.RunRef, *, page: str) -> data.RunSummary:
         )
         return item
     prog = state.paper_progress(ref)
-    left, right = st.columns([5, 2], vertical_alignment="bottom")
+    left, right = st.container(key=theme.HEAD_KEY).columns([5, 2], vertical_alignment="bottom")
     with left:
         st.subheader(paper_title(ref, item))
         st.caption(status_line(item, prog))

@@ -1,0 +1,81 @@
+# PaperTrail's look: colours, type, and the developer toolbar switched off. The stylesheet that goes with it
+# is src/papertrail/ui/theme.py. The fonts are served from static/fonts/ (see static/fonts/README.md), so the
+# app looks the same on every machine and without a network.
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+enableStaticServing = true
+
+[theme]
+base = "light"
+# pen blue: actions, links, the selected tab
+primaryColor = "#1B3F96"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF1F5"
+# ink
+textColor = "#15233B"
+linkColor = "#1B3F96"
+borderColor = "#D3DAE3"
+codeBackgroundColor = "#EEF1F5"
+baseRadius = "0.4rem"
+buttonRadius = "0.4rem"
+baseFontSize = 16
+font = "IBM Plex Sans, Segoe UI, system-ui, sans-serif"
+headingFont = "Literata, Georgia, Times New Roman, serif"
+codeFont = "IBM Plex Mono, Consolas, monospace"
+headingFontSizes = ["2.1rem", "1.6rem", "1.3rem", "1.1rem", "1rem", "1rem"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-400-normal.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-400-italic.woff2"
+weight = 400
+style = "italic"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-500-normal.woff2"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-600-normal.woff2"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Literata"
+url = "app/static/fonts/literata-latin-400-normal.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Literata"
+url = "app/static/fonts/literata-latin-400-italic.woff2"
+weight = 400
+style = "italic"
+
+[[theme.fontFaces]]
+family = "Literata"
+url = "app/static/fonts/literata-latin-600-normal.woff2"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/ibm-plex-mono-latin-400-normal.woff2"
+weight = 400
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#EEF1F5"
+secondaryBackgroundColor = "#FFFFFF"

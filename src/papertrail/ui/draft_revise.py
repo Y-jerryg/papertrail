@@ -30,7 +30,7 @@ from papertrail.llm import LLMError
 from papertrail.nodes import human_edit
 from papertrail.nodes.humanizer import section_results
 from papertrail.schemas import BODY_SECTION_NAMES, SECTION_NAMES, SECTION_TITLES, DraftVersion
-from papertrail.ui import common, data, live_view, state, strip, wording
+from papertrail.ui import common, data, live_view, state, strip, theme, wording
 
 VERSION_KEY = "version_pick"
 PENDING_VERSION = "_pending_version"
@@ -370,7 +370,7 @@ def read_tab(
         caption += " " + H_LEGEND
     st.caption(caption)
     left, right = st.columns([3, 2], gap="medium")
-    with left, st.container(height=720):
+    with left, st.container(height=720, key=theme.MANUSCRIPT_KEY):
         text_column(version, paragraphs, highlights, numbers, urls)
     with right:
         evidence_panel(ref, catalog, version, paragraphs, numbers, urls)

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from papertrail.ui import common, data, state, wording
+from papertrail.ui import common, data, state, theme, wording
 
 PAGES_DIR = Path(__file__).resolve().parent / "pages"
 PAGE_FILES = {
@@ -81,7 +81,7 @@ def sidebar() -> None:
     labels = wording.distinct_labels({item.run_id: run_label(item) for item in summaries})
     unknown = state.init_run_from_url(list(labels))
     with st.sidebar:
-        st.markdown("**PaperTrail**")
+        theme.brand()
         st.caption(
             "Drafts a research paper from papers it really retrieved, then revises it so it reads less "
             "like machine writing, and keeps the evidence for every step."
@@ -107,6 +107,7 @@ def sidebar() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="PaperTrail", page_icon=":material/description:", layout="wide")
+    theme.inject()
     state.load_environment()
     if not state.passcode_gate():
         st.stop()

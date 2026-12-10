@@ -22,7 +22,8 @@ from papertrail import config
 from papertrail.nodes.pick_idea import auto_pick
 from papertrail.schemas import Brief, Idea
 from papertrail.text import split_sentences
-from papertrail.ui import common, data, live, live_view, progress, state, strip, wording
+from papertrail.ui import common, data, live, live_view, progress, state, strip, theme, wording
+from papertrail.ui.shell import example_to_replay
 
 FIELDS = {
     "area": "brief_area",
@@ -108,8 +109,9 @@ def brief_form(status: live.LiveStatus) -> None:
     with common.guarded("Loading the example briefs", "Check the task files in eval/tasks/dev/."):
         examples = data.example_briefs()
     if examples:
-        st.caption("Try an example:")
-        columns = st.columns(len(examples))
+        box = st.container(key=theme.EXAMPLES_KEY)
+        box.caption("Try an example:")
+        columns = box.columns(len(examples))
         for column, example in zip(columns, examples, strict=True):
             column.button(
                 example.label,
@@ -539,13 +541,43 @@ def ideas(ref: data.RunRef, status: live.LiveStatus) -> None:
 
 
 # =========================================================================== the page
+OPEN_EXAMPLE_KEY = "open_example"
+OPEN_EXAMPLE_LABEL = "Open an example paper"
+
+
+def open_example() -> None:
+    """A first visit's shortest way in: one button that opens a finished example paper (nothing is written
+    and nothing is paid). Not drawn when no example paper is installed."""
+    try:
+        example = example_to_replay()
+    except Exception:  # noqa: BLE001 - the form below still works; the sidebar reports why the list failed
+        example = None
+    if example is None:
+        return
+    left, right = st.container(key=theme.WELCOME_KEY).columns([5, 2], vertical_alignment="center")
+    left.markdown(
+        "**First visit?** Open a finished example to see what you get: the draft, the source behind each "
+        "cited sentence, and every edit of the revision with the reason it was kept or rejected."
+    )
+    right.button(
+        OPEN_EXAMPLE_LABEL,
+        key=OPEN_EXAMPLE_KEY,
+        on_click=state.select_run,
+        args=(example,),
+        help="Shows an example paper that comes with PaperTrail on every page. It is read-only.",
+        width="stretch",
+    )
+
+
 def start_state(status: live.LiveStatus) -> None:
-    """No paper is selected: the form."""
+    """No paper is selected: the five steps, a finished example to open, and the form."""
     st.subheader(wording.START_HEADING)
     st.caption(
         "Give a research area. PaperTrail finds real papers, proposes ideas, writes a first draft in "
         "which every cited sentence is checked against its source, revises it and shows you the evidence."
     )
+    theme.trail()
+    open_example()
     brief_form(status)
 
 
