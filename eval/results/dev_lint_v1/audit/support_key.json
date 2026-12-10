@@ -1,0 +1,392 @@
+{
+  "split": "dev",
+  "seed": 20261207,
+  "support_arm": "v0",
+  "support_arm_reason": "no --arm and no pre-registered selected_arm: v0, the version the automatic audit judged",
+  "limits": {
+    "system_sentences": 10,
+    "system_minimum": 6,
+    "baseline_sentences": 3,
+    "edits": 5
+  },
+  "populations": {
+    "DEV-01": {
+      "system": {
+        "arm": "v0",
+        "version_id": "v0",
+        "cited_sentences": 8,
+        "sampled": 8,
+        "below_minimum": false
+      },
+      "baseline": {
+        "cited_sentences": 15,
+        "sampled": 3
+      },
+      "edits": {
+        "G": {
+          "accepted_edits": 0,
+          "sampled": 0
+        },
+        "O": {
+          "accepted_edits": 5,
+          "sampled": 5
+        },
+        "H": {
+          "accepted_edits": 2,
+          "sampled": 2
+        },
+        "R": {
+          "accepted_edits": 12,
+          "sampled": 5
+        }
+      }
+    },
+    "DEV-02": {
+      "system": {
+        "arm": "v0",
+        "version_id": "v0",
+        "cited_sentences": 31,
+        "sampled": 10,
+        "below_minimum": false
+      },
+      "baseline": {
+        "cited_sentences": 6,
+        "sampled": 3
+      },
+      "edits": {
+        "G": {
+          "accepted_edits": 0,
+          "sampled": 0
+        },
+        "O": {
+          "accepted_edits": 4,
+          "sampled": 4
+        },
+        "H": {
+          "accepted_edits": 3,
+          "sampled": 3
+        },
+        "R": {
+          "accepted_edits": 15,
+          "sampled": 5
+        }
+      }
+    },
+    "DEV-03": {
+      "system": {
+        "arm": "v0",
+        "version_id": "v0",
+        "cited_sentences": 10,
+        "sampled": 10,
+        "below_minimum": false
+      },
+      "baseline": {
+        "cited_sentences": 13,
+        "sampled": 3
+      },
+      "edits": {
+        "G": {
+          "accepted_edits": 0,
+          "sampled": 0
+        },
+        "O": {
+          "accepted_edits": 0,
+          "sampled": 0
+        },
+        "H": {
+          "accepted_edits": 1,
+          "sampled": 1
+        },
+        "R": {
+          "accepted_edits": 22,
+          "sampled": 5
+        }
+      }
+    },
+    "DEV-04": {
+      "system": {
+        "arm": "v0",
+        "version_id": "v0",
+        "cited_sentences": 16,
+        "sampled": 10,
+        "below_minimum": false
+      },
+      "baseline": {
+        "cited_sentences": 5,
+        "sampled": 3
+      },
+      "edits": {
+        "G": {
+          "accepted_edits": 0,
+          "sampled": 0
+        },
+        "O": {
+          "accepted_edits": 2,
+          "sampled": 2
+        },
+        "H": {
+          "accepted_edits": 2,
+          "sampled": 2
+        },
+        "R": {
+          "accepted_edits": 29,
+          "sampled": 5
+        }
+      }
+    }
+  },
+  "skipped": [],
+  "rows": [
+    {
+      "sample_id": "DEV-01-v0-01",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-v0-02",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-v0-03",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-v0-04",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-v0-05",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-v0-06",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-v0-07",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-v0-08",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-01-B0-01",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-01-B0-02",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-01-B0-03",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-02-v0-01",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-02",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-03",
+      "auto_verdict": "partial",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-04",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-05",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-06",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-07",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-08",
+      "auto_verdict": "partial",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-09",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-v0-10",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-02-B0-01",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-02-B0-02",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-02-B0-03",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-03-v0-01",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-02",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-03",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-04",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-05",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-06",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-07",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-08",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-09",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-v0-10",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-03-B0-01",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-03-B0-02",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-03-B0-03",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-04-v0-01",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-02",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-03",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-04",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-05",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-06",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-07",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-08",
+      "auto_verdict": "partial",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-09",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-v0-10",
+      "auto_verdict": "supported",
+      "auto_source": "support audit of v0 (same wording)"
+    },
+    {
+      "sample_id": "DEV-04-B0-01",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-04-B0-02",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    },
+    {
+      "sample_id": "DEV-04-B0-03",
+      "auto_verdict": null,
+      "auto_source": "the baseline has no automatic support audit"
+    }
+  ],
+  "drawn_at": "2026-12-07T17:51:46.257127Z"
+}
