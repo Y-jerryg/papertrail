@@ -1,0 +1,264 @@
+{
+  "score": {
+    "version_id": "O-v1",
+    "text_sha256": "f49abce1d5b5517776fbc9e8c26fba6f9d20f20095a5848d3f7cfcb26b000186",
+    "words": 1930,
+    "weighted_total": 13.0,
+    "density": 6.735751,
+    "by_category": {
+      "scaffolding": 0.0,
+      "hedge_stack": 0.0,
+      "triad": 0.0,
+      "promo": 0.0,
+      "symmetry": 9.0,
+      "transition": 0.0,
+      "lexical": 0.0,
+      "construction": 0.5,
+      "significance": 0.5,
+      "superficial_ing": 0.0,
+      "vague_connection": 0.0,
+      "ai_vocab": 0.5,
+      "copula_avoidance": 0.0,
+      "negative_parallelism": 1.5,
+      "corrective_framing": 0.0,
+      "vague_attribution": 0.0,
+      "stiff_synonym": 0.0,
+      "about_the_document": 0.5,
+      "staged_opener": 0.5,
+      "repeated_opening": 0.0,
+      "borrowed_authority": 0.0
+    },
+    "by_section": {
+      "abstract": {
+        "words": 171,
+        "weighted_total": 0.0,
+        "density": 0.0
+      },
+      "introduction": {
+        "words": 380,
+        "weighted_total": 6.5,
+        "density": 17.105263
+      },
+      "related_work": {
+        "words": 363,
+        "weighted_total": 0.0,
+        "density": 0.0
+      },
+      "methodology": {
+        "words": 484,
+        "weighted_total": 1.0,
+        "density": 2.066116
+      },
+      "experiments": {
+        "words": 389,
+        "weighted_total": 2.5,
+        "density": 6.426735
+      },
+      "conclusion": {
+        "words": 143,
+        "weighted_total": 3.0,
+        "density": 20.979021
+      }
+    }
+  },
+  "lint_config": {
+    "weights": {
+      "scaffolding": 1.0,
+      "hedge_stack": 1.0,
+      "triad_strong": 1.0,
+      "triad_weak": 0.0,
+      "promo_strong": 1.0,
+      "promo_weak": 0.5,
+      "symmetry": 2.0,
+      "symmetry_minor": 1.0,
+      "transition": 1.0,
+      "connector_density": 1.0,
+      "lexical": 0.5,
+      "construction": 0.5,
+      "significance": 0.5,
+      "superficial_ing": 0.5,
+      "vague_connection": 0.5,
+      "ai_vocab": 0.5,
+      "copula_avoidance": 0.5,
+      "negative_parallelism": 0.5,
+      "corrective_framing": 0.5,
+      "vague_attribution": 0.5,
+      "stiff_synonym": 0.5,
+      "about_the_document": 0.5,
+      "staged_opener": 0.5,
+      "repeated_opening": 0.5,
+      "borrowed_authority": 0.5
+    },
+    "hedges_per_sentence": 3,
+    "sentence_len_cv_min": 0.3,
+    "paragraph_len_cv_min": 0.15,
+    "connector_share_max": 0.35,
+    "uniform_paragraph_share": 0.75,
+    "em_dash_per_300_words": 2,
+    "word_weights": {},
+    "target_density": null,
+    "rule_set": "v2"
+  },
+  "findings": {
+    "abstract": [],
+    "introduction": [
+      {
+        "category": "negative_parallelism",
+        "rule": "negative_parallelism",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 1,
+        "match": "rather than",
+        "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "staged_opener",
+        "rule": "staged_opener",
+        "weight": 0.5,
+        "paragraph": 1,
+        "sentence": 2,
+        "match": "In other words",
+        "hint": "Drop the opener and start with the subject, or name the actual logical relation.",
+        "source": "extra"
+      },
+      {
+        "category": "about_the_document",
+        "rule": "about_the_document",
+        "weight": 0.5,
+        "paragraph": 2,
+        "sentence": 1,
+        "match": "is intended to",
+        "hint": "Write about the subject, not about what the paper or section does; planned work stays planned.",
+        "source": "extra"
+      },
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.0,
+        "paragraph": 2,
+        "sentence": 2,
+        "match": "supported statements, unsupported statements, and statements that",
+        "hint": "Keep a list of three only if all three items are factual and needed.",
+        "source": "v1"
+      },
+      {
+        "category": "symmetry",
+        "rule": "uniform_paragraph_shape",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "5/5 paragraphs have 3 sentences",
+        "hint": "Let paragraph length follow the content: merge thin ones, split dense ones.",
+        "source": "v1"
+      },
+      {
+        "category": "symmetry",
+        "rule": "paragraph_length_uniform",
+        "weight": 1.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "paragraph-length CV=0.06",
+        "hint": "Vary paragraph length.",
+        "source": "v1"
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.28",
+        "hint": "Mix short and long sentences; do not pad or split artificially.",
+        "source": "v1"
+      }
+    ],
+    "related_work": [],
+    "methodology": [
+      {
+        "category": "significance",
+        "rule": "significance",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 4,
+        "match": "serves as",
+        "hint": "Drop the claim of importance or legacy and state the plain fact, with a simple verb such as is, are or has.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "negative_parallelism",
+        "rule": "negative_parallelism",
+        "weight": 0.5,
+        "paragraph": 1,
+        "sentence": 5,
+        "match": "rather than",
+        "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+        "source": "wikipedia"
+      }
+    ],
+    "experiments": [
+      {
+        "category": "negative_parallelism",
+        "rule": "negative_parallelism",
+        "weight": 0.5,
+        "paragraph": 2,
+        "sentence": 2,
+        "match": "rather than",
+        "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.23",
+        "hint": "Mix short and long sentences; do not pad or split artificially.",
+        "source": "v1"
+      }
+    ],
+    "conclusion": [
+      {
+        "category": "ai_vocab",
+        "rule": "ai_vocab",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 0,
+        "match": "matters",
+        "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "construction",
+        "rule": "rhetorical_question",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 1,
+        "match": "This study therefore asks a direct question: does the propos",
+        "hint": "State the claim instead of asking.",
+        "source": "v1"
+      },
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.0,
+        "paragraph": 1,
+        "sentence": 0,
+        "match": "supported, unsupported, and mismatched citations",
+        "hint": "Keep a list of three only if all three items are factual and needed.",
+        "source": "v1"
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.15",
+        "hint": "Mix short and long sentences; do not pad or split artificially.",
+        "source": "v1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "task_id": "DEV-03",
+  "area": "Detecting illicit transactions in the Bitcoin transaction graph with graph learning",
+  "given_idea": null,
+  "target_venue": "KDD",
+  "year_from": 2019,
+  "constraints": [
+    "Public datasets only"
+  ],
+  "user_results": null,
+  "notes": "Checks that nothing is hard-wired to price forecasting."
+}

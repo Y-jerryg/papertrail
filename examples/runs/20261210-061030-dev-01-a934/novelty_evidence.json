@@ -1,0 +1,110 @@
+[
+  {
+    "id": "E12-1",
+    "source_key": "S12",
+    "kind": "background",
+    "quote": "However, because financial markets are intricate and dynamic, accurately predicting prices remains a significant challenge.",
+    "paraphrase": "The paper states that accurately predicting prices is a significant challenge due to the intricacy and dynamism of financial markets.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E12-2",
+    "source_key": "S12",
+    "kind": "method",
+    "quote": "This study presents a classification-based machine learning model to forecast the direction of the cryptocurrency market, i.e., whether prices will increase or decrease.",
+    "paraphrase": "The paper claims it presents a classification-based machine learning model to forecast whether cryptocurrency prices will increase or decrease.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E12-3",
+    "source_key": "S12",
+    "kind": "method",
+    "quote": "The model is trained using historical data and important technical indicators such as the Moving Average Convergence Divergence, the Relative Strength Index, and the Bollinger Bands.",
+    "paraphrase": "The paper states the model is trained using historical data and specific technical indicators including MACD, RSI, and Bollinger Bands.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E12-4",
+    "source_key": "S12",
+    "kind": "finding",
+    "quote": "the results show a buy/sell signal accuracy of over 92\\%.",
+    "paraphrase": "The paper reports that its simulations show buy/sell signal accuracy of over 92%.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-1",
+    "source_key": "S13",
+    "kind": "method",
+    "quote": "This paper evaluates next-day Bitcoin price direction classification using lagged returns, rolling volatility, momentum and high-low range features derived from an uploaded daily OHLC dataset.",
+    "paraphrase": "The study uses lagged returns, rolling volatility, momentum, and high-low range features derived from an uploaded daily OHLC dataset for next-day direction classification.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-2",
+    "source_key": "S13",
+    "kind": "method",
+    "quote": "Logistic Regression, Random Forest and XGBoost were evaluated using a chronological 70/15/15 split.",
+    "paraphrase": "Models were evaluated using a chronological 70/15/15 split.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-3",
+    "source_key": "S13",
+    "kind": "finding",
+    "quote": "On the final 893-observation test period, all models achieved ROC-AUC values close to 0.50 and MCC values close to zero or negative, providing no evidence of useful directional discrimination from the tested feature set.",
+    "paraphrase": "On the 893-observation test period, the models show ROC-AUC near 0.50 and MCC near zero or negative, indicating no useful directional discrimination from the tested features.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-4",
+    "source_key": "S13",
+    "kind": "finding",
+    "quote": "The findings are a negative empirical result and do not support a trading strategy or a claim of profitable prediction.",
+    "paraphrase": "The paper reports the findings as a negative empirical result that does not support a trading strategy or profitable prediction claim.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-1",
+    "source_key": "S20",
+    "kind": "finding",
+    "quote": "First, random forests predict Bitcoin and gold price directions with a higher degree of accuracy than logit models.",
+    "paraphrase": "The paper reports that random forests and bagging achieve higher prediction accuracy than logit models for Bitcoin direction forecasting.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-2",
+    "source_key": "S20",
+    "kind": "finding",
+    "quote": "Second, technical indicators are the most important features for predicting Bitcoin and gold price direction, suggesting some degree of market inefficiency.",
+    "paraphrase": "The paper finds that technical indicators are the most important features for predicting Bitcoin (and gold) price direction.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-3",
+    "source_key": "S20",
+    "kind": "finding",
+    "quote": "Third, oil price volatility is important for predicting Bitcoin and gold prices indicating that Bitcoin is a substitute for gold in diversifying this type of volatility.",
+    "paraphrase": "The paper concludes that oil price volatility is important for forecasting Bitcoin and gold prices and interprets this as Bitcoin being a substitute for gold in diversifying volatility.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-4",
+    "source_key": "S20",
+    "kind": "finding",
+    "quote": "By comparison, gold prices are more influenced by inflation than Bitcoin prices, indicating that gold can be used as a hedge or diversification asset against inflation.",
+    "paraphrase": "The paper states that gold prices are more influenced by inflation than Bitcoin prices, so gold can hedge or diversify against inflation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "id": "E12-1",
+    "source_key": "S12",
+    "kind": "background",
+    "quote": "Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets in Bitcoin forensics, cited by more than 1300 academic studies according to Google Scholar.",
+    "paraphrase": "The paper states that Elliptic and the address-level extension Elliptic++ are widely used Bitcoin forensics benchmark datasets and have been cited by many academic studies.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E12-2",
+    "source_key": "S12",
+    "kind": "finding",
+    "quote": "We identify future information leakage in Elliptic++. Its positional data split does not respect temporal order, and the exact definitions of its address-level features remain undocumented.",
+    "paraphrase": "The paper claims that it identifies future information leakage in Elliptic++ because its positional data split does not follow temporal order.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E12-3",
+    "source_key": "S12",
+    "kind": "method",
+    "quote": "First, the exact feature definitions are recovered by linking Elliptic transactions to public ledger data.",
+    "paraphrase": "The paper states that it recovers the exact address-level feature definitions by linking Elliptic transactions to public ledger data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E12-4",
+    "source_key": "S12",
+    "kind": "method",
+    "quote": "Second, we compute the features with a temporal split based on each address's first appearance, using only information available at the time of prediction.",
+    "paraphrase": "The paper states that it computes the features with a temporal split based on each address's first appearance, using only information available at prediction time.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E12-5",
+    "source_key": "S12",
+    "kind": "finding",
+    "quote": "Once temporal ordering is enforced, the random forest (RF)'s strong predictive performance largely disappears: its F1 score on the illicit class falls from $0.846$ under the original leaky evaluation to just $0.291$ under our leakage-resistant pipeline.",
+    "paraphrase": "The paper reports that after enforcing temporal ordering, the random forest’s F1 on the illicit class drops from 0.846 to 0.291 under the leakage-resistant pipeline.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-1",
+    "source_key": "S13",
+    "kind": "background",
+    "quote": "Bitcoin money laundering detection is challenged by class imbalance, where illicit transactions account for only a small portion of the data, and the limited availability of labeled illicit transaction patterns.",
+    "paraphrase": "The paper states that Bitcoin money laundering detection faces class imbalance and limited labeled illicit transaction patterns.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-2",
+    "source_key": "S13",
+    "kind": "method",
+    "quote": "We proposes an LLM-guided synthetic subgraph generation approach to augment the training data for Bitcoin money laundering detection.",
+    "paraphrase": "The paper proposes an LLM-guided synthetic subgraph generation approach to augment training data for Bitcoin money laundering detection.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-3",
+    "source_key": "S13",
+    "kind": "method",
+    "quote": "A Large Language Model interprets laundering scenarios to generate structurally diverse illicit transaction subgraphs, which are integrated into the training process through structureaware feature assignment.",
+    "paraphrase": "The paper describes using a large language model to interpret laundering scenarios and generate structurally diverse illicit transaction subgraphs integrated via structure-aware feature assignment.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-4",
+    "source_key": "S13",
+    "kind": "finding",
+    "quote": "Experiments on the Elliptic dataset using Random Forest, GCN, and Skip-GCN show that synthetic subgraphs have limited benefits on non-graph models, while offering complementary gains for graph-based models in a modeldependent manner.",
+    "paraphrase": "The paper reports that synthetic subgraphs have limited benefits on non-graph models but complementary gains for graph-based models in a model-dependent manner.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-5",
+    "source_key": "S13",
+    "kind": "finding",
+    "quote": "The results highlight both the potential and limitations of LLM-generated subgraphs, emphasizing the importance of careful design in synthetic data augmentation.",
+    "paraphrase": "The paper concludes that LLM-generated subgraphs have both potential and limitations and that careful design is important for synthetic data augmentation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-1",
+    "source_key": "S14",
+    "kind": "finding",
+    "quote": "On the synthetic HI-Small benchmark, strict account grouping removes source-account historical coverage by construction and substantially limits the opportunity for enrichment to contribute useful signal.",
+    "paraphrase": "Strict account grouping removes source-account historical coverage and limits how much enrichment can contribute useful signal on the synthetic HI-Small benchmark.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-2",
+    "source_key": "S14",
+    "kind": "finding",
+    "quote": "Under the warm-start protocol, enrichment produces only a small change in discrimination, while the coverage-sensitivity analysis shows no reliable improvement in ROC-AUC as historical coverage increases.",
+    "paraphrase": "Under the warm-start protocol, enrichment produces only a small change in discrimination.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-3",
+    "source_key": "S14",
+    "kind": "method",
+    "quote": "This study introduces a coverage-aware and protocol-aware evaluation framework for assessing account-risk enrichment, graph neural networks, tabular gradient boosting, and graph-tabular stacking across synthetic banking anti-money-laundering data, a real Bitcoin transaction graph, and a complementary real credit-card fraud dataset.",
+    "paraphrase": "The paper proposes a coverage-aware and protocol-aware evaluation framework for account-risk enrichment and graph-tabular learning methods.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-4",
+    "source_key": "S14",
+    "kind": "dataset",
+    "quote": "External validation on the Elliptic Bitcoin graph shows that topology-only graph neural networks do not automatically outperform strong tabular models.",
+    "paraphrase": "The evaluation uses both a real Bitcoin transaction graph (Elliptic) and a real credit-card fraud dataset.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-5",
+    "source_key": "S14",
+    "kind": "limitation",
+    "quote": "These results show that graph-based improvements should not be interpreted independently of historical coverage, split construction, and feature redundancy.",
+    "paraphrase": "Graph-based improvements should not be interpreted without considering historical coverage, split construction, and feature redundancy.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-1",
+    "source_key": "S17",
+    "kind": "background",
+    "quote": "Money laundering in Bitcoin networks threatens social stability and undermines global economic security, making its detection a top priority for governments and relevant sectors.",
+    "paraphrase": "The paper states that money laundering in Bitcoin networks threatens social stability and undermines global economic security.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-2",
+    "source_key": "S17",
+    "kind": "method",
+    "quote": "we propose a novel suspicious subgraph-enhanced method to identify covert money laundering activities in Bitcoin networks.",
+    "paraphrase": "The paper proposes a suspicious subgraph-enhanced method using a semantic-driven subgraph analysis strategy to identify covert money laundering activities.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-3",
+    "source_key": "S17",
+    "kind": "method",
+    "quote": "This strategy fundamentally reframes the problem by focusing on semantic relevance over mere topology, thereby achieving active denoising and functional isolation.",
+    "paraphrase": "The paper claims its core innovation reframes the problem to focus on semantic relevance rather than topology to achieve denoising and functional isolation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-4",
+    "source_key": "S17",
+    "kind": "finding",
+    "quote": "Experiments on large-scale Bitcoin transaction data confirm the practical superiority of our approach, demonstrating a significant 20% increase in recall compared to traditional Graph Convolutional Network (GCN) models, with high overall accuracy (96%) and recall (98%), thus meeting stringent regulatory requirements.",
+    "paraphrase": "The paper reports that experiments on large-scale Bitcoin transaction data show a 20% increase in recall versus traditional GCN models, with high accuracy and recall.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E21-1",
+    "source_key": "S21",
+    "kind": "background",
+    "quote": "Cryptocurrencies, in particular, have developed as a haven for money laundering activity.",
+    "paraphrase": "The paper states that cryptocurrencies, especially, have become a haven for money laundering activity.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E21-2",
+    "source_key": "S21",
+    "kind": "finding",
+    "quote": "However, labels are so scarce that traditional supervised algorithms are inapplicable.",
+    "paraphrase": "The paper claims that supervised algorithms cannot be applied because labels are scarce.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E21-3",
+    "source_key": "S21",
+    "kind": "method",
+    "quote": "Here, we address money laundering detection assuming minimal access to labels.",
+    "paraphrase": "The paper proposes addressing money laundering detection with minimal access to labels and using an active learning solution.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E21-4",
+    "source_key": "S21",
+    "kind": "finding",
+    "quote": "Then, we show that our proposed active learning solution is capable of matching the performance of a fully supervised baseline by using just 5% of the labels.",
+    "paraphrase": "The paper claims that its proposed active learning solution matches fully supervised performance using only 5% of the labels.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E21-5",
+    "source_key": "S21",
+    "kind": "finding",
+    "quote": "This solution mimics a typical real-life situation in which a limited number of labels can be acquired through manual annotation by experts.",
+    "paraphrase": "The paper argues that this approach reflects a real-life labeling scenario where experts acquire limited labels via manual annotation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

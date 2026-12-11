@@ -1,0 +1,59 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "section:experiments",
+  "kind": "section",
+  "section": "experiments",
+  "reason_codes": [
+    "no_gain"
+  ],
+  "reasons": [
+    "no_gain: the weighted style score of the experiments section does not fall (1 -> 5)"
+  ],
+  "original": "We will evaluate the forecasting models on a chronological holdout period, so the test set always comes after the training data in time and the results reflect a realistic out-of-sample setting. For each model, we will score the next-day direction predictions with directional accuracy, precision, recall, and ROC-AUC. These metrics distinguish simple hit rates from ranking quality and class-specific behavior. A model can be well calibrated in one sense and still miss useful trade signals. We will report the classification metrics for the full set of predictions and, separately, for the subset of days on which a trade would be taken under each decision rule.\n\nWe will then convert the same predicted probabilities into trading rules and evaluate the resulting strategies on the same holdout period. For each rule, we will compute cumulative return, Sharpe ratio, maximum drawdown, and turnover after applying the assumed transaction cost and slippage to each trade. These metrics capture profitability, risk, path dependence, and trading intensity. The long-only rule will provide a simpler benchmark for directional calls that only act on upward forecasts, while the long-short rule will test whether the same signal can support both entry and reversal decisions. The no-trade threshold will allow the strategy to abstain when the predicted probability is too close to 0.5, which should reduce low-conviction trades.\n\nTo benchmark the prediction-based strategies, we will compare them against buy-and-hold, an always-long rule, and a random-signal baseline. Buy-and-hold will show whether any strategy adds value beyond passive exposure, while the always-long rule will isolate the effect of timing relative to a static position. The random-signal benchmark will provide a lower-information reference point for both classification and trading outcomes. We will also vary several abstention thresholds near 0.5 to examine how much selective trading changes turnover and risk-adjusted performance.\n\nOur main hypothesis is that at least one forecasting model will improve classification scores without producing a matching improvement in risk-adjusted trading performance once costs and abstention are imposed. Evidence against this hypothesis would be a clear alignment between better predictive scores and better trading outcomes across thresholds and rules. We also expect the long-short rule to be more fragile under costs and slippage than the long-only rule. The thresholded no-trade rule would then be a more stable compromise if it preserves returns while reducing turnover and drawdown.",
+  "candidate": "We will evaluate the forecasting models on a chronological holdout period, so the test set always comes after the training data in time and the results reflect a realistic out-of-sample setting. For each model, we will score the next-day direction predictions with directional accuracy, precision, recall, and ROC-AUC. These metrics distinguish simple hit rates from ranking quality and class-specific behavior, and a model can be well calibrated in one sense and still miss useful trade signals. We will report the classification metrics for the full set of predictions and, separately, for the subset of days on which a trade would be taken under each decision rule.\n\nWe will then convert the same predicted probabilities into trading rules and evaluate the resulting strategies on the same holdout period. For each rule, we will compute cumulative return, Sharpe ratio, maximum drawdown, and turnover after applying the assumed transaction cost and slippage to each trade. These metrics capture profitability, risk, path dependence, and trading intensity. The long-only rule will provide a simpler benchmark for directional calls that only act on upward forecasts, while the long-short rule will test whether the same signal can support both entry and reversal decisions. The no-trade threshold will allow the strategy to abstain when the predicted probability is too close to 0.5, which should reduce low-conviction trades.\n\nTo benchmark the prediction-based strategies, we will compare them against buy-and-hold, an always-long rule, and a random-signal baseline. Buy-and-hold will show whether any strategy adds value beyond passive exposure, while the always-long rule will isolate the effect of timing relative to a static position. The random-signal benchmark will provide a lower-information reference point for both classification and trading outcomes. We will also vary several abstention thresholds near 0.5 to examine how much selective trading changes turnover and risk-adjusted performance.\n\nOur main hypothesis is that at least one forecasting model will improve classification scores without producing a matching improvement in risk-adjusted trading performance once costs and abstention are imposed. Evidence against this hypothesis would be a clear alignment between better predictive scores and better trading outcomes across thresholds and rules. We also expect the long-short rule to be more fragile under costs and slippage than the long-only rule. The thresholded no-trade rule would then be a more stable compromise if it preserves returns while reducing turnover and drawdown.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "paragraph_length_uniform",
+      "weight": 1.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "paragraph-length CV=0.14",
+      "hint": "Vary paragraph length.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 385,
+        "words_after": 386,
+        "length_ratio": 1.003,
+        "fk_before": 14.45,
+        "fk_after": 14.94
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 1.0,
+      "section_weighted_after": 5.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 1.0,
+  "style_after": 5.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "877453668148b9a471ba42ce9b95f446de27090f030a40a8f11e210a23bb3607",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

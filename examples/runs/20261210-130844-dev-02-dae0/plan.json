@@ -1,0 +1,380 @@
+{
+  "title": "Leakage-safe test of sentiment value",
+  "terminology": {
+    "daily bitcoin direction forecast": "daily bitcoin direction forecast",
+    "price-only baseline": "price-only baseline",
+    "price-plus-sentiment model": "price-plus-sentiment model",
+    "public sentiment feature set": "public sentiment feature set",
+    "reddit sentiment source": "reddit sentiment source",
+    "news sentiment source": "news sentiment source",
+    "leakage-safe temporal alignment": "leakage-safe temporal alignment",
+    "walk-forward split": "walk-forward split",
+    "embargoed test window": "embargoed test window",
+    "nested hyperparameter tuning": "nested hyperparameter tuning",
+    "directional accuracy": "directional accuracy",
+    "directional F1": "directional F1",
+    "fold-level performance gap": "fold-level performance gap",
+    "random-walk baseline": "random-walk baseline",
+    "majority-class baseline": "majority-class baseline"
+  },
+  "protected_terms": [
+    "Bitcoin",
+    "Reddit",
+    "Google Trends",
+    "DQN",
+    "LSTM",
+    "ARIMA",
+    "RMSE",
+    "Sharpe ratio",
+    "F1-score",
+    "Granger causality"
+  ],
+  "sections": {
+    "introduction": {
+      "goal": "Motivate a leakage-safe test of whether public sentiment adds directional value beyond price-based information alone.",
+      "claims": [
+        {
+          "id": "introduction-c1",
+          "section": "introduction",
+          "text": "Prior sentiment-based Bitcoin studies report mixed to weak-to-moderate links between public sentiment and subsequent price movements.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E04-5",
+            "E05-3",
+            "E06-3",
+            "E06-4",
+            "E07-2"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c2",
+          "section": "introduction",
+          "text": "Prior work has built Bitcoin sentiment signals from public Reddit, news, forum, and tweet sources aligned with financial data.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E04-3",
+            "E04-4",
+            "E05-2",
+            "E06-2",
+            "E07-2"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c3",
+          "section": "introduction",
+          "text": "Recent crypto sentiment models can achieve strong short-term prediction accuracy and trading performance when labels, context, and backtesting are tightly integrated.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E20-3",
+            "E20-4",
+            "E20-5"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c4",
+          "section": "introduction",
+          "text": "Some cryptocurrency forecasting studies find that social-media sentiment has limited or no causal value once compared with other predictors.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E14-4",
+            "E13-4"
+          ],
+          "support_status": "unverified"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "related_work": {
+      "goal": "Place the proposed leakage-safe comparison against the closest sentiment-forecasting studies and clarify the incremental-value question.",
+      "claims": [
+        {
+          "id": "related_work-c1",
+          "section": "related_work",
+          "text": "The market-derived sentiment study labels tweets from ensuing short-term price trends, fine-tunes a domain-specific language model, and reports higher short-term accuracy and strong backtest Sharpe ratios across market regimes.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E20-2",
+            "E20-3",
+            "E20-4",
+            "E20-5"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "related_work-c2",
+          "section": "related_work",
+          "text": "Our study differs by using strictly time-ordered public sentiment features rather than market-derived labels and by asking whether sentiment adds incremental directional value over a price-only baseline under leakage-safe evaluation.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E20-2",
+            "E20-3",
+            "E20-4",
+            "E20-5"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "related_work-c3",
+          "section": "related_work",
+          "text": "The multi-channel discourse study collects sentiment from news, forums, Reddit, and IRC in 2015 and finds weak to moderate correlations, with Granger causality supporting predictive links in both directions.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E06-2",
+            "E06-3",
+            "E06-4"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "related_work-c4",
+          "section": "related_work",
+          "text": "Our study differs by enforcing embargoed walk-forward splits and nested tuning so that any sentiment contribution is judged only after temporal leakage is controlled.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E06-2",
+            "E06-3",
+            "E06-4"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "related_work-c5",
+          "section": "related_work",
+          "text": "The predictive analysis paper uses news and Reddit sentiment with historical prices in an LSTM model and reports a low test RMSE together with a positive estimate of future Bitcoin movement from sentiment.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E05-1",
+            "E05-2",
+            "E05-3",
+            "E05-4"
+          ],
+          "support_status": "unverified"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "methodology": {
+      "goal": "Define a leakage-safe dataset, feature set, and baseline comparison that can isolate whether sentiment adds value beyond prices.",
+      "claims": [
+        {
+          "id": "methodology-c1",
+          "section": "methodology",
+          "text": "We will assemble a public Bitcoin dataset that combines daily market prices with Reddit and news sentiment signals aligned to each prediction timestamp using only information published beforehand.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E04-3",
+            "E04-4",
+            "E06-2",
+            "E05-2"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c2",
+          "section": "methodology",
+          "text": "We will construct a sentiment feature set from publicly available Reddit posts, comments, and news text using the same kind of public sources emphasized in prior Bitcoin sentiment studies.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E04-3",
+            "E06-2"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c3",
+          "section": "methodology",
+          "text": "We will compare a price-only baseline against a price-plus-sentiment model to isolate the incremental value of sentiment relative to price-based features.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E01-1",
+            "E01-2",
+            "E13-4"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c4",
+          "section": "methodology",
+          "text": "We will use a directional forecasting objective that is evaluated on out-of-sample directional performance rather than on raw prediction error alone.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E08-2",
+            "E08-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c5",
+          "section": "methodology",
+          "text": "We will treat model selection as a forecasting problem for directional signals and keep the evaluation focused on trading-relevant direction metrics.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E01-1",
+            "E08-2"
+          ],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "experiments": {
+      "goal": "Specify a leakage-safe walk-forward evaluation that directly tests incremental directional utility.",
+      "claims": [
+        {
+          "id": "experiments-c1",
+          "section": "experiments",
+          "text": "We will evaluate the models with walk-forward splits so that each fold predicts only future data from past-trained parameters.",
+          "kind": "planned_experiment",
+          "evidence_ids": [
+            "E08-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c2",
+          "section": "experiments",
+          "text": "We will tune hyperparameters inside each training window with nested validation to avoid peeking at the test fold.",
+          "kind": "planned_experiment",
+          "evidence_ids": [
+            "E08-2",
+            "E08-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c3",
+          "section": "experiments",
+          "text": "We will embargo test windows around split points to reduce leakage from overlapping temporal dependence.",
+          "kind": "planned_experiment",
+          "evidence_ids": [
+            "E08-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c4",
+          "section": "experiments",
+          "text": "We will report directional metrics for the price-only and price-plus-sentiment models and compare their fold-level differences across the same splits.",
+          "kind": "planned_experiment",
+          "evidence_ids": [
+            "E08-3",
+            "E01-1"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c5",
+          "section": "experiments",
+          "text": "We will include random-walk and majority-class baselines so that any gain over simple heuristics is visible.",
+          "kind": "planned_experiment",
+          "evidence_ids": [
+            "E08-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c6",
+          "section": "experiments",
+          "text": "We will test whether fold-level performance differences between the two feature sets are statistically consistent across time.",
+          "kind": "planned_experiment",
+          "evidence_ids": [
+            "E08-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c7",
+          "section": "experiments",
+          "text": "We expect sentiment to provide little or no additional directional value once the evaluation is leakage-safe and the comparison is restricted to price-based baselines.",
+          "kind": "hypothesis",
+          "evidence_ids": [
+            "E06-3",
+            "E14-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c8",
+          "section": "experiments",
+          "text": "We expect any apparent sentiment advantage to weaken or disappear under disciplined temporal splitting, especially if the signal is horizon-sensitive or largely redundant with price features.",
+          "kind": "hypothesis",
+          "evidence_ids": [
+            "E04-5",
+            "E14-4",
+            "E13-4"
+          ],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        300,
+        400
+      ]
+    },
+    "conclusion": {
+      "goal": "Draw a practical conclusion about whether leakage-safe sentiment signals add meaningful directional forecasting value over price-only models.",
+      "claims": [
+        {
+          "id": "conclusion-c1",
+          "section": "conclusion",
+          "text": "The paper will conclude by interpreting whether public sentiment is a stable incremental predictor or mainly a weak, regime-sensitive complement to market features.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E04-5",
+            "E06-3",
+            "E14-4"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c2",
+          "section": "conclusion",
+          "text": "The paper will frame price-based features as the main comparator and will emphasize whether sentiment survives that stronger baseline.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E01-2",
+            "E13-4"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c3",
+          "section": "conclusion",
+          "text": "The paper will summarize results in directional and out-of-sample terms so that the discussion remains tied to forecast utility rather than fit alone.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E08-3"
+          ],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c4",
+          "section": "conclusion",
+          "text": "The paper will position any positive or null finding in relation to prior sentiment studies that reported promising but inconsistent forecasting effects.",
+          "kind": "proposal",
+          "evidence_ids": [
+            "E20-5",
+            "E05-3"
+          ],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        120,
+        180
+      ]
+    }
+  }
+}

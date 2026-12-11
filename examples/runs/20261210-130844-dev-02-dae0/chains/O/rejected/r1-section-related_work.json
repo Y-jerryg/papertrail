@@ -1,0 +1,90 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "section:related_work",
+  "kind": "section",
+  "section": "related_work",
+  "reason_codes": [
+    "guard:terms",
+    "no_gain"
+  ],
+  "reasons": [
+    "guard:terms: protected terms or acronyms lost: ['nested hyperparameter tuning', 'walk-forward split']",
+    "no_gain: the weighted style score of the related_work section does not fall (3.5 -> 5)"
+  ],
+  "original": "Recent work has shown that sentiment signals can be made highly predictive when the labels themselves are tied closely to subsequent market movement. One study on Bitcoin-related text proposed a market-derived labeling scheme in which tweets were assigned labels from ensuing short-term price trends, then fine-tuned a domain-specific language model on those labels and reported up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks [@S20]. The same study also reported 89.6% accuracy on a curated set of 227 impactful Bitcoin-related news events after prompt-tuning with market and temporal context, and backtesting produced Sharpe ratios up to 5.07 in trending markets and 3.73 in neutral markets across three regimes [@S20]. That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20]. Our study differs by using strictly time-ordered public sentiment features and asking whether they add incremental directional value beyond a price-only baseline under leakage-safe evaluation.\n\nA related stream of research has combined sentiment from multiple public channels with Bitcoin market data and found more modest predictive relations. One study collected sentiment over 2015 from news sources, subreddits, Bitcointalk.org, and IRC channels, then reported weak to moderate correlations between forum, news, and Reddit sentiment and price or volume movements in the following 1 to 5 days [@S06]. The same work also found Granger causality in both directions, suggesting that sentiment and market movements can predict each other [@S06]. This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06]. Our study differs by enforcing leakage-safe temporal alignment through embargoed walk-forward splits and nested hyperparameter tuning so that any sentiment contribution is judged only after temporal leakage is controlled.\n\nAnother adjacent paper used news and Reddit sentiment together with historical prices in an LSTM framework and reported a low test RMSE, along with a positive estimate of future Bitcoin movement from social sentiment [@S05]. That result suggests that sentiment can complement price history in a predictive model, but it does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation [@S05]. Our study therefore focuses on daily bitcoin direction forecast rather than raw error alone, and it compares the price-plus-sentiment model against the price-only baseline using directional accuracy and directional F1. In that way, the proposed test asks a narrower question: whether the public sentiment feature set, including the reddit sentiment source and news sentiment source, adds reliable directional information beyond price-based features once leakage-safe temporal alignment is enforced.",
+  "candidate": "Recent work has shown that sentiment signals can be made highly predictive when the labels themselves are tied closely to subsequent market movement. One study on Bitcoin-related text proposed a market-derived labeling scheme in which tweets were assigned labels from ensuing short-term price trends, then fine-tuned a domain-specific language model on those labels and reported up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks [@S20]. The same study also reported 89.6% accuracy on a curated set of 227 impactful Bitcoin-related news events after prompt-tuning with market and temporal context, and backtesting produced Sharpe ratios up to 5.07 in trending markets and 3.73 in neutral markets across three regimes [@S20]. That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20].\n\nA related stream of research has combined sentiment from multiple public channels with Bitcoin market data and found more modest predictive relations. One study collected sentiment over 2015 from news sources, subreddits, Bitcointalk.org, and IRC channels, then reported weak to moderate correlations between forum, news, and Reddit sentiment and price or volume movements in the following 1 to 5 days [@S06]. The same work also found Granger causality in both directions, suggesting that sentiment and market movements can predict each other [@S06]. This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06].\n\nAnother adjacent paper used news and Reddit sentiment together with historical prices in an LSTM framework and reported a low test RMSE, along with a positive estimate of future Bitcoin movement from social sentiment [@S05]. That result suggests that sentiment can complement price history in a predictive model, but it does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation [@S05]. Our study therefore focuses on daily bitcoin direction forecast and compares the price-plus-sentiment model against the price-only baseline using directional accuracy and directional F1. In that way, the proposed test asks a narrower question: whether the public sentiment feature set, including the reddit sentiment source and news sentiment source, adds reliable directional information beyond price-based features once leakage-safe temporal alignment is enforced.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "paragraph_length_uniform",
+      "weight": 1.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "paragraph-length CV=0.11",
+      "hint": "Vary paragraph length.",
+      "source": "v1"
+    },
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.24",
+      "hint": "Mix short and long sentences; do not pad or split artificially.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 2,
+      "sentence": 2,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "terms",
+          "missing": [
+            "nested hyperparameter tuning",
+            "walk-forward split"
+          ]
+        }
+      ],
+      "soft": [],
+      "metrics": {
+        "words_before": 438,
+        "words_after": 378,
+        "length_ratio": 0.863,
+        "fk_before": 19.86,
+        "fk_after": 19.58
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 3.5,
+      "section_weighted_after": 5.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 3.5,
+  "style_after": 5.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "a6e0248fd4cd1a98baa5c7b0e5eb507762dd5c43fbf0f45f8544d67694ad45a5",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

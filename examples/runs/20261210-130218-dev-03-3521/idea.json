@@ -1,0 +1,45 @@
+{
+  "idea": {
+    "id": "I1",
+    "title": "Cross-dataset transfer for Bitcoin AML graphs",
+    "one_line": "A model trained on one public Bitcoin AML dataset will transfer to another without losing most of its advantage over within-dataset baselines.",
+    "gap": "Most cited work either uses only transaction features on Elliptic or adds engineered graph features, but the evidence does not address whether transfer across public Bitcoin AML datasets/general graph formulations is stable when the label space and graph granularity change. The papers report strong in-dataset results, but not cross-dataset transfer between Elliptic, Elliptic++, and Elliptic2-style subgraph settings. [E01-2, E01-3, E02-2, E02-4, E06-3, E06-4]",
+    "gap_evidence_ids": [
+      "E01-2",
+      "E01-3",
+      "E02-2",
+      "E02-4",
+      "E06-3",
+      "E06-4"
+    ],
+    "method_sketch": "Use public Bitcoin AML datasets that are available for research, such as Elliptic and Elliptic++ where accessible, and construct a common learning setup around transaction-level illicit prediction and, where needed, subgraph-level pooled representations. Train a temporal graph model on one dataset and evaluate zero-shot or light-finetuning transfer on the other, aligning labels only through shared illicit/licit targets and time-aware splits. Compare a transaction-only temporal GCN/LSTM baseline with a cross-dataset graph encoder that uses the same input feature family where possible, so the main difference is transfer rather than within-dataset fitting. If Elliptic2 labels are available through the public release, add a second experiment that tests whether a model trained on transaction graphs transfers to labeled subgraphs after simple pooling.",
+    "planned_evaluation": "Datasets: Elliptic and Elliptic++ for transaction-level transfer; Elliptic2 for a subgraph-level transfer check if the public release is usable. Baselines: temporal-GCN, recurrent GNN, GCN, and a non-graph classifier on the same feature set. Metrics: AUROC, average precision, F1 on the illicit class, and calibration if probabilities are used. The key comparison is zero-shot or few-shot transfer versus training and testing within the same dataset, plus a random-label or time-shuffled control to verify that any gain comes from transferable structure rather than leakage.",
+    "risks": [
+      "The datasets may not share enough feature alignment to make transfer comparisons fair or informative.",
+      "Performance may collapse under domain shift, producing a negative result that is still useful but hard to interpret.",
+      "Cross-dataset experiments may already be partly known in adjacent AML work, reducing apparent distinctiveness."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin transfer evaluation illicit",
+        "bitcoin temporal zero shot"
+      ],
+      "closest_prior": [
+        "S06",
+        "S02",
+        "S12"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S06 introduces Elliptic2 and subgraph representation learning for AML, which overlaps with your proposed subgraph-level pooled experiment, but it does not address cross-dataset transfer (training on one dataset and evaluating zero-shot/light fine-tuning on another). S02 focuses on temporal GCN/LSTM-style classification for illicit transactions using Elliptic transaction features, which overlaps with your temporal transaction modeling baseline but remains within-dataset. S12 is about leakage-resistant evaluation and temporal feature/split correctness for Elliptic++, not about transfer across datasets or cross-dataset generalization performance.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  "chosen_by": "auto",
+  "method": "auto_rule",
+  "reason": "highest novelty score (3/5) among the 3 candidate(s) not judged likely_already_done; tie with I2, the earlier candidate wins",
+  "novelty_claim_forbidden": false,
+  "warnings": [],
+  "candidates_sha256": "3f4dc9ca60c23f1a904e8e02b15e940d8f50f51a84e1d5b31fa03a1e09557e1b",
+  "chosen_at": "2026-12-10T13:02:19.237334Z"
+}

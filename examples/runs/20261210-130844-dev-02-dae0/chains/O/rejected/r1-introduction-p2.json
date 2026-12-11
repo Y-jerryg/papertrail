@@ -1,0 +1,64 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "introduction-p2",
+  "kind": "paragraph",
+  "section": "introduction",
+  "reason_codes": [
+    "format"
+  ],
+  "reasons": [
+    "format: the text contains triple quotes or a code fence"
+  ],
+  "original": "Prior work has also built Bitcoin sentiment signals from a range of public sources. One study proposed a Bitcoin Reddit sentiment dataset with pre-processed Reddit posts and comments about Bitcoin paired with financial data [@S04]. Another study used Google News and Reddit posts as sentiment inputs for predicting future Bitcoin value [@S05]. A broader 2015 dataset combined Bitcointalk.org, established news outlets, subreddits, and IRC channels to study sentiment, price, and volume dynamics [@S06]. More recent work has shown that a domain-specific language model can improve short-term trend prediction accuracy over traditional sentiment benchmarks, especially when labels are adapted to market movement and context is incorporated into the model design [@S20]. That same study also reported strong accuracy on a curated set of Bitcoin-related news events and robust backtest performance across multiple market regimes [@S20]. These results indicate that sentiment-based forecasting can look strong when the labeling scheme, contextual information, and backtesting design are tightly aligned [@S20].",
+  "candidate": "\"\"\"Prior work has also built Bitcoin sentiment signals from a range of public sources. One study proposed a Bitcoin Reddit sentiment dataset with pre-processed Reddit posts and comments about Bitcoin paired with financial data [@S04]. Another study used Google News and Reddit posts as sentiment inputs for predicting future Bitcoin value [@S05]. A broader 2015 dataset combined Bitcointalk.org, established news outlets, subreddits, and IRC channels to study sentiment, price, and volume dynamics [@S06]. More recent work has shown that a domain-specific language model can improve short-term trend prediction accuracy over traditional sentiment benchmarks, especially when labels are adapted to market movement and context is incorporated into the model design [@S20]. That same study also reported strong accuracy on a curated set of Bitcoin-related news events and backtest performance across multiple market regimes [@S20]. These results indicate that sentiment-based forecasting can look strong when the labeling scheme, contextual information, and backtesting design are tightly aligned [@S20].\"\"\"",
+  "findings": [
+    {
+      "category": "promo",
+      "rule": "promo_weak",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 5,
+      "match": "robust",
+      "hint": "Replace the adjective with the measurable property it stands for.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 151,
+        "words_after": 150,
+        "length_ratio": 0.993,
+        "fk_before": 15.88,
+        "fk_after": 15.82
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 4,
+      "total": 6,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 1.0,
+      "section_weighted_after": 0.5
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 1.0,
+  "style_after": 0.5,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "2ca355785907025d239e7ef069f1e2f8b815d05ce3d8e544c0b0ee9b383f6973",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

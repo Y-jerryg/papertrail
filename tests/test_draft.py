@@ -472,7 +472,9 @@ def test_an_archived_run_is_never_replanned_after_the_plan_prompt_changed():
     for what D-097 changed (the reply schema is not part of the input hash); it can no longer be shown with a
     run made under ``plan@v2``."""
     run_id = "20261203-235357-dev-01-b9fe"
-    shutil.copytree(config.REPO_ROOT / "examples" / "runs" / run_id, config.runs_dir() / run_id)
+    shutil.copytree(
+        config.REPO_ROOT / "tests" / "fixtures" / "example_runs" / run_id, config.runs_dir() / run_id
+    )
     store = RunStore.open(run_id)
     assert store.read_json(PLAN_REPORT_FILE)["prompt"] != llm.load_prompt("plan").ref
     fake = FakeLLM({})  # no answers: any call would fail the test

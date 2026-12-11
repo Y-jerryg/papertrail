@@ -1,0 +1,613 @@
+{
+  "version_id": "O-v1",
+  "parent_id": "v0",
+  "round": 1,
+  "strategy": "O",
+  "sections": [
+    {
+      "name": "abstract",
+      "blocks": [
+        {
+          "id": "abstract-p1",
+          "text": "Bitcoin AML research is commonly evaluated within a single benchmark, yet strong in-domain performance on Elliptic or Elliptic++ does not show whether learned signals survive changes in graph construction, feature schema, sampling policy, or label distribution. Existing work has improved within-dataset prediction with temporal modeling, introduced Elliptic2 as a labeled subgraph benchmark, and highlighted leakage risks in Elliptic++, but it leaves open whether a model trained on one public Bitcoin AML dataset can transfer to another under leakage-resistant conditions. We propose a cross-dataset transfer evaluation setting built around a shared training-and-testing workflow, the transfer pipeline, in which a model is trained on one benchmark and tested on another under zero-shot transfer and light fine-tuning. The study compares a temporal-GCN/LSTM baseline, a graph encoder baseline, and a non-graph classifier baseline, and uses subgraph pooling when evaluating transfer to Elliptic2. Performance will be assessed with AUROC, average precision, F1 on the illicit class, and calibration. The evaluation will compare transfer against within-dataset training, use time-aware splits, and include a random-label or time-shuffled control to distinguish reusable AML structure from benchmark-specific fitting."
+        }
+      ]
+    },
+    {
+      "name": "introduction",
+      "blocks": [
+        {
+          "id": "introduction-p1",
+          "text": "Blockchain transaction data are attractive for financial forensics because the ledger is open and immutable, which makes it possible to trace activity over time and inspect the evidence trail directly [@S01]. In Bitcoin AML research, one widely used benchmark introduced an address-level extension of Elliptic that adds more than 822k wallet addresses, 56 features per node, and 1.27M temporal interactions, and the same work reports fraud detection experiments across multiple graph formulations [@S01]. Elliptic and Elliptic++ have since become standard Bitcoin forensics benchmarks and have been cited by many studies, but later work identified future information leakage in Elliptic++ because its positional split does not preserve temporal order [@S12]."
+        },
+        {
+          "id": "introduction-p2",
+          "text": "That combination of popularity and leakage makes the evaluation question larger than within-dataset prediction. A model can appear strong when it is tested on the same benchmark it was trained on, yet still fail to carry useful AML signals to a different public dataset with a different graph construction, feature set, and label distribution. We will study whether a model trained on one public Bitcoin AML dataset can transfer to another while preserving most of its advantage over within-dataset baselines. We will frame this as a cross-dataset transfer evaluation and ask whether the learned representation remains useful when the source and target benchmarks differ in graph granularity and sampling policy."
+        },
+        {
+          "id": "introduction-p3",
+          "text": "To make the comparison meaningful, we will align the task around the shared licit and illicit targets rather than dataset-specific label details. We will compare zero-shot transfer, where the model is evaluated out of domain without adaptation, with light fine-tuning, where a small amount of target data is used after transfer. The central question is whether the same encoder can retain a substantial part of its within-dataset advantage when it moves across Bitcoin AML benchmarks, rather than merely fitting one benchmark’s idiosyncrasies."
+        },
+        {
+          "id": "introduction-p4",
+          "text": "This paper therefore treats transfer as the primary evaluation lens, not an auxiliary experiment. If transfer remains strong, that would support the view that Bitcoin AML graphs contain reusable temporal and structural patterns that generalize across benchmarks. If transfer drops sharply, that would suggest current datasets reward benchmark-specific fitting more than transferable AML representation learning."
+        }
+      ]
+    },
+    {
+      "name": "related_work",
+      "blocks": [
+        {
+          "id": "related_work-p1",
+          "text": "Recent Bitcoin AML graph work has shown that stronger within-dataset prediction can come from architectures that combine temporal and relational signals. One study proposed a temporal-GCN model that uses long short-term memory together with GCN layers to classify illicit transactions in Elliptic from transaction features only [@S02]. The same study reported that this model achieved strong performance relative to prior work under the same experimental settings on the same dataset [@S02]. Temporal message passing can improve transaction-level illicit detection when training and testing are done within one benchmark. Our study differs by testing that cross-dataset transfer question for a temporal transaction model on a different public Bitcoin AML dataset with a different graph construction, feature schema, and label distribution."
+        },
+        {
+          "id": "related_work-p2",
+          "text": "A second line of work reframes AML at a coarser granularity. One study argued that AML is naturally a subgraph problem and that standard graph methods may operate at a suboptimal abstraction level for that task [@S06]. In that setting, the authors introduced Elliptic2, a large dataset with 122K labeled Bitcoin subgraphs embedded in a much larger background graph [@S06]. This work establishes that subgraph-level supervision is a meaningful benchmark for Bitcoin forensics, but it does not answer whether knowledge learned from a transaction-level benchmark can be transferred to a subgraph-level benchmark, or vice versa. Our study treats subgraph pooling as a transfer setting and asks whether a model trained on one graph granularity can generalize to another after minimal adaptation."
+        },
+        {
+          "id": "related_work-p3",
+          "text": "A third relevant stream revisits the most widely used Bitcoin forensics benchmarks and their evaluation protocols. Recent work notes that Elliptic and Elliptic++ are widely used benchmark datasets in Bitcoin forensics [@S12]. The same work identifies future information leakage in Elliptic++ and shows that its positional data split does not respect temporal order [@S12]. This establishes that benchmark design can materially affect apparent model performance, and it motivates leakage-resistant evaluation when comparing methods on Elliptic++ [@S12]. However, that line of work focuses on correcting within-benchmark evaluation."
+        },
+        {
+          "id": "related_work-p4",
+          "text": "Our paper builds on that concern by using leakage-resistant splits and then asking whether a model trained in one public Bitcoin AML setting remains effective in another under zero-shot transfer and light fine-tuning."
+        }
+      ]
+    },
+    {
+      "name": "methodology",
+      "blocks": [
+        {
+          "id": "methodology-p1",
+          "text": "We will construct a common transfer pipeline that can be applied to transaction-level Bitcoin AML graphs and, where the release permits, to subgraph-level prediction. The pipeline will begin with time-aware preprocessing so that all examples are ordered by their native transaction time and split without looking ahead. For transaction graphs, each labeled node will represent a transaction and will be assigned the shared licit-or-illicit target. For subgraph data, each labeled instance will be a subgraph with the same binary target after label harmonization. This design assumes that the datasets expose a compatible illicit-versus-licit mapping and that any ambiguous or unsupported labels can be excluded consistently across source and target data. It also assumes that temporal order is available at the granularity needed to prevent leakage from future transactions into training features or neighborhood construction."
+        },
+        {
+          "id": "methodology-p2",
+          "text": "The core transfer setting will use the same encoder family in both datasets, with parameters learned on one public benchmark and then evaluated on another. In zero-shot transfer, we will freeze the source-trained model and score the target dataset directly, using only the features that are available in both domains or that can be aligned by a shared preprocessing step. In light fine-tuning, we will start from the source-trained weights and update them on a small labeled subset of the target dataset, with the subset size fixed in advance and drawn only from the target training split. This setup assumes that the two datasets can be reduced to a common input feature family; when a feature is missing in one dataset, we will omit it rather than invent a proxy, so that any transfer gain reflects reusable structure rather than a hand-crafted feature bridge."
+        },
+        {
+          "id": "methodology-p3",
+          "text": "To keep transfer behavior, rather than feature engineering, as the main variable, we will compare the same transfer pipeline against two reference families. The first will be a transaction-only temporal GCN/LSTM baseline that uses temporal message passing and recurrent aggregation on the same transaction features. The second will be a graph encoder baseline that can ingest the graph structure directly but is otherwise matched to the same input representation and train/test splits. Both baselines will be trained and evaluated under the same source-to-target protocol, so that differences in performance can be attributed to the modeling choice and not to data handling."
+        },
+        {
+          "id": "methodology-p4",
+          "text": "When comparing transaction graphs with subgraph datasets, we will add a simple subgraph pooling step that maps a set of transaction-level embeddings to one embedding per labeled subgraph. The pooling operator will be fixed before evaluation and kept intentionally simple, such as mean or sum pooling over the nodes in each subgraph, because the aim is not to optimize subgraph aggregation but to test whether a representation learned on one graph granularity can survive transfer to another. This assumes that the labeled subgraph can be expressed as a connected set of transaction nodes and that its membership is known at evaluation time."
+        }
+      ]
+    },
+    {
+      "name": "experiments",
+      "blocks": [
+        {
+          "id": "experiments-p1",
+          "text": "We will evaluate cross-dataset transfer evaluation on the public Bitcoin AML benchmarks by training on one dataset and testing on the other at the transaction level, with the main targets being illicit-versus-licit prediction under a shared label mapping. We plan to report AUROC, average precision, F1 on the illicit class, and calibration whenever the model outputs probabilities, so that the evaluation reflects both ranking quality and the usefulness of the predicted scores. To make the comparison interpretable, the same preprocessing, feature alignment, and temporal ordering rules will be applied within each transfer pipeline, and all splits will preserve time order to the extent supported by the datasets."
+        },
+        {
+          "id": "experiments-p2",
+          "text": "The central comparison will be between zero-shot transfer and light fine-tuning on a small labeled target sample. In the zero-shot transfer setting, a model trained on the source dataset will be applied directly to the target dataset without any target-domain updates. In the light fine-tuning setting, the same source-trained model will receive only a small amount of target supervision before evaluation. We will compare both settings against within-dataset training and testing on the same dataset, because that control establishes the strongest in-domain reference point for each benchmark."
+        },
+        {
+          "id": "experiments-p3",
+          "text": "We will include a temporal-GCN/LSTM baseline, a graph encoder baseline, and a non-graph classifier baseline trained on the same feature set. This design will let us separate gains from temporal and relational modeling from gains that arise simply from access to the raw transaction features. For the graph encoder baseline family, we will keep the encoder architecture fixed across source and target whenever possible, so that transfer behavior is not confounded by architecture changes. We will also run a random-label or time-shuffled control. If a transfer advantage remains under that control, it would suggest leakage or split artifacts rather than reusable structure; if the advantage disappears, that would support the intended interpretation of transfer."
+        },
+        {
+          "id": "experiments-p4",
+          "text": "Our expectation is that transfer performance will drop relative to within-dataset training, but still remain materially above the non-graph classifier baseline if the learned representations capture reusable temporal and structural patterns. We will treat that pattern as support for the hypothesis that cross-dataset transfer can preserve much of the advantage of graph-based AML models even when the benchmark changes. If Elliptic2 is usable in the public release, we will also perform a second transfer check from transaction graphs to labeled subgraphs after subgraph pooling, to see whether the same representations remain useful across graph granularity."
+        }
+      ]
+    },
+    {
+      "name": "conclusion",
+      "blocks": [
+        {
+          "id": "conclusion-p1",
+          "text": "This paper will argue that cross-dataset transfer should complement standard within-dataset benchmarking for Bitcoin AML graph models. Performance on a single benchmark is not sufficient evidence of generalization, and transfer is a stricter test of whether learned signals survive changes in data collection, labeling, and graph construction. We will also discuss how dataset mismatch, label-space alignment, and graph granularity shape transfer outcomes, since these factors can alter what a model actually learns and how that learning carries across benchmarks."
+        },
+        {
+          "id": "conclusion-p2",
+          "text": "A central interpretive claim will be that strong transfer would indicate reusable temporal or structural AML patterns, whereas weak transfer would suggest that current benchmarks are too dataset-specific for broad generalization claims. On that basis, the paper will provide practical guidance for evaluating future Bitcoin AML models under leakage-resistant and cross-dataset settings, with an emphasis on comparing transfer against within-dataset baselines rather than relying on a single experimental regime."
+        }
+      ]
+    }
+  ],
+  "text_sha256": "09e7de1e9a3c0a84767cbe3948378b60999ca0656759d195dab1b68b8357f324",
+  "accepted": true,
+  "block_decisions": [
+    {
+      "target": "abstract-p1",
+      "accepted": false,
+      "reasons": [
+        "format: the text contains triple quotes or a code fence",
+        "no_gain: the weighted style score of the abstract section does not fall (0.5 -> 2)"
+      ],
+      "guard": {
+        "kind": "paragraph",
+        "reason_codes": [
+          "format",
+          "no_gain"
+        ],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [],
+          "metrics": {
+            "words_before": 180,
+            "words_after": 179,
+            "length_ratio": 0.994,
+            "fk_before": 19.97,
+            "fk_after": 19.84
+          }
+        },
+        "citation_check": [],
+        "unflagged_kept": {
+          "kept": 3,
+          "total": 5,
+          "minimum_share": 0.5
+        },
+        "style": {
+          "section_weighted_before": 0.5,
+          "section_weighted_after": 2.0
+        },
+        "soft_flags": [],
+        "audit": null,
+        "call": {
+          "prompt": "revise_targeted_block@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "5fe9c372d322c126268f3955a9888d4038a9dd7dfdf09857dcf170bc72185986",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 0.5,
+      "style_after": 2.0
+    },
+    {
+      "target": "section:introduction",
+      "accepted": false,
+      "reasons": [
+        "guard:terms: protected terms or acronyms lost: ['cross-dataset transfer evaluation']"
+      ],
+      "guard": {
+        "kind": "section",
+        "reason_codes": [
+          "guard:terms"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "terms",
+              "missing": [
+                "cross-dataset transfer evaluation"
+              ]
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 4,
+              "after": 5
+            }
+          ],
+          "metrics": {
+            "words_before": 355,
+            "words_after": 323,
+            "length_ratio": 0.91,
+            "fk_before": 17.13,
+            "fk_after": 16.28
+          }
+        },
+        "citation_check": [],
+        "style": {
+          "section_weighted_before": 3.5,
+          "section_weighted_after": 2.0
+        },
+        "soft_flags": [
+          {
+            "check": "negation",
+            "before": 4,
+            "after": 5
+          }
+        ],
+        "audit": null,
+        "call": {
+          "prompt": "revise_targeted_section@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "e4107d7178847c26c902f7755387dd2b0ff7a0318f1cfa94e7d5db5943183416",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 3.5,
+      "style_after": 2.0
+    },
+    {
+      "target": "section:related_work",
+      "accepted": true,
+      "reasons": [
+        "passed the deterministic checks and the revision audit"
+      ],
+      "guard": {
+        "kind": "section",
+        "reason_codes": [],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 3,
+              "after": 2
+            },
+            {
+              "check": "direction",
+              "before_up_down": [
+                2,
+                0
+              ],
+              "after_up_down": [
+                1,
+                0
+              ]
+            }
+          ],
+          "metrics": {
+            "words_before": 421,
+            "words_after": 353,
+            "length_ratio": 0.838,
+            "fk_before": 15.95,
+            "fk_after": 15.58
+          }
+        },
+        "citation_check": [],
+        "style": {
+          "section_weighted_before": 7.5,
+          "section_weighted_after": 2.0
+        },
+        "soft_flags": [
+          {
+            "check": "negation",
+            "before": 3,
+            "after": 2
+          },
+          {
+            "check": "direction",
+            "before_up_down": [
+              2,
+              0
+            ],
+            "after_up_down": [
+              1,
+              0
+            ]
+          }
+        ],
+        "audit": {
+          "auditor": "revision",
+          "target": "section:related_work",
+          "verdict": "pass",
+          "issues": [],
+          "reason": null,
+          "checks": {
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true
+          },
+          "model": "openai:gpt-5.4-nano",
+          "prompt_id": "revision_audit@v1"
+        },
+        "call": {
+          "prompt": "revise_targeted_section@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "531ec06678e936f84856260b42fb9fe566fc7ce9b1689113356fe2ab1db31f99",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 7.5,
+      "style_after": 2.0
+    },
+    {
+      "target": "methodology-p2",
+      "accepted": false,
+      "reasons": [
+        "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 3.5)"
+      ],
+      "guard": {
+        "kind": "paragraph",
+        "reason_codes": [
+          "no_gain"
+        ],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 0,
+              "after": 1
+            }
+          ],
+          "metrics": {
+            "words_before": 144,
+            "words_after": 137,
+            "length_ratio": 0.951,
+            "fk_before": 17.95,
+            "fk_after": 17.32
+          }
+        },
+        "citation_check": [],
+        "unflagged_kept": {
+          "kept": 3,
+          "total": 3,
+          "minimum_share": 0.5
+        },
+        "style": {
+          "section_weighted_before": 1.5,
+          "section_weighted_after": 3.5
+        },
+        "soft_flags": [
+          {
+            "check": "negation",
+            "before": 0,
+            "after": 1
+          }
+        ],
+        "audit": null,
+        "call": {
+          "prompt": "revise_targeted_block@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "552596c6057b01e4c581794e956c7086d6f47fb56aaa51eb236a91f5f21c0cb1",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 1.5,
+      "style_after": 3.5
+    },
+    {
+      "target": "methodology-p3",
+      "accepted": false,
+      "reasons": [
+        "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 2)"
+      ],
+      "guard": {
+        "kind": "paragraph",
+        "reason_codes": [
+          "no_gain"
+        ],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [],
+          "metrics": {
+            "words_before": 103,
+            "words_after": 107,
+            "length_ratio": 1.039,
+            "fk_before": 15.88,
+            "fk_after": 13.93
+          }
+        },
+        "citation_check": [],
+        "unflagged_kept": {
+          "kept": 3,
+          "total": 3,
+          "minimum_share": 0.5
+        },
+        "style": {
+          "section_weighted_before": 1.5,
+          "section_weighted_after": 2.0
+        },
+        "soft_flags": [],
+        "audit": null,
+        "call": {
+          "prompt": "revise_targeted_block@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "9dfa7bded9c05f33b8422f9cd6cade65368be8d49328cf2a1505452b13ceb4dd",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 1.5,
+      "style_after": 2.0
+    },
+    {
+      "target": "section:experiments",
+      "accepted": false,
+      "reasons": [
+        "guard:readability: readability: grade shift too large (-3.5)"
+      ],
+      "guard": {
+        "kind": "section",
+        "reason_codes": [
+          "guard:readability"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -3.5
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 2,
+              "after": 1
+            }
+          ],
+          "metrics": {
+            "words_before": 404,
+            "words_after": 406,
+            "length_ratio": 1.005,
+            "fk_before": 16.97,
+            "fk_after": 13.46
+          }
+        },
+        "citation_check": [],
+        "style": {
+          "section_weighted_before": 3.5,
+          "section_weighted_after": 1.0
+        },
+        "soft_flags": [
+          {
+            "check": "negation",
+            "before": 2,
+            "after": 1
+          }
+        ],
+        "audit": null,
+        "call": {
+          "prompt": "revise_targeted_section@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "23dd4ac101375b7cbfd99ed2dabac0abf17694092ecaeed7d07b2eda07235061",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 3.5,
+      "style_after": 1.0
+    },
+    {
+      "target": "conclusion-p1",
+      "accepted": true,
+      "reasons": [
+        "passed the deterministic checks and the revision audit"
+      ],
+      "guard": {
+        "kind": "paragraph",
+        "reason_codes": [],
+        "quality_guard": {
+          "passed": true,
+          "hard": [],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 0,
+              "after": 1
+            }
+          ],
+          "metrics": {
+            "words_before": 83,
+            "words_after": 79,
+            "length_ratio": 0.952,
+            "fk_before": 16.95,
+            "fk_after": 16.64
+          }
+        },
+        "citation_check": [],
+        "unflagged_kept": {
+          "kept": 2,
+          "total": 2,
+          "minimum_share": 0.5
+        },
+        "style": {
+          "section_weighted_before": 1.5,
+          "section_weighted_after": 1.0
+        },
+        "soft_flags": [
+          {
+            "check": "negation",
+            "before": 0,
+            "after": 1
+          }
+        ],
+        "audit": {
+          "auditor": "revision",
+          "target": "conclusion-p1",
+          "verdict": "pass",
+          "issues": [],
+          "reason": null,
+          "checks": {
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true
+          },
+          "model": "openai:gpt-5.4-nano",
+          "prompt_id": "revision_audit@v1"
+        },
+        "call": {
+          "prompt": "revise_targeted_block@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "3f27c17c6355e4ba74521e60aa99b1153b0df2a8e54bf289d95d205e4b3d64b8",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 1.5,
+      "style_after": 1.0
+    },
+    {
+      "target": "conclusion-p2",
+      "accepted": false,
+      "reasons": [
+        "format: the text contains triple quotes or a code fence",
+        "guard:readability: readability: grade shift too large (-5.0)",
+        "unflagged_changed: only 0 of the 1 sentence(s) the linter did not flag came back word for word (at least 50% must)"
+      ],
+      "guard": {
+        "kind": "paragraph",
+        "reason_codes": [
+          "format",
+          "guard:readability",
+          "unflagged_changed"
+        ],
+        "quality_guard": {
+          "passed": false,
+          "hard": [
+            {
+              "check": "readability",
+              "reason": "grade shift too large",
+              "shift": -5.0
+            }
+          ],
+          "soft": [
+            {
+              "check": "negation",
+              "before": 0,
+              "after": 1
+            }
+          ],
+          "metrics": {
+            "words_before": 69,
+            "words_after": 69,
+            "length_ratio": 1.0,
+            "fk_before": 21.98,
+            "fk_after": 16.98
+          }
+        },
+        "citation_check": [],
+        "unflagged_kept": {
+          "kept": 0,
+          "total": 1,
+          "minimum_share": 0.5
+        },
+        "style": {
+          "section_weighted_before": 1.5,
+          "section_weighted_after": 0.5
+        },
+        "soft_flags": [
+          {
+            "check": "negation",
+            "before": 0,
+            "after": 1
+          }
+        ],
+        "audit": null,
+        "call": {
+          "prompt": "revise_targeted_block@v1",
+          "model": "openai:gpt-5.4-mini",
+          "cache_key": "ba10136c08f95c3f03bc8e033e9828dc36baacc3bf482a22116ccd53bd6b9ac8",
+          "cache_hit": true,
+          "cost_usd": 0.0
+        }
+      },
+      "style_before": 1.5,
+      "style_after": 0.5
+    }
+  ],
+  "created_at": "2026-12-10T13:02:19.527901Z"
+}

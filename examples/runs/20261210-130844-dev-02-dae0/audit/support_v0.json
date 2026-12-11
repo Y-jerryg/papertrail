@@ -1,0 +1,1563 @@
+{
+  "version_id": "v0",
+  "prompt": "support_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "batch_size": 8,
+  "summary": {
+    "draft_cited_sentences": 31,
+    "draft_verdicts": {
+      "supported": 20,
+      "partial": 8,
+      "unsupported": 2,
+      "contradicted": 1
+    },
+    "reaudited_sentences": 3,
+    "reaudit_verdicts": {
+      "supported": 1,
+      "partial": 2,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "v0_cited_sentences": 31,
+    "v0_verdicts": {
+      "supported": 21,
+      "partial": 10,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "spot_check": 10
+  },
+  "v0_sentences": [
+    {
+      "sentence_id": "introduction-p1-s2",
+      "section": "introduction",
+      "text": "Some studies report controversial or weak-to-moderate benefits from adding sentiment and emotion signals, while others find that sentiment can help estimate subsequent Bitcoin price movement or support predictive causality in short windows [@S04; @S05; @S06].",
+      "keys": [
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S04 states mixed results (“controversial benefits of sentiment and emotion features”) and S06 reports weak-to-moderate correlations plus Granger predictive causality (“weak to moderate correlations…” and “A Granger causality test confirms…”), while S05 reports sentiment helps estimate future Bitcoin movement (“gives a good estimate…”), matching the sentence’s “controversial/weak-to-moderate…or…subsequent Bitcoin price movement…short windows.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 states mixed results (“controversial benefits of sentiment and emotion features”) and S06 reports weak-to-moderate correlations plus Granger predictive causality (“weak to moderate correlations…” and “A Granger causality test confirms…”), while S05 reports sentiment helps estimate future Bitcoin movement (“gives a good estimate…”), matching the sentence’s “controversial/weak-to-moderate…or…subsequent Bitcoin price movement…short windows.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "In one multi-source analysis, forum, news, and Reddit sentiment showed weak to moderate associations with movements in price and volume over the following 1 to 5 days, and the same study also reported Granger causality in both directions between sentiment and market activity [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 explicitly reports “weak to moderate correlations…from 1 to 5 days” and that “A Granger causality test confirms the predictive causality… and…underscores…predictive causality of market movements on sentiment expressions,” covering both the weak-to-moderate associations and Granger causality in both directions.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 explicitly reports “weak to moderate correlations…from 1 to 5 days” and that “A Granger causality test confirms the predictive causality… and…underscores…predictive causality of market movements on sentiment expressions,” covering both the weak-to-moderate associations and Granger causality in both directions.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s4",
+      "section": "introduction",
+      "text": "Another line of work used sentiment analysis and supervised learning on tweets and Reddit posts to examine correlations with Bitcoin price movements [@S07].",
+      "keys": [
+        "S07"
+      ],
+      "verdict": "supported",
+      "reason": "S07 directly says it applied “sentiment analysis and supervised machine learning” to “tweets… and Reddit posts” and “analyze the correlation between bitcoin price movements and sentiments in tweets,” supporting the sentence’s claim.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S07 directly says it applied “sentiment analysis and supervised machine learning” to “tweets… and Reddit posts” and “analyze the correlation between bitcoin price movements and sentiments in tweets,” supporting the sentence’s claim.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s5",
+      "section": "introduction",
+      "text": "Taken together, these findings suggest that public sentiment can matter, but the strength and direction of that relationship are not stable across settings [@S04; @S06].",
+      "keys": [
+        "S04",
+        "S06"
+      ],
+      "verdict": "partial",
+      "reason": "S04 reports “controversial benefits of sentiment and emotion features” (supporting “not…stable”/mixed strength) and S06 finds “weak to moderate correlations,” but neither source explicitly states “the direction…is not stable across settings,” only that effects are weak/moderate or mixed.",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S04 reports “controversial benefits of sentiment and emotion features” (supporting “not…stable”/mixed strength) and S06 finds “weak to moderate correlations,” but neither source explicitly states “the direction…is not stable across settings,” only that effects are weak/moderate or mixed.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s2",
+      "section": "introduction",
+      "text": "One study proposed a Bitcoin Reddit sentiment dataset with pre-processed Reddit posts and comments about Bitcoin paired with financial data [@S04].",
+      "keys": [
+        "S04"
+      ],
+      "verdict": "supported",
+      "reason": "S04 says “We propose a novel Bitcoin Reddit Sentiment Dataset…”, and that “The dataset contains pre-processed Reddit posts and comments about Bitcoin… along with Bitcoin’s financial data,” which matches the sentence.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 says “We propose a novel Bitcoin Reddit Sentiment Dataset…”, and that “The dataset contains pre-processed Reddit posts and comments about Bitcoin… along with Bitcoin’s financial data,” which matches the sentence.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s3",
+      "section": "introduction",
+      "text": "Another study used Google News and Reddit posts as sentiment inputs for predicting future Bitcoin value [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly focuses on “using social sentiment as a feature to predict future Bitcoin value” and “consider Google News and Reddit posts,” aligning with the sentence about Google News and Reddit posts predicting future Bitcoin value.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly focuses on “using social sentiment as a feature to predict future Bitcoin value” and “consider Google News and Reddit posts,” aligning with the sentence about Google News and Reddit posts predicting future Bitcoin value.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s4",
+      "section": "introduction",
+      "text": "A broader 2015 dataset combined Bitcointalk.org, established news outlets, subreddits, and IRC channels to study sentiment, price, and volume dynamics [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 states “data over the year 2015 has been collected from Bitcointalk.org… established news sources… the complete /r/btc and /r/Bitcoin subreddits, and… IRC channels,” which supports the dataset composition for studying sentiment, price, and volume dynamics (as the paper analyzes sentiment and volume correlations and causality).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 states “data over the year 2015 has been collected from Bitcointalk.org… established news sources… the complete /r/btc and /r/Bitcoin subreddits, and… IRC channels,” which supports the dataset composition for studying sentiment, price, and volume dynamics (as the paper analyzes sentiment and volume correlations and causality).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s5",
+      "section": "introduction",
+      "text": "More recent work has shown that a domain-specific language model can improve short-term trend prediction accuracy over traditional sentiment benchmarks, especially when labels are adapted to market movement and context is incorporated into the model design [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "partial",
+      "reason": "S20 reports a “domain-specific language model… achieving up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks,” but the evidence shown does not mention “labels are adapted to market movement and context is incorporated into the model design” as a combined rationale in those exact terms.",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S20 reports a “domain-specific language model… achieving up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks,” but the evidence shown does not mention “labels are adapted to market movement and context is incorporated into the model design” as a combined rationale in those exact terms.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s6",
+      "section": "introduction",
+      "text": "That same study also reported strong accuracy on a curated set of Bitcoin-related news events and robust backtest performance across multiple market regimes [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 states an “accuracy of 89.6% on a curated dataset of 227 impactful Bitcoin-related news events” and that “Backtesting these signals across three distinct market regimes yielded robust Sharpe ratios of up to 5.07… and 3.73” (E20-4, E20-5).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s6",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 states an “accuracy of 89.6% on a curated dataset of 227 impactful Bitcoin-related news events” and that “Backtesting these signals across three distinct market regimes yielded robust Sharpe ratios of up to 5.07… and 3.73” (E20-4, E20-5).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s7",
+      "section": "introduction",
+      "text": "These results indicate that sentiment-based forecasting can look strong when the labeling scheme, contextual information, and backtesting design are tightly aligned [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "partial",
+      "reason": "S20 reports that incorporating “market and temporal context through prompt-tuning” yields “accuracy of 89.6%” on the curated dataset and that backtesting yields “robust Sharpe ratios” across regimes (E20-4, E20-5), but it does not explicitly claim the tight-alignment condition in the sentence.",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s7",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S20 reports that incorporating “market and temporal context through prompt-tuning” yields “accuracy of 89.6%” on the curated dataset and that backtesting yields “robust Sharpe ratios” across regimes (E20-4, E20-5), but it does not explicitly claim the tight-alignment condition in the sentence.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p3-s2",
+      "section": "introduction",
+      "text": "One paper reported no causality from Social Media sentiment to cryptocurrency returns in its Granger causality test [@S14].",
+      "keys": [
+        "S14"
+      ],
+      "verdict": "supported",
+      "reason": "S14 explicitly says “Results show no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and describes it as based on its Granger causality test (E14-4).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S14 explicitly says “Results show no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and describes it as based on its Granger causality test (E14-4).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p3-s3",
+      "section": "introduction",
+      "text": "Another study argued that non-price-related Bitcoin features have negligible relevance [@S13].",
+      "keys": [
+        "S13"
+      ],
+      "verdict": "supported",
+      "reason": "S13 explicitly claims “The relevance of other Bitcoin-related features that are not price-related is negligible.” (E13-4).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p3-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S13 explicitly claims “The relevance of other Bitcoin-related features that are not price-related is negligible.” (E13-4).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One study on Bitcoin-related text proposed a market-derived labeling scheme in which tweets were assigned labels from ensuing short-term price trends, then fine-tuned a domain-specific language model on those labels and reported up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 proposes “a market-derived labeling approach… assign tweet labels based on ensuing short-term price trends,” then says it “fine-tuned” a “domain-specific language model” and achieves “up to an 11% improvement” (E20-2, E20-3).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 proposes “a market-derived labeling approach… assign tweet labels based on ensuing short-term price trends,” then says it “fine-tuned” a “domain-specific language model” and achieves “up to an 11% improvement” (E20-2, E20-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s3",
+      "section": "related_work",
+      "text": "The same study also reported 89.6% accuracy on a curated set of 227 impactful Bitcoin-related news events after prompt-tuning with market and temporal context, and backtesting produced Sharpe ratios up to 5.07 in trending markets and 3.73 in neutral markets across three regimes [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 reports “an accuracy of 89.6%… on a curated dataset of 227 impactful Bitcoin-related news events” and “Backtesting… yielded robust Sharpe ratios of up to 5.07… and 3.73” across “three distinct market regimes” (E20-4, E20-5).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 reports “an accuracy of 89.6%… on a curated dataset of 227 impactful Bitcoin-related news events” and “Backtesting… yielded robust Sharpe ratios of up to 5.07… and 3.73” across “three distinct market regimes” (E20-4, E20-5).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s4",
+      "section": "related_work",
+      "text": "That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 reports up to an 11% improvement in short-term trend prediction accuracy, 89.6% curated-event accuracy, and robust Sharpe ratios up to 5.07/3.73 across three market regimes (“up to an 11% improvement in short-term trend prediction accuracy…”, “accuracy of 89.6% on a curated dataset…”, “robust Sharpe ratios of up to 5.07… and 3.73…”).",
+      "origin": "repair",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 reports up to an 11% improvement in short-term trend prediction accuracy, 89.6% curated-event accuracy, and robust Sharpe ratios up to 5.07/3.73 across three market regimes (“up to an 11% improvement in short-term trend prediction accuracy…”, “accuracy of 89.6% on a curated dataset…”, “robust Sharpe ratios of up to 5.07… and 3.73…”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "One study collected sentiment over 2015 from news sources, subreddits, Bitcointalk.org, and IRC channels, then reported weak to moderate correlations between forum, news, and Reddit sentiment and price or volume movements in the following 1 to 5 days [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 states it “collected… data over the year 2015” from the listed sources and finds “weak to moderate correlations… between forum, news, and Reddit sentiment and movements in price and volume from 1 to 5 days” (E06-2, E06-3).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 states it “collected… data over the year 2015” from the listed sources and finds “weak to moderate correlations… between forum, news, and Reddit sentiment and movements in price and volume from 1 to 5 days” (E06-2, E06-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s3",
+      "section": "related_work",
+      "text": "The same work also found Granger causality in both directions, suggesting that sentiment and market movements can predict each other [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 states: \"A Granger causality test confirms the predictive causality of the sentiment...\" and \"at the same time underscores the predictive causality of market movements on sentiment expressions\" (i.e., both directions).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 states: \"A Granger causality test confirms the predictive causality of the sentiment...\" and \"at the same time underscores the predictive causality of market movements on sentiment expressions\" (i.e., both directions).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s4",
+      "section": "related_work",
+      "text": "This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "partial",
+      "reason": "S06 finds “weak to moderate correlations… with… movements in price and volume from 1 to 5 days after” sentiment and that a “Granger causality test” supports predictive causality, which supports tracking but does not address the authors’ evaluation as “careful temporal evaluation” beyond 1–5 day horizons (“from 1 to 5 days after…”; “A Granger causality test…”).",
+      "origin": "repair",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p2-s4",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S06 finds “weak to moderate correlations… with… movements in price and volume from 1 to 5 days after” sentiment and that a “Granger causality test” supports predictive causality, which supports tracking but does not address the authors’ evaluation as “careful temporal evaluation” beyond 1–5 day horizons (“from 1 to 5 days after…”; “A Granger causality test…”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s1",
+      "section": "related_work",
+      "text": "Another adjacent paper used news and Reddit sentiment together with historical prices in an LSTM framework and reported a low test RMSE, along with a positive estimate of future Bitcoin movement from social sentiment [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 reports an LSTM with sentiment inputs and \"the lowest test RMSE of 434.87\" and also says \"social sentiment gives a good estimate of how future Bitcoin values may move.\"",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 reports an LSTM with sentiment inputs and \"the lowest test RMSE of 434.87\" and also says \"social sentiment gives a good estimate of how future Bitcoin values may move.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s2",
+      "section": "related_work",
+      "text": "That result suggests that sentiment can complement price history in a predictive model, but it does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "partial",
+      "reason": "S05 says the LSTM uses \"historical price of various cryptocurrencies\" together with \"the sentiment of news articles and the sentiment of Reddit posts\" (supporting complementing price history), but it does not state that it \"does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation.\"",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S05 says the LSTM uses \"historical price of various cryptocurrencies\" together with \"the sentiment of news articles and the sentiment of Reddit posts\" (supporting complementing price history), but it does not state that it \"does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p1-s4",
+      "section": "methodology",
+      "text": "Prior Bitcoin sentiment datasets have already been built from pre-processed Reddit posts and comments together with Bitcoin financial data, and related work has also collected data from public forums and established news outlets for Bitcoin sentiment analysis [@S04; @S06].",
+      "keys": [
+        "S04",
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S04 states the dataset includes \"pre-processed Reddit posts and comments... along with Bitcoin’s financial data\" and S06 states data collection from \"Bitcointalk.org\" plus \"established news sources such as Bloomberg and the Wall Street Journal\".",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 states the dataset includes \"pre-processed Reddit posts and comments... along with Bitcoin’s financial data\" and S06 states data collection from \"Bitcointalk.org\" plus \"established news sources such as Bloomberg and the Wall Street Journal\".",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p1-s5",
+      "section": "methodology",
+      "text": "Prior work on social sentiment forecasting has likewise used Google News and Reddit posts as predictive inputs for future Bitcoin value [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly focuses on \"using social sentiment as a feature to predict future Bitcoin value\" and \"consider Google News and Reddit posts,\" and reports an LSTM using \"the sentiment of news articles\" and \"the sentiment of Reddit posts.\"",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p1-s5",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly focuses on \"using social sentiment as a feature to predict future Bitcoin value\" and \"consider Google News and Reddit posts,\" and reports an LSTM using \"the sentiment of news articles\" and \"the sentiment of Reddit posts.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p2-s4",
+      "section": "methodology",
+      "text": "Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums [@S04; @S06].",
+      "keys": [
+        "S04",
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S04 provides \"a ready-to-use dataset\" for \"Bitcoin Reddit Sentiment\" based on \"pre-processed Reddit posts and comments,\" and S06 collects from \"established news sources\" and multiple channels including \"/r/btc and /r/Bitcoin\" and \"Bitcointalk.org\".",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p2-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 provides \"a ready-to-use dataset\" for \"Bitcoin Reddit Sentiment\" based on \"pre-processed Reddit posts and comments,\" and S06 collects from \"established news sources\" and multiple channels including \"/r/btc and /r/Bitcoin\" and \"Bitcointalk.org\".",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p2-s5",
+      "section": "methodology",
+      "text": "That literature motivates using public sentiment as an observable input rather than a hidden or market-derived label [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "partial",
+      "reason": "S05 supports using sentiment directly as a feature/input (e.g., \"social sentiment as a feature to predict future Bitcoin value\"), but it does not say this is \"rather than a hidden or market-derived label.\"",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p2-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S05 supports using sentiment directly as a feature/input (e.g., \"social sentiment as a feature to predict future Bitcoin value\"), but it does not say this is \"rather than a hidden or market-derived label.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p3-s4",
+      "section": "methodology",
+      "text": "Prior direction-forecasting work has shown that random forests can outperform logit models for Bitcoin direction, and that technical indicators can dominate the feature ranking [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "Supported because S01 states both that “random forests predict Bitcoin and gold price directions with a higher degree of accuracy than logit models” and that “technical indicators are the most important features for predicting Bitcoin and gold price direction.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p3-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported because S01 states both that “random forests predict Bitcoin and gold price directions with a higher degree of accuracy than logit models” and that “technical indicators are the most important features for predicting Bitcoin and gold price direction.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p3-s5",
+      "section": "methodology",
+      "text": "Other work has argued that non-price-related Bitcoin features contribute negligibly, which makes a direct baseline comparison necessary [@S13].",
+      "keys": [
+        "S13"
+      ],
+      "verdict": "partial",
+      "reason": "Partially supported because S13 explicitly says “The relevance of other Bitcoin-related features that are not price-related is negligible,” but it does not mention that a “direct baseline comparison” is necessary.",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p3-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "Partially supported because S13 explicitly says “The relevance of other Bitcoin-related features that are not price-related is negligible,” but it does not mention that a “direct baseline comparison” is necessary.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p4-s4",
+      "section": "methodology",
+      "text": "Prior work on forecast losses has argued that classical error functions can be poorly matched to buy/sell decisions, and that directional losses can improve hyperparameter selection and out-of-sample investment quality [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "Supported because S08 says MADL “solving important problems of classical forecast error functions” for buy/sell signals and also reports it “enables us to select better hyperparameters… and obtain more efficient investment strategies… on the out-of-sample data.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p4-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported because S08 says MADL “solving important problems of classical forecast error functions” for buy/sell signals and also reports it “enables us to select better hyperparameters… and obtain more efficient investment strategies… on the out-of-sample data.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s1",
+      "section": "conclusion",
+      "text": "The paper will conclude by assessing whether public sentiment is a stable incremental predictor or instead a weak, regime-sensitive complement to market features, especially when weak to moderate links and null causality results have been reported for sentiment inputs in Bitcoin settings [@S06; @S14; @S04].",
+      "keys": [
+        "S06",
+        "S14",
+        "S04"
+      ],
+      "verdict": "partial",
+      "reason": "Partially supported because S14 reports “no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and S06 reports “weak to moderate correlations,” but S06 also reports a “Granger causality test confirms the predictive causality of the sentiment,” and the evidence does not support the claimed stability vs “regime-sensitive” complement framing.",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s1",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "Partially supported because S14 reports “no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and S06 reports “weak to moderate correlations,” but S06 also reports a “Granger causality test confirms the predictive causality of the sentiment,” and the evidence does not support the claimed stability vs “regime-sensitive” complement framing.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s2",
+      "section": "conclusion",
+      "text": "It will frame price-based features as the main comparator and will emphasize whether non-price-related Bitcoin features add anything beyond the price-based baseline in a daily bitcoin direction forecast [@S01; @S13].",
+      "keys": [
+        "S01",
+        "S13"
+      ],
+      "verdict": "partial",
+      "reason": "S13 directly states “The relevance of other Bitcoin-related features that are not price-related is negligible,” supporting emphasizing a price-based baseline and whether non-price features add beyond it, but S01 does not address non-price feature additivity and only discusses feature importance broadly (“technical indicators are the most important features…”).",
+      "origin": "repair",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "repair/conclusion-p1-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S13 directly states “The relevance of other Bitcoin-related features that are not price-related is negligible,” supporting emphasizing a price-based baseline and whether non-price features add beyond it, but S01 does not address non-price feature additivity and only discusses feature importance broadly (“technical indicators are the most important features…”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s3",
+      "section": "conclusion",
+      "text": "The discussion will summarize findings in directional accuracy, directional F1, and out-of-sample terms, so that any interpretation stays tied to forecast utility rather than fit alone [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "partial",
+      "reason": "Partially supported because S08 discusses using the loss function to improve “efficient buy/sell signals” and reports out-of-sample results via “risk-adjusted return metrics on the out-of-sample data,” but it does not mention summarizing “directional F1.”",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s3",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "Partially supported because S08 discusses using the loss function to improve “efficient buy/sell signals” and reports out-of-sample results via “risk-adjusted return metrics on the out-of-sample data,” but it does not mention summarizing “directional F1.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s4",
+      "section": "conclusion",
+      "text": "Any positive or null finding will then be positioned against prior sentiment studies that reported promising but inconsistent forecasting effects, including work that found strong backtest gains and work that claimed future movement could be estimated from social sentiment [@S20; @S05].",
+      "keys": [
+        "S20",
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "Supported because S20 reports “Backtesting these signals… yielded robust Sharpe ratios,” and S05 states “social sentiment gives a good estimate of how future Bitcoin values may move.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported because S20 reports “Backtesting these signals… yielded robust Sharpe ratios,” and S05 states “social sentiment gives a good estimate of how future Bitcoin values may move.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "draft_audit": [
+    {
+      "sentence_id": "introduction-p1-s2",
+      "section": "introduction",
+      "text": "Some studies report controversial or weak-to-moderate benefits from adding sentiment and emotion signals, while others find that sentiment can help estimate subsequent Bitcoin price movement or support predictive causality in short windows [@S04; @S05; @S06].",
+      "keys": [
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S04 states mixed results (“controversial benefits of sentiment and emotion features”) and S06 reports weak-to-moderate correlations plus Granger predictive causality (“weak to moderate correlations…” and “A Granger causality test confirms…”), while S05 reports sentiment helps estimate future Bitcoin movement (“gives a good estimate…”), matching the sentence’s “controversial/weak-to-moderate…or…subsequent Bitcoin price movement…short windows.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 states mixed results (“controversial benefits of sentiment and emotion features”) and S06 reports weak-to-moderate correlations plus Granger predictive causality (“weak to moderate correlations…” and “A Granger causality test confirms…”), while S05 reports sentiment helps estimate future Bitcoin movement (“gives a good estimate…”), matching the sentence’s “controversial/weak-to-moderate…or…subsequent Bitcoin price movement…short windows.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "In one multi-source analysis, forum, news, and Reddit sentiment showed weak to moderate associations with movements in price and volume over the following 1 to 5 days, and the same study also reported Granger causality in both directions between sentiment and market activity [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 explicitly reports “weak to moderate correlations…from 1 to 5 days” and that “A Granger causality test confirms the predictive causality… and…underscores…predictive causality of market movements on sentiment expressions,” covering both the weak-to-moderate associations and Granger causality in both directions.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 explicitly reports “weak to moderate correlations…from 1 to 5 days” and that “A Granger causality test confirms the predictive causality… and…underscores…predictive causality of market movements on sentiment expressions,” covering both the weak-to-moderate associations and Granger causality in both directions.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s4",
+      "section": "introduction",
+      "text": "Another line of work used sentiment analysis and supervised learning on tweets and Reddit posts to examine correlations with Bitcoin price movements [@S07].",
+      "keys": [
+        "S07"
+      ],
+      "verdict": "supported",
+      "reason": "S07 directly says it applied “sentiment analysis and supervised machine learning” to “tweets… and Reddit posts” and “analyze the correlation between bitcoin price movements and sentiments in tweets,” supporting the sentence’s claim.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S07 directly says it applied “sentiment analysis and supervised machine learning” to “tweets… and Reddit posts” and “analyze the correlation between bitcoin price movements and sentiments in tweets,” supporting the sentence’s claim.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s5",
+      "section": "introduction",
+      "text": "Taken together, these findings suggest that public sentiment can matter, but the strength and direction of that relationship are not stable across settings [@S04; @S06].",
+      "keys": [
+        "S04",
+        "S06"
+      ],
+      "verdict": "partial",
+      "reason": "S04 reports “controversial benefits of sentiment and emotion features” (supporting “not…stable”/mixed strength) and S06 finds “weak to moderate correlations,” but neither source explicitly states “the direction…is not stable across settings,” only that effects are weak/moderate or mixed.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S04 reports “controversial benefits of sentiment and emotion features” (supporting “not…stable”/mixed strength) and S06 finds “weak to moderate correlations,” but neither source explicitly states “the direction…is not stable across settings,” only that effects are weak/moderate or mixed.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s2",
+      "section": "introduction",
+      "text": "One study proposed a Bitcoin Reddit sentiment dataset with pre-processed Reddit posts and comments about Bitcoin paired with financial data [@S04].",
+      "keys": [
+        "S04"
+      ],
+      "verdict": "supported",
+      "reason": "S04 says “We propose a novel Bitcoin Reddit Sentiment Dataset…”, and that “The dataset contains pre-processed Reddit posts and comments about Bitcoin… along with Bitcoin’s financial data,” which matches the sentence.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 says “We propose a novel Bitcoin Reddit Sentiment Dataset…”, and that “The dataset contains pre-processed Reddit posts and comments about Bitcoin… along with Bitcoin’s financial data,” which matches the sentence.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s3",
+      "section": "introduction",
+      "text": "Another study used Google News and Reddit posts as sentiment inputs for predicting future Bitcoin value [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly focuses on “using social sentiment as a feature to predict future Bitcoin value” and “consider Google News and Reddit posts,” aligning with the sentence about Google News and Reddit posts predicting future Bitcoin value.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly focuses on “using social sentiment as a feature to predict future Bitcoin value” and “consider Google News and Reddit posts,” aligning with the sentence about Google News and Reddit posts predicting future Bitcoin value.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s4",
+      "section": "introduction",
+      "text": "A broader 2015 dataset combined Bitcointalk.org, established news outlets, subreddits, and IRC channels to study sentiment, price, and volume dynamics [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 states “data over the year 2015 has been collected from Bitcointalk.org… established news sources… the complete /r/btc and /r/Bitcoin subreddits, and… IRC channels,” which supports the dataset composition for studying sentiment, price, and volume dynamics (as the paper analyzes sentiment and volume correlations and causality).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 states “data over the year 2015 has been collected from Bitcointalk.org… established news sources… the complete /r/btc and /r/Bitcoin subreddits, and… IRC channels,” which supports the dataset composition for studying sentiment, price, and volume dynamics (as the paper analyzes sentiment and volume correlations and causality).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s5",
+      "section": "introduction",
+      "text": "More recent work has shown that a domain-specific language model can improve short-term trend prediction accuracy over traditional sentiment benchmarks, especially when labels are adapted to market movement and context is incorporated into the model design [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "partial",
+      "reason": "S20 reports a “domain-specific language model… achieving up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks,” but the evidence shown does not mention “labels are adapted to market movement and context is incorporated into the model design” as a combined rationale in those exact terms.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S20 reports a “domain-specific language model… achieving up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks,” but the evidence shown does not mention “labels are adapted to market movement and context is incorporated into the model design” as a combined rationale in those exact terms.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s6",
+      "section": "introduction",
+      "text": "That same study also reported strong accuracy on a curated set of Bitcoin-related news events and robust backtest performance across multiple market regimes [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 states an “accuracy of 89.6% on a curated dataset of 227 impactful Bitcoin-related news events” and that “Backtesting these signals across three distinct market regimes yielded robust Sharpe ratios of up to 5.07… and 3.73” (E20-4, E20-5).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s6",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 states an “accuracy of 89.6% on a curated dataset of 227 impactful Bitcoin-related news events” and that “Backtesting these signals across three distinct market regimes yielded robust Sharpe ratios of up to 5.07… and 3.73” (E20-4, E20-5).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s7",
+      "section": "introduction",
+      "text": "These results indicate that sentiment-based forecasting can look strong when the labeling scheme, contextual information, and backtesting design are tightly aligned [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "partial",
+      "reason": "S20 reports that incorporating “market and temporal context through prompt-tuning” yields “accuracy of 89.6%” on the curated dataset and that backtesting yields “robust Sharpe ratios” across regimes (E20-4, E20-5), but it does not explicitly claim the tight-alignment condition in the sentence.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s7",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S20 reports that incorporating “market and temporal context through prompt-tuning” yields “accuracy of 89.6%” on the curated dataset and that backtesting yields “robust Sharpe ratios” across regimes (E20-4, E20-5), but it does not explicitly claim the tight-alignment condition in the sentence.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p3-s2",
+      "section": "introduction",
+      "text": "One paper reported no causality from Social Media sentiment to cryptocurrency returns in its Granger causality test [@S14].",
+      "keys": [
+        "S14"
+      ],
+      "verdict": "supported",
+      "reason": "S14 explicitly says “Results show no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and describes it as based on its Granger causality test (E14-4).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S14 explicitly says “Results show no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and describes it as based on its Granger causality test (E14-4).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p3-s3",
+      "section": "introduction",
+      "text": "Another study argued that non-price-related Bitcoin features have negligible relevance [@S13].",
+      "keys": [
+        "S13"
+      ],
+      "verdict": "supported",
+      "reason": "S13 explicitly claims “The relevance of other Bitcoin-related features that are not price-related is negligible.” (E13-4).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p3-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S13 explicitly claims “The relevance of other Bitcoin-related features that are not price-related is negligible.” (E13-4).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One study on Bitcoin-related text proposed a market-derived labeling scheme in which tweets were assigned labels from ensuing short-term price trends, then fine-tuned a domain-specific language model on those labels and reported up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 proposes “a market-derived labeling approach… assign tweet labels based on ensuing short-term price trends,” then says it “fine-tuned” a “domain-specific language model” and achieves “up to an 11% improvement” (E20-2, E20-3).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 proposes “a market-derived labeling approach… assign tweet labels based on ensuing short-term price trends,” then says it “fine-tuned” a “domain-specific language model” and achieves “up to an 11% improvement” (E20-2, E20-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s3",
+      "section": "related_work",
+      "text": "The same study also reported 89.6% accuracy on a curated set of 227 impactful Bitcoin-related news events after prompt-tuning with market and temporal context, and backtesting produced Sharpe ratios up to 5.07 in trending markets and 3.73 in neutral markets across three regimes [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 reports “an accuracy of 89.6%… on a curated dataset of 227 impactful Bitcoin-related news events” and “Backtesting… yielded robust Sharpe ratios of up to 5.07… and 3.73” across “three distinct market regimes” (E20-4, E20-5).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 reports “an accuracy of 89.6%… on a curated dataset of 227 impactful Bitcoin-related news events” and “Backtesting… yielded robust Sharpe ratios of up to 5.07… and 3.73” across “three distinct market regimes” (E20-4, E20-5).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s4",
+      "section": "related_work",
+      "text": "That line of work establishes that tightly integrated labeling, modeling, and backtesting can produce strong results, but it leaves open whether public sentiment features still add value when they are evaluated strictly as ex ante predictors rather than as market-derived proxies [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "unsupported",
+      "reason": "S20 provides results about curated-event accuracy and robust backtesting across regimes, but it does not mention the ex-ante vs market-derived-proxy evaluation or that it “leaves open whether public sentiment features still add value” (no corresponding text in E20-1 to E20-5).",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s4",
+        "verdict": "unsupported",
+        "issues": [],
+        "reason": "S20 provides results about curated-event accuracy and robust backtesting across regimes, but it does not mention the ex-ante vs market-derived-proxy evaluation or that it “leaves open whether public sentiment features still add value” (no corresponding text in E20-1 to E20-5).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "One study collected sentiment over 2015 from news sources, subreddits, Bitcointalk.org, and IRC channels, then reported weak to moderate correlations between forum, news, and Reddit sentiment and price or volume movements in the following 1 to 5 days [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 states it “collected… data over the year 2015” from the listed sources and finds “weak to moderate correlations… between forum, news, and Reddit sentiment and movements in price and volume from 1 to 5 days” (E06-2, E06-3).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 states it “collected… data over the year 2015” from the listed sources and finds “weak to moderate correlations… between forum, news, and Reddit sentiment and movements in price and volume from 1 to 5 days” (E06-2, E06-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s3",
+      "section": "related_work",
+      "text": "The same work also found Granger causality in both directions, suggesting that sentiment and market movements can predict each other [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S06 states: \"A Granger causality test confirms the predictive causality of the sentiment...\" and \"at the same time underscores the predictive causality of market movements on sentiment expressions\" (i.e., both directions).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S06 states: \"A Granger causality test confirms the predictive causality of the sentiment...\" and \"at the same time underscores the predictive causality of market movements on sentiment expressions\" (i.e., both directions).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s4",
+      "section": "related_work",
+      "text": "This establishes that public discourse can track subsequent Bitcoin dynamics, but it does not settle whether the signal survives careful out-of-sample evaluation once temporal dependence is controlled [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "unsupported",
+      "reason": "S06 provides correlations and a Granger causality test, e.g., \"A Granger causality test confirms...\" but it does not mention out-of-sample evaluation with temporal dependence or whether the signal survives it.",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s4",
+        "verdict": "unsupported",
+        "issues": [],
+        "reason": "S06 provides correlations and a Granger causality test, e.g., \"A Granger causality test confirms...\" but it does not mention out-of-sample evaluation with temporal dependence or whether the signal survives it.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s1",
+      "section": "related_work",
+      "text": "Another adjacent paper used news and Reddit sentiment together with historical prices in an LSTM framework and reported a low test RMSE, along with a positive estimate of future Bitcoin movement from social sentiment [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 reports an LSTM with sentiment inputs and \"the lowest test RMSE of 434.87\" and also says \"social sentiment gives a good estimate of how future Bitcoin values may move.\"",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 reports an LSTM with sentiment inputs and \"the lowest test RMSE of 434.87\" and also says \"social sentiment gives a good estimate of how future Bitcoin values may move.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s2",
+      "section": "related_work",
+      "text": "That result suggests that sentiment can complement price history in a predictive model, but it does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "partial",
+      "reason": "S05 says the LSTM uses \"historical price of various cryptocurrencies\" together with \"the sentiment of news articles and the sentiment of Reddit posts\" (supporting complementing price history), but it does not state that it \"does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation.\"",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S05 says the LSTM uses \"historical price of various cryptocurrencies\" together with \"the sentiment of news articles and the sentiment of Reddit posts\" (supporting complementing price history), but it does not state that it \"does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p1-s4",
+      "section": "methodology",
+      "text": "Prior Bitcoin sentiment datasets have already been built from pre-processed Reddit posts and comments together with Bitcoin financial data, and related work has also collected data from public forums and established news outlets for Bitcoin sentiment analysis [@S04; @S06].",
+      "keys": [
+        "S04",
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S04 states the dataset includes \"pre-processed Reddit posts and comments... along with Bitcoin’s financial data\" and S06 states data collection from \"Bitcointalk.org\" plus \"established news sources such as Bloomberg and the Wall Street Journal\".",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 states the dataset includes \"pre-processed Reddit posts and comments... along with Bitcoin’s financial data\" and S06 states data collection from \"Bitcointalk.org\" plus \"established news sources such as Bloomberg and the Wall Street Journal\".",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p1-s5",
+      "section": "methodology",
+      "text": "Prior work on social sentiment forecasting has likewise used Google News and Reddit posts as predictive inputs for future Bitcoin value [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly focuses on \"using social sentiment as a feature to predict future Bitcoin value\" and \"consider Google News and Reddit posts,\" and reports an LSTM using \"the sentiment of news articles\" and \"the sentiment of Reddit posts.\"",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p1-s5",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly focuses on \"using social sentiment as a feature to predict future Bitcoin value\" and \"consider Google News and Reddit posts,\" and reports an LSTM using \"the sentiment of news articles\" and \"the sentiment of Reddit posts.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p2-s4",
+      "section": "methodology",
+      "text": "Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums [@S04; @S06].",
+      "keys": [
+        "S04",
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "S04 provides \"a ready-to-use dataset\" for \"Bitcoin Reddit Sentiment\" based on \"pre-processed Reddit posts and comments,\" and S06 collects from \"established news sources\" and multiple channels including \"/r/btc and /r/Bitcoin\" and \"Bitcointalk.org\".",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p2-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 provides \"a ready-to-use dataset\" for \"Bitcoin Reddit Sentiment\" based on \"pre-processed Reddit posts and comments,\" and S06 collects from \"established news sources\" and multiple channels including \"/r/btc and /r/Bitcoin\" and \"Bitcointalk.org\".",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p2-s5",
+      "section": "methodology",
+      "text": "That literature motivates using public sentiment as an observable input rather than a hidden or market-derived label [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "partial",
+      "reason": "S05 supports using sentiment directly as a feature/input (e.g., \"social sentiment as a feature to predict future Bitcoin value\"), but it does not say this is \"rather than a hidden or market-derived label.\"",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p2-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S05 supports using sentiment directly as a feature/input (e.g., \"social sentiment as a feature to predict future Bitcoin value\"), but it does not say this is \"rather than a hidden or market-derived label.\"",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p3-s4",
+      "section": "methodology",
+      "text": "Prior direction-forecasting work has shown that random forests can outperform logit models for Bitcoin direction, and that technical indicators can dominate the feature ranking [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "Supported because S01 states both that “random forests predict Bitcoin and gold price directions with a higher degree of accuracy than logit models” and that “technical indicators are the most important features for predicting Bitcoin and gold price direction.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p3-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported because S01 states both that “random forests predict Bitcoin and gold price directions with a higher degree of accuracy than logit models” and that “technical indicators are the most important features for predicting Bitcoin and gold price direction.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p3-s5",
+      "section": "methodology",
+      "text": "Other work has argued that non-price-related Bitcoin features contribute negligibly, which makes a direct baseline comparison necessary [@S13].",
+      "keys": [
+        "S13"
+      ],
+      "verdict": "partial",
+      "reason": "Partially supported because S13 explicitly says “The relevance of other Bitcoin-related features that are not price-related is negligible,” but it does not mention that a “direct baseline comparison” is necessary.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p3-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "Partially supported because S13 explicitly says “The relevance of other Bitcoin-related features that are not price-related is negligible,” but it does not mention that a “direct baseline comparison” is necessary.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p4-s4",
+      "section": "methodology",
+      "text": "Prior work on forecast losses has argued that classical error functions can be poorly matched to buy/sell decisions, and that directional losses can improve hyperparameter selection and out-of-sample investment quality [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "Supported because S08 says MADL “solving important problems of classical forecast error functions” for buy/sell signals and also reports it “enables us to select better hyperparameters… and obtain more efficient investment strategies… on the out-of-sample data.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p4-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported because S08 says MADL “solving important problems of classical forecast error functions” for buy/sell signals and also reports it “enables us to select better hyperparameters… and obtain more efficient investment strategies… on the out-of-sample data.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s1",
+      "section": "conclusion",
+      "text": "The paper will conclude by assessing whether public sentiment is a stable incremental predictor or instead a weak, regime-sensitive complement to market features, especially when weak to moderate links and null causality results have been reported for sentiment inputs in Bitcoin settings [@S06; @S14; @S04].",
+      "keys": [
+        "S06",
+        "S14",
+        "S04"
+      ],
+      "verdict": "partial",
+      "reason": "Partially supported because S14 reports “no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and S06 reports “weak to moderate correlations,” but S06 also reports a “Granger causality test confirms the predictive causality of the sentiment,” and the evidence does not support the claimed stability vs “regime-sensitive” complement framing.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s1",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "Partially supported because S14 reports “no ‘causality’ from Social Media sentiment to cryptocurrencies returns” and S06 reports “weak to moderate correlations,” but S06 also reports a “Granger causality test confirms the predictive causality of the sentiment,” and the evidence does not support the claimed stability vs “regime-sensitive” complement framing.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s2",
+      "section": "conclusion",
+      "text": "It will frame price-based features as the main comparator and will emphasize whether the public sentiment feature set can still improve a daily bitcoin direction forecast after the stronger price-only baseline is taken as the reference point [@S01; @S13].",
+      "keys": [
+        "S01",
+        "S13"
+      ],
+      "verdict": "contradicted",
+      "reason": "Contradicted because S13 claims “The relevance of other Bitcoin-related features that are not price-related is negligible,” which is inconsistent with the sentence’s claim that a “public sentiment feature set can still improve a daily bitcoin direction forecast” after a stronger price-only baseline.",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s2",
+        "verdict": "contradicted",
+        "issues": [],
+        "reason": "Contradicted because S13 claims “The relevance of other Bitcoin-related features that are not price-related is negligible,” which is inconsistent with the sentence’s claim that a “public sentiment feature set can still improve a daily bitcoin direction forecast” after a stronger price-only baseline.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s3",
+      "section": "conclusion",
+      "text": "The discussion will summarize findings in directional accuracy, directional F1, and out-of-sample terms, so that any interpretation stays tied to forecast utility rather than fit alone [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "partial",
+      "reason": "Partially supported because S08 discusses using the loss function to improve “efficient buy/sell signals” and reports out-of-sample results via “risk-adjusted return metrics on the out-of-sample data,” but it does not mention summarizing “directional F1.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s3",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "Partially supported because S08 discusses using the loss function to improve “efficient buy/sell signals” and reports out-of-sample results via “risk-adjusted return metrics on the out-of-sample data,” but it does not mention summarizing “directional F1.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s4",
+      "section": "conclusion",
+      "text": "Any positive or null finding will then be positioned against prior sentiment studies that reported promising but inconsistent forecasting effects, including work that found strong backtest gains and work that claimed future movement could be estimated from social sentiment [@S20; @S05].",
+      "keys": [
+        "S20",
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "Supported because S20 reports “Backtesting these signals… yielded robust Sharpe ratios,” and S05 states “social sentiment gives a good estimate of how future Bitcoin values may move.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported because S20 reports “Backtesting these signals… yielded robust Sharpe ratios,” and S05 states “social sentiment gives a good estimate of how future Bitcoin values may move.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "reaudit": [
+    {
+      "problem_sentence_id": "related_work-p1-s4",
+      "text": "That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "S20 reports up to an 11% improvement in short-term trend prediction accuracy, 89.6% curated-event accuracy, and robust Sharpe ratios up to 5.07/3.73 across three market regimes (“up to an 11% improvement in short-term trend prediction accuracy…”, “accuracy of 89.6% on a curated dataset…”, “robust Sharpe ratios of up to 5.07… and 3.73…”).",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S20 reports up to an 11% improvement in short-term trend prediction accuracy, 89.6% curated-event accuracy, and robust Sharpe ratios up to 5.07/3.73 across three market regimes (“up to an 11% improvement in short-term trend prediction accuracy…”, “accuracy of 89.6% on a curated dataset…”, “robust Sharpe ratios of up to 5.07… and 3.73…”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "problem_sentence_id": "related_work-p2-s4",
+      "text": "This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "partial",
+      "reason": "S06 finds “weak to moderate correlations… with… movements in price and volume from 1 to 5 days after” sentiment and that a “Granger causality test” supports predictive causality, which supports tracking but does not address the authors’ evaluation as “careful temporal evaluation” beyond 1–5 day horizons (“from 1 to 5 days after…”; “A Granger causality test…”).",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p2-s4",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S06 finds “weak to moderate correlations… with… movements in price and volume from 1 to 5 days after” sentiment and that a “Granger causality test” supports predictive causality, which supports tracking but does not address the authors’ evaluation as “careful temporal evaluation” beyond 1–5 day horizons (“from 1 to 5 days after…”; “A Granger causality test…”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "problem_sentence_id": "conclusion-p1-s2",
+      "text": "It will frame price-based features as the main comparator and will emphasize whether non-price-related Bitcoin features add anything beyond the price-based baseline in a daily bitcoin direction forecast [@S01; @S13].",
+      "keys": [
+        "S01",
+        "S13"
+      ],
+      "verdict": "partial",
+      "reason": "S13 directly states “The relevance of other Bitcoin-related features that are not price-related is negligible,” supporting emphasizing a price-based baseline and whether non-price features add beyond it, but S01 does not address non-price feature additivity and only discusses feature importance broadly (“technical indicators are the most important features…”).",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "repair/conclusion-p1-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S13 directly states “The relevance of other Bitcoin-related features that are not price-related is negligible,” supporting emphasizing a price-based baseline and whether non-price features add beyond it, but S01 does not address non-price feature additivity and only discusses feature importance broadly (“technical indicators are the most important features…”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "batches": {
+    "draft": [
+      {
+        "batch": 1,
+        "targets": [
+          "draft/introduction-p1-s2",
+          "draft/introduction-p1-s3",
+          "draft/introduction-p1-s4",
+          "draft/introduction-p1-s5",
+          "draft/introduction-p2-s2",
+          "draft/introduction-p2-s3",
+          "draft/introduction-p2-s4",
+          "draft/introduction-p2-s5"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "3960b4e4029cfbde6ddc64b3fae30348bc948a94a0cb614ba4963336b53fabc1",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      },
+      {
+        "batch": 2,
+        "targets": [
+          "draft/introduction-p2-s6",
+          "draft/introduction-p2-s7",
+          "draft/introduction-p3-s2",
+          "draft/introduction-p3-s3",
+          "draft/related_work-p1-s2",
+          "draft/related_work-p1-s3",
+          "draft/related_work-p1-s4",
+          "draft/related_work-p2-s2"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "1fb45c76eae7a4ddd25497f8ad8133297e030d9487ec69eee4496ca4c1c4fec8",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      },
+      {
+        "batch": 3,
+        "targets": [
+          "draft/related_work-p2-s3",
+          "draft/related_work-p2-s4",
+          "draft/related_work-p3-s1",
+          "draft/related_work-p3-s2",
+          "draft/methodology-p1-s4",
+          "draft/methodology-p1-s5",
+          "draft/methodology-p2-s4",
+          "draft/methodology-p2-s5"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "76ec05df97f05848e180f68187e0a6696be759c637521113d9e2c5a7d0c0445e",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      },
+      {
+        "batch": 4,
+        "targets": [
+          "draft/methodology-p3-s4",
+          "draft/methodology-p3-s5",
+          "draft/methodology-p4-s4",
+          "draft/conclusion-p1-s1",
+          "draft/conclusion-p1-s2",
+          "draft/conclusion-p1-s3",
+          "draft/conclusion-p1-s4"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "f938bf08d6092ff094f0dec0e888fb489eeda4999c8c3775eb5622c3a173b887",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      }
+    ],
+    "reaudit": [
+      {
+        "batch": 1,
+        "targets": [
+          "repair/related_work-p1-s4",
+          "repair/related_work-p2-s4",
+          "repair/conclusion-p1-s2"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "73266c0fa42ddbafae2098f3facefb858732148d38424a8e9fe54edd6dfddcff",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      }
+    ]
+  }
+}

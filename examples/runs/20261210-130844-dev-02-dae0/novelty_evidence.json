@@ -1,0 +1,164 @@
+[
+  {
+    "id": "E13-1",
+    "source_key": "S13",
+    "kind": "background",
+    "quote": "Previous studies have shown that closing price alone is not enough to forecast stock market series.",
+    "paraphrase": "The paper states that closing price alone is insufficient to forecast stock market time series.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-2",
+    "source_key": "S13",
+    "kind": "method",
+    "quote": "We introduce a new set of time series and demonstrate that a subset is necessary to improve directional accuracy based on a machine learning ensemble.",
+    "paraphrase": "The paper proposes a machine learning ensemble approach using a new set of time series to improve directional accuracy.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-3",
+    "source_key": "S13",
+    "kind": "finding",
+    "quote": "We found that the most relevant time series that contribute to improving directional accuracy are Open, High and Low, with the largest contribution of Low in combination with an ensemble of Gated Recurrent Unit network and a baseline forecast.",
+    "paraphrase": "The paper reports that Open, High, and Low are the most relevant time series for improving directional accuracy, with Low contributing most when combined with a Gated Recurrent Unit ensemble.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-4",
+    "source_key": "S13",
+    "kind": "finding",
+    "quote": "The relevance of other Bitcoin-related features that are not price-related is negligible.",
+    "paraphrase": "The paper claims that non-price-related Bitcoin features have negligible relevance.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E13-5",
+    "source_key": "S13",
+    "kind": "finding",
+    "quote": "The proposed method delivers similar performance to the state-of-the-art when observing directional accuracy.",
+    "paraphrase": "The paper reports that its method achieves performance similar to state of the art in directional accuracy.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-1",
+    "source_key": "S14",
+    "kind": "background",
+    "quote": "In this paper, we leverage the predictive power of Twitter and Reddit sentiment together with Google Trends indexes and volume to forecast the log returns of ten cryptocurrencies.",
+    "paraphrase": "The paper uses Twitter and Reddit sentiment together with Google Trends indexes and volume to forecast log returns of ten cryptocurrencies.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-2",
+    "source_key": "S14",
+    "kind": "method",
+    "quote": "We evaluate the performance of LASSO-VAR using daily data from January 2018 to January 2022.",
+    "paraphrase": "The paper evaluates a LASSO-VAR model using daily data from January 2018 to January 2022.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-3",
+    "source_key": "S14",
+    "kind": "finding",
+    "quote": "In a 30 days recursive forecast, we can retrieve the correct direction of the actual series more than 50% of the time.",
+    "paraphrase": "In a 30-day recursive forecast, the model retrieves the correct direction more than 50% of the time.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E14-4",
+    "source_key": "S14",
+    "kind": "finding",
+    "quote": "Results show no \"causality\" from Social Media sentiment to cryptocurrencies returns",
+    "paraphrase": "The paper reports no causality from Social Media sentiment to cryptocurrency returns based on its Granger causality test.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-1",
+    "source_key": "S16",
+    "kind": "method",
+    "quote": "In this paper we propose a deep recurrent architecture for the probabilistic modelling of high-frequency market prices, important for the risk management of automated trading systems.",
+    "paraphrase": "The paper proposes a deep recurrent architecture for probabilistic modeling of high-frequency market prices.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-2",
+    "source_key": "S16",
+    "kind": "method",
+    "quote": "Our proposed architecture incorporates probabilistic mixture models into deep recurrent neural networks.",
+    "paraphrase": "The proposed architecture uses probabilistic mixture models inside deep recurrent neural networks.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-3",
+    "source_key": "S16",
+    "kind": "finding",
+    "quote": "We show that our model outperforms the benchmark models in both a metric-based test and in a simulated trading scenario",
+    "paraphrase": "The paper reports that its model outperforms benchmark models in both metric-based testing and a simulated trading scenario.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-4",
+    "source_key": "S16",
+    "kind": "dataset",
+    "quote": "We train our models on high-frequency Bitcoin market data and evaluate them against benchmark models obtained from the literature.",
+    "paraphrase": "The models are trained on high-frequency Bitcoin market data and evaluated against literature benchmark models.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-1",
+    "source_key": "S20",
+    "kind": "background",
+    "quote": "Financial Sentiment Analysis (FSA) traditionally relies on human-annotated sentiment labels to infer investor sentiment and forecast market movements.",
+    "paraphrase": "The paper states that traditional financial sentiment analysis relies on human-annotated sentiment labels to infer investor sentiment and forecast market movements.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-2",
+    "source_key": "S20",
+    "kind": "method",
+    "quote": "To test this hypothesis, a market-derived labeling approach is proposed to assign tweet labels based on ensuing short-term price trends, enabling the language model to capture the relationship between textual signals and market dynamics directly.",
+    "paraphrase": "The paper proposes a market-derived labeling approach that assigns tweet labels based on ensuing short-term price trends.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-3",
+    "source_key": "S20",
+    "kind": "finding",
+    "quote": "A domain-specific language model was fine-tuned on these labels, achieving up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks.",
+    "paraphrase": "The paper reports that its domain-specific language model achieved up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-4",
+    "source_key": "S20",
+    "kind": "finding",
+    "quote": "Moreover, by incorporating market and temporal context through prompt-tuning, the proposed context-aware language model demonstrated an accuracy of 89.6% on a curated dataset of 227 impactful Bitcoin-related news events with significant market impacts.",
+    "paraphrase": "The paper reports that incorporating market and temporal context via prompt-tuning yields 89.6% accuracy on a dataset of 227 impactful Bitcoin-related news events.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E20-5",
+    "source_key": "S20",
+    "kind": "finding",
+    "quote": "Backtesting these signals across three distinct market regimes yielded robust Sharpe ratios of up to 5.07 in trending markets and 3.73 in neutral markets.",
+    "paraphrase": "The paper reports robust Sharpe ratios up to 5.07 in trending markets and 3.73 in neutral markets from backtesting across three market regimes.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

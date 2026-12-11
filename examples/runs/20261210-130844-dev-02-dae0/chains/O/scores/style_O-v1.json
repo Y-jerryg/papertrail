@@ -1,0 +1,275 @@
+{
+  "score": {
+    "version_id": "O-v1",
+    "text_sha256": "33bc26a35ce5082bf90b45e2c691794f9f071eafba70ee97a8d8ca7608d33f86",
+    "words": 2046,
+    "weighted_total": 11.5,
+    "density": 5.620723,
+    "by_category": {
+      "scaffolding": 0.0,
+      "hedge_stack": 0.0,
+      "triad": 0.0,
+      "promo": 0.5,
+      "symmetry": 8.0,
+      "transition": 0.0,
+      "lexical": 0.0,
+      "construction": 0.0,
+      "significance": 0.0,
+      "superficial_ing": 0.0,
+      "vague_connection": 0.0,
+      "ai_vocab": 0.5,
+      "copula_avoidance": 0.0,
+      "negative_parallelism": 2.0,
+      "corrective_framing": 0.0,
+      "vague_attribution": 0.0,
+      "stiff_synonym": 0.0,
+      "about_the_document": 0.5,
+      "staged_opener": 0.0,
+      "repeated_opening": 0.0,
+      "borrowed_authority": 0.0
+    },
+    "by_section": {
+      "abstract": {
+        "words": 174,
+        "weighted_total": 2.5,
+        "density": 14.367816
+      },
+      "introduction": {
+        "words": 453,
+        "weighted_total": 0.5,
+        "density": 1.103753
+      },
+      "related_work": {
+        "words": 438,
+        "weighted_total": 3.5,
+        "density": 7.990868
+      },
+      "methodology": {
+        "words": 481,
+        "weighted_total": 2.0,
+        "density": 4.158004
+      },
+      "experiments": {
+        "words": 361,
+        "weighted_total": 3.0,
+        "density": 8.310249
+      },
+      "conclusion": {
+        "words": 139,
+        "weighted_total": 0.0,
+        "density": 0.0
+      }
+    }
+  },
+  "lint_config": {
+    "weights": {
+      "scaffolding": 1.0,
+      "hedge_stack": 1.0,
+      "triad_strong": 1.0,
+      "triad_weak": 0.0,
+      "promo_strong": 1.0,
+      "promo_weak": 0.5,
+      "symmetry": 2.0,
+      "symmetry_minor": 1.0,
+      "transition": 1.0,
+      "connector_density": 1.0,
+      "lexical": 0.5,
+      "construction": 0.5,
+      "significance": 0.5,
+      "superficial_ing": 0.5,
+      "vague_connection": 0.5,
+      "ai_vocab": 0.5,
+      "copula_avoidance": 0.5,
+      "negative_parallelism": 0.5,
+      "corrective_framing": 0.5,
+      "vague_attribution": 0.5,
+      "stiff_synonym": 0.5,
+      "about_the_document": 0.5,
+      "staged_opener": 0.5,
+      "repeated_opening": 0.5,
+      "borrowed_authority": 0.5
+    },
+    "hedges_per_sentence": 3,
+    "sentence_len_cv_min": 0.3,
+    "paragraph_len_cv_min": 0.15,
+    "connector_share_max": 0.35,
+    "uniform_paragraph_share": 0.75,
+    "em_dash_per_300_words": 2,
+    "word_weights": {},
+    "target_density": null,
+    "rule_set": "v2"
+  },
+  "findings": {
+    "abstract": [
+      {
+        "category": "about_the_document",
+        "rule": "about_the_document",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 0,
+        "match": "This paper addresses",
+        "hint": "Write about the subject, not about what the paper or section does; planned work stays planned.",
+        "source": "extra"
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.09",
+        "hint": "Mix short and long sentences; do not pad or split artificially.",
+        "source": "v1"
+      }
+    ],
+    "introduction": [
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.0,
+        "paragraph": 1,
+        "sentence": 3,
+        "match": "study sentiment, price, and volume dynamics",
+        "hint": "Keep a list of three only if all three items are factual and needed.",
+        "source": "v1"
+      },
+      {
+        "category": "promo",
+        "rule": "promo_weak",
+        "weight": 0.5,
+        "paragraph": 1,
+        "sentence": 5,
+        "match": "robust",
+        "hint": "Replace the adjective with the measurable property it stands for.",
+        "source": "v1"
+      },
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.0,
+        "paragraph": 1,
+        "sentence": 6,
+        "match": "labeling scheme, contextual information, and backtesting design",
+        "hint": "Keep a list of three only if all three items are factual and needed.",
+        "source": "v1"
+      }
+    ],
+    "related_work": [
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.0,
+        "paragraph": 0,
+        "sentence": 3,
+        "match": "market-derived labeling, modeling, and backtesting can",
+        "hint": "Keep a list of three only if all three items are factual and needed.",
+        "source": "v1"
+      },
+      {
+        "category": "negative_parallelism",
+        "rule": "negative_parallelism",
+        "weight": 0.5,
+        "paragraph": 2,
+        "sentence": 2,
+        "match": "rather than",
+        "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "symmetry",
+        "rule": "paragraph_length_uniform",
+        "weight": 1.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "paragraph-length CV=0.11",
+        "hint": "Vary paragraph length.",
+        "source": "v1"
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.24",
+        "hint": "Mix short and long sentences; do not pad or split artificially.",
+        "source": "v1"
+      }
+    ],
+    "methodology": [
+      {
+        "category": "triad",
+        "rule": "triad_weak",
+        "weight": 0.0,
+        "paragraph": 1,
+        "sentence": 2,
+        "match": "spanning news, subreddits, and forums",
+        "hint": "Keep a list of three only if all three items are factual and needed.",
+        "source": "v1"
+      },
+      {
+        "category": "negative_parallelism",
+        "rule": "negative_parallelism",
+        "weight": 0.5,
+        "paragraph": 3,
+        "sentence": 0,
+        "match": "rather than",
+        "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "ai_vocab",
+        "rule": "ai_vocab",
+        "weight": 0.5,
+        "paragraph": 3,
+        "sentence": 1,
+        "match": "matters",
+        "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "symmetry",
+        "rule": "paragraph_length_uniform",
+        "weight": 1.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "paragraph-length CV=0.15",
+        "hint": "Vary paragraph length.",
+        "source": "v1"
+      }
+    ],
+    "experiments": [
+      {
+        "category": "negative_parallelism",
+        "rule": "negative_parallelism",
+        "weight": 0.5,
+        "paragraph": 0,
+        "sentence": 1,
+        "match": "rather than",
+        "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "negative_parallelism",
+        "rule": "negative_parallelism",
+        "weight": 0.5,
+        "paragraph": 1,
+        "sentence": 3,
+        "match": "rather than",
+        "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+        "source": "wikipedia"
+      },
+      {
+        "category": "symmetry",
+        "rule": "sentence_length_uniform",
+        "weight": 2.0,
+        "paragraph": -1,
+        "sentence": -1,
+        "match": "sentence-length CV=0.24",
+        "hint": "Mix short and long sentences; do not pad or split artificially.",
+        "source": "v1"
+      }
+    ],
+    "conclusion": []
+  }
+}

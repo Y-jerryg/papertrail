@@ -1,0 +1,95 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "section:conclusion",
+  "kind": "section",
+  "section": "conclusion",
+  "reason_codes": [
+    "audit:meaning"
+  ],
+  "reasons": [
+    "audit:meaning: meaning_preserved is false (Shifted framing from the study asking a direct yes/no question about whether the metric tracks user-visible support status to a more general prescription that the metric should be assessed against that judgment.)"
+  ],
+  "original": "Reliable attribution matters because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17]. This study therefore asks a direct question: does the proposed metric track the support status that people actually see when they inspect cited passages? If it does, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores.\n\nThe analysis will also yield a claim-level error taxonomy that separates fully supported, partially supported, unsupported, and mismatched citations. That taxonomy should help distinguish cases where the retrieval step failed, cases where the citation was attached to the wrong statement, and cases where generation introduced unsupported content. Taken together, this claim-level perspective should make it easier to pinpoint whether a failure is best addressed through retrieval, citation selection, or generation changes.",
+  "candidate": "Reliable attribution is important because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17]. The proposed metric should therefore be assessed against the support status that people actually see when they inspect cited passages. If it tracks that judgment well, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores.\n\nThe analysis will also yield a claim-level error taxonomy that separates fully supported, partially supported, unsupported, and mismatched citations. That taxonomy should help distinguish cases where the retrieval step failed, cases where the citation was attached to the wrong statement, and cases where generation introduced unsupported content. Taken together, this claim-level perspective should make it easier to pinpoint whether a failure is best addressed through retrieval, citation selection, or generation changes.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.15",
+      "hint": "Mix short and long sentences; do not pad or split artificially.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "ai_vocab",
+      "rule": "ai_vocab",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 0,
+      "match": "matters",
+      "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+      "source": "wikipedia"
+    },
+    {
+      "category": "construction",
+      "rule": "rhetorical_question",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 1,
+      "match": "This study therefore asks a direct question: does the propos",
+      "hint": "State the claim instead of asking.",
+      "source": "v1"
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 143,
+        "words_after": 143,
+        "length_ratio": 1.0,
+        "fk_before": 16.89,
+        "fk_after": 17.06
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 3.0,
+      "section_weighted_after": 2.5
+    }
+  },
+  "soft_flags": [],
+  "audit": {
+    "auditor": "revision",
+    "target": "section:conclusion",
+    "verdict": "fail",
+    "issues": [
+      "Shifted framing from the study asking a direct yes/no question about whether the metric tracks user-visible support status to a more general prescription that the metric should be assessed against that judgment."
+    ],
+    "reason": null,
+    "checks": {
+      "meaning_preserved": false,
+      "citation_attachment_ok": true,
+      "fluency_ok": true
+    },
+    "model": "openai:gpt-5.4-nano",
+    "prompt_id": "revision_audit@v1"
+  },
+  "style_before": 3.0,
+  "style_after": 2.5,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "6ca773d9e65d4f5064cba3d71b027b34617cc643bc0943fa94d6b49be537e5c0",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

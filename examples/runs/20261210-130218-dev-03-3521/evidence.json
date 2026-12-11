@@ -1,0 +1,272 @@
+[
+  {
+    "id": "E01-1",
+    "source_key": "S01",
+    "kind": "background",
+    "quote": "Blockchain provides the unique and accountable channel for financial forensics by mining its open and immutable transaction data.",
+    "paraphrase": "The paper states that blockchain’s open and immutable transaction data provides an accountable channel for financial forensics.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-2",
+    "source_key": "S01",
+    "kind": "dataset",
+    "quote": "First, we contribute the Elliptic++dataset, which extends the Elliptic transaction dataset to include over 822k Bitcoin wallet addresses (nodes), each with 56 features, and 1.27M temporal interactions.",
+    "paraphrase": "The paper introduces the Elliptic++dataset, extending Elliptic to include over 822k wallet addresses with 56 features and 1.27M temporal interactions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-3",
+    "source_key": "S01",
+    "kind": "method",
+    "quote": "Second, we perform fraud detection tasks on all four graphs by using diverse machine learning algorithms.",
+    "paraphrase": "The paper claims it performs fraud detection tasks on all four graphs using diverse machine learning algorithms.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-4",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "We show that adding enhanced features from the address-to-address and the address-transaction graphs not only assists in effectively detecting both illicit transactions and illicit addresses, but also assists in gaining in-depth understanding of the root cause of money laundering vulnerabilities in cryptocurrency transactions and the strategies for fraud detection and prevention.",
+    "paraphrase": "The paper reports that enhanced features from the address-to-address and address-transaction graphs improve detecting illicit transactions and illicit addresses.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-1",
+    "source_key": "S02",
+    "kind": "background",
+    "quote": "Elliptic data—one of the largest Bitcoin transaction graphs—has admitted promising results in many studies using classical supervised learning and graph convolutional network models for anti-money laundering.",
+    "paraphrase": "The paper says that many studies have used classical supervised learning and GCN models on Elliptic data for anti-money laundering, but few consider its temporal information and results were not very satisfactory.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-2",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "In this paper, we develop a classification model that combines long-short-term memory with GCN—referred to as temporal-GCN—that classifies the illicit transactions of Elliptic data using its transaction’s features only.",
+    "paraphrase": "The paper proposes a temporal-GCN classification model that combines long-short-term memory with a GCN to classify illicit transactions using transaction features only.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-3",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "Uncertainties for active learning are obtained using Monte-Carlo dropout (MC-dropout) and Monte-Carlo based adversarial attack (MC-AA) which are Bayesian approximations.",
+    "paraphrase": "The paper describes an active learning framework that obtains uncertainties using Monte-Carlo dropout and Monte-Carlo based adversarial attack as Bayesian approximations.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-4",
+    "source_key": "S02",
+    "kind": "finding",
+    "quote": "Our main finding is that temporal-GCN model has attained significant success in comparison to the previous studies with the same experimental settings on the same dataset.",
+    "paraphrase": "The paper reports its main finding that the temporal-GCN model achieves significant success compared with previous studies under the same experimental settings on the same dataset.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-1",
+    "source_key": "S03",
+    "kind": "background",
+    "quote": "Money laundering has urged the need for machine learning algorithms for combating illicit services in the blockchain of cryptocurrencies due to its increasing complexity.",
+    "paraphrase": "The paper motivates using machine learning to combat illicit blockchain services because money laundering has increasing complexity.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-2",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "This paper proposes a novel method named recurrent graph neural network model that extracts the temporal and graph topology of Bitcoin data to perform node classification as licit/illicit transactions.",
+    "paraphrase": "The paper proposes a recurrent graph neural network that extracts temporal and graph topology features to classify Bitcoin transactions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-3",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "The proposed model performs sequential predictions that rely on recent labelled transactions designated by antecedent neighbouring features.",
+    "paraphrase": "The proposed model performs sequential predictions based on recently labeled transactions and antecedent neighboring features.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-1",
+    "source_key": "S04",
+    "kind": "background",
+    "quote": "Illicit activity in cryptocurrency has increased dramatically over the years. Bitcoin mechanics allow for users to mask their identity through obfuscation techniques.",
+    "paraphrase": "The paper states that illicit activity in cryptocurrency has increased over time and that Bitcoin transactions enable identity masking via obfuscation techniques.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-2",
+    "source_key": "S04",
+    "kind": "method",
+    "quote": "In this paper, we propose two graph preprocessing methods to improve performance and robustness of our node classification GNN models in identifying illicit transactions in the Bitcoin network.",
+    "paraphrase": "The paper proposes two graph preprocessing methods to improve performance and robustness of node classification GNN models for identifying illicit transactions in Bitcoin.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-3",
+    "source_key": "S04",
+    "kind": "method",
+    "quote": "Our methods focus on graph restructuring through measuring the connectivity of nodes in a graph, and the similarity of the underlying features each node possesses.",
+    "paraphrase": "The paper says its preprocessing methods focus on graph restructuring using node connectivity and node feature similarity.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-4",
+    "source_key": "S04",
+    "kind": "finding",
+    "quote": "We demonstrate the graph restructuring methodologies on five GNN architectures and empirically show an improvement of evaluation metrics when compared against the unprocessed graph dataset.",
+    "paraphrase": "The paper reports that applying its graph restructuring methods improves evaluation metrics compared with using the unprocessed graph dataset.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-1",
+    "source_key": "S05",
+    "kind": "background",
+    "quote": "Criminals have become increasingly experienced in using cryptocurrencies, such as Bitcoin, for money laundering.",
+    "paraphrase": "The paper states that criminals increasingly use cryptocurrencies like Bitcoin for money laundering, enabled by hiding identities and transferring large amounts of dirty funds digitally.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-2",
+    "source_key": "S05",
+    "kind": "method",
+    "quote": "This paper proposed Inspection-L, a graph neural network (GNN) framework based on a self-supervised Deep Graph Infomax (DGI) and Graph Isomorphism Network (GIN), with supervised learning algorithms, namely Random Forest (RF), to detect illicit transactions for anti-money laundering (AML).",
+    "paraphrase": "The paper proposes Inspection-L, a GNN framework using self-supervised Deep Graph Infomax (DGI) and Graph Isomorphism Network (GIN) combined with supervised learning via Random Forest for AML detection.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-3",
+    "source_key": "S05",
+    "kind": "finding",
+    "quote": "To the best of our knowledge, our proposal is the first to apply self-supervised GNNs to the problem of AML in Bitcoin.",
+    "paraphrase": "The paper claims it is the first to apply self-supervised GNNs to AML in Bitcoin.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-4",
+    "source_key": "S05",
+    "kind": "dataset",
+    "quote": "The proposed method was evaluated on the Elliptic dataset and shows that our approach outperforms the state-of-the-art in terms of key classification metrics, which demonstrates the potential of self-supervised GNN in the detection of illicit cryptocurrency transactions.",
+    "paraphrase": "The paper reports evaluation of the proposed method on the Elliptic dataset.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-1",
+    "source_key": "S06",
+    "kind": "definition",
+    "quote": "Subgraph representation learning is a technique for analyzing local structures (or shapes) within complex networks.",
+    "paraphrase": "The paper defines subgraph representation learning as a technique for analyzing local structures within complex networks using scalable GNNs.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-2",
+    "source_key": "S06",
+    "kind": "background",
+    "quote": "We posit that certain domain applications, such as anti-money laundering (AML), are inherently subgraph problems and mainstream graph techniques have been operating at a suboptimal level of abstraction.",
+    "paraphrase": "The paper argues that anti-money laundering is inherently a subgraph problem and that mainstream graph techniques operate at a suboptimal level of abstraction.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-3",
+    "source_key": "S06",
+    "kind": "dataset",
+    "quote": "we introduce Elliptic2, a large graph dataset containing 122K labeled subgraphs of Bitcoin clusters within a background graph consisting of 49M node clusters and 196M edge transactions.",
+    "paraphrase": "The paper introduces Elliptic2 as a large graph dataset with 122K labeled subgraphs within a much larger background graph.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-4",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "Taken together, we find immediate practical value in this approach and the potential for a new standard in anti-money laundering and forensic analytics in cryptocurrencies and other financial networks.",
+    "paraphrase": "The paper states that its approach has immediate practical value and potential to become a new standard in AML and forensic analytics.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-1",
+    "source_key": "S07",
+    "kind": "dataset",
+    "quote": "We have selected the Elliptic Bitcoin Dataset. This data set is a graph data set generated from an anonymous blockchain.",
+    "paraphrase": "The paper states that it uses the Elliptic Bitcoin Dataset, described as a graph dataset generated from an anonymous blockchain.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-2",
+    "source_key": "S07",
+    "kind": "definition",
+    "quote": "Each transaction is mapped to real entities with two categories: licit and illicit. Some of them are not labeled.",
+    "paraphrase": "The paper defines the labels in the dataset as two categories, licit and illicit, with some transactions unlabeled.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-3",
+    "source_key": "S07",
+    "kind": "method",
+    "quote": "We have run different algorithms for predicting illicit transactions like Logistic Regression, Long Short Term Memory, Support Vector Machine, Random Forest, and a variation of Graph Neural Networks, which is called Graph Convolution Network (GCN).",
+    "paraphrase": "The paper reports using a Graph Convolution Network (GCN) as a variation of Graph Neural Networks for predicting illicit transactions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-1",
+    "source_key": "S08",
+    "kind": "background",
+    "quote": "The Elliptic Bitcoin Dataset is the standard benchmark for detecting illicit Bitcoin transactions, yet statistical filter selection on its 165 anonymized features has, to our knowledge, been evaluated only under cross-validation or without reported results.",
+    "paraphrase": "The paper states that the Elliptic dataset is a standard benchmark for detecting illicit Bitcoin transactions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-2",
+    "source_key": "S08",
+    "kind": "method",
+    "quote": "We quantify the significance and effect size of every feature with the Mann–Whitney U test, Benjamini–Hochberg correction, Cohen’s d, and Cliff’s delta, measure their stability across 49 time steps, and test whether rankings fitted on the training steps alone help classification under a temporal split (training steps 1–34, test steps 35–49).",
+    "paraphrase": "The study quantifies feature significance and effect size using specified statistical tests and measures, and evaluates stability across time steps and temporal splits.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-3",
+    "source_key": "S08",
+    "kind": "finding",
+    "quote": "Although 141 of 165 features remain significant after correction (approximately, given transaction dependence), only nine reach at least a medium effect size (Cohen’s d > 0.5), led by feature_53 (d = 0.913).",
+    "paraphrase": "After correction, most features remain significant, but only a small number achieve at least a medium effect size, led by feature_53.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-4",
+    "source_key": "S08",
+    "kind": "finding",
+    "quote": "The ranked subsets performed no better than equal-size random subsets for the tabular classifiers, whereas the Cohen’s d subsets outperformed every random subset tested for the evaluated GCN.",
+    "paraphrase": "For tabular classifiers, top feature subsets do not outperform equal-size random subsets, but effect-size subsets improve performance for the evaluated GCN.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

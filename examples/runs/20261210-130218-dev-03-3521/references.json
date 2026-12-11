@@ -1,0 +1,146 @@
+{
+  "style": "numeric, in order of first citation; entries built by code from the sources' metadata",
+  "version_id": "O-v2",
+  "references": [
+    {
+      "number": 1,
+      "key": "S01",
+      "entry": "Youssef Elmougy, Ling Liu (2023). Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics. Knowledge Discovery and Data Mining. arXiv:2306.06108. doi:10.1145/3580305.3599803. https://www.semanticscholar.org/paper/75c4f0f3afc809f446daa157851a2c5a2af6075c",
+      "title": "Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics",
+      "authors": [
+        "Youssef Elmougy",
+        "Ling Liu"
+      ],
+      "year": 2023,
+      "venue": "Knowledge Discovery and Data Mining",
+      "doi": "10.1145/3580305.3599803",
+      "arxiv_id": "2306.06108",
+      "url": "https://www.semanticscholar.org/paper/75c4f0f3afc809f446daa157851a2c5a2af6075c",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction"
+      ],
+      "citations": 2
+    },
+    {
+      "number": 2,
+      "key": "S12",
+      "entry": "Run-Lin Liang, Simon Trimborn, N. V. van Giersbergen (2026). Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation. arXiv:2611.04000. https://www.semanticscholar.org/paper/b8966273cc30ddcdd24fa805e6f67bda6c64a2e8",
+      "title": "Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation",
+      "authors": [
+        "Run-Lin Liang",
+        "Simon Trimborn",
+        "N. V. van Giersbergen"
+      ],
+      "year": 2026,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2611.04000",
+      "url": "https://www.semanticscholar.org/paper/b8966273cc30ddcdd24fa805e6f67bda6c64a2e8",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work"
+      ],
+      "citations": 4
+    },
+    {
+      "number": 3,
+      "key": "S02",
+      "entry": "Ismail Alarab, Simant Prakoonwit (2022). Graph-Based LSTM for Anti-money Laundering: Experimenting Temporal Graph Convolutional Network with Bitcoin Data. Neural Processing Letters. doi:10.1007/s11063-022-10904-8. https://www.semanticscholar.org/paper/005068f0ec70e22950830230e4bd1868e430a8cd",
+      "title": "Graph-Based LSTM for Anti-money Laundering: Experimenting Temporal Graph Convolutional Network with Bitcoin Data",
+      "authors": [
+        "Ismail Alarab",
+        "Simant Prakoonwit"
+      ],
+      "year": 2022,
+      "venue": "Neural Processing Letters",
+      "doi": "10.1007/s11063-022-10904-8",
+      "arxiv_id": null,
+      "url": "https://www.semanticscholar.org/paper/005068f0ec70e22950830230e4bd1868e430a8cd",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "related_work",
+      "cited_in": [
+        "related_work"
+      ],
+      "citations": 2
+    },
+    {
+      "number": 4,
+      "key": "S06",
+      "entry": "Claudio Bellei, Muhua Xu, Ross Phillips, et al. (2024). The Shape of Money Laundering: Subgraph Representation Learning on the Blockchain with the Elliptic2 Dataset. arXiv:2404.19109. https://arxiv.org/abs/2404.19109",
+      "title": "The Shape of Money Laundering: Subgraph Representation Learning on the Blockchain with the Elliptic2 Dataset",
+      "authors": [
+        "Claudio Bellei",
+        "Muhua Xu",
+        "Ross Phillips",
+        "Tom Robinson",
+        "Mark Weber",
+        "Tim Kaler",
+        "Charles E. Leiserson",
+        "Arvind",
+        "Jie Chen"
+      ],
+      "year": 2024,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2404.19109",
+      "url": "https://arxiv.org/abs/2404.19109",
+      "source_db": "arxiv",
+      "first_cited_in": "related_work",
+      "cited_in": [
+        "related_work"
+      ],
+      "citations": 2
+    }
+  ],
+  "uncited_sources": [
+    {
+      "key": "S03",
+      "title": "Robust recurrent graph convolutional network approach based sequential prediction of illicit transactions in cryptocurrencies",
+      "year": 2023
+    },
+    {
+      "key": "S04",
+      "title": "FraudLens: Graph Structural Learning for Bitcoin Illicit Activity Identification",
+      "year": 2023
+    },
+    {
+      "key": "S05",
+      "title": "Inspection-L: Self-Supervised GNN Node Embeddings for Money Laundering Detection in Bitcoin",
+      "year": 2022
+    },
+    {
+      "key": "S07",
+      "title": "Graph convolution network for fraud detection in bitcoin transactions",
+      "year": 2025
+    },
+    {
+      "key": "S08",
+      "title": "Statistical Feature Analysis for Illicit Bitcoin Transaction Detection: An Empirical Study Using the Elliptic Dataset",
+      "year": 2026
+    },
+    {
+      "key": "S13",
+      "title": "LLM-Guided Subgraph Synthesis for Bitcoin Money Laundering Detection",
+      "year": 2026
+    },
+    {
+      "key": "S14",
+      "title": "Coverage and Protocol-Aware Evaluation of Risk Enrichment and Graph-Tabular Learning for Anti-Money Laundering and Fraud Detection",
+      "year": 2026
+    },
+    {
+      "key": "S17",
+      "title": "Money Laundering Detection Based on Suspicious Subgraph in Bitcoin Networks",
+      "year": 2025
+    },
+    {
+      "key": "S21",
+      "title": "Machine learning methods to detect money laundering in the bitcoin blockchain in the presence of label scarcity",
+      "year": 2020
+    }
+  ]
+}

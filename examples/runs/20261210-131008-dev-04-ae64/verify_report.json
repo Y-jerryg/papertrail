@@ -1,0 +1,247 @@
+{
+  "stage_version": 1,
+  "prompts": {
+    "support_audit": "support_audit@v1",
+    "repair": "repair@v2",
+    "check_retry": "check_retry@v1"
+  },
+  "models": {
+    "judge": "openai:gpt-5.4-nano",
+    "writer": "openai:gpt-5.4-mini"
+  },
+  "batch_size": 8,
+  "novelty_claims_forbidden": false,
+  "draft_sha256": "a9d75b1273933f02669bc563ba90883c0ed81d93f17c4d3e39565d79730f3bb6",
+  "v0_sha256": "e4a441dbd289a4326d78474e56ed5351d4a9c1ea741eff842fc1f422f0b43571",
+  "v0_strategy": "repair",
+  "summary": {
+    "sentences_draft": 73,
+    "cited_sentences_draft": 16,
+    "verdicts_draft": {
+      "supported": 11,
+      "partial": 4,
+      "unsupported": 1,
+      "contradicted": 0
+    },
+    "errors_draft": {},
+    "warnings_draft": {
+      "uncited_prior_work": 2
+    },
+    "problem_sentences": 1,
+    "repaired": 1,
+    "deleted": 0,
+    "deleted_in_repair_round": 0,
+    "deleted_in_final_check": 0,
+    "reaudited_sentences": 1,
+    "verdicts_reaudit": {
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "cited_sentences_v0": 16,
+    "verdicts_v0": {
+      "supported": 11,
+      "partial": 5,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "partial_flagged": 5,
+    "errors_v0": {},
+    "warnings_v0": {
+      "uncited_prior_work": 2
+    },
+    "words_draft_total": 2026,
+    "words_v0_total": 2023
+  },
+  "checks": {
+    "draft": {
+      "sentences": 73,
+      "cited_sentences": 16,
+      "failing_sentences": 0,
+      "errors": {},
+      "warnings": {
+        "uncited_prior_work": 2
+      },
+      "findings": [
+        {
+          "sentence_id": "introduction-p1-s1",
+          "section": "introduction",
+          "text": "Citation quality has become a central concern in RAG, but prior work shows that cited answers can still be unreliable.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('prior work') without a citation marker"
+            }
+          ]
+        },
+        {
+          "sentence_id": "related_work-p1-s1",
+          "section": "related_work",
+          "text": "Prior work on citation verification has largely treated support checking as part of the generation pipeline rather than as an evaluation target.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Prior work') without a citation marker"
+            }
+          ]
+        }
+      ]
+    },
+    "v0": {
+      "sentences": 73,
+      "cited_sentences": 16,
+      "failing_sentences": 0,
+      "errors": {},
+      "warnings": {
+        "uncited_prior_work": 2
+      },
+      "findings": [
+        {
+          "sentence_id": "introduction-p1-s1",
+          "section": "introduction",
+          "text": "Citation quality has become a central concern in RAG, but prior work shows that cited answers can still be unreliable.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('prior work') without a citation marker"
+            }
+          ]
+        },
+        {
+          "sentence_id": "related_work-p1-s1",
+          "section": "related_work",
+          "text": "Prior work on citation verification has largely treated support checking as part of the generation pipeline rather than as an evaluation target.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Prior work') without a citation marker"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "repair": {
+    "sections": [
+      {
+        "section": "experiments",
+        "problem_ids": {
+          "P1": "experiments-p2-s2"
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "repair@v2",
+            "cache_key": "5e82d3a86a6d55a6f1519872a469c4235afa8f8d7bd78c06db13ced84afd2716",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": [],
+            "reply": {
+              "items": [
+                {
+                  "item_id": "P1",
+                  "action": "rewrite",
+                  "text": "We will also use expert annotations and supporting evidence to compare automatic judgments against human labels, following related work on faithfulness and relevance evaluation and on fine-grained scientific claim verification [@S04; @S07]."
+                }
+              ]
+            }
+          }
+        ],
+        "problems_left": []
+      }
+    ],
+    "items": [
+      {
+        "sentence_id": "experiments-p2-s2",
+        "section": "experiments",
+        "text": "We will also compute correlation between the aggregated score and human support judgments at the answer level, since the benchmarked evaluators in related work are used to compare automatic judgments against expert annotations [@S04; @S07].",
+        "keys": [
+          "S04",
+          "S07"
+        ],
+        "problems": [
+          "the support audit judged it unsupported: The cited evidence describes LLM-as-a-judge benchmarking and expert annotations for faithfulness/relevance (S04) and a benchmark setup with expert evidence (S07), but it does not mention computing “correlation … at the answer level” between aggregated scores and human judgments."
+        ],
+        "error_codes": [],
+        "audit_verdict": "unsupported",
+        "audit_reason": "The cited evidence describes LLM-as-a-judge benchmarking and expert annotations for faithfulness/relevance (S04) and a benchmark setup with expert evidence (S07), but it does not mention computing “correlation … at the answer level” between aggregated scores and human judgments.",
+        "repair_action": "rewrite",
+        "rewrite": "We will also use expert annotations and supporting evidence to compare automatic judgments against human labels, following related work on faithfulness and relevance evaluation and on fine-grained scientific claim verification [@S04; @S07].",
+        "rewrite_problems": [],
+        "reaudit": [
+          {
+            "text": "We will also use expert annotations and supporting evidence to compare automatic judgments against human labels, following related work on faithfulness and relevance evaluation and on fine-grained scientific claim verification [@S04; @S07].",
+            "verdict": "partial",
+            "reason": "S07 states that SciVer provides “expert-annotated supporting evidence” (“To enable fine-grained evaluation, each example includes expert-annotated supporting evidence.”) and that experiments show “a substantial performance gap between these models and human experts on SciVer” (“Our experiment reveals a substantial performance gap between these models and human experts on SciVer.”), but S04 only says expert annotators assess faithfulness and relevance (“generating responses… which are then assessed by expert annotators for faithfulness and relevance”) without explicitly describing comparing automatic judgments against human labels.",
+            "target": "repair/experiments-p2-s2"
+          }
+        ],
+        "outcome": "repaired",
+        "reason": null,
+        "new_sentences": [
+          "We will also use expert annotations and supporting evidence to compare automatic judgments against human labels, following related work on faithfulness and relevance evaluation and on fine-grained scientific claim verification [@S04; @S07]."
+        ]
+      }
+    ]
+  },
+  "final_deletions": [],
+  "words": {
+    "budgets": {
+      "abstract": [
+        150,
+        200
+      ],
+      "introduction": [
+        350,
+        450
+      ],
+      "related_work": [
+        350,
+        450
+      ],
+      "methodology": [
+        350,
+        450
+      ],
+      "experiments": [
+        300,
+        400
+      ],
+      "conclusion": [
+        120,
+        180
+      ]
+    },
+    "draft": {
+      "abstract": 174,
+      "introduction": 380,
+      "related_work": 434,
+      "methodology": 487,
+      "experiments": 392,
+      "conclusion": 159
+    },
+    "v0": {
+      "abstract": 174,
+      "introduction": 380,
+      "related_work": 434,
+      "methodology": 487,
+      "experiments": 389,
+      "conclusion": 159
+    }
+  },
+  "totals": {
+    "cost_usd": 0.0,
+    "model_calls": 4,
+    "cache_hits": 4,
+    "elapsed_s": 0.026
+  }
+}

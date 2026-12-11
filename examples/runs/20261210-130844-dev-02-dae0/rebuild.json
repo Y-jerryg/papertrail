@@ -1,0 +1,6 @@
+{
+  "model_calls": 58,
+  "first_cost_usd": 0.1205,
+  "first_model_seconds": 182,
+  "about": "What this paper's model answers cost, and how much model time they took, when they were first written (2026-12-03 to 2026-12-10). Traced call by call in ledger/calls.jsonl of the machine that made them. See REBUILD_NOTE.md."
+}

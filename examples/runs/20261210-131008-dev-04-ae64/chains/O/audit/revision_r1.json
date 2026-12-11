@@ -1,0 +1,213 @@
+{
+  "chain": "O",
+  "round": 1,
+  "parent_id": "v0",
+  "prompt": "revision_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "pairs": [
+    {
+      "pair_id": "1",
+      "target": "section:abstract",
+      "kind": "section",
+      "soft_flags": [],
+      "before": "Citation quality in retrieval-augmented generation remains difficult to assess because strong-looking cited answers can still contain unsupported statements, and existing answer-level metrics may obscure mixed-support responses. Prior work on citation verification and faithfulness has shown that citations can be unreliable, but it leaves open how to evaluate support at the level where failures often occur: individual claims within an answer. We address this by proposing a claim-level support score that decomposes each cited response using atomic claim splitting and judges each claim against the cited evidence available to the model. For each claim-passage pair, we use a support classifier to determine whether the passage supports, contradicts, or is unrelated to the claim, and then aggregate these judgments into an answer-level score. We will evaluate the method on a citation-bearing RAG evaluation set, comparing it against citation recall, FActScore-style support, and related faithfulness metrics. Evaluation will focus on human support agreement, using annotated claim-support labels to measure how closely the proposed score aligns with expert judgments, especially for answers that mix supported and unsupported claims.",
+      "after": "Citation quality in retrieval-augmented generation remains difficult to assess because strong-looking cited answers can still contain unsupported statements, and existing answer-level metrics may obscure mixed-support responses. Prior work on citation verification and faithfulness has shown that citations can be unreliable, but it leaves open how to evaluate support where failures often occur: individual claims within an answer. We address this by proposing a claim-level support score that decomposes each cited response using atomic claim splitting and judges each claim against the cited evidence available to the model. For each claim-passage pair, we use a support classifier to determine whether the passage supports, contradicts, or is unrelated to the claim. We then aggregate these judgments into an answer-level score. We will evaluate the method on a citation-bearing RAG evaluation set, comparing it against citation recall, FActScore-style support, and related faithfulness metrics, with evaluation focused on human support agreement using annotated claim-support labels to measure how closely the proposed score aligns with expert judgments, especially for answers that mix supported and unsupported claims.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "section:abstract",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    },
+    {
+      "pair_id": "2",
+      "target": "section:introduction",
+      "kind": "section",
+      "soft_flags": [
+        {
+          "check": "direction",
+          "before_up_down": [
+            6,
+            0
+          ],
+          "after_up_down": [
+            5,
+            0
+          ]
+        }
+      ],
+      "before": "Citation quality has become a central concern in RAG, but prior work shows that cited answers can still be unreliable. One study defines citation faithfulness as genuine reliance on cited documents rather than post-rationalized support, and reports that up to 57% of citations lack faithfulness. Another line of work introduces VeriCite as a framework for rigorously validating supporting evidence and improving answer attribution, and reports that it can improve citation quality while maintaining answer correctness [@S01; @S02].\n\nThese findings suggest that strong-looking citations do not guarantee that every statement in an answer is actually supported. Existing factuality metrics such as FActScore and citation recall can also overestimate factuality when paragraphs contain entity ambiguity or other cases that are difficult to judge as a whole, which motivates a finer-grained evaluation of support [@S05]. In other words, a paragraph-level score may miss the fact that some claims are supported while others are not.\n\nWe propose to evaluate cited RAG answers by decomposing each response into atomic claims and scoring whether each claim is supported by the cited passages. This claim-level support score is intended to make support judgments more local and more interpretable than answer-level citation summaries. It also aligns the evaluation target with the unit at which many failures actually occur: a response may contain a mix of supported statements, unsupported statements, and statements that are only partially covered by the cited evidence.\n\nWe will compare the resulting claim-level support score against citation-recall-style and faithfulness-style metrics on the same responses. The goal is to measure when these metrics agree and when they diverge, especially on examples where one cited passage supports only part of a claim or where different claims in the same answer have different evidence status. We expect that this comparison will expose cases in which broader citation-quality measures treat an answer as acceptable even though one or more atomic claims remain unsupported.\n\nA claim-level entailment analysis should therefore provide a sharper diagnostic of citation quality than coarse metrics alone. In particular, we hypothesize that it will identify unsupported claims that broader citation-quality measures miss, especially in responses that mix supported and unsupported statements. If that hypothesis holds, the analysis will offer a more precise way to study where citation errors arise and how they affect the reliability of cited RAG outputs.",
+      "after": "Citation quality has become a central concern in RAG, but prior work shows that cited answers can still be unreliable. One study defines citation faithfulness as genuine reliance on cited documents. It reports that up to 57% of citations lack faithfulness.\n\nAnother line of work introduces VeriCite as a framework for rigorously validating supporting evidence and improving answer attribution, and reports that it can improve citation quality while maintaining answer correctness [@S01; @S02]. These findings suggest that strong-looking citations do not guarantee that every statement in an answer is actually supported.\n\nExisting factuality metrics such as FActScore and citation recall can also overestimate factuality when paragraphs contain entity ambiguity or other cases that are difficult to judge as a whole, which motivates a finer-grained evaluation of support [@S05]. A paragraph-level score may miss the fact that some claims are supported while others are not.\n\nWe propose to evaluate cited RAG answers by decomposing each response into atomic claims and scoring whether each claim is supported by the cited passages. The claim-level support score makes support judgments more local and more interpretable than answer-level citation summaries. It also aligns the evaluation target with the unit at which many failures actually occur: a response may contain a mix of supported statements, unsupported statements, and statements that are only partially covered by the cited evidence.\n\nWe will compare the resulting claim-level support score against citation-recall-style and faithfulness-style metrics on the same responses. The goal is to measure when these metrics agree and when they diverge, especially on examples where one cited passage supports only part of a claim or where different claims in the same answer have different evidence status. We expect that this comparison will expose cases in which broader citation-quality measures treat an answer as acceptable even though one or more atomic claims remain unsupported.",
+      "outcome": "fail",
+      "record": {
+        "auditor": "revision",
+        "target": "section:introduction",
+        "verdict": "fail",
+        "issues": [
+          "Substantial content removed: the final paragraph beginning “A claim-level entailment analysis should therefore provide a sharper diagnostic…” was dropped in the after text."
+        ],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": false,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    },
+    {
+      "pair_id": "3",
+      "target": "section:related_work",
+      "kind": "section",
+      "soft_flags": [],
+      "before": "Prior work on citation verification has largely treated support checking as part of the generation pipeline rather than as an evaluation target. One study introduced VeriCite as a framework to validate supporting evidence and improve answer attribution, using a three-stage process in which generated claims are verified with NLI, supporting evidence is selected, and the final answer is refined; experiments across open-source LLMs and datasets reported better citation quality while preserving answer correctness [@S02]. This line of work establishes that claim verification can improve attributed generation, but it leaves open whether the same verification signal should be used after generation to score cited answers directly. Our work differs by turning claim-level entailment into the object of evaluation, so the score is used to audit cited responses rather than to guide a generator.\n\nA related thread defines citation faithfulness as genuine reliance on the cited documents rather than post-rationalized support, and reports substantial unfaithfulness in practice. One paper found that many citations lack faithfulness because models often attach citations after the fact, with up to 57% of citations judged unfaithful, and argued that this undermines reliable attribution and user trust [@S01]. Another citation-focused generation approach used retrieval together with an NLI-based citation module and regenerated responses until all statements were supported by citations, showing improved hallucination handling on benchmark tasks [@S03]. These studies establish that support can be enforced or diagnosed at the response level, but they do not separate mixed responses into atomic claims to determine which parts are supported and which parts are not.\n\nBroader factuality metrics also motivate finer-grained evaluation. D-FActScore showed that citation recall and related factuality metrics can overestimate factuality for paragraphs with entity ambiguity, and that an enhanced metric can better assess such cases [@S05]. This suggests that paragraph-level aggregation can hide unsupported content when a response contains multiple entities or overlapping claims. Our proposal is meant to address that failure mode by splitting each cited answer into atomic claims and checking support claim by claim, which should make mixed-support outputs easier to diagnose.\n\nSeveral benchmark efforts provide annotated resources for judging cited outputs, but they target broader notions of quality. MEMERAG builds multilingual RAG examples and has expert annotators assess faithfulness and relevance, then uses the dataset to benchmark automatic judges [@S04]. SemanticCite verifies citation accuracy with full-text source analysis and a four-class claim-source relation scheme, supported by a manually annotated citation dataset with detailed alignments and metadata [@S17]. These resources show that citation verification can be benchmarked systematically, yet they leave open whether a simpler claim-level support score over cited passages will agree with human support judgments more closely than existing citation-quality metrics.",
+      "after": "Prior work on citation verification has largely treated support checking as part of the generation pipeline. One study introduced VeriCite as a framework to validate supporting evidence and improve answer attribution, using a three-stage process in which generated claims are verified with NLI, supporting evidence is selected, and the final answer is refined; experiments across open-source LLMs and datasets reported better citation quality while preserving answer correctness [@S02]. Our work differs by turning claim-level entailment into the object of evaluation, so the score is used to audit cited responses directly.\n\nA related thread defines citation faithfulness as genuine reliance on the cited documents, and it reports that models often attach citations after the fact. One paper found that many citations lack faithfulness because models often attach citations after the fact, with up to 57% of citations judged unfaithful, and argued that this undermines reliable attribution and user trust [@S01]. Another citation-focused generation approach used retrieval together with an NLI-based citation module and regenerated responses until all statements were supported by citations, showing improved hallucination handling on benchmark tasks [@S03]. These studies establish that support can be enforced or diagnosed at the response level, but they do not separate mixed responses into atomic claims to determine which parts are supported and which parts are not.\n\nBroader factuality metrics also motivate finer-grained evaluation. D-FActScore showed that citation recall and related factuality metrics can overestimate factuality for paragraphs with entity ambiguity, and that a better metric can assess such cases more accurately [@S05]. This suggests that paragraph-level aggregation can hide unsupported content when a response contains multiple entities or overlapping claims.\n\nSeveral benchmark efforts provide annotated resources for judging cited outputs, but they target broader notions of quality. MEMERAG builds multilingual RAG examples and has expert annotators assess faithfulness and relevance, then uses the dataset to benchmark automatic judges [@S04]. SemanticCite verifies citation accuracy with full-text source analysis and a four-class claim-source relation scheme, supported by a manually annotated citation dataset with detailed alignments and metadata [@S17]. These resources show that citation verification can be benchmarked systematically, yet they leave open whether a simpler claim-level support score over cited passages will agree with human support judgments more closely than existing citation-quality metrics.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "section:related_work",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    },
+    {
+      "pair_id": "4",
+      "target": "section:methodology",
+      "kind": "section",
+      "soft_flags": [
+        {
+          "check": "negation",
+          "before": 1,
+          "after": 2
+        }
+      ],
+      "before": "Our methodology will treat each cited answer as a sequence of atomic claims, where each claim is the smallest proposition that can be checked independently against the passages the model cited. We will annotate a citation-bearing RAG evaluation set by first splitting the response into these atomic claims and then linking each claim to the cited passages that were available to the model at generation time. This design assumes that a response can be decomposed into checkable units without changing the intended meaning, and that the cited passages are the appropriate evidence pool for judging support. The reason for this design is to avoid the dilution that occurs when one supported statement and one unsupported statement are judged only at the paragraph level. We will keep the annotation protocol explicit so that each claim-passage link records whether the passage is being used as direct support, partial support, or a distractor for the claim.\n\nFor each claim-passage pair, we will apply an NLI-based verifier or a pairwise support classifier that assigns one of three labels: supported, contradicted, or unrelated. Prior work on citation generation has used retrieval together with an NLI-based citation module, and VeriCite similarly inserts NLI-based claim verification into a multi-stage pipeline, while another study uses a four-class scheme to capture nuanced claim-source relations; these designs motivate using NLI-style labeling as the core support test [@S03; @S02; @S17]. We will map the pairwise labels into a claim-level support score, with supported pairs contributing positively, contradicted pairs contributing negatively, and unrelated pairs contributing zero or near-zero weight under a fixed scoring rule. This score will be computed per claim and then aggregated per answer, so that an answer with mixed evidence status can be distinguished from one in which all claims are equally well supported. The aggregation rule will be defined once and held constant across systems so that differences reflect the underlying evidence quality rather than scoring artifacts. Because the output is claim based, the score should remain sensitive to cases where a cited passage supports only part of a claim or where different claims in the same response have different evidence status.\n\nWe will compare this method against baseline citation-quality scores computed on the same responses, including citation recall and FActScore-style support measures, together with related faithfulness-style metrics. This choice is motivated by prior work showing that FActScore and citation recall can overestimate factuality when content is hard to assess at the paragraph level, especially in the presence of entity ambiguity, and by a benchmark paper that uses automatic judges to evaluate multilingual outputs [@S05; @S04]. Our comparison will use the same response set, the same cited passages, and the same human annotations where available, so that the only variable is the evaluation criterion. The main assumption behind the comparison is that a claim-level score should be more sensitive than answer-level metrics to mixed-quality answers, because it isolates support for each atomic claim rather than averaging over the whole response.",
+      "after": "Our methodology will treat each cited answer as a sequence of atomic claims, where each claim is the smallest proposition that can be checked independently against the passages the model cited. We will annotate a citation-bearing RAG evaluation set by first splitting the response into these atomic claims and then linking each claim to the cited passages that were available to the model at generation time. This design assumes that a response can be decomposed into checkable units without changing the intended meaning, and that the cited passages are the appropriate evidence pool for judging support. We adopt this design to avoid the dilution that occurs when one supported statement and one unsupported statement are judged only at the paragraph level. The annotation protocol will remain explicit, and each claim-passage link will record whether the passage serves as direct support, partial support, or a distractor for the claim.\n\nFor each claim-passage pair, we will apply an NLI-based verifier or a pairwise support classifier that assigns one of three labels: supported, contradicted, or unrelated. Prior work on citation generation has used retrieval together with an NLI-based citation module, and VeriCite similarly inserts NLI-based claim verification into a multi-stage pipeline, while another study uses a four-class scheme to capture nuanced claim-source relations; these designs motivate using NLI-style labeling as the core support test [@S03; @S02; @S17]. We will map the pairwise labels into a claim-level support score. Supported pairs will contribute positively, contradicted pairs will contribute negatively, and unrelated pairs will contribute zero or near-zero weight under a fixed scoring rule. This score will be computed per claim and then aggregated per answer, so that an answer with mixed evidence status can be distinguished from one in which all claims are equally well supported. The aggregation rule will be defined once and held constant across systems, so that differences reflect the underlying evidence quality rather than scoring artifacts. Because the output is claim based, the score should remain sensitive to cases where a cited passage supports only part of a claim or where different claims in the same response have different evidence status.\n\nWe will compare this method against baseline citation-quality scores computed on the same responses, including citation recall and FActScore-style support measures, together with related faithfulness-style metrics. This choice is motivated by prior work showing that FActScore and citation recall can overestimate factuality when content is hard to assess at the paragraph level, especially in the presence of entity ambiguity, and by a benchmark paper that uses automatic judges to evaluate multilingual outputs [@S05; @S04]. Our comparison will use the same response set, the same cited passages, and the same human annotations where available. The only variable will be the evaluation criterion. The main assumption behind the comparison is that a claim-level score should be more sensitive than answer-level metrics to mixed-quality answers, because it isolates support for each atomic claim and does not average over the whole response.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "section:methodology",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    },
+    {
+      "pair_id": "5",
+      "target": "section:conclusion",
+      "kind": "section",
+      "soft_flags": [
+        {
+          "check": "negation",
+          "before": 1,
+          "after": 0
+        },
+        {
+          "check": "direction",
+          "before_up_down": [
+            3,
+            1
+          ],
+          "after_up_down": [
+            1,
+            0
+          ]
+        }
+      ],
+      "before": "Reliable attribution matters because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17]. In that sense, the conclusion of this study is not just whether a score is higher or lower, but whether it tracks the support status that people actually see when they inspect cited passages. If the proposed metric better matches human support labels, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores. The analysis will also yield a claim-level error taxonomy that separates fully supported, partially supported, unsupported, and mismatched citations. That taxonomy should help distinguish cases where the retrieval step failed, cases where the citation was attached to the wrong statement, and cases where generation introduced unsupported content. Taken together, this claim-level perspective should make it easier to pinpoint whether a failure is best addressed through retrieval, citation selection, or generation changes.",
+      "after": "Reliable attribution matters because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17]. This study therefore asks a direct question: does the proposed metric track the support status that people actually see when they inspect cited passages? If it does, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores.\n\nThe analysis will also yield a claim-level error taxonomy that separates fully supported, partially supported, unsupported, and mismatched citations. That taxonomy should help distinguish cases where the retrieval step failed, cases where the citation was attached to the wrong statement, and cases where generation introduced unsupported content. Taken together, this claim-level perspective should make it easier to pinpoint whether a failure is best addressed through retrieval, citation selection, or generation changes.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "section:conclusion",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt": "revision_audit@v1",
+      "cache_key": "b2f630cb977908e6b598579d288c951bba21b0edc5853a39017f9e47257cafaf",
+      "cache_hit": true,
+      "cost_usd": 0.0,
+      "problems": [],
+      "reply": {
+        "pairs": [
+          {
+            "pair_id": "Pair 1",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          },
+          {
+            "pair_id": "Pair 2",
+            "meaning_preserved": false,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": [
+              "Substantial content removed: the final paragraph beginning “A claim-level entailment analysis should therefore provide a sharper diagnostic…” was dropped in the after text."
+            ]
+          },
+          {
+            "pair_id": "Pair 3",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          },
+          {
+            "pair_id": "Pair 4",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          },
+          {
+            "pair_id": "Pair 5",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          }
+        ]
+      }
+    }
+  ],
+  "problems_left": []
+}

@@ -1,0 +1,10 @@
+{
+  "task_id": "DEV-04",
+  "area": "Checking whether citations in retrieval-augmented generation actually support the generated claims",
+  "given_idea": null,
+  "target_venue": "ACL",
+  "year_from": 2020,
+  "constraints": [],
+  "user_results": null,
+  "notes": "Generalisation smoke test. The team's earlier draft topic was in this area."
+}

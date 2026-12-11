@@ -1,0 +1,510 @@
+{
+  "version_id": "v0",
+  "prompt": "support_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "batch_size": 8,
+  "summary": {
+    "draft_cited_sentences": 10,
+    "draft_verdicts": {
+      "supported": 10,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "reaudited_sentences": 0,
+    "reaudit_verdicts": {
+      "supported": 0,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "v0_cited_sentences": 10,
+    "v0_verdicts": {
+      "supported": 10,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "spot_check": 0
+  },
+  "v0_sentences": [
+    {
+      "sentence_id": "introduction-p1-s1",
+      "section": "introduction",
+      "text": "Blockchain transaction data are attractive for financial forensics because the ledger is open and immutable, which makes it possible to trace activity over time and inspect the evidence trail directly [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S01: \"Blockchain provides the unique and accountable channel for financial forensics by mining its open and immutable transaction data.\" (E01-1).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S01: \"Blockchain provides the unique and accountable channel for financial forensics by mining its open and immutable transaction data.\" (E01-1).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s2",
+      "section": "introduction",
+      "text": "In Bitcoin AML research, one widely used benchmark introduced an address-level extension of Elliptic that adds more than 822k wallet addresses, 56 features per node, and 1.27M temporal interactions, and the same work reports fraud detection experiments across multiple graph formulations [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S01’s description of the benchmark: \"extends the Elliptic transaction dataset to include over 822k Bitcoin wallet addresses (nodes), each with 56 features, and 1.27M temporal interactions\" (E01-2) and \"perform fraud detection tasks on all four graphs\" (E01-3).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S01’s description of the benchmark: \"extends the Elliptic transaction dataset to include over 822k Bitcoin wallet addresses (nodes), each with 56 features, and 1.27M temporal interactions\" (E01-2) and \"perform fraud detection tasks on all four graphs\" (E01-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "Elliptic and Elliptic++ have since become standard Bitcoin forensics benchmarks and have been cited by many studies, but later work identified future information leakage in Elliptic++ because its positional split does not preserve temporal order [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets\" (E12-1) and \"identify future information leakage in Elliptic++... [where] positional data split does not respect temporal order\" (E12-2).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets\" (E12-1) and \"identify future information leakage in Elliptic++... [where] positional data split does not respect temporal order\" (E12-2).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One study proposed a temporal-GCN model that uses long short-term memory together with GCN layers to classify illicit transactions in Elliptic from transaction features only [@S02].",
+      "keys": [
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S02’s proposed model: \"we develop a classification model that combines long-short-term memory with GCN—referred to as temporal-GCN—that classifies the illicit transactions of Elliptic data using its transaction’s features only.\" (E02-2).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S02’s proposed model: \"we develop a classification model that combines long-short-term memory with GCN—referred to as temporal-GCN—that classifies the illicit transactions of Elliptic data using its transaction’s features only.\" (E02-2).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s3",
+      "section": "related_work",
+      "text": "The same study reported that this model achieved significant success relative to prior work under the same experimental settings on the same dataset [@S02].",
+      "keys": [
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "Supported directly by S02’s main finding: \"temporal-GCN model has attained significant success in comparison to the previous studies with the same experimental settings on the same dataset.\" (E02-4).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported directly by S02’s main finding: \"temporal-GCN model has attained significant success in comparison to the previous studies with the same experimental settings on the same dataset.\" (E02-4).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "One study argued that AML is naturally a subgraph problem and that standard graph methods may operate at a suboptimal abstraction level for that task [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S06’s argument: \"anti-money laundering (AML), are inherently subgraph problems and mainstream graph techniques have been operating at a suboptimal level of abstraction.\" (E06-2).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S06’s argument: \"anti-money laundering (AML), are inherently subgraph problems and mainstream graph techniques have been operating at a suboptimal level of abstraction.\" (E06-2).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s3",
+      "section": "related_work",
+      "text": "In that setting, the authors introduced Elliptic2, a large dataset with 122K labeled Bitcoin subgraphs embedded in a much larger background graph [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S06’s dataset introduction: \"we introduce Elliptic2, a large graph dataset containing 122K labeled subgraphs of Bitcoin clusters\" (E06-3).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S06’s dataset introduction: \"we introduce Elliptic2, a large graph dataset containing 122K labeled subgraphs of Bitcoin clusters\" (E06-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s2",
+      "section": "related_work",
+      "text": "Recent work notes that Elliptic and Elliptic++ are widely used benchmark datasets in Bitcoin forensics [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets in Bitcoin forensics\" (E12-1).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets in Bitcoin forensics\" (E12-1).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s3",
+      "section": "related_work",
+      "text": "The same work identifies future information leakage in Elliptic++ and shows that its positional data split does not respect temporal order [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "E12-2 states, \"We identify future information leakage in Elliptic++. Its positional data split does not respect temporal order,\" which directly matches the sentence’s claims about future information leakage in Elliptic++ and that its positional data split does not respect temporal order.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "E12-2 states, \"We identify future information leakage in Elliptic++. Its positional data split does not respect temporal order,\" which directly matches the sentence’s claims about future information leakage in Elliptic++ and that its positional data split does not respect temporal order.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s4",
+      "section": "related_work",
+      "text": "This establishes that benchmark design can materially affect apparent model performance, and it motivates leakage-resistant evaluation when comparing methods on Elliptic++ [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "E12-5 says, \"Once temporal ordering is enforced, the random forest (RF)'s strong predictive performance largely disappears...\" along with E12-2’s leakage finding about Elliptic++ split temporal order, which supports that benchmark design (temporal ordering in the split) affects apparent performance and motivates leakage-resistant evaluation for Elliptic++ (as described in the paper’s comparison).",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "E12-5 says, \"Once temporal ordering is enforced, the random forest (RF)'s strong predictive performance largely disappears...\" along with E12-2’s leakage finding about Elliptic++ split temporal order, which supports that benchmark design (temporal ordering in the split) affects apparent performance and motivates leakage-resistant evaluation for Elliptic++ (as described in the paper’s comparison).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "draft_audit": [
+    {
+      "sentence_id": "introduction-p1-s1",
+      "section": "introduction",
+      "text": "Blockchain transaction data are attractive for financial forensics because the ledger is open and immutable, which makes it possible to trace activity over time and inspect the evidence trail directly [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S01: \"Blockchain provides the unique and accountable channel for financial forensics by mining its open and immutable transaction data.\" (E01-1).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S01: \"Blockchain provides the unique and accountable channel for financial forensics by mining its open and immutable transaction data.\" (E01-1).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s2",
+      "section": "introduction",
+      "text": "In Bitcoin AML research, one widely used benchmark introduced an address-level extension of Elliptic that adds more than 822k wallet addresses, 56 features per node, and 1.27M temporal interactions, and the same work reports fraud detection experiments across multiple graph formulations [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S01’s description of the benchmark: \"extends the Elliptic transaction dataset to include over 822k Bitcoin wallet addresses (nodes), each with 56 features, and 1.27M temporal interactions\" (E01-2) and \"perform fraud detection tasks on all four graphs\" (E01-3).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S01’s description of the benchmark: \"extends the Elliptic transaction dataset to include over 822k Bitcoin wallet addresses (nodes), each with 56 features, and 1.27M temporal interactions\" (E01-2) and \"perform fraud detection tasks on all four graphs\" (E01-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "Elliptic and Elliptic++ have since become standard Bitcoin forensics benchmarks and have been cited by many studies, but later work identified future information leakage in Elliptic++ because its positional split does not preserve temporal order [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets\" (E12-1) and \"identify future information leakage in Elliptic++... [where] positional data split does not respect temporal order\" (E12-2).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets\" (E12-1) and \"identify future information leakage in Elliptic++... [where] positional data split does not respect temporal order\" (E12-2).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One study proposed a temporal-GCN model that uses long short-term memory together with GCN layers to classify illicit transactions in Elliptic from transaction features only [@S02].",
+      "keys": [
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S02’s proposed model: \"we develop a classification model that combines long-short-term memory with GCN—referred to as temporal-GCN—that classifies the illicit transactions of Elliptic data using its transaction’s features only.\" (E02-2).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S02’s proposed model: \"we develop a classification model that combines long-short-term memory with GCN—referred to as temporal-GCN—that classifies the illicit transactions of Elliptic data using its transaction’s features only.\" (E02-2).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s3",
+      "section": "related_work",
+      "text": "The same study reported that this model achieved significant success relative to prior work under the same experimental settings on the same dataset [@S02].",
+      "keys": [
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "Supported directly by S02’s main finding: \"temporal-GCN model has attained significant success in comparison to the previous studies with the same experimental settings on the same dataset.\" (E02-4).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported directly by S02’s main finding: \"temporal-GCN model has attained significant success in comparison to the previous studies with the same experimental settings on the same dataset.\" (E02-4).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "One study argued that AML is naturally a subgraph problem and that standard graph methods may operate at a suboptimal abstraction level for that task [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S06’s argument: \"anti-money laundering (AML), are inherently subgraph problems and mainstream graph techniques have been operating at a suboptimal level of abstraction.\" (E06-2).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S06’s argument: \"anti-money laundering (AML), are inherently subgraph problems and mainstream graph techniques have been operating at a suboptimal level of abstraction.\" (E06-2).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s3",
+      "section": "related_work",
+      "text": "In that setting, the authors introduced Elliptic2, a large dataset with 122K labeled Bitcoin subgraphs embedded in a much larger background graph [@S06].",
+      "keys": [
+        "S06"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S06’s dataset introduction: \"we introduce Elliptic2, a large graph dataset containing 122K labeled subgraphs of Bitcoin clusters\" (E06-3).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S06’s dataset introduction: \"we introduce Elliptic2, a large graph dataset containing 122K labeled subgraphs of Bitcoin clusters\" (E06-3).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s2",
+      "section": "related_work",
+      "text": "Recent work notes that Elliptic and Elliptic++ are widely used benchmark datasets in Bitcoin forensics [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets in Bitcoin forensics\" (E12-1).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S12: \"Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets in Bitcoin forensics\" (E12-1).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s3",
+      "section": "related_work",
+      "text": "The same work identifies future information leakage in Elliptic++ and shows that its positional data split does not respect temporal order [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "E12-2 states, \"We identify future information leakage in Elliptic++. Its positional data split does not respect temporal order,\" which directly matches the sentence’s claims about future information leakage in Elliptic++ and that its positional data split does not respect temporal order.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "E12-2 states, \"We identify future information leakage in Elliptic++. Its positional data split does not respect temporal order,\" which directly matches the sentence’s claims about future information leakage in Elliptic++ and that its positional data split does not respect temporal order.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s4",
+      "section": "related_work",
+      "text": "This establishes that benchmark design can materially affect apparent model performance, and it motivates leakage-resistant evaluation when comparing methods on Elliptic++ [@S12].",
+      "keys": [
+        "S12"
+      ],
+      "verdict": "supported",
+      "reason": "E12-5 says, \"Once temporal ordering is enforced, the random forest (RF)'s strong predictive performance largely disappears...\" along with E12-2’s leakage finding about Elliptic++ split temporal order, which supports that benchmark design (temporal ordering in the split) affects apparent performance and motivates leakage-resistant evaluation for Elliptic++ (as described in the paper’s comparison).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "E12-5 says, \"Once temporal ordering is enforced, the random forest (RF)'s strong predictive performance largely disappears...\" along with E12-2’s leakage finding about Elliptic++ split temporal order, which supports that benchmark design (temporal ordering in the split) affects apparent performance and motivates leakage-resistant evaluation for Elliptic++ (as described in the paper’s comparison).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "reaudit": [],
+  "batches": {
+    "draft": [
+      {
+        "batch": 1,
+        "targets": [
+          "draft/introduction-p1-s1",
+          "draft/introduction-p1-s2",
+          "draft/introduction-p1-s3",
+          "draft/related_work-p1-s2",
+          "draft/related_work-p1-s3",
+          "draft/related_work-p2-s2",
+          "draft/related_work-p2-s3",
+          "draft/related_work-p3-s2"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "105b958ff8c2b60f2736fdc195fa8384a7c272caf2f8dc155c2800ca5a01d381",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      },
+      {
+        "batch": 2,
+        "targets": [
+          "draft/related_work-p3-s3",
+          "draft/related_work-p3-s4"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "e79a1d8ce46387eb9d1df7a8ded7035b4ccf2711cdcc3e7624eb758f5ed542c6",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      }
+    ],
+    "reaudit": []
+  }
+}

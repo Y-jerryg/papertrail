@@ -1,0 +1,236 @@
+[
+  {
+    "id": "E01-1",
+    "source_key": "S01",
+    "kind": "background",
+    "quote": "This paper proposes prediction of the bitcoin return direction with logistic, discriminant analysis and machine learning classification techniques.",
+    "paraphrase": "The paper proposes predicting bitcoin return direction using logistic, discriminant analysis, and machine learning classification techniques.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-2",
+    "source_key": "S01",
+    "kind": "method",
+    "quote": "It extends the prediction of the bitcoin return direction using exogenous macroeconomic and financial variables which have been investigated as drivers of bitcoin return. We also use google trends as proxy for investors interest on bitcoin.",
+    "paraphrase": "The paper extends bitcoin return direction prediction using exogenous macroeconomic and financial variables and uses Google Trends as a proxy for investor interest.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-3",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "We conduct an in-sample and out-of-sample empirical analysis and achieve a misclassification error around 4% for in-sample evaluation and around 41% in out-of-sample empirical analysis.",
+    "paraphrase": "The paper reports misclassification errors of about 4% in-sample and about 41% out-of-sample.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-4",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "Ensemble learning trees based outperforms the other methods in both in-sample and out-of-sample analyses.",
+    "paraphrase": "Ensemble learning trees outperform the other methods in both in-sample and out-of-sample analyses.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-1",
+    "source_key": "S02",
+    "kind": "background",
+    "quote": "To extract abnormal profits from the bitcoin market, the machine learning and artificial intelligence (AI) assisted trading process has been used.",
+    "paraphrase": "The paper states that AI-assisted trading and machine learning have been used to extract abnormal profits from the bitcoin market.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-2",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "The proposed research study is more focused on leveraging the accurate forecast of bitcoin prices via the normalization of a particular dataset.",
+    "paraphrase": "The paper claims its research focuses on leveraging accurate forecasting of bitcoin prices using dataset normalization and an LSTM machine learning model.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-3",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "With the use of LSTM machine learning, this dataset has been trained to deploy a more accurate forecast of the bitcoin price.",
+    "paraphrase": "The paper asserts that it trains the normalized dataset with LSTM to produce a more accurate forecast of bitcoin price.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-4",
+    "source_key": "S02",
+    "kind": "finding",
+    "quote": "Furthermore, this research work has evaluated different machine learning methods and found that the suggested work delivers better results.",
+    "paraphrase": "The paper claims it evaluated different machine learning methods and found that the suggested work delivers better results.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-5",
+    "source_key": "S02",
+    "kind": "finding",
+    "quote": "Based on the resultant findings, the accuracy, recall, precision, and sensitivity of the test has been calculated.",
+    "paraphrase": "The paper states that it calculated accuracy, recall, precision, and sensitivity on the test based on its results.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-1",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "This paper applies deep learning models to predict Bitcoin price directions and the subsequent profitability of trading strategies based on these predictions.",
+    "paraphrase": "The paper applies multiple deep learning models and an ARIMA benchmark to predict Bitcoin price directions and then evaluate trading profitability from those predictions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-2",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "The study compares the performance of the convolutional neural network–long short-term memory (CNN–LSTM), long- and short-term time-series network, temporal convolutional network, and ARIMA (benchmark) models for predicting Bitcoin prices using on-chain data.",
+    "paraphrase": "The study compares CNN–LSTM, long- and short-term time-series network, temporal convolutional network, and ARIMA using on-chain data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-3",
+    "source_key": "S03",
+    "kind": "finding",
+    "quote": "Results indicate that combining Boruta feature selection with the CNN–LSTM model consistently outperforms other combinations, achieving an accuracy of 82.44%.",
+    "paraphrase": "Using Boruta feature selection with the CNN–LSTM model consistently yields the best results, reaching 82.44% accuracy.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-4",
+    "source_key": "S03",
+    "kind": "finding",
+    "quote": "The long-and-short buy-and-sell investment approach generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.",
+    "paraphrase": "Backtesting shows that a long-and-short buy-and-sell approach produces an annual return of 6654% when informed by higher-accuracy direction predictions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-5",
+    "source_key": "S03",
+    "kind": "finding",
+    "quote": "This study provides evidence of the potential profitability of predictive models in Bitcoin trading.",
+    "paraphrase": "The study claims evidence that predictive models may be profitable in Bitcoin trading.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-1",
+    "source_key": "S04",
+    "kind": "background",
+    "quote": "Some works in the literature show how Bitcoin's market sentiment correlates with its price fluctuations in the market.",
+    "paraphrase": "The paper states that research on Bitcoin has considered how market sentiment correlates with price fluctuations.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-2",
+    "source_key": "S04",
+    "kind": "limitation",
+    "quote": "However, papers that consider the sentiment of the market associated with financial Technical Analysis indicators in order to predict Bitcoin's price are still scarce.",
+    "paraphrase": "The paper claims that studies combining market sentiment with technical analysis indicators to predict Bitcoin price are scarce.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-3",
+    "source_key": "S04",
+    "kind": "method",
+    "quote": "In this paper, we present a novel approach for predicting Bitcoin price movements by combining the Fear&Greedy Index, a measure of market sentiment, Technical Analysis indicators, and the potential of Machine Learning algorithms.",
+    "paraphrase": "The paper presents an approach that combines the Fear&Greedy Index, technical indicators, and machine learning to predict Bitcoin price movements.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-4",
+    "source_key": "S04",
+    "kind": "finding",
+    "quote": "Our initial experiments demonstrate promising results considering investment returns, surpassing the Buy&Hold baseline, and offering valuable insights about the combination of indicators of sentiment and market in a cryptocurrency prediction model.",
+    "paraphrase": "The paper reports initial experiments that show promising results, including investment returns that surpass the Buy&Hold baseline.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-1",
+    "source_key": "S06",
+    "kind": "method",
+    "quote": "The study improves machine learning models including logistic regression (LR), decision trees (DT), random forests (RF), support vector machines (SVM), Xgboost, and artificial neural networks (ANN) by integrating established technical indicators.",
+    "paraphrase": "The study integrates conventional technical indicators into multiple machine learning models for forecasting Bitcoin price direction.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-2",
+    "source_key": "S06",
+    "kind": "method",
+    "quote": "By employing Optuna for hyperparameter optimization and the 'Time Series Split' technique for cross-validation, the study optimizes the models for time series data.",
+    "paraphrase": "The study uses Optuna for hyperparameter optimization and Time Series Split for cross-validation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-3",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "The results demonstrate that ML models, when integrated with technical indicators, significantly outperform predictions based solely on those indicators.",
+    "paraphrase": "The study reports that ML models using technical indicators outperform predictions based only on the indicators.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-4",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "The proposed ML approach achieves a test accuracy exceeding 65.15%, highlighting the potential synergy between traditional financial prediction tools and contemporary technology.",
+    "paraphrase": "The proposed ML approach achieves test accuracy exceeding 65.15%.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-1",
+    "source_key": "S08",
+    "kind": "background",
+    "quote": "In this note, we compare Bitcoin trading performance using two machine learning models-Light Gradient Boosting Machine (LightGBM) and Long Short-Term Memory (LSTM)-and two technical analysis-based strategies: Exponential Moving Average (EMA) crossover and a combination of Moving Average Convergence/Divergence with the Average Directional Index (MACD+ADX).",
+    "paraphrase": "The paper states that it compares machine learning models (LightGBM and LSTM) with technical analysis strategies (EMA crossover and MACD+ADX) for Bitcoin trading performance.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-2",
+    "source_key": "S08",
+    "kind": "background",
+    "quote": "This comparison was motivated by the U.S. Securities and Exchange Commission's (SEC) approval of the first spot Bitcoin exchange-traded funds (ETFs) on 2024-01-10.",
+    "paraphrase": "The paper says the comparison was motivated by SEC approval of the first spot Bitcoin ETFs on 2024-01-10.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-3",
+    "source_key": "S08",
+    "kind": "finding",
+    "quote": "Our results show that the LSTM model achieved a cumulative return of approximately 65.23% in under a year, significantly outperforming LightGBM, the EMA and MACD+ADX strategies, as well as the baseline buy-and-hold.",
+    "paraphrase": "The paper reports that the LSTM model achieved a cumulative return of approximately 65.23% in under a year.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-4",
+    "source_key": "S08",
+    "kind": "finding",
+    "quote": "This study highlights the potential for deeper integration of machine learning and technical analysis in the rapidly evolving cryptocurrency landscape.",
+    "paraphrase": "The paper concludes that deeper integration of machine learning and technical analysis may be promising in cryptocurrency markets.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

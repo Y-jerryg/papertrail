@@ -1,0 +1,203 @@
+{
+  "style": "numeric, in order of first citation; entries built by code from the sources' metadata",
+  "version_id": "O-v1",
+  "references": [
+    {
+      "number": 1,
+      "key": "S01",
+      "entry": "Jonas Wallat, Maria Heuss, M. de Rijke, et al. (2025). Correctness is not Faithfulness in Retrieval Augmented Generation Attributions. International Conference on the Theory of Information Retrieval. doi:10.1145/3731120.3744592. https://www.semanticscholar.org/paper/cdfe1fd4bae2e2e2b335621e3f97d5b963be3870",
+      "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
+      "authors": [
+        "Jonas Wallat",
+        "Maria Heuss",
+        "M. de Rijke",
+        "Avishek Anand"
+      ],
+      "year": 2025,
+      "venue": "International Conference on the Theory of Information Retrieval",
+      "doi": "10.1145/3731120.3744592",
+      "arxiv_id": null,
+      "url": "https://www.semanticscholar.org/paper/cdfe1fd4bae2e2e2b335621e3f97d5b963be3870",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work",
+        "conclusion"
+      ],
+      "citations": 3
+    },
+    {
+      "number": 2,
+      "key": "S02",
+      "entry": "Hao-Sheng Qian, Yi-Xing Fan, Jia-Feng Guo, et al. (2025). VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification. SIGIR-AP. arXiv:2510.11394. doi:10.1145/3767695.3769505. https://www.semanticscholar.org/paper/e56637c996902d30528ce77fdf51a8c71b55986a",
+      "title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+      "authors": [
+        "Hao-Sheng Qian",
+        "Yi-Xing Fan",
+        "Jia-Feng Guo",
+        "Ru-Qing Zhang",
+        "Qi Chen",
+        "Da-Wei Yin",
+        "Xue-Qi Cheng"
+      ],
+      "year": 2025,
+      "venue": "SIGIR-AP",
+      "doi": "10.1145/3767695.3769505",
+      "arxiv_id": "2510.11394",
+      "url": "https://www.semanticscholar.org/paper/e56637c996902d30528ce77fdf51a8c71b55986a",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work",
+        "methodology"
+      ],
+      "citations": 3
+    },
+    {
+      "number": 3,
+      "key": "S05",
+      "entry": "Cheng-Han Chiang, Hung-Yi Lee (2024). Merging Facts, Crafting Fallacies: Evaluating the Contradictory Nature of Aggregated Factual Claims in Long-Form Generations. Annual Meeting of the Association for Computational Linguistics. arXiv:2402.05629. doi:10.48550/arXiv.2402.05629. https://www.semanticscholar.org/paper/d49ee588e540ea9a75aead078c4bd6ac0580d308",
+      "title": "Merging Facts, Crafting Fallacies: Evaluating the Contradictory Nature of Aggregated Factual Claims in Long-Form Generations",
+      "authors": [
+        "Cheng-Han Chiang",
+        "Hung-Yi Lee"
+      ],
+      "year": 2024,
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "doi": "10.48550/arXiv.2402.05629",
+      "arxiv_id": "2402.05629",
+      "url": "https://www.semanticscholar.org/paper/d49ee588e540ea9a75aead078c4bd6ac0580d308",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work",
+        "methodology",
+        "experiments"
+      ],
+      "citations": 4
+    },
+    {
+      "number": 4,
+      "key": "S03",
+      "entry": "Wei-Tao Li, Jun-Kai Li, Wei-Zhi Ma, et al. (2024). Citation-Enhanced Generation for LLM-based Chatbots. Annual Meeting of the Association for Computational Linguistics. arXiv:2402.16063. doi:10.18653/v1/2024.acl-long.79. https://www.semanticscholar.org/paper/31e27369f64c51ffbfd9bc8e3cbb20705edc6bff",
+      "title": "Citation-Enhanced Generation for LLM-based Chatbots",
+      "authors": [
+        "Wei-Tao Li",
+        "Jun-Kai Li",
+        "Wei-Zhi Ma",
+        "Yang Liu"
+      ],
+      "year": 2024,
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "doi": "10.18653/v1/2024.acl-long.79",
+      "arxiv_id": "2402.16063",
+      "url": "https://www.semanticscholar.org/paper/31e27369f64c51ffbfd9bc8e3cbb20705edc6bff",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "related_work",
+      "cited_in": [
+        "related_work",
+        "methodology"
+      ],
+      "citations": 2
+    },
+    {
+      "number": 5,
+      "key": "S04",
+      "entry": "María Andrea Cruz Blandón, Jayasimha Talur, Bruno Charron, et al. (2025). MEMERAG: A Multilingual End-to-End Meta-Evaluation Benchmark for Retrieval Augmented Generation. Annual Meeting of the Association for Computational Linguistics. arXiv:2502.17163. doi:10.48550/arXiv.2502.17163. https://www.semanticscholar.org/paper/d3f5655b9d45eeb63928816161c1c9df9e11cfe9",
+      "title": "MEMERAG: A Multilingual End-to-End Meta-Evaluation Benchmark for Retrieval Augmented Generation",
+      "authors": [
+        "María Andrea Cruz Blandón",
+        "Jayasimha Talur",
+        "Bruno Charron",
+        "Dong Liu",
+        "Saab Mansour",
+        "Marcello Federico"
+      ],
+      "year": 2025,
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "doi": "10.48550/arXiv.2502.17163",
+      "arxiv_id": "2502.17163",
+      "url": "https://www.semanticscholar.org/paper/d3f5655b9d45eeb63928816161c1c9df9e11cfe9",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "related_work",
+      "cited_in": [
+        "related_work",
+        "methodology",
+        "experiments"
+      ],
+      "citations": 5
+    },
+    {
+      "number": 6,
+      "key": "S17",
+      "entry": "Sebastian Haan (2025). SemanticCite: Citation Verification with AI-Powered Full-Text Analysis and Evidence-Based Reasoning. arXiv:2511.16198. https://arxiv.org/abs/2511.16198",
+      "title": "SemanticCite: Citation Verification with AI-Powered Full-Text Analysis and Evidence-Based Reasoning",
+      "authors": [
+        "Sebastian Haan"
+      ],
+      "year": 2025,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2511.16198",
+      "url": "https://arxiv.org/abs/2511.16198",
+      "source_db": "arxiv",
+      "first_cited_in": "related_work",
+      "cited_in": [
+        "related_work",
+        "methodology",
+        "experiments",
+        "conclusion"
+      ],
+      "citations": 4
+    },
+    {
+      "number": 7,
+      "key": "S07",
+      "entry": "Chengye Wang, Yi-Fei Shen, Ze-Xi Kuang, et al. (2025). SciVer: Evaluating Foundation Models for Multimodal Scientific Claim Verification. Annual Meeting of the Association for Computational Linguistics. arXiv:2506.15569. doi:10.48550/arXiv.2506.15569. https://www.semanticscholar.org/paper/02d17393bd1ee28e329641a6b303e3f843b254e1",
+      "title": "SciVer: Evaluating Foundation Models for Multimodal Scientific Claim Verification",
+      "authors": [
+        "Chengye Wang",
+        "Yi-Fei Shen",
+        "Ze-Xi Kuang",
+        "Arman Cohan",
+        "Yilun Zhao"
+      ],
+      "year": 2025,
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "doi": "10.48550/arXiv.2506.15569",
+      "arxiv_id": "2506.15569",
+      "url": "https://www.semanticscholar.org/paper/02d17393bd1ee28e329641a6b303e3f843b254e1",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "experiments",
+      "cited_in": [
+        "experiments"
+      ],
+      "citations": 3
+    }
+  ],
+  "uncited_sources": [
+    {
+      "key": "S06",
+      "title": "Multilingual Retrieval Augmented Generation for Culturally-Sensitive Tasks: A Benchmark for Cross-lingual Robustness",
+      "year": 2024
+    },
+    {
+      "key": "S08",
+      "title": "Beyond True or False: Retrieval-Augmented Hierarchical Analysis of Nuanced Claims",
+      "year": 2025
+    },
+    {
+      "key": "S16",
+      "title": "A Joint Multi-Task Learning Framework for Citation Intent and Citation Evaluation Classification",
+      "year": 2026
+    },
+    {
+      "key": "S23",
+      "title": "Structured Claim-Level Discourse Representations for Dense Health Narratives",
+      "year": 2026
+    }
+  ]
+}

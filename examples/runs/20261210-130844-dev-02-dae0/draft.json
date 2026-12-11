@@ -1,0 +1,106 @@
+{
+  "version_id": "draft",
+  "parent_id": null,
+  "round": 0,
+  "strategy": "draft",
+  "sections": [
+    {
+      "name": "abstract",
+      "blocks": [
+        {
+          "id": "abstract-p1",
+          "text": "This paper addresses the problem of whether public sentiment adds incremental directional information for a daily bitcoin direction forecast beyond price-based features alone. Existing work has shown mixed and sometimes weak sentiment effects, and it remains unclear whether apparent gains persist when future information leakage is tightly controlled. We propose a comparison between a price-only baseline and a price-plus-sentiment model built from a public sentiment feature set derived from a reddit sentiment source and a news sentiment source. To prevent leakage, the study uses leakage-safe temporal alignment, a walk-forward split, an embargoed test window, and nested hyperparameter tuning confined to each training window. Evaluation is conducted out of sample using directional accuracy and directional F1, while also tracking the fold-level performance gap against the price-only baseline. For context, the price-plus-sentiment model will be compared with the random-walk baseline and majority-class baseline to determine whether any added sentiment signal is practically meaningful. The central question is whether public sentiment remains useful once the forecasting task is framed strictly as a leakage-safe daily bitcoin direction forecast."
+        }
+      ]
+    },
+    {
+      "name": "introduction",
+      "blocks": [
+        {
+          "id": "introduction-p1",
+          "text": "Research on sentiment and Bitcoin forecasting has produced a mixed picture. Some studies report controversial or weak-to-moderate benefits from adding sentiment and emotion signals, while others find that sentiment can help estimate subsequent Bitcoin price movement or support predictive causality in short windows [@S04; @S05; @S06]. In one multi-source analysis, forum, news, and Reddit sentiment showed weak to moderate associations with movements in price and volume over the following 1 to 5 days, and the same study also reported Granger causality in both directions between sentiment and market activity [@S06]. Another line of work used sentiment analysis and supervised learning on tweets and Reddit posts to examine correlations with Bitcoin price movements [@S07]. Taken together, these findings suggest that public sentiment can matter, but the strength and direction of that relationship are not stable across settings [@S04; @S06]."
+        },
+        {
+          "id": "introduction-p2",
+          "text": "Prior work has also built Bitcoin sentiment signals from a range of public sources. One study proposed a Bitcoin Reddit sentiment dataset with pre-processed Reddit posts and comments about Bitcoin paired with financial data [@S04]. Another study used Google News and Reddit posts as sentiment inputs for predicting future Bitcoin value [@S05]. A broader 2015 dataset combined Bitcointalk.org, established news outlets, subreddits, and IRC channels to study sentiment, price, and volume dynamics [@S06]. More recent work has shown that a domain-specific language model can improve short-term trend prediction accuracy over traditional sentiment benchmarks, especially when labels are adapted to market movement and context is incorporated into the model design [@S20]. That same study also reported strong accuracy on a curated set of Bitcoin-related news events and robust backtest performance across multiple market regimes [@S20]. These results indicate that sentiment-based forecasting can look strong when the labeling scheme, contextual information, and backtesting design are tightly aligned [@S20]."
+        },
+        {
+          "id": "introduction-p3",
+          "text": "At the same time, some cryptocurrency forecasting studies suggest that social-media sentiment may have limited or no incremental value once compared with other predictors. One paper reported no causality from Social Media sentiment to cryptocurrency returns in its Granger causality test [@S14]. Another study argued that non-price-related Bitcoin features have negligible relevance [@S13]. This creates an important open question for daily bitcoin direction forecast tasks: whether public sentiment contributes directional information beyond what price-based features already capture."
+        },
+        {
+          "id": "introduction-p4",
+          "text": "Our paper addresses that question with a leakage-safe temporal alignment and a walk-forward split design. We will compare a price-only baseline with a price-plus-sentiment model using a public sentiment feature set built from a reddit sentiment source and a news sentiment source. The evaluation will rely on nested hyperparameter tuning inside each training window, an embargoed test window around split points, and out-of-sample directional accuracy and directional F1. If public sentiment has genuine incremental value, it should improve fold-level performance gap against the price-only baseline under these stricter conditions; if not, any apparent advantage should weaken once leakage is controlled."
+        }
+      ]
+    },
+    {
+      "name": "related_work",
+      "blocks": [
+        {
+          "id": "related_work-p1",
+          "text": "Recent work has shown that sentiment signals can be made highly predictive when the labels themselves are tied closely to subsequent market movement. One study on Bitcoin-related text proposed a market-derived labeling scheme in which tweets were assigned labels from ensuing short-term price trends, then fine-tuned a domain-specific language model on those labels and reported up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks [@S20]. The same study also reported 89.6% accuracy on a curated set of 227 impactful Bitcoin-related news events after prompt-tuning with market and temporal context, and backtesting produced Sharpe ratios up to 5.07 in trending markets and 3.73 in neutral markets across three regimes [@S20]. That line of work establishes that tightly integrated labeling, modeling, and backtesting can produce strong results, but it leaves open whether public sentiment features still add value when they are evaluated strictly as ex ante predictors rather than as market-derived proxies [@S20]. Our study differs by using strictly time-ordered public sentiment features and asking whether they add incremental directional value beyond a price-only baseline under leakage-safe evaluation."
+        },
+        {
+          "id": "related_work-p2",
+          "text": "A related stream of research has combined sentiment from multiple public channels with Bitcoin market data and found more modest predictive relations. One study collected sentiment over 2015 from news sources, subreddits, Bitcointalk.org, and IRC channels, then reported weak to moderate correlations between forum, news, and Reddit sentiment and price or volume movements in the following 1 to 5 days [@S06]. The same work also found Granger causality in both directions, suggesting that sentiment and market movements can predict each other [@S06]. This establishes that public discourse can track subsequent Bitcoin dynamics, but it does not settle whether the signal survives careful out-of-sample evaluation once temporal dependence is controlled [@S06]. Our study differs by enforcing leakage-safe temporal alignment through embargoed walk-forward splits and nested hyperparameter tuning so that any sentiment contribution is judged only after temporal leakage is controlled."
+        },
+        {
+          "id": "related_work-p3",
+          "text": "Another adjacent paper used news and Reddit sentiment together with historical prices in an LSTM framework and reported a low test RMSE, along with a positive estimate of future Bitcoin movement from social sentiment [@S05]. That result suggests that sentiment can complement price history in a predictive model, but it does not directly isolate incremental directional value against a stronger price-only baseline under disciplined temporal evaluation [@S05]. Our study therefore focuses on daily bitcoin direction forecast rather than raw error alone, and it compares the price-plus-sentiment model against the price-only baseline using directional accuracy and directional F1. In that way, the proposed test asks a narrower question: whether the public sentiment feature set, including the reddit sentiment source and news sentiment source, adds reliable directional information beyond price-based features once leakage-safe temporal alignment is enforced."
+        }
+      ]
+    },
+    {
+      "name": "methodology",
+      "blocks": [
+        {
+          "id": "methodology-p1",
+          "text": "We will assemble a public Bitcoin dataset that pairs daily market prices with Reddit sentiment source and news sentiment source text, and we will align every observation to the prediction timestamp using leakage-safe temporal alignment so that only information published beforehand enters the feature set. We assume that source timestamps are sufficiently precise to determine whether a post, comment, or article was available before each forecast cut-off. This design is meant to prevent label leakage from future news or later revisions, which is especially important when sentiment is aggregated over short horizons. Prior Bitcoin sentiment datasets have already been built from pre-processed Reddit posts and comments together with Bitcoin financial data, and related work has also collected data from public forums and established news outlets for Bitcoin sentiment analysis [@S04; @S06]. Prior work on social sentiment forecasting has likewise used Google News and Reddit posts as predictive inputs for future Bitcoin value [@S05]."
+        },
+        {
+          "id": "methodology-p2",
+          "text": "Our public sentiment feature set will be constructed from Reddit posts, Reddit comments, and news text drawn from those public sources, with each source summarized separately before any combined representation is formed. We assume that the same content can be transformed into counts, polarity summaries, or other aggregations without using any future market response. This source-separated design will let us test whether broad public discussion carries any incremental signal once the model already sees price history. Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums [@S04; @S06]. That literature motivates using public sentiment as an observable input rather than a hidden or market-derived label [@S05]."
+        },
+        {
+          "id": "methodology-p3",
+          "text": "To isolate incremental value, we will compare a price-only baseline against a price-plus-sentiment model under the same forecasting protocol. We assume that any advantage attributable to sentiment should appear as a consistent improvement over the price-only baseline rather than as a gain that depends on a particular split or tuning choice. This comparison is designed to answer whether sentiment adds directional information beyond price-based features alone. Prior direction-forecasting work has shown that random forests can outperform logit models for Bitcoin direction, and that technical indicators can dominate the feature ranking [@S01]. Other work has argued that non-price-related Bitcoin features contribute negligibly, which makes a direct baseline comparison necessary [@S13]."
+        },
+        {
+          "id": "methodology-p4",
+          "text": "The prediction target will be the daily bitcoin direction forecast, evaluated with directional accuracy and directional F1 on out-of-sample data rather than with raw prediction error alone. We assume that directional correctness is the relevant criterion for a decision setting in which sign matters more than magnitude. Model selection will therefore be treated as a forecasting problem for directional signals, with hyperparameters chosen to support trading-relevant direction metrics instead of generic loss minimization. Prior work on forecast losses has argued that classical error functions can be poorly matched to buy/sell decisions, and that directional losses can improve hyperparameter selection and out-of-sample investment quality [@S08]. That motivation supports our focus on direction-based evaluation rather than RMSE-style assessment."
+        }
+      ]
+    },
+    {
+      "name": "experiments",
+      "blocks": [
+        {
+          "id": "experiments-p1",
+          "text": "We will evaluate the daily bitcoin direction forecast with walk-forward split design so that each fold is trained only on past observations and tested only on strictly later observations. This protocol will let us compare a price-only baseline against a price-plus-sentiment model under the same temporal partitions, so any difference can be attributed to the public sentiment feature set rather than to a different sample split. We plan to tune model settings inside each training window through nested hyperparameter tuning, using only the training portion of that fold for inner validation. This will keep the embargoed test window untouched until the final fold evaluation and will reduce the risk of peeking at future outcomes while selecting the best configuration. We will also place an embargoed test window around each split point to reduce leakage from overlapping dependence between adjacent observations and to make the evaluation closer to a real forecasting setting."
+        },
+        {
+          "id": "experiments-p2",
+          "text": "For each fold, we will report directional accuracy and directional F1 for both models, along with the fold-level performance gap between the price-only baseline and the price-plus-sentiment model. We will compute the same directional metrics for the random-walk baseline and the majority-class baseline so that any gain over simple heuristics is explicit. The main comparison will be whether adding the public sentiment feature set improves out-of-sample direction forecasting on the same fold definitions that the price-only baseline faces. If sentiment is useful, the price-plus-sentiment model should improve consistently across folds rather than only in isolated windows. If sentiment is redundant with price-based features, the fold-level performance gap should stay near zero or change sign across time."
+        },
+        {
+          "id": "experiments-p3",
+          "text": "We will test whether the fold-level performance gap is statistically consistent across the evaluation period. A stable advantage for the price-plus-sentiment model would support the claim that public sentiment adds incremental directional value beyond price-based features. By contrast, little or no systematic improvement over the price-only baseline, especially once the random-walk baseline and majority-class baseline are surpassed, would support the hypothesis that sentiment adds limited directional forecasting value after leakage-safe temporal alignment. In that case, any apparent sentiment effect would likely be weak, horizon-sensitive, or absorbed by price information already available to the model."
+        }
+      ]
+    },
+    {
+      "name": "conclusion",
+      "blocks": [
+        {
+          "id": "conclusion-p1",
+          "text": "The paper will conclude by assessing whether public sentiment is a stable incremental predictor or instead a weak, regime-sensitive complement to market features, especially when weak to moderate links and null causality results have been reported for sentiment inputs in Bitcoin settings [@S06; @S14; @S04]. It will frame price-based features as the main comparator and will emphasize whether the public sentiment feature set can still improve a daily bitcoin direction forecast after the stronger price-only baseline is taken as the reference point [@S01; @S13]. The discussion will summarize findings in directional accuracy, directional F1, and out-of-sample terms, so that any interpretation stays tied to forecast utility rather than fit alone [@S08]. Any positive or null finding will then be positioned against prior sentiment studies that reported promising but inconsistent forecasting effects, including work that found strong backtest gains and work that claimed future movement could be estimated from social sentiment [@S20; @S05]."
+        }
+      ]
+    }
+  ],
+  "text_sha256": "621c3640b4cebc1661a1d048ac095fcab8bfbf9af7807dcbe3d91d9e35fea62e",
+  "accepted": false,
+  "block_decisions": [],
+  "created_at": "2026-12-10T13:09:30.233658Z"
+}

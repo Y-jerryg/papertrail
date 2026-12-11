@@ -1,0 +1,107 @@
+[
+  {
+    "id": "I1",
+    "title": "Cross-dataset transfer for Bitcoin AML graphs",
+    "one_line": "A model trained on one public Bitcoin AML dataset will transfer to another without losing most of its advantage over within-dataset baselines.",
+    "gap": "Most cited work either uses only transaction features on Elliptic or adds engineered graph features, but the evidence does not address whether transfer across public Bitcoin AML datasets/general graph formulations is stable when the label space and graph granularity change. The papers report strong in-dataset results, but not cross-dataset transfer between Elliptic, Elliptic++, and Elliptic2-style subgraph settings. [E01-2, E01-3, E02-2, E02-4, E06-3, E06-4]",
+    "gap_evidence_ids": [
+      "E01-2",
+      "E01-3",
+      "E02-2",
+      "E02-4",
+      "E06-3",
+      "E06-4"
+    ],
+    "method_sketch": "Use public Bitcoin AML datasets that are available for research, such as Elliptic and Elliptic++ where accessible, and construct a common learning setup around transaction-level illicit prediction and, where needed, subgraph-level pooled representations. Train a temporal graph model on one dataset and evaluate zero-shot or light-finetuning transfer on the other, aligning labels only through shared illicit/licit targets and time-aware splits. Compare a transaction-only temporal GCN/LSTM baseline with a cross-dataset graph encoder that uses the same input feature family where possible, so the main difference is transfer rather than within-dataset fitting. If Elliptic2 labels are available through the public release, add a second experiment that tests whether a model trained on transaction graphs transfers to labeled subgraphs after simple pooling.",
+    "planned_evaluation": "Datasets: Elliptic and Elliptic++ for transaction-level transfer; Elliptic2 for a subgraph-level transfer check if the public release is usable. Baselines: temporal-GCN, recurrent GNN, GCN, and a non-graph classifier on the same feature set. Metrics: AUROC, average precision, F1 on the illicit class, and calibration if probabilities are used. The key comparison is zero-shot or few-shot transfer versus training and testing within the same dataset, plus a random-label or time-shuffled control to verify that any gain comes from transferable structure rather than leakage.",
+    "risks": [
+      "The datasets may not share enough feature alignment to make transfer comparisons fair or informative.",
+      "Performance may collapse under domain shift, producing a negative result that is still useful but hard to interpret.",
+      "Cross-dataset experiments may already be partly known in adjacent AML work, reducing apparent distinctiveness."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin transfer evaluation illicit",
+        "bitcoin temporal zero shot"
+      ],
+      "closest_prior": [
+        "S06",
+        "S02",
+        "S12"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S06 introduces Elliptic2 and subgraph representation learning for AML, which overlaps with your proposed subgraph-level pooled experiment, but it does not address cross-dataset transfer (training on one dataset and evaluating zero-shot/light fine-tuning on another). S02 focuses on temporal GCN/LSTM-style classification for illicit transactions using Elliptic transaction features, which overlaps with your temporal transaction modeling baseline but remains within-dataset. S12 is about leakage-resistant evaluation and temporal feature/split correctness for Elliptic++, not about transfer across datasets or cross-dataset generalization performance.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  {
+    "id": "I2",
+    "title": "Subgraph supervision for Bitcoin AML",
+    "one_line": "Subgraph-level supervision on public Bitcoin AML data will outperform node-level transaction classification when both are evaluated fairly.",
+    "gap": "The literature mostly evaluates models on node or transaction classification, while one paper argues AML is inherently a subgraph problem; however, the evidence does not test whether subgraph prediction can outperform node-centric models under the same public data and split protocol. The gap is an explicit comparison between transaction-level and cluster/subgraph-level supervision using the public Elliptic2 formulation. [E06-2, E06-3, E06-4, E01-3, E02-2, E03-2]",
+    "gap_evidence_ids": [
+      "E06-2",
+      "E06-3",
+      "E06-4",
+      "E01-3",
+      "E02-2",
+      "E03-2"
+    ],
+    "method_sketch": "Build a subgraph classification pipeline on Elliptic2 by representing each labeled Bitcoin cluster as an induced subgraph, then learning a subgraph embedding with a message-passing encoder and readout function. In parallel, train a strong transaction-level baseline on Elliptic using the same encoder family and compare both only after matching the evaluation to the task type. The procedure differs from prior node-focused work by treating the label as a property of a local cluster rather than a single transaction, and by testing whether local topology plus temporal interaction patterns are sufficient. A simple ablation should remove temporal edges or cluster context to isolate what the subgraph formulation contributes.",
+    "planned_evaluation": "Datasets: Elliptic2 as the main dataset; Elliptic as a node-level comparator. Baselines: a subgraph GNN with mean/sum pooling, a simple graph kernel or bag-of-features subgraph classifier, and the best transaction-level baseline from the cited work family such as temporal-GCN or GCN. Metrics: AUROC, average precision, F1, and balanced accuracy, reported with temporal or cluster-wise splits that prevent leakage across related subgraphs. Support for the claim would be a consistent gain from subgraph models over node-centric baselines on Elliptic2, plus an ablation showing that the gain disappears when cluster structure is removed.",
+    "risks": [
+      "Elliptic2 may not be easy to use in a one-student project if subgraph construction details are underspecified.",
+      "A strong node-level baseline might already capture most of the available signal, leaving little room for improvement.",
+      "Results could depend heavily on the chosen readout or pooling method, making the conclusion unstable."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin aml subgraph data",
+        "bitcoin graph embedding evaluation"
+      ],
+      "closest_prior": [
+        "S17",
+        "S13",
+        "S14"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S17 is the closest on the core theme of using suspicious subgraphs for Bitcoin money laundering detection, suggesting some form of subgraph-based supervision/signal beyond plain node classification. However, its abstract does not indicate the specific proposal of treating Elliptic labeled clusters as induced subgraphs with an explicit subgraph-level prediction objective and a fair, matched comparison against a transaction-level baseline under matched evaluation protocols. S13 focuses on LLM-guided synthetic illicit subgraph augmentation rather than subgraph-level supervised learning and thus overlaps more with data augmentation than with the evaluation claim. S14 emphasizes evaluation protocol and graph/tabular models on AML tasks, but does not describe subgraph-level supervision over labeled clusters as in the idea.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  {
+    "id": "I3",
+    "title": "Active learning for sparse Bitcoin labels",
+    "one_line": "Uncertainty-guided labeling will beat random labeling for illicit-transaction detection on public Bitcoin graphs.",
+    "gap": "The papers improve detection by adding temporal modeling, graph restructuring, self-supervision, or feature selection, but they do not directly test whether the main bottleneck is class imbalance and uncertainty among unlabeled nodes rather than model architecture alone. The evidence shows many unlabeled transactions in Elliptic and active learning was explored once, but not as a systematic public-data study comparing uncertainty sampling strategies and calibration. [E02-3, E07-2, E08-1, E08-4]",
+    "gap_evidence_ids": [
+      "E02-3",
+      "E07-2",
+      "E08-1",
+      "E08-4"
+    ],
+    "method_sketch": "Start from the public Elliptic dataset, where a large fraction of transactions are unlabeled, and use an active learning loop over time-respecting splits. Use one graph classifier as the base learner, such as temporal-GCN or a standard GCN, then compare uncertainty sampling from MC-dropout with simpler baselines like margin sampling and random sampling. Measure not only classification performance but also probability calibration, because AML settings depend on ranking suspicious transactions rather than only hard labels. This differs from prior work by focusing on label efficiency and uncertainty quality instead of maximizing fully supervised accuracy.",
+    "planned_evaluation": "Datasets: Elliptic, with the standard temporal split and the unlabeled portion used as the active pool. Baselines: random sampling, entropy sampling, margin sampling, and the uncertainty method from the cited active-learning setup if reproducible; base learners should include temporal-GCN and a plain GCN. Metrics: AUROC, average precision, F1 for the illicit class, expected calibration error, and label-efficiency curves showing performance versus number of queried labels. The claim is supported if uncertainty-based querying reaches a target metric with fewer labels than random or simple heuristic sampling, and refuted if gains are absent or calibration is no better than the baselines.",
+    "risks": [
+      "Active learning may yield small or noisy gains because illicit labels are sparse and temporally clustered.",
+      "The strongest result may depend on careful implementation details of MC-dropout or graph batching that are hard to reproduce.",
+      "Label efficiency could be confounded by temporal drift, making it unclear whether uncertainty sampling or time ordering drove the effect."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin labels active learning",
+        "graph uncertainty calibration ranking"
+      ],
+      "closest_prior": [
+        "S02",
+        "S21"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S02 is the closest match: it uses the Elliptic Bitcoin dataset with a temporal-GCN and an active learning framework, deriving uncertainty via MC-dropout (and also MC-adversarial) and comparing acquisition functions against random sampling. Your idea differs mainly in emphasizing label-efficiency with uncertainty quality for illicit-transaction *ranking* and explicit probability calibration metrics (rather than primarily classification performance), but the core active-learning + MC-dropout on Elliptic/temporal-GCN overlap is substantial. S21 also targets money-laundering detection with label scarcity using an active learning approach and focuses on matching supervised performance with few labels, but its abstract does not mention uncertainty sampling mechanics, calibration, or ranking-focused evaluation.",
+      "score": 2
+    },
+    "origin": "generated"
+  }
+]

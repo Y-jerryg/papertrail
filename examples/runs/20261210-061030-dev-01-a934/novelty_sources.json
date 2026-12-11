@@ -1,0 +1,75 @@
+[
+  {
+    "key": "S12",
+    "source_db": "semantic_scholar",
+    "external_id": "f2974795f987f291c1f328dfd99c7aefe1dc206d",
+    "doi": null,
+    "arxiv_id": "2410.06935",
+    "title": "Predicting Market Trends with Enhanced Technical Indicator Integration and Classification Models",
+    "authors": [
+      "Abdelatif Hafid",
+      "Abderazzak Mouiha",
+      "Ling-Long Kong",
+      "M. Rahouti",
+      "Maad Ebrahim",
+      "M. Serhani",
+      "Mohammed Aledhari"
+    ],
+    "year": 2024,
+    "venue": null,
+    "url": "https://www.semanticscholar.org/paper/f2974795f987f291c1f328dfd99c7aefe1dc206d",
+    "pdf_url": null,
+    "abstract": "Thanks to the high potential for profit, trading has become increasingly attractive to investors as the cryptocurrency and stock markets rapidly expand. However, because financial markets are intricate and dynamic, accurately predicting prices remains a significant challenge. The volatile nature of the cryptocurrency market makes it even harder for traders and investors to make decisions. This study presents a classification-based machine learning model to forecast the direction of the cryptocurrency market, i.e., whether prices will increase or decrease. The model is trained using historical data and important technical indicators such as the Moving Average Convergence Divergence, the Relative Strength Index, and the Bollinger Bands. We illustrate our approach with an empirical study of the closing price of Bitcoin. Several simulations, including a confusion matrix and Receiver Operating Characteristic curve, are used to assess the model's performance, and the results show a buy/sell signal accuracy of over 92\\%. These findings demonstrate how machine learning models can assist investors and traders of cryptocurrencies in making wise/informed decisions in a very volatile market.",
+    "tldr": null,
+    "citation_count": 4,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-03T20:03:59.804587Z",
+    "selected_reason": "closest prior work found by the novelty check of I1"
+  },
+  {
+    "key": "S13",
+    "source_db": "semantic_scholar",
+    "external_id": "d60f52aac42302fa1e93e0705eff0571b4c0342c",
+    "doi": "10.55041/ijcope.v2i12.009",
+    "arxiv_id": null,
+    "title": "Explainable Machine Learning for Next-Day Bitcoin Price Direction Classification Using OHLC-Derived Features",
+    "authors": [
+      "LATIKA KHARB"
+    ],
+    "year": 2026,
+    "venue": "International Journal of Creative and Open Research in Engineering and Management",
+    "url": "https://www.semanticscholar.org/paper/d60f52aac42302fa1e93e0705eff0571b4c0342c",
+    "pdf_url": "https://ijcope.org/wp-content/uploads/2026/12/Explainable-Machine-Learning-for-Next-Day-Bitcoin-Price-Direction-Classification-Using-OHLC-Derived-Features.pdf",
+    "abstract": "This paper evaluates next-day Bitcoin price direction classification using lagged returns, rolling volatility, momentum and high-low range features derived from an uploaded daily OHLC dataset. Logistic Regression, Random Forest and XGBoost were evaluated using a chronological 70/15/15 split. On the final 893-observation test period, all models achieved ROC-AUC values close to 0.50 and MCC values close to zero or negative, providing no evidence of useful directional discrimination from the tested feature set. XGBoost permutation importance was small, with 30-day momentum and seven-day range among the leading features. The findings are a negative empirical result and do not support a trading strategy or a claim of profitable prediction. Keywords: Bitcoin; cryptocurrency; time series; directional prediction; machine learning; temporal validation; permutation importance",
+    "tldr": null,
+    "citation_count": 0,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:02:42.348161Z",
+    "selected_reason": "closest prior work found by the novelty check of I1"
+  },
+  {
+    "key": "S20",
+    "source_db": "semantic_scholar",
+    "external_id": "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+    "doi": "10.1016/j.mlwa.2022.100355",
+    "arxiv_id": null,
+    "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+    "authors": [
+      "S. Basher",
+      "Perry A. Sadorsky"
+    ],
+    "year": 2022,
+    "venue": "Machine Learning with Applications",
+    "url": "https://www.semanticscholar.org/paper/55a6cbebf797bf556c913ec8b35937ab93519cd1",
+    "pdf_url": "https://www.sciencedirect.com/science/article/pii/S266682702200055X/pdf",
+    "abstract": "Bitcoin has grown in popularity and has now attracted the attention of individual and institutional investors. Accurate Bitcoin price direction forecasts are important for determining the trend in Bitcoin prices and asset allocation. This paper addresses several unanswered questions. How important are business cycle variables like interest rates, inflation, and market volatility for forecasting Bitcoin prices? Does the importance of these variables change across time? Are the most important macroeconomic variables for forecasting Bitcoin prices the same as those for gold prices? To answer these questions, we utilize tree-based machine learning classifiers, along with traditional logit econometric models. The analysis reveals several important findings. First, random forests predict Bitcoin and gold price directions with a higher degree of accuracy than logit models. Prediction accuracy for bagging and random forests is between 75% and 80% for a five-day prediction. For 10-day to 20-day forecasts bagging and random forests record accuracies greater than 85%. Second, technical indicators are the most important features for predicting Bitcoin and gold price direction, suggesting some degree of market inefficiency. Third, oil price volatility is important for predicting Bitcoin and gold prices indicating that Bitcoin is a substitute for gold in diversifying this type of volatility. By comparison, gold prices are more influenced by inflation than Bitcoin prices, indicating that gold can be used as a hedge or diversification asset against inflation.",
+    "tldr": null,
+    "citation_count": 114,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:03:24.026498Z",
+    "selected_reason": "closest prior work found by the novelty check of I3"
+  }
+]

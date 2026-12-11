@@ -1,0 +1,930 @@
+{
+  "stage_version": 3,
+  "prompts": {
+    "novelty_queries": "novelty_queries@v2",
+    "novelty_judge": "novelty_judge@v2"
+  },
+  "model": "openai:gpt-5.4-nano",
+  "services": {
+    "semantic_scholar": "used for 3 search(es), then unavailable (HTTP 429 after 5 attempts)",
+    "semantic_scholar_searches_answered": 3,
+    "arxiv": "used",
+    "single_source_note": "Semantic Scholar answered 3 search(es), then became unavailable (HTTP 429 after 5 attempts): the remaining searches used arXiv only.",
+    "s2_error": "Semantic Scholar is unavailable: HTTP 429: {\"message\": \"Too Many Requests. Please wait and try again or apply for a key for higher rate limits. https://www.semanticscholar.org/product/api#api-key-form\", \"code\": \"429\"} (gave up after 5 attempts with 4 retries)"
+  },
+  "notices": [
+    "Semantic Scholar unavailable (HTTP 429 after 5 attempts): it answered 3 search(es) before; the rest of this run uses arXiv only"
+  ],
+  "queries": [
+    {
+      "n": 1,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "citations evaluation benchmark",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "citations evaluation benchmark",
+      "returned": 10,
+      "total": 360223,
+      "ids": [
+        "939b83e68b058373819f0bb1952b2c8ebfa13d3c",
+        "e4c6767c37dee633c63a589d7ab490ec41cc181f",
+        "b3e8b736a107c81cd7fe08732fc26345b56f08ae",
+        "f022ebd887358b5b1e3b77e3861626c71025f079",
+        "e7c97e953849f1a8e5d85ceb4cfcc0a5d54d2365",
+        "473c1f795d2895f12dbc3880ff38183ecf5cf565",
+        "9a608e1749bba0ee1fe1ba078d26c94ce2221a97",
+        "14c696484c55a4a868d10951791e037519330c95",
+        "1f503db16b32720ed1c3c7673c3cfa10e6928603",
+        "fc080333b3a7e39d20dd362f2f9805014d531aaa"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.005,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I1",
+      "novelty_query": "citations evaluation benchmark"
+    },
+    {
+      "n": 2,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "entailment model assessment",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "entailment model assessment",
+      "returned": 10,
+      "total": 1384326,
+      "ids": [
+        "cd18800a0fe0b668a1cc19f2ec95b5003d0a5035",
+        "0809e4f62330ad83d1b7619dc6defbba8591d8cc",
+        "4f866ba2fff36a055bff201ac35f7629c8251b50",
+        "aef4e4ff1f154d0f36ae597aebfe9eba358dc6e6",
+        "469ce82c2ca0f91c34cd7f600d2c1ac51d23e587",
+        "5188eac525930ff5a364c902dc77f5159118fb02",
+        "02cb59a01ab5d0e70f844b6aeee06954d6078cf9",
+        "0743946d1ecf33c4827fbb59ca7f8e5b4e437d95",
+        "1d60438372f1076af3ec092a8717071957a625d9",
+        "6d69b80b2075c93dfbb1e341144aebc88bd9aa29"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.007,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I1",
+      "novelty_query": "entailment model assessment"
+    },
+    {
+      "n": 3,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "citation support dataset evaluation",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "citation support dataset evaluation",
+      "returned": 10,
+      "total": 125790,
+      "ids": [
+        "adb8638463f7fb86abe06a80516c342fea2cb81d",
+        "65c76eef37bbcf8ba3dd90f34197945c25c74644",
+        "dcf9598b486834410da6c62f5d2cf1a3a4f27d9b",
+        "a1a0faa626a929847bf2780aeb84e552e5d3b0b2",
+        "264fb108a7fe1608f2a86084571856aef840bc9c",
+        "72ab164730104a7e7bd668e40ac4a219cf36ab8f",
+        "3456f996387b7298b546d5f0cef53e6c5bd35523",
+        "c032e288f712d1d77a07043086a34412e0578169",
+        "3a811a16a64ef25ab913e5ad4ea8ed0fb1fd3149",
+        "1b84c1634139ed1e244fb0d882c1d17bd8e216c4"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.009,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I2",
+      "novelty_query": "citation support dataset evaluation"
+    },
+    {
+      "n": 4,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "citation support claim verification",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": null,
+      "returned": 0,
+      "total": null,
+      "ids": [],
+      "from_cache": null,
+      "elapsed_s": 45.005,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": "SourceUnavailable: Semantic Scholar is unavailable: HTTP 429: {\"message\": \"Too Many Requests. Please wait and try again or apply for a key for higher rate limits. https://www.semanticscholar.org/product/api#api-key-form\", \"code\": \"429\"} (gave up after 5 attempts with 4 retries)",
+      "refused": false,
+      "idea_id": "I2",
+      "novelty_query": "citation support claim verification"
+    },
+    {
+      "n": 5,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "citation support claim verification",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:citation AND abs:support AND abs:claim AND abs:verification",
+      "returned": 10,
+      "total": 33,
+      "ids": [
+        "ARXIV:2607.02520",
+        "ARXIV:2511.16198",
+        "ARXIV:2609.09156",
+        "ARXIV:2609.07652",
+        "ARXIV:2606.23989",
+        "ARXIV:2604.23588",
+        "ARXIV:2603.07287",
+        "ARXIV:2605.16000",
+        "ARXIV:2609.05802",
+        "e56637c996902d30528ce77fdf51a8c71b55986a"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.012,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I2",
+      "novelty_query": "citation support claim verification"
+    },
+    {
+      "n": 6,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "citation checking aspect data",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:citation AND abs:checking AND abs:aspect AND abs:data",
+      "returned": 0,
+      "total": 0,
+      "ids": [],
+      "from_cache": true,
+      "elapsed_s": 0.001,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I3",
+      "novelty_query": "citation checking aspect data"
+    },
+    {
+      "n": 7,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "citation checking aspect",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:citation AND abs:checking AND abs:aspect",
+      "returned": 0,
+      "total": 0,
+      "ids": [],
+      "from_cache": true,
+      "elapsed_s": 0.001,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "broadened_from": "citation checking aspect data",
+      "broadened_because": "'citation checking aspect data' found 0 paper(s) on arXiv, where every keyword must be in the abstract; run again without 'data'",
+      "idea_id": "I3",
+      "novelty_query": "citation checking aspect data"
+    },
+    {
+      "n": 8,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "citation checking data",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:citation AND abs:checking AND abs:data",
+      "returned": 10,
+      "total": 42,
+      "ids": [
+        "ARXIV:2502.15945",
+        "ARXIV:1902.11116",
+        "ARXIV:1002.0878",
+        "ARXIV:2508.03828",
+        "ARXIV:2611.10471",
+        "ARXIV:2609.07652",
+        "ARXIV:2611.39546",
+        "ARXIV:2107.00214",
+        "ARXIV:1607.04125",
+        "ARXIV:2604.03173"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.011,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "broadened_from": "citation checking aspect data",
+      "broadened_because": "'citation checking aspect data' found 0 paper(s) on arXiv, where every keyword must be in the abstract; run again without 'aspect'",
+      "idea_id": "I3",
+      "novelty_query": "citation checking aspect data"
+    },
+    {
+      "n": 9,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "aspect evaluation claim support",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:aspect AND abs:evaluation AND abs:claim AND abs:support",
+      "returned": 10,
+      "total": 28,
+      "ids": [
+        "8a7910ba2a2948d89d3c1d3d8fbb26bd7319759f",
+        "ARXIV:2609.18905",
+        "ARXIV:2303.09656",
+        "ARXIV:2610.18308",
+        "ARXIV:2601.03418",
+        "ARXIV:2412.08185",
+        "ARXIV:2311.11967",
+        "ARXIV:2410.17112",
+        "ARXIV:2505.12568",
+        "ARXIV:2605.13793"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.015,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I3",
+      "novelty_query": "aspect evaluation claim support"
+    }
+  ],
+  "ideas": [
+    {
+      "idea_id": "I1",
+      "queries": [
+        "citations evaluation benchmark",
+        "entailment model assessment"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "51e488c0dea719d1209b4e84ce14b34da14a8a3e4b8d5a373ff8c1142644987a",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "citations evaluation benchmark",
+              "entailment model assessment"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        1,
+        2
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S09",
+          "paper_id": "939b83e68b058373819f0bb1952b2c8ebfa13d3c",
+          "title": "GreekBarBench: A Challenging Benchmark for Free-Text Legal Reasoning and Citations",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S10",
+          "paper_id": "cd18800a0fe0b668a1cc19f2ec95b5003d0a5035",
+          "title": "Improving Language Understanding by Generative Pre-Training",
+          "year": 2018,
+          "has_abstract": false,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S11",
+          "paper_id": "e4c6767c37dee633c63a589d7ab490ec41cc181f",
+          "title": "Temporal Decay of Co-Citation Predictability: A 20-Year Statute Retrieval Benchmark from 396M Ukrainian Court Citations",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S12",
+          "paper_id": "0809e4f62330ad83d1b7619dc6defbba8591d8cc",
+          "title": "Predicting Relations between SOAP Note Sections: The Value of Incorporating a Clinical Information Model",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S13",
+          "paper_id": "b3e8b736a107c81cd7fe08732fc26345b56f08ae",
+          "title": "Benchmark for Evaluation and Analysis of Citation Recommendation Models",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S01",
+          "paper_id": null,
+          "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S02",
+          "paper_id": null,
+          "title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S03",
+          "paper_id": null,
+          "title": "Citation-Enhanced Generation for LLM-based Chatbots",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "360657e847bcbeab873ead600c89a943ce1dff6610de6269baf02b0eef69c33d",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S02",
+              "S01",
+              "S03"
+            ],
+            "rationale": "S02 (VeriCite) uses NLI to verify claims against evidence during a multi-stage RAG/citation pipeline, which strongly overlaps with claim-level entailment checking of cited passages. However, the idea’s novelty is explicitly to *evaluate* claim-level support scores and compare them against citation-recall/faithfulness measures on a substantial fraction of RAG outputs, including an analysis showing disagreement with existing citation-quality metrics—whereas S02 is framed as improving citation quality rather than introducing a benchmarked claim-support scoring evaluation methodology. S01 (citation faithfulness vs correctness) and S03 (regenerate until statements are supported by citations) are also about citation verification at the statement level, but their abstractions emphasize post-rationalization/faithfulness or retrieval-argumentation/regeneration rather than a systematic claim-splitting and claim-level entailment scoring framework for benchmarking and metric comparison.",
+            "score": 3
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "citations evaluation benchmark",
+          "entailment model assessment"
+        ],
+        "closest_prior": [
+          "S02",
+          "S01",
+          "S03"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S02 (VeriCite) uses NLI to verify claims against evidence during a multi-stage RAG/citation pipeline, which strongly overlaps with claim-level entailment checking of cited passages. However, the idea’s novelty is explicitly to *evaluate* claim-level support scores and compare them against citation-recall/faithfulness measures on a substantial fraction of RAG outputs, including an analysis showing disagreement with existing citation-quality metrics—whereas S02 is framed as improving citation quality rather than introducing a benchmarked claim-support scoring evaluation methodology. S01 (citation faithfulness vs correctness) and S03 (regenerate until statements are supported by citations) are also about citation verification at the statement level, but their abstractions emphasize post-rationalization/faithfulness or retrieval-argumentation/regeneration rather than a systematic claim-splitting and claim-level entailment scoring framework for benchmarking and metric comparison.",
+        "score": 3
+      },
+      "warnings": []
+    },
+    {
+      "idea_id": "I2",
+      "queries": [
+        "citation support dataset evaluation",
+        "citation support claim verification"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "50548372a69034f198b8a8377a9b97ea1793e5c34a24cca2f560271d27ec1289",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "citation support dataset evaluation",
+              "citation support claim verification"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        3,
+        4,
+        5
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S14",
+          "paper_id": "adb8638463f7fb86abe06a80516c342fea2cb81d",
+          "title": "CITAR-NER-Br: A Unified NER Dataset for Fine-Grained Legal Citation Extraction in Brazilian Portuguese",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S15",
+          "paper_id": "ARXIV:2607.02520",
+          "title": "AutoResearch: An Execution-Grounded Multi-Agent Framework for Reliable Research Workflow Automation",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S16",
+          "paper_id": "65c76eef37bbcf8ba3dd90f34197945c25c74644",
+          "title": "A Joint Multi-Task Learning Framework for Citation Intent and Citation Evaluation Classification",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S17",
+          "paper_id": "ARXIV:2511.16198",
+          "title": "SemanticCite: Citation Verification with AI-Powered Full-Text Analysis and Evidence-Based Reasoning",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S18",
+          "paper_id": "dcf9598b486834410da6c62f5d2cf1a3a4f27d9b",
+          "title": "Dataset Construction for Scientific-Document Writing Support by Extracting Related Work Section and Citations from PDF Papers",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S19",
+          "paper_id": "ARXIV:2609.09156",
+          "title": "ReCite: Agentic Reasoning for Faithful Citation",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S20",
+          "paper_id": "a1a0faa626a929847bf2780aeb84e552e5d3b0b2",
+          "title": "Talk2Ref: A Dataset for Reference Prediction from Scientific Talks",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S06",
+          "paper_id": null,
+          "title": "Multilingual Retrieval Augmented Generation for Culturally-Sensitive Tasks: A Benchmark for Cross-lingual Robustness",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "2dd90b72e5fd5f1a9f61eb7618e3f86e6c3a3ffdbb2787e8aca80d56f51f0026",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S06",
+              "S17",
+              "S16"
+            ],
+            "rationale": "S06 (BordIRLines) directly studies multilingual RAG on territorial disputes and explicitly notes that response citation linguistic distribution varies more when querying in low-resource languages; it also analyzes the pipeline from retrieval to document contents. However, your idea’s key dependent variable is *citation support strength* (e.g., whether cited passages actually support the answer’s claims) and compares *support rates* across query-language groups using the same citation-support adjudication pipeline, which is not what S06’s abstract foregrounds (it emphasizes robustness/consistency and bias, plus citation distribution variance). S17 and S16 both target citation verification/evaluation quality (supported vs partially/unupported, or related citation evaluation tasks), but they do not indicate the cross-lingual “query language vs retrieval language” evaluation design needed to test weaker support for low-resource-language queries.",
+            "score": 3
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "citation support dataset evaluation",
+          "citation support claim verification"
+        ],
+        "closest_prior": [
+          "S06",
+          "S17",
+          "S16"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S06 (BordIRLines) directly studies multilingual RAG on territorial disputes and explicitly notes that response citation linguistic distribution varies more when querying in low-resource languages; it also analyzes the pipeline from retrieval to document contents. However, your idea’s key dependent variable is *citation support strength* (e.g., whether cited passages actually support the answer’s claims) and compares *support rates* across query-language groups using the same citation-support adjudication pipeline, which is not what S06’s abstract foregrounds (it emphasizes robustness/consistency and bias, plus citation distribution variance). S17 and S16 both target citation verification/evaluation quality (supported vs partially/unupported, or related citation evaluation tasks), but they do not indicate the cross-lingual “query language vs retrieval language” evaluation design needed to test weaker support for low-resource-language queries.",
+        "score": 3
+      },
+      "warnings": []
+    },
+    {
+      "idea_id": "I3",
+      "queries": [
+        "citation checking aspect data",
+        "aspect evaluation claim support"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "b9f74b687931e3e825b34116663a945e131db07c8a75123e225bca42438a828e",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "citation checking aspect data",
+              "aspect evaluation claim support"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S21",
+          "paper_id": "ARXIV:2502.15945",
+          "title": "One citation, one vote! A new approach for analysing check-all-that-apply (CATA) data, using L1 norm methods",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S08",
+          "paper_id": "8a7910ba2a2948d89d3c1d3d8fbb26bd7319759f",
+          "title": "Beyond True or False: Retrieval-Augmented Hierarchical Analysis of Nuanced Claims",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "search",
+            "gap"
+          ]
+        },
+        {
+          "key": "S22",
+          "paper_id": "ARXIV:1902.11116",
+          "title": "Citation Needed: A Taxonomy and Algorithmic Assessment of Wikipedia's Verifiability",
+          "year": 2019,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S23",
+          "paper_id": "ARXIV:2609.18905",
+          "title": "Structured Claim-Level Discourse Representations for Dense Health Narratives",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S24",
+          "paper_id": "ARXIV:1002.0878",
+          "title": "On the meaning of the h-index",
+          "year": 2010,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S25",
+          "paper_id": "ARXIV:2303.09656",
+          "title": "Revealing complexities when adult readers engage in the credibility evaluation of social media posts",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S26",
+          "paper_id": "ARXIV:2508.03828",
+          "title": "MegaWika 2: A More Comprehensive Multilingual Collection of Articles and their Sources",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S05",
+          "paper_id": null,
+          "title": "Merging Facts, Crafting Fallacies: Evaluating the Contradictory Nature of Aggregated Factual Claims in Long-Form Generations",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "e3f0bafeea62d26248c60fa0492c6170bd5db41e51d6afb533ae60f18eab79d5",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S05",
+              "S08",
+              "S23"
+            ],
+            "rationale": "S05 is the closest overlap: it explicitly shows that existing factuality metrics and citation recall can overestimate support when long-form RAG paragraphs contain entity ambiguity, and it proposes an ambiguity-aware evaluation (D-FActScore) that decomposes/handles mixed factuality within a paragraph. S08 (ClaimSpect) overlaps on the core technique of decomposing nuanced claims into aspect/sub-aspect hierarchies for retrieval-augmented generation, but it is framed as constructing aspects and perspectives rather than judging citation support at aspect-level against matched evidence. S23 is about structured representations of atomic claims in dense narratives, but the abstract does not describe citation/evidence support checking or ambiguity-aware citation evaluation.",
+            "score": 3
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "citation checking aspect data",
+          "aspect evaluation claim support"
+        ],
+        "closest_prior": [
+          "S05",
+          "S08",
+          "S23"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S05 is the closest overlap: it explicitly shows that existing factuality metrics and citation recall can overestimate support when long-form RAG paragraphs contain entity ambiguity, and it proposes an ambiguity-aware evaluation (D-FActScore) that decomposes/handles mixed factuality within a paragraph. S08 (ClaimSpect) overlaps on the core technique of decomposing nuanced claims into aspect/sub-aspect hierarchies for retrieval-augmented generation, but it is framed as constructing aspects and perspectives rather than judging citation support at aspect-level against matched evidence. S23 is about structured representations of atomic claims in dense narratives, but the abstract does not describe citation/evidence support checking or ambiguity-aware citation evaluation.",
+        "score": 3
+      },
+      "warnings": []
+    }
+  ],
+  "new_sources": [
+    "S16",
+    "S17",
+    "S23"
+  ],
+  "same_paper_keys": {},
+  "shown_papers": {
+    "S09": {
+      "paper_id": "939b83e68b058373819f0bb1952b2c8ebfa13d3c",
+      "title": "GreekBarBench: A Challenging Benchmark for Free-Text Legal Reasoning and Citations",
+      "year": 2025,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S10": {
+      "paper_id": "cd18800a0fe0b668a1cc19f2ec95b5003d0a5035",
+      "title": "Improving Language Understanding by Generative Pre-Training",
+      "year": 2018,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S11": {
+      "paper_id": "e4c6767c37dee633c63a589d7ab490ec41cc181f",
+      "title": "Temporal Decay of Co-Citation Predictability: A 20-Year Statute Retrieval Benchmark from 396M Ukrainian Court Citations",
+      "year": 2026,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S12": {
+      "paper_id": "0809e4f62330ad83d1b7619dc6defbba8591d8cc",
+      "title": "Predicting Relations between SOAP Note Sections: The Value of Incorporating a Clinical Information Model",
+      "year": 2023,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S13": {
+      "paper_id": "b3e8b736a107c81cd7fe08732fc26345b56f08ae",
+      "title": "Benchmark for Evaluation and Analysis of Citation Recommendation Models",
+      "year": 2024,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S14": {
+      "paper_id": "adb8638463f7fb86abe06a80516c342fea2cb81d",
+      "title": "CITAR-NER-Br: A Unified NER Dataset for Fine-Grained Legal Citation Extraction in Brazilian Portuguese",
+      "year": 2026,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S15": {
+      "paper_id": "ARXIV:2607.02520",
+      "title": "AutoResearch: An Execution-Grounded Multi-Agent Framework for Reliable Research Workflow Automation",
+      "year": 2026,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S16": {
+      "paper_id": "65c76eef37bbcf8ba3dd90f34197945c25c74644",
+      "title": "A Joint Multi-Task Learning Framework for Citation Intent and Citation Evaluation Classification",
+      "year": 2026,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S17": {
+      "paper_id": "ARXIV:2511.16198",
+      "title": "SemanticCite: Citation Verification with AI-Powered Full-Text Analysis and Evidence-Based Reasoning",
+      "year": 2025,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S18": {
+      "paper_id": "dcf9598b486834410da6c62f5d2cf1a3a4f27d9b",
+      "title": "Dataset Construction for Scientific-Document Writing Support by Extracting Related Work Section and Citations from PDF Papers",
+      "year": 2022,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S19": {
+      "paper_id": "ARXIV:2609.09156",
+      "title": "ReCite: Agentic Reasoning for Faithful Citation",
+      "year": 2026,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S20": {
+      "paper_id": "a1a0faa626a929847bf2780aeb84e552e5d3b0b2",
+      "title": "Talk2Ref: A Dataset for Reference Prediction from Scientific Talks",
+      "year": 2025,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S21": {
+      "paper_id": "ARXIV:2502.15945",
+      "title": "One citation, one vote! A new approach for analysing check-all-that-apply (CATA) data, using L1 norm methods",
+      "year": 2025,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S22": {
+      "paper_id": "ARXIV:1902.11116",
+      "title": "Citation Needed: A Taxonomy and Algorithmic Assessment of Wikipedia's Verifiability",
+      "year": 2019,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S23": {
+      "paper_id": "ARXIV:2609.18905",
+      "title": "Structured Claim-Level Discourse Representations for Dense Health Narratives",
+      "year": 2026,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": true
+    },
+    "S24": {
+      "paper_id": "ARXIV:1002.0878",
+      "title": "On the meaning of the h-index",
+      "year": 2010,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S25": {
+      "paper_id": "ARXIV:2303.09656",
+      "title": "Revealing complexities when adult readers engage in the credibility evaluation of social media posts",
+      "year": 2023,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S26": {
+      "paper_id": "ARXIV:2508.03828",
+      "title": "MegaWika 2: A More Comprehensive Multilingual Collection of Articles and their Sources",
+      "year": 2025,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    }
+  },
+  "cost_usd": 0.0,
+  "model_calls": 10,
+  "cache_hits": 10,
+  "elapsed_s": 45.164
+}

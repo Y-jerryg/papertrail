@@ -1,0 +1,1925 @@
+{
+  "run_id": "20261210-130218-dev-03-3521",
+  "chain": "O",
+  "strategy": "O",
+  "stage": "style_loop/O",
+  "stage_version": 3,
+  "input_hash": "904b5508d89c70cab501b98c20afb4af6f0d8d890dc823089daa307c6f4f684a",
+  "status": "done",
+  "error": null,
+  "max_rounds": 2,
+  "min_gain": 0.03,
+  "target_density": null,
+  "settings": {
+    "guard": {
+      "mode": "strict",
+      "length_ratio": [
+        0.75,
+        1.3
+      ],
+      "max_grade_shift": 3.0,
+      "grade_band": null,
+      "min_unflagged_kept": 0.5
+    },
+    "lint_config": "built-in initial values (not calibrated)",
+    "lint_config_values": {
+      "weights": {
+        "scaffolding": 1.0,
+        "hedge_stack": 1.0,
+        "triad_strong": 1.0,
+        "triad_weak": 0.0,
+        "promo_strong": 1.0,
+        "promo_weak": 0.5,
+        "symmetry": 2.0,
+        "symmetry_minor": 1.0,
+        "transition": 1.0,
+        "connector_density": 1.0,
+        "lexical": 0.5,
+        "construction": 0.5,
+        "significance": 0.5,
+        "superficial_ing": 0.5,
+        "vague_connection": 0.5,
+        "ai_vocab": 0.5,
+        "copula_avoidance": 0.5,
+        "negative_parallelism": 0.5,
+        "corrective_framing": 0.5,
+        "vague_attribution": 0.5,
+        "stiff_synonym": 0.5,
+        "about_the_document": 0.5,
+        "staged_opener": 0.5,
+        "repeated_opening": 0.5,
+        "borrowed_authority": 0.5
+      },
+      "hedges_per_sentence": 3,
+      "sentence_len_cv_min": 0.3,
+      "paragraph_len_cv_min": 0.15,
+      "connector_share_max": 0.35,
+      "uniform_paragraph_share": 0.75,
+      "em_dash_per_300_words": 2,
+      "word_weights": {},
+      "target_density": null,
+      "rule_set": "v2"
+    },
+    "protected_terms": [
+      "Elliptic",
+      "Elliptic++",
+      "Elliptic2",
+      "Bitcoin",
+      "AML",
+      "GCN",
+      "LSTM",
+      "AUROC",
+      "F1",
+      "average precision",
+      "calibration",
+      "cross-dataset transfer evaluation",
+      "transfer pipeline",
+      "zero-shot transfer",
+      "light fine-tuning",
+      "temporal-GCN/LSTM baseline",
+      "graph encoder baseline",
+      "non-graph classifier baseline",
+      "subgraph pooling",
+      "F1 on the illicit class"
+    ],
+    "prompts": {
+      "revise_targeted_block": "revise_targeted_block@v1",
+      "revise_targeted_section": "revise_targeted_section@v1",
+      "revision_audit": "revision_audit@v1",
+      "check_retry": "check_retry@v1"
+    },
+    "models": {
+      "writer": "openai:gpt-5.4-mini",
+      "judge": "openai:gpt-5.4-nano"
+    },
+    "max_workers": 3,
+    "lint_rule_set": "v2"
+  },
+  "start_version_id": "v0",
+  "start": {
+    "version_id": "v0",
+    "text_sha256": "d90561d74cc3d18f66613e670fa84f9fa3a330c3d9bebe56f4af60ce305e9409",
+    "words": 1995,
+    "weighted_total": 18.0,
+    "density": 9.022556,
+    "by_category": {
+      "scaffolding": 0.0,
+      "hedge_stack": 0.0,
+      "triad": 0.0,
+      "promo": 1.0,
+      "symmetry": 10.0,
+      "transition": 0.0,
+      "lexical": 0.0,
+      "construction": 0.5,
+      "significance": 0.5,
+      "superficial_ing": 0.0,
+      "vague_connection": 0.0,
+      "ai_vocab": 1.0,
+      "copula_avoidance": 0.0,
+      "negative_parallelism": 5.0,
+      "corrective_framing": 0.0,
+      "vague_attribution": 0.0,
+      "stiff_synonym": 0.0,
+      "about_the_document": 0.0,
+      "staged_opener": 0.0,
+      "repeated_opening": 0.0,
+      "borrowed_authority": 0.0
+    },
+    "by_section": {
+      "abstract": {
+        "words": 180,
+        "weighted_total": 0.5,
+        "density": 2.777778
+      },
+      "introduction": {
+        "words": 355,
+        "weighted_total": 3.5,
+        "density": 9.859155
+      },
+      "related_work": {
+        "words": 421,
+        "weighted_total": 7.5,
+        "density": 17.814727
+      },
+      "methodology": {
+        "words": 483,
+        "weighted_total": 1.5,
+        "density": 3.10559
+      },
+      "experiments": {
+        "words": 404,
+        "weighted_total": 3.5,
+        "density": 8.663366
+      },
+      "conclusion": {
+        "words": 152,
+        "weighted_total": 1.5,
+        "density": 9.868421
+      }
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "parent_id": "v0",
+      "outcome": "accepted",
+      "score_before": {
+        "version_id": "v0",
+        "text_sha256": "d90561d74cc3d18f66613e670fa84f9fa3a330c3d9bebe56f4af60ce305e9409",
+        "words": 1995,
+        "weighted_total": 18.0,
+        "density": 9.022556,
+        "by_category": {
+          "scaffolding": 0.0,
+          "hedge_stack": 0.0,
+          "triad": 0.0,
+          "promo": 1.0,
+          "symmetry": 10.0,
+          "transition": 0.0,
+          "lexical": 0.0,
+          "construction": 0.5,
+          "significance": 0.5,
+          "superficial_ing": 0.0,
+          "vague_connection": 0.0,
+          "ai_vocab": 1.0,
+          "copula_avoidance": 0.0,
+          "negative_parallelism": 5.0,
+          "corrective_framing": 0.0,
+          "vague_attribution": 0.0,
+          "stiff_synonym": 0.0,
+          "about_the_document": 0.0,
+          "staged_opener": 0.0,
+          "repeated_opening": 0.0,
+          "borrowed_authority": 0.0
+        },
+        "by_section": {
+          "abstract": {
+            "words": 180,
+            "weighted_total": 0.5,
+            "density": 2.777778
+          },
+          "introduction": {
+            "words": 355,
+            "weighted_total": 3.5,
+            "density": 9.859155
+          },
+          "related_work": {
+            "words": 421,
+            "weighted_total": 7.5,
+            "density": 17.814727
+          },
+          "methodology": {
+            "words": 483,
+            "weighted_total": 1.5,
+            "density": 3.10559
+          },
+          "experiments": {
+            "words": 404,
+            "weighted_total": 3.5,
+            "density": 8.663366
+          },
+          "conclusion": {
+            "words": 152,
+            "weighted_total": 1.5,
+            "density": 9.868421
+          }
+        }
+      },
+      "score_after": {
+        "version_id": "O-v1",
+        "text_sha256": "09e7de1e9a3c0a84767cbe3948378b60999ca0656759d195dab1b68b8357f324",
+        "words": 1923,
+        "weighted_total": 12.0,
+        "density": 6.24025,
+        "by_category": {
+          "scaffolding": 0.0,
+          "hedge_stack": 0.0,
+          "triad": 0.0,
+          "promo": 0.5,
+          "symmetry": 7.0,
+          "transition": 0.0,
+          "lexical": 0.0,
+          "construction": 0.0,
+          "significance": 0.0,
+          "superficial_ing": 0.0,
+          "vague_connection": 0.0,
+          "ai_vocab": 1.0,
+          "copula_avoidance": 0.0,
+          "negative_parallelism": 3.5,
+          "corrective_framing": 0.0,
+          "vague_attribution": 0.0,
+          "stiff_synonym": 0.0,
+          "about_the_document": 0.0,
+          "staged_opener": 0.0,
+          "repeated_opening": 0.0,
+          "borrowed_authority": 0.0
+        },
+        "by_section": {
+          "abstract": {
+            "words": 180,
+            "weighted_total": 0.5,
+            "density": 2.777778
+          },
+          "introduction": {
+            "words": 355,
+            "weighted_total": 3.5,
+            "density": 9.859155
+          },
+          "related_work": {
+            "words": 353,
+            "weighted_total": 2.0,
+            "density": 5.665722
+          },
+          "methodology": {
+            "words": 483,
+            "weighted_total": 1.5,
+            "density": 3.10559
+          },
+          "experiments": {
+            "words": 404,
+            "weighted_total": 3.5,
+            "density": 8.663366
+          },
+          "conclusion": {
+            "words": 148,
+            "weighted_total": 1.0,
+            "density": 6.756757
+          }
+        }
+      },
+      "relative_drop": 0.308372,
+      "work_items": [
+        {
+          "target": "abstract-p1",
+          "kind": "paragraph",
+          "section": "abstract",
+          "findings": [
+            {
+              "category": "ai_vocab",
+              "rule": "ai_vocab",
+              "weight": 0.5,
+              "paragraph": 0,
+              "sentence": 1,
+              "match": "highlighted",
+              "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "section:introduction",
+          "kind": "section",
+          "section": "introduction",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "uniform_paragraph_shape",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "3/4 paragraphs have 3 sentences",
+              "hint": "Let paragraph length follow the content: merge thin ones, split dense ones.",
+              "source": "v1"
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 0,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "promo",
+              "rule": "promo_weak",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 2,
+              "match": "substantial",
+              "hint": "Replace the adjective with the measurable property it stands for.",
+              "source": "v1"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 2,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ]
+        },
+        {
+          "target": "section:related_work",
+          "kind": "section",
+          "section": "related_work",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "uniform_paragraph_shape",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "3/3 paragraphs have 6 sentences",
+              "hint": "Let paragraph length follow the content: merge thin ones, split dense ones.",
+              "source": "v1"
+            },
+            {
+              "category": "symmetry",
+              "rule": "paragraph_length_uniform",
+              "weight": 1.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "paragraph-length CV=0.05",
+              "hint": "Vary paragraph length.",
+              "source": "v1"
+            },
+            {
+              "category": "symmetry",
+              "rule": "sentence_length_uniform",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "sentence-length CV=0.25",
+              "hint": "Mix short and long sentences; do not pad or split artificially.",
+              "source": "v1"
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "promo",
+              "rule": "promo_weak",
+              "weight": 0.5,
+              "paragraph": 0,
+              "sentence": 2,
+              "match": "significant",
+              "hint": "Replace the adjective with the measurable property it stands for.",
+              "source": "v1"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 0,
+              "sentence": 5,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "construction",
+              "rule": "stock_construction",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 5,
+              "match": "not only across datasets, but also",
+              "hint": "Say the point directly.",
+              "source": "v1"
+            },
+            {
+              "category": "significance",
+              "rule": "significance",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 5,
+              "match": "is important because",
+              "hint": "Drop the claim of importance or legacy and state the plain fact, with a simple verb such as is, are or has.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 4,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ]
+        },
+        {
+          "target": "methodology-p2",
+          "kind": "paragraph",
+          "section": "methodology",
+          "findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 3,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 3,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "methodology-p3",
+          "kind": "paragraph",
+          "section": "methodology",
+          "findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 0,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "section:experiments",
+          "kind": "section",
+          "section": "experiments",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "paragraph_length_uniform",
+              "weight": 1.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "paragraph-length CV=0.11",
+              "hint": "Vary paragraph length.",
+              "source": "v1"
+            },
+            {
+              "category": "symmetry",
+              "rule": "sentence_length_uniform",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "sentence-length CV=0.28",
+              "hint": "Mix short and long sentences; do not pad or split artificially.",
+              "source": "v1"
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 4,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ]
+        },
+        {
+          "target": "conclusion-p1",
+          "kind": "paragraph",
+          "section": "conclusion",
+          "findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 0,
+              "sentence": 1,
+              "match": "Rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "conclusion-p2",
+          "kind": "paragraph",
+          "section": "conclusion",
+          "findings": [
+            {
+              "category": "ai_vocab",
+              "rule": "ai_vocab",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 1,
+              "match": "practical",
+              "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 1,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        }
+      ],
+      "candidates": 8,
+      "accepted": 2,
+      "rejected": 6,
+      "rejection_reasons": {
+        "format": 2,
+        "guard:readability": 2,
+        "guard:terms": 1,
+        "no_gain": 3,
+        "unflagged_changed": 1
+      },
+      "decisions": [
+        {
+          "target": "abstract-p1",
+          "accepted": false,
+          "reasons": [
+            "format: the text contains triple quotes or a code fence",
+            "no_gain: the weighted style score of the abstract section does not fall (0.5 -> 2)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "format",
+              "no_gain"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 180,
+                "words_after": 179,
+                "length_ratio": 0.994,
+                "fk_before": 19.97,
+                "fk_after": 19.84
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 3,
+              "total": 5,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 0.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "5fe9c372d322c126268f3955a9888d4038a9dd7dfdf09857dcf170bc72185986",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 0.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "section:introduction",
+          "accepted": false,
+          "reasons": [
+            "guard:terms: protected terms or acronyms lost: ['cross-dataset transfer evaluation']"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [
+              "guard:terms"
+            ],
+            "quality_guard": {
+              "passed": false,
+              "hard": [
+                {
+                  "check": "terms",
+                  "missing": [
+                    "cross-dataset transfer evaluation"
+                  ]
+                }
+              ],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 4,
+                  "after": 5
+                }
+              ],
+              "metrics": {
+                "words_before": 355,
+                "words_after": 323,
+                "length_ratio": 0.91,
+                "fk_before": 17.13,
+                "fk_after": 16.28
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 3.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 4,
+                "after": 5
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "e4107d7178847c26c902f7755387dd2b0ff7a0318f1cfa94e7d5db5943183416",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 3.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "section:related_work",
+          "accepted": true,
+          "reasons": [
+            "passed the deterministic checks and the revision audit"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 3,
+                  "after": 2
+                },
+                {
+                  "check": "direction",
+                  "before_up_down": [
+                    2,
+                    0
+                  ],
+                  "after_up_down": [
+                    1,
+                    0
+                  ]
+                }
+              ],
+              "metrics": {
+                "words_before": 421,
+                "words_after": 353,
+                "length_ratio": 0.838,
+                "fk_before": 15.95,
+                "fk_after": 15.58
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 7.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 3,
+                "after": 2
+              },
+              {
+                "check": "direction",
+                "before_up_down": [
+                  2,
+                  0
+                ],
+                "after_up_down": [
+                  1,
+                  0
+                ]
+              }
+            ],
+            "audit": {
+              "auditor": "revision",
+              "target": "section:related_work",
+              "verdict": "pass",
+              "issues": [],
+              "reason": null,
+              "checks": {
+                "meaning_preserved": true,
+                "citation_attachment_ok": true,
+                "fluency_ok": true
+              },
+              "model": "openai:gpt-5.4-nano",
+              "prompt_id": "revision_audit@v1"
+            },
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "531ec06678e936f84856260b42fb9fe566fc7ce9b1689113356fe2ab1db31f99",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 7.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "methodology-p2",
+          "accepted": false,
+          "reasons": [
+            "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 3.5)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "no_gain"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 0,
+                  "after": 1
+                }
+              ],
+              "metrics": {
+                "words_before": 144,
+                "words_after": 137,
+                "length_ratio": 0.951,
+                "fk_before": 17.95,
+                "fk_after": 17.32
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 3,
+              "total": 3,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.5,
+              "section_weighted_after": 3.5
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 0,
+                "after": 1
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "552596c6057b01e4c581794e956c7086d6f47fb56aaa51eb236a91f5f21c0cb1",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 1.5,
+          "style_after": 3.5
+        },
+        {
+          "target": "methodology-p3",
+          "accepted": false,
+          "reasons": [
+            "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 2)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "no_gain"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 103,
+                "words_after": 107,
+                "length_ratio": 1.039,
+                "fk_before": 15.88,
+                "fk_after": 13.93
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 3,
+              "total": 3,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "9dfa7bded9c05f33b8422f9cd6cade65368be8d49328cf2a1505452b13ceb4dd",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 1.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "section:experiments",
+          "accepted": false,
+          "reasons": [
+            "guard:readability: readability: grade shift too large (-3.5)"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [
+              "guard:readability"
+            ],
+            "quality_guard": {
+              "passed": false,
+              "hard": [
+                {
+                  "check": "readability",
+                  "reason": "grade shift too large",
+                  "shift": -3.5
+                }
+              ],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 2,
+                  "after": 1
+                }
+              ],
+              "metrics": {
+                "words_before": 404,
+                "words_after": 406,
+                "length_ratio": 1.005,
+                "fk_before": 16.97,
+                "fk_after": 13.46
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 3.5,
+              "section_weighted_after": 1.0
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 2,
+                "after": 1
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "23dd4ac101375b7cbfd99ed2dabac0abf17694092ecaeed7d07b2eda07235061",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 3.5,
+          "style_after": 1.0
+        },
+        {
+          "target": "conclusion-p1",
+          "accepted": true,
+          "reasons": [
+            "passed the deterministic checks and the revision audit"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 0,
+                  "after": 1
+                }
+              ],
+              "metrics": {
+                "words_before": 83,
+                "words_after": 79,
+                "length_ratio": 0.952,
+                "fk_before": 16.95,
+                "fk_after": 16.64
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 2,
+              "total": 2,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.5,
+              "section_weighted_after": 1.0
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 0,
+                "after": 1
+              }
+            ],
+            "audit": {
+              "auditor": "revision",
+              "target": "conclusion-p1",
+              "verdict": "pass",
+              "issues": [],
+              "reason": null,
+              "checks": {
+                "meaning_preserved": true,
+                "citation_attachment_ok": true,
+                "fluency_ok": true
+              },
+              "model": "openai:gpt-5.4-nano",
+              "prompt_id": "revision_audit@v1"
+            },
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "3f27c17c6355e4ba74521e60aa99b1153b0df2a8e54bf289d95d205e4b3d64b8",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 1.5,
+          "style_after": 1.0
+        },
+        {
+          "target": "conclusion-p2",
+          "accepted": false,
+          "reasons": [
+            "format: the text contains triple quotes or a code fence",
+            "guard:readability: readability: grade shift too large (-5.0)",
+            "unflagged_changed: only 0 of the 1 sentence(s) the linter did not flag came back word for word (at least 50% must)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "format",
+              "guard:readability",
+              "unflagged_changed"
+            ],
+            "quality_guard": {
+              "passed": false,
+              "hard": [
+                {
+                  "check": "readability",
+                  "reason": "grade shift too large",
+                  "shift": -5.0
+                }
+              ],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 0,
+                  "after": 1
+                }
+              ],
+              "metrics": {
+                "words_before": 69,
+                "words_after": 69,
+                "length_ratio": 1.0,
+                "fk_before": 21.98,
+                "fk_after": 16.98
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 0,
+              "total": 1,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.5,
+              "section_weighted_after": 0.5
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 0,
+                "after": 1
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "ba10136c08f95c3f03bc8e033e9828dc36baacc3bf482a22116ccd53bd6b9ac8",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 1.5,
+          "style_after": 0.5
+        }
+      ],
+      "version_id": "O-v1",
+      "version_accepted": true,
+      "audit_file": "chains/O/audit/revision_r1.json",
+      "rejected_files": [
+        "chains/O/rejected/r1-abstract-p1.json",
+        "chains/O/rejected/r1-section-introduction.json",
+        "chains/O/rejected/r1-methodology-p2.json",
+        "chains/O/rejected/r1-methodology-p3.json",
+        "chains/O/rejected/r1-section-experiments.json",
+        "chains/O/rejected/r1-conclusion-p2.json"
+      ],
+      "cost_usd": 0.0,
+      "model_calls": 9,
+      "cache_hits": 9,
+      "elapsed_s": 0.155
+    },
+    {
+      "round": 2,
+      "parent_id": "O-v1",
+      "outcome": "accepted",
+      "score_before": {
+        "version_id": "O-v1",
+        "text_sha256": "09e7de1e9a3c0a84767cbe3948378b60999ca0656759d195dab1b68b8357f324",
+        "words": 1923,
+        "weighted_total": 12.0,
+        "density": 6.24025,
+        "by_category": {
+          "scaffolding": 0.0,
+          "hedge_stack": 0.0,
+          "triad": 0.0,
+          "promo": 0.5,
+          "symmetry": 7.0,
+          "transition": 0.0,
+          "lexical": 0.0,
+          "construction": 0.0,
+          "significance": 0.0,
+          "superficial_ing": 0.0,
+          "vague_connection": 0.0,
+          "ai_vocab": 1.0,
+          "copula_avoidance": 0.0,
+          "negative_parallelism": 3.5,
+          "corrective_framing": 0.0,
+          "vague_attribution": 0.0,
+          "stiff_synonym": 0.0,
+          "about_the_document": 0.0,
+          "staged_opener": 0.0,
+          "repeated_opening": 0.0,
+          "borrowed_authority": 0.0
+        },
+        "by_section": {
+          "abstract": {
+            "words": 180,
+            "weighted_total": 0.5,
+            "density": 2.777778
+          },
+          "introduction": {
+            "words": 355,
+            "weighted_total": 3.5,
+            "density": 9.859155
+          },
+          "related_work": {
+            "words": 353,
+            "weighted_total": 2.0,
+            "density": 5.665722
+          },
+          "methodology": {
+            "words": 483,
+            "weighted_total": 1.5,
+            "density": 3.10559
+          },
+          "experiments": {
+            "words": 404,
+            "weighted_total": 3.5,
+            "density": 8.663366
+          },
+          "conclusion": {
+            "words": 148,
+            "weighted_total": 1.0,
+            "density": 6.756757
+          }
+        }
+      },
+      "score_after": {
+        "version_id": "O-v2",
+        "text_sha256": "8ac214979cd8c37b20551d4d87ccb1ea8b799d87aa9944df1cc957da757738cd",
+        "words": 1923,
+        "weighted_total": 10.0,
+        "density": 5.200208,
+        "by_category": {
+          "scaffolding": 0.0,
+          "hedge_stack": 0.0,
+          "triad": 0.0,
+          "promo": 0.5,
+          "symmetry": 5.0,
+          "transition": 0.0,
+          "lexical": 0.0,
+          "construction": 0.0,
+          "significance": 0.0,
+          "superficial_ing": 0.0,
+          "vague_connection": 0.0,
+          "ai_vocab": 1.0,
+          "copula_avoidance": 0.0,
+          "negative_parallelism": 3.5,
+          "corrective_framing": 0.0,
+          "vague_attribution": 0.0,
+          "stiff_synonym": 0.0,
+          "about_the_document": 0.0,
+          "staged_opener": 0.0,
+          "repeated_opening": 0.0,
+          "borrowed_authority": 0.0
+        },
+        "by_section": {
+          "abstract": {
+            "words": 180,
+            "weighted_total": 0.5,
+            "density": 2.777778
+          },
+          "introduction": {
+            "words": 355,
+            "weighted_total": 3.5,
+            "density": 9.859155
+          },
+          "related_work": {
+            "words": 353,
+            "weighted_total": 0.0,
+            "density": 0.0
+          },
+          "methodology": {
+            "words": 483,
+            "weighted_total": 1.5,
+            "density": 3.10559
+          },
+          "experiments": {
+            "words": 404,
+            "weighted_total": 3.5,
+            "density": 8.663366
+          },
+          "conclusion": {
+            "words": 148,
+            "weighted_total": 1.0,
+            "density": 6.756757
+          }
+        }
+      },
+      "relative_drop": 0.166667,
+      "work_items": [
+        {
+          "target": "abstract-p1",
+          "kind": "paragraph",
+          "section": "abstract",
+          "findings": [
+            {
+              "category": "ai_vocab",
+              "rule": "ai_vocab",
+              "weight": 0.5,
+              "paragraph": 0,
+              "sentence": 1,
+              "match": "highlighted",
+              "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "section:introduction",
+          "kind": "section",
+          "section": "introduction",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "uniform_paragraph_shape",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "3/4 paragraphs have 3 sentences",
+              "hint": "Let paragraph length follow the content: merge thin ones, split dense ones.",
+              "source": "v1"
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 0,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "promo",
+              "rule": "promo_weak",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 2,
+              "match": "substantial",
+              "hint": "Replace the adjective with the measurable property it stands for.",
+              "source": "v1"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 2,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ]
+        },
+        {
+          "target": "section:related_work",
+          "kind": "section",
+          "section": "related_work",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "uniform_paragraph_shape",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "3/4 paragraphs have 5 sentences",
+              "hint": "Let paragraph length follow the content: merge thin ones, split dense ones.",
+              "source": "v1"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "methodology-p2",
+          "kind": "paragraph",
+          "section": "methodology",
+          "findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 3,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 3,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "methodology-p3",
+          "kind": "paragraph",
+          "section": "methodology",
+          "findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 0,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        },
+        {
+          "target": "section:experiments",
+          "kind": "section",
+          "section": "experiments",
+          "findings": [
+            {
+              "category": "symmetry",
+              "rule": "paragraph_length_uniform",
+              "weight": 1.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "paragraph-length CV=0.11",
+              "hint": "Vary paragraph length.",
+              "source": "v1"
+            },
+            {
+              "category": "symmetry",
+              "rule": "sentence_length_uniform",
+              "weight": 2.0,
+              "paragraph": -1,
+              "sentence": -1,
+              "match": "sentence-length CV=0.28",
+              "hint": "Mix short and long sentences; do not pad or split artificially.",
+              "source": "v1"
+            }
+          ],
+          "sentence_findings": [
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 2,
+              "sentence": 4,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ]
+        },
+        {
+          "target": "conclusion-p2",
+          "kind": "paragraph",
+          "section": "conclusion",
+          "findings": [
+            {
+              "category": "ai_vocab",
+              "rule": "ai_vocab",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 1,
+              "match": "practical",
+              "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+              "source": "wikipedia"
+            },
+            {
+              "category": "negative_parallelism",
+              "rule": "negative_parallelism",
+              "weight": 0.5,
+              "paragraph": 1,
+              "sentence": 1,
+              "match": "rather than",
+              "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+              "source": "wikipedia"
+            }
+          ],
+          "sentence_findings": []
+        }
+      ],
+      "candidates": 7,
+      "accepted": 1,
+      "rejected": 6,
+      "rejection_reasons": {
+        "format": 2,
+        "guard:readability": 2,
+        "guard:terms": 1,
+        "no_gain": 3,
+        "unflagged_changed": 1
+      },
+      "decisions": [
+        {
+          "target": "abstract-p1",
+          "accepted": false,
+          "reasons": [
+            "format: the text contains triple quotes or a code fence",
+            "no_gain: the weighted style score of the abstract section does not fall (0.5 -> 2)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "format",
+              "no_gain"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 180,
+                "words_after": 179,
+                "length_ratio": 0.994,
+                "fk_before": 19.97,
+                "fk_after": 19.84
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 3,
+              "total": 5,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 0.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "5fe9c372d322c126268f3955a9888d4038a9dd7dfdf09857dcf170bc72185986",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 0.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "section:introduction",
+          "accepted": false,
+          "reasons": [
+            "guard:terms: protected terms or acronyms lost: ['cross-dataset transfer evaluation']"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [
+              "guard:terms"
+            ],
+            "quality_guard": {
+              "passed": false,
+              "hard": [
+                {
+                  "check": "terms",
+                  "missing": [
+                    "cross-dataset transfer evaluation"
+                  ]
+                }
+              ],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 4,
+                  "after": 5
+                }
+              ],
+              "metrics": {
+                "words_before": 355,
+                "words_after": 323,
+                "length_ratio": 0.91,
+                "fk_before": 17.13,
+                "fk_after": 16.28
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 3.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 4,
+                "after": 5
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "e4107d7178847c26c902f7755387dd2b0ff7a0318f1cfa94e7d5db5943183416",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 3.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "section:related_work",
+          "accepted": true,
+          "reasons": [
+            "passed the deterministic checks and the revision audit"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 353,
+                "words_after": 353,
+                "length_ratio": 1.0,
+                "fk_before": 15.58,
+                "fk_after": 15.58
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 2.0,
+              "section_weighted_after": 0.0
+            },
+            "soft_flags": [],
+            "audit": {
+              "auditor": "revision",
+              "target": "section:related_work",
+              "verdict": "pass",
+              "issues": [],
+              "reason": null,
+              "checks": {
+                "meaning_preserved": true,
+                "citation_attachment_ok": true,
+                "fluency_ok": true
+              },
+              "model": "openai:gpt-5.4-nano",
+              "prompt_id": "revision_audit@v1"
+            },
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "ad64c75ca0810e40204cf4be2d5cff60cc68344c98ef18db918e4b428d09e7f3",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 2.0,
+          "style_after": 0.0
+        },
+        {
+          "target": "methodology-p2",
+          "accepted": false,
+          "reasons": [
+            "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 3.5)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "no_gain"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 0,
+                  "after": 1
+                }
+              ],
+              "metrics": {
+                "words_before": 144,
+                "words_after": 137,
+                "length_ratio": 0.951,
+                "fk_before": 17.95,
+                "fk_after": 17.32
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 3,
+              "total": 3,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.5,
+              "section_weighted_after": 3.5
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 0,
+                "after": 1
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "552596c6057b01e4c581794e956c7086d6f47fb56aaa51eb236a91f5f21c0cb1",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 1.5,
+          "style_after": 3.5
+        },
+        {
+          "target": "methodology-p3",
+          "accepted": false,
+          "reasons": [
+            "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 2)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "no_gain"
+            ],
+            "quality_guard": {
+              "passed": true,
+              "hard": [],
+              "soft": [],
+              "metrics": {
+                "words_before": 103,
+                "words_after": 107,
+                "length_ratio": 1.039,
+                "fk_before": 15.88,
+                "fk_after": 13.93
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 3,
+              "total": 3,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.5,
+              "section_weighted_after": 2.0
+            },
+            "soft_flags": [],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "9dfa7bded9c05f33b8422f9cd6cade65368be8d49328cf2a1505452b13ceb4dd",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 1.5,
+          "style_after": 2.0
+        },
+        {
+          "target": "section:experiments",
+          "accepted": false,
+          "reasons": [
+            "guard:readability: readability: grade shift too large (-3.5)"
+          ],
+          "guard": {
+            "kind": "section",
+            "reason_codes": [
+              "guard:readability"
+            ],
+            "quality_guard": {
+              "passed": false,
+              "hard": [
+                {
+                  "check": "readability",
+                  "reason": "grade shift too large",
+                  "shift": -3.5
+                }
+              ],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 2,
+                  "after": 1
+                }
+              ],
+              "metrics": {
+                "words_before": 404,
+                "words_after": 406,
+                "length_ratio": 1.005,
+                "fk_before": 16.97,
+                "fk_after": 13.46
+              }
+            },
+            "citation_check": [],
+            "style": {
+              "section_weighted_before": 3.5,
+              "section_weighted_after": 1.0
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 2,
+                "after": 1
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_section@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "23dd4ac101375b7cbfd99ed2dabac0abf17694092ecaeed7d07b2eda07235061",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 3.5,
+          "style_after": 1.0
+        },
+        {
+          "target": "conclusion-p2",
+          "accepted": false,
+          "reasons": [
+            "format: the text contains triple quotes or a code fence",
+            "guard:readability: readability: grade shift too large (-5.0)",
+            "unflagged_changed: only 0 of the 1 sentence(s) the linter did not flag came back word for word (at least 50% must)"
+          ],
+          "guard": {
+            "kind": "paragraph",
+            "reason_codes": [
+              "format",
+              "guard:readability",
+              "unflagged_changed"
+            ],
+            "quality_guard": {
+              "passed": false,
+              "hard": [
+                {
+                  "check": "readability",
+                  "reason": "grade shift too large",
+                  "shift": -5.0
+                }
+              ],
+              "soft": [
+                {
+                  "check": "negation",
+                  "before": 0,
+                  "after": 1
+                }
+              ],
+              "metrics": {
+                "words_before": 69,
+                "words_after": 69,
+                "length_ratio": 1.0,
+                "fk_before": 21.98,
+                "fk_after": 16.98
+              }
+            },
+            "citation_check": [],
+            "unflagged_kept": {
+              "kept": 0,
+              "total": 1,
+              "minimum_share": 0.5
+            },
+            "style": {
+              "section_weighted_before": 1.0,
+              "section_weighted_after": 0.0
+            },
+            "soft_flags": [
+              {
+                "check": "negation",
+                "before": 0,
+                "after": 1
+              }
+            ],
+            "audit": null,
+            "call": {
+              "prompt": "revise_targeted_block@v1",
+              "model": "openai:gpt-5.4-mini",
+              "cache_key": "ba10136c08f95c3f03bc8e033e9828dc36baacc3bf482a22116ccd53bd6b9ac8",
+              "cache_hit": true,
+              "cost_usd": 0.0
+            }
+          },
+          "style_before": 1.0,
+          "style_after": 0.0
+        }
+      ],
+      "version_id": "O-v2",
+      "version_accepted": true,
+      "audit_file": "chains/O/audit/revision_r2.json",
+      "rejected_files": [
+        "chains/O/rejected/r2-abstract-p1.json",
+        "chains/O/rejected/r2-section-introduction.json",
+        "chains/O/rejected/r2-methodology-p2.json",
+        "chains/O/rejected/r2-methodology-p3.json",
+        "chains/O/rejected/r2-section-experiments.json",
+        "chains/O/rejected/r2-conclusion-p2.json"
+      ],
+      "cost_usd": 0.0,
+      "model_calls": 8,
+      "cache_hits": 8,
+      "elapsed_s": 0.152
+    }
+  ],
+  "stop_reason": "max_rounds",
+  "final_version_id": "O-v2",
+  "final": {
+    "version_id": "O-v2",
+    "text_sha256": "8ac214979cd8c37b20551d4d87ccb1ea8b799d87aa9944df1cc957da757738cd",
+    "words": 1923,
+    "weighted_total": 10.0,
+    "density": 5.200208,
+    "by_category": {
+      "scaffolding": 0.0,
+      "hedge_stack": 0.0,
+      "triad": 0.0,
+      "promo": 0.5,
+      "symmetry": 5.0,
+      "transition": 0.0,
+      "lexical": 0.0,
+      "construction": 0.0,
+      "significance": 0.0,
+      "superficial_ing": 0.0,
+      "vague_connection": 0.0,
+      "ai_vocab": 1.0,
+      "copula_avoidance": 0.0,
+      "negative_parallelism": 3.5,
+      "corrective_framing": 0.0,
+      "vague_attribution": 0.0,
+      "stiff_synonym": 0.0,
+      "about_the_document": 0.0,
+      "staged_opener": 0.0,
+      "repeated_opening": 0.0,
+      "borrowed_authority": 0.0
+    },
+    "by_section": {
+      "abstract": {
+        "words": 180,
+        "weighted_total": 0.5,
+        "density": 2.777778
+      },
+      "introduction": {
+        "words": 355,
+        "weighted_total": 3.5,
+        "density": 9.859155
+      },
+      "related_work": {
+        "words": 353,
+        "weighted_total": 0.0,
+        "density": 0.0
+      },
+      "methodology": {
+        "words": 483,
+        "weighted_total": 1.5,
+        "density": 3.10559
+      },
+      "experiments": {
+        "words": 404,
+        "weighted_total": 3.5,
+        "density": 8.663366
+      },
+      "conclusion": {
+        "words": 148,
+        "weighted_total": 1.0,
+        "density": 6.756757
+      }
+    }
+  },
+  "totals": {
+    "cost_usd": 0.0,
+    "model_calls": 17,
+    "cache_hits": 17,
+    "elapsed_s": 0.307,
+    "candidates": 15,
+    "accepted": 3,
+    "rejected": 12
+  },
+  "updated_at": "2026-12-10T13:02:19.695174Z"
+}

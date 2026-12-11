@@ -38,10 +38,10 @@ from tests.test_graph import (
 from tests.test_humanizer import SCRIPTS as H_SCRIPTS
 from tests.test_humanizer import Models
 from tests.test_revise import INTRO_FIXED
-from tests.test_ui import APP, PAGES, TIMEOUT, assert_clean, texts
+from tests.test_ui import APP, PAGES, TIMEOUT, assert_clean, start_replay, texts
 
 EXAMPLES = ("20261203-235357-dev-01-b9fe", "20261203-235704-dev-01-c743")  # quick O, quick H (DEV-01)
-REPO_EXAMPLES = config.REPO_ROOT / "examples" / "runs"
+REPO_EXAMPLES = config.REPO_ROOT / "tests" / "fixtures" / "example_runs"
 
 
 @pytest.fixture
@@ -375,7 +375,7 @@ def test_the_example_runs_are_listed_read_only_and_replay_without_network_or_key
     for run_id in EXAMPLES:
         at.selectbox(key="replay_run").set_value(run_id).run()
         at.select_slider(key="replay_speed").set_value("instant").run()
-        at.button(key="replay_start").click().run()
+        start_replay(at)
         assert_clean(at)
         events = RunStore.open(run_id, runs_dir=config.examples_runs_dir()).read_events()
         assert any(f"Replay finished: {len(events)} events" in s.value for s in at.success)

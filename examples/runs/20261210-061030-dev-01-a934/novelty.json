@@ -1,0 +1,855 @@
+{
+  "stage_version": 3,
+  "prompts": {
+    "novelty_queries": "novelty_queries@v2",
+    "novelty_judge": "novelty_judge@v2"
+  },
+  "model": "openai:gpt-5.4-nano",
+  "services": {
+    "semantic_scholar": "used for 6 search(es)",
+    "semantic_scholar_searches_answered": 6,
+    "arxiv": "not asked",
+    "single_source_note": null,
+    "s2_error": null
+  },
+  "notices": [],
+  "queries": [
+    {
+      "n": 1,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin direction forecast indicators",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin direction forecast indicators",
+      "returned": 10,
+      "total": 1923,
+      "ids": [
+        "66ddae2e789ffa38900a90431630024426ab6704",
+        "11b2d48d6660b888849d28eb5b2bf0494d12a6e3",
+        "f2974795f987f291c1f328dfd99c7aefe1dc206d",
+        "1f06cf2e8a3f523be483d18fdbd20ff618e5e4d4",
+        "765d69d574b8f6e5ffa25b7c286ecafaaf689c13",
+        "4e97ba7ad3e2ba25737306b70cbfa6c6a5bc848c",
+        "e6fa46b2dd1537f6b2559d3c0de10d0d9be6a4da",
+        "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+        "0f69dab68cbf535c2c20922a8777ad4098027323",
+        "b293b02669d31e7e644a79e134ca298c3271a65c"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.006,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I1",
+      "novelty_query": "bitcoin direction forecast indicators"
+    },
+    {
+      "n": 2,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin rolling backtest xgboost",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin rolling backtest xgboost",
+      "returned": 10,
+      "total": 38,
+      "ids": [
+        "acc45b68564ae3938ef98fb02fc06fdc373e1d59",
+        "132f8c387ba994b8f3088698b22405d5dae328b1",
+        "d60f52aac42302fa1e93e0705eff0571b4c0342c",
+        "57e89740af2b336293add63b9f59ac4a221d2f8f",
+        "0fdb4a66f5c3d9df4cda67219559b331616d815b",
+        "c8b25b36c13653dd856b07542e8cbd088c68b804",
+        "ab7b8a1edfb1ee76fe55155e978619fe20f5a57a",
+        "0e805c01fa2ca07123f60cd641cd6c6e2051d7d6",
+        "c63e68d3f4eae341d14b265d8b3b15af7871a9e8",
+        "25868a32c3fc95b461d67f7f4ff81d29c6ec2d45"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.008,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I1",
+      "novelty_query": "bitcoin rolling backtest xgboost"
+    },
+    {
+      "n": 3,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin direction forecast indicators",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin direction forecast indicators",
+      "returned": 10,
+      "total": 1923,
+      "ids": [
+        "66ddae2e789ffa38900a90431630024426ab6704",
+        "11b2d48d6660b888849d28eb5b2bf0494d12a6e3",
+        "f2974795f987f291c1f328dfd99c7aefe1dc206d",
+        "1f06cf2e8a3f523be483d18fdbd20ff618e5e4d4",
+        "765d69d574b8f6e5ffa25b7c286ecafaaf689c13",
+        "4e97ba7ad3e2ba25737306b70cbfa6c6a5bc848c",
+        "e6fa46b2dd1537f6b2559d3c0de10d0d9be6a4da",
+        "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+        "0f69dab68cbf535c2c20922a8777ad4098027323",
+        "b293b02669d31e7e644a79e134ca298c3271a65c"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.01,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I2",
+      "novelty_query": "bitcoin direction forecast indicators"
+    },
+    {
+      "n": 4,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin feature evaluation cross validation",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin feature evaluation cross validation",
+      "returned": 10,
+      "total": 21305,
+      "ids": [
+        "c75ea1a8f86ec08b01c74c709ca55e9c5f36762c",
+        "ae3c449a9b11ae8fa7a21134cf74728cc22e62b5",
+        "b97ada759585d59313c150805ab5a81c97d815bd",
+        "4ababed9e3c434fe2ad360374ec321bd76076ba5",
+        "afbeb769799e711c785a5c33b3fe2143f57c1210",
+        "86022ba5e399668babb77c643940d10d521275c4",
+        "424145dfe9e9b767cc9deba9bf66f8d18726817b",
+        "f5275d227ad70f4f2c683d328876c5fe31ee6308",
+        "0e805c01fa2ca07123f60cd641cd6c6e2051d7d6",
+        "afe33f7e6b801bd5eb043921e7263128eedb5f4e"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.012,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I2",
+      "novelty_query": "bitcoin feature evaluation cross validation"
+    },
+    {
+      "n": 5,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin direction forecasting costs",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin direction forecasting costs",
+      "returned": 10,
+      "total": 830,
+      "ids": [
+        "0f69dab68cbf535c2c20922a8777ad4098027323",
+        "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+        "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+        "35851cd6add7ab6b892766508da07ce8e14b4e15",
+        "c75ea1a8f86ec08b01c74c709ca55e9c5f36762c",
+        "5f095ecc8133c8dd08b5df28e544301b17d53ff2",
+        "d9d04ce8de852c0fc7c6f9c3a734066dfcafb31b",
+        "3a09bf6356b639daf716e7800eedeb13898fa79b",
+        "50f7a62194082cfcd5858d825663445ef4e1c8d9",
+        "2e0918089c9a4f808d59cd1856b731a9c0b273fa"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.013,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I3",
+      "novelty_query": "bitcoin direction forecasting costs"
+    },
+    {
+      "n": 6,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin trading evaluation transaction",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin trading evaluation transaction",
+      "returned": 10,
+      "total": 4672,
+      "ids": [
+        "3f91536a4cf56728c2493738e38e4dc59b9b9806",
+        "2e0b90247d7b226b86ea0a4493af38f08f962b91",
+        "6d3c9ed9b92c789347daf8957af9be18e9f22033",
+        "7cbf67bd705340aad7021cd6d9f30440c271d07c",
+        "becc3530e1b6c3f2d7f08d0fc05ef616fc0e1717",
+        "d34d0faf91ceddda9c26853b46532d4d52cc5acb",
+        "f7eb48f800ebdc986e5cfc98d2ff3fc1ba609d14",
+        "2589167fd8cc64fd4af7fbf2d40bfbc8659acec0",
+        "ffd4dfccd807f03c797845da31d82f9a301ac929",
+        "d783c9b6f86f60b769782671fd1a685cde206c16"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.015,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I3",
+      "novelty_query": "bitcoin trading evaluation transaction"
+    }
+  ],
+  "ideas": [
+    {
+      "idea_id": "I1",
+      "queries": [
+        "bitcoin direction forecast indicators",
+        "bitcoin rolling backtest xgboost"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "f411346b63b094a94444f60b317e30b0ac1a7f267677cabbff8d3d36cbc29bf3",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 1 ('bitcoin direction forecast technical indicators') has 5 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword",
+            "query 2 ('bitcoin rolling evaluation machine learning classifier') has 6 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecast technical indicators",
+              "bitcoin rolling evaluation machine learning classifier"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "c87b31db84cb17bdfa1ca0a4e88fae9b3287c24a785e539f6f0fc956bb0ce625",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecast indicators",
+              "bitcoin rolling backtest xgboost"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        1,
+        2
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S06",
+          "paper_id": "66ddae2e789ffa38900a90431630024426ab6704",
+          "title": "Impact Machine Learning Classification And Technical Indicators, Forecast The Direction Of Bitcoin",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "search",
+            "gap"
+          ]
+        },
+        {
+          "key": "S09",
+          "paper_id": "acc45b68564ae3938ef98fb02fc06fdc373e1d59",
+          "title": "Conditional safe haven behavior of bitcoin during market stress using explainable artificial intelligence",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S10",
+          "paper_id": "11b2d48d6660b888849d28eb5b2bf0494d12a6e3",
+          "title": "Cryptocurrency volatility spillovers in emerging markets: a dynamic connectedness analysis",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S11",
+          "paper_id": "132f8c387ba994b8f3088698b22405d5dae328b1",
+          "title": "Risk-Controlled AML Triage Under Temporal Drift on the Elliptic Bitcoin Transaction Graph",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S12",
+          "paper_id": "f2974795f987f291c1f328dfd99c7aefe1dc206d",
+          "title": "Predicting Market Trends with Enhanced Technical Indicator Integration and Classification Models",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S13",
+          "paper_id": "d60f52aac42302fa1e93e0705eff0571b4c0342c",
+          "title": "Explainable Machine Learning for Next-Day Bitcoin Price Direction Classification Using OHLC-Derived Features",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S01",
+          "paper_id": null,
+          "title": "Predicting the bitcoin return direction with logistic, discriminant analysis and machine learning classification techniques",
+          "year": 2021,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S03",
+          "paper_id": null,
+          "title": "Deep learning for Bitcoin price direction prediction: models and trading strategies empirically compared",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "2b10115cff717ce13b4f5f8ccaa08dd7022723993ac0abd21287aeee1c31fe3a",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S06",
+              "S12",
+              "S13"
+            ],
+            "rationale": "S06 is the closest match: it trains multiple classifiers (including logistic regression, random forest, and XGBoost) on Bitcoin using technical indicators and evaluates with time-series aware splitting, targeting next-direction classification. S12 is also directly aligned with next-direction classification using a similar “technical indicators + ML classifier” setup (including a demonstration on Bitcoin), though it does not emphasize robustness of the predictive edge across distinct market regimes. S13 uses overlapping model families (LR/RF/XGBoost) and next-day direction classification with chronological splits, but reports negative directional discrimination; it still does not frame the key novelty as regime-specific stability of an edge over rolling windows.",
+            "score": 3
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin direction forecast indicators",
+          "bitcoin rolling backtest xgboost"
+        ],
+        "closest_prior": [
+          "S06",
+          "S12",
+          "S13"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S06 is the closest match: it trains multiple classifiers (including logistic regression, random forest, and XGBoost) on Bitcoin using technical indicators and evaluates with time-series aware splitting, targeting next-direction classification. S12 is also directly aligned with next-direction classification using a similar “technical indicators + ML classifier” setup (including a demonstration on Bitcoin), though it does not emphasize robustness of the predictive edge across distinct market regimes. S13 uses overlapping model families (LR/RF/XGBoost) and next-day direction classification with chronological splits, but reports negative directional discrimination; it still does not frame the key novelty as regime-specific stability of an edge over rolling windows.",
+        "score": 3
+      },
+      "warnings": []
+    },
+    {
+      "idea_id": "I2",
+      "queries": [
+        "bitcoin direction forecast indicators",
+        "bitcoin feature evaluation cross validation"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "5f21b8e6ea7b132680e35b4e6fe0e818f93ea8350c794b3ad061acba7aa2fb74",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 1 ('bitcoin direction forecast technical indicators') has 5 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword",
+            "query 2 ('bitcoin feature evaluation time series cross validation') has 7 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecast technical indicators",
+              "bitcoin feature evaluation time series cross validation"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "d98be636c661bf7ec3beb68056d97853aa744d734d9442f5e92f60a3aa974010",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 2 ('bitcoin feature evaluation cross validation') has 5 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecast indicators",
+              "bitcoin feature evaluation cross validation"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        3,
+        4
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S06",
+          "paper_id": "66ddae2e789ffa38900a90431630024426ab6704",
+          "title": "Impact Machine Learning Classification And Technical Indicators, Forecast The Direction Of Bitcoin",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S14",
+          "paper_id": "c75ea1a8f86ec08b01c74c709ca55e9c5f36762c",
+          "title": "Comprehensive Modeling Approaches for Forecasting Bitcoin Transaction Fees: A Comparative Study",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S10",
+          "paper_id": "11b2d48d6660b888849d28eb5b2bf0494d12a6e3",
+          "title": "Cryptocurrency volatility spillovers in emerging markets: a dynamic connectedness analysis",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S15",
+          "paper_id": "ae3c449a9b11ae8fa7a21134cf74728cc22e62b5",
+          "title": "Comparison of Accuracy of Linear Regression and Random Forest Models in Predicting Bitcoin Prices",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S12",
+          "paper_id": "f2974795f987f291c1f328dfd99c7aefe1dc206d",
+          "title": "Predicting Market Trends with Enhanced Technical Indicator Integration and Classification Models",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S01",
+          "paper_id": null,
+          "title": "Predicting the bitcoin return direction with logistic, discriminant analysis and machine learning classification techniques",
+          "year": 2021,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S03",
+          "paper_id": null,
+          "title": "Deep learning for Bitcoin price direction prediction: models and trading strategies empirically compared",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S04",
+          "paper_id": null,
+          "title": "Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "e1ce7e13d14357b42facfa0aaa80efb5d3f44939e665360d1f8d6c5cfef936b6",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "likely_already_done",
+            "closest_prior": [
+              "S01",
+              "S04",
+              "S03"
+            ],
+            "rationale": "S01 directly targets Bitcoin return direction classification and explicitly includes Google Trends as an exogenous predictor alongside other financial/macro variables, using in-/out-of-sample evaluation; this overlaps strongly with the “directional signal” question when you add public-interest data. S04 similarly combines a sentiment proxy (Fear&Greedy) with technical analysis indicators to predict Bitcoin movements, which overlaps with evaluating whether sentiment adds beyond technical indicators. S03 is direction prediction using on-chain data, overlapping with the “public/available variables” (on-chain variables) part, though it does not match the specific claim about sentiment/on-chain not improving beyond technical indicators because the abstract emphasizes model performance with on-chain features rather than a controlled “technical-only vs. technical+X” incremental lift comparison.",
+            "score": 2
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin direction forecast indicators",
+          "bitcoin feature evaluation cross validation"
+        ],
+        "closest_prior": [
+          "S01",
+          "S04",
+          "S03"
+        ],
+        "status": "likely_already_done",
+        "rationale": "S01 directly targets Bitcoin return direction classification and explicitly includes Google Trends as an exogenous predictor alongside other financial/macro variables, using in-/out-of-sample evaluation; this overlaps strongly with the “directional signal” question when you add public-interest data. S04 similarly combines a sentiment proxy (Fear&Greedy) with technical analysis indicators to predict Bitcoin movements, which overlaps with evaluating whether sentiment adds beyond technical indicators. S03 is direction prediction using on-chain data, overlapping with the “public/available variables” (on-chain variables) part, though it does not match the specific claim about sentiment/on-chain not improving beyond technical indicators because the abstract emphasizes model performance with on-chain features rather than a controlled “technical-only vs. technical+X” incremental lift comparison.",
+        "score": 2
+      },
+      "warnings": [
+        "queries used as they are after one re-ask: query 2 ('bitcoin feature evaluation cross validation') has 5 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+      ]
+    },
+    {
+      "idea_id": "I3",
+      "queries": [
+        "bitcoin direction forecasting costs",
+        "bitcoin trading evaluation transaction"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "b7b17a93afa6060f227e93b5a2f2fbfedc0819f12079a18dcaf84d57191ca3ce",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 1 ('bitcoin direction forecasting costs slippage') has 5 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword",
+            "query 2 ('bitcoin trading usefulness evaluation machine learning') has 6 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecasting costs slippage",
+              "bitcoin trading usefulness evaluation machine learning"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "5e0ed85ba2da791beee95a61ea2381a5f6f1a77246fcf9b90e58b3be2fc36753",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecasting costs",
+              "bitcoin trading evaluation transaction"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        5,
+        6
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S16",
+          "paper_id": "0f69dab68cbf535c2c20922a8777ad4098027323",
+          "title": "Bitcoin Price Direction Forecasting and Market Variables",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S17",
+          "paper_id": "3f91536a4cf56728c2493738e38e4dc59b9b9806",
+          "title": "Bitnas: An Integrated TBTN-based System for Bitcoin Trading Behavior Analysis and Evaluation",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S18",
+          "paper_id": "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+          "title": "Enhanced Bitcoin Price Direction Forecasting With DQN",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S19",
+          "paper_id": "2e0b90247d7b226b86ea0a4493af38f08f962b91",
+          "title": "Performance Evaluation of a Rule-Based Algorithmic Trading Framework: Evidence From 8,772 Live Cryptocurrency Bitcoin Trades",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S20",
+          "paper_id": "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+          "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S03",
+          "paper_id": null,
+          "title": "Deep learning for Bitcoin price direction prediction: models and trading strategies empirically compared",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S04",
+          "paper_id": null,
+          "title": "Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S08",
+          "paper_id": null,
+          "title": "Technical Analysis Meets Machine Learning: Bitcoin Evidence",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "51cf0d967cddf781c9eb44b4c278ef3570645bbbdc6be8d300405a6bcf5f6083",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S03",
+              "S20",
+              "S08"
+            ],
+            "rationale": "S03 directly links Bitcoin price-direction prediction to profitability via trading strategies informed by prediction quality, and it also evaluates multiple positions (long-and-short) through backtesting—so it overlaps with your core setup of using predictive models to drive trading rules. However, none of the provided abstracts make the specific separation you emphasize between forecast accuracy and trading usefulness after costs/abstention/thresholding near 0.5, nor do they describe an explicit no-trade region driven by calibrated probabilities. S20 focuses on forecast accuracy and feature importance for direction prediction using logit/random forests (and compares logit vs trees), but the abstract emphasizes directional accuracy and horizon results more than cost-aware trading rules and abstention. S08 compares ML models and technical-analysis strategies via trading performance, but the abstract does not mention the key mechanism of probability-threshold no-trade or a cost-aware evaluation tied explicitly to forecast-vs-trading usefulness separation.",
+            "score": 4
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin direction forecasting costs",
+          "bitcoin trading evaluation transaction"
+        ],
+        "closest_prior": [
+          "S03",
+          "S20",
+          "S08"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S03 directly links Bitcoin price-direction prediction to profitability via trading strategies informed by prediction quality, and it also evaluates multiple positions (long-and-short) through backtesting—so it overlaps with your core setup of using predictive models to drive trading rules. However, none of the provided abstracts make the specific separation you emphasize between forecast accuracy and trading usefulness after costs/abstention/thresholding near 0.5, nor do they describe an explicit no-trade region driven by calibrated probabilities. S20 focuses on forecast accuracy and feature importance for direction prediction using logit/random forests (and compares logit vs trees), but the abstract emphasizes directional accuracy and horizon results more than cost-aware trading rules and abstention. S08 compares ML models and technical-analysis strategies via trading performance, but the abstract does not mention the key mechanism of probability-threshold no-trade or a cost-aware evaluation tied explicitly to forecast-vs-trading usefulness separation.",
+        "score": 4
+      },
+      "warnings": []
+    }
+  ],
+  "new_sources": [
+    "S12",
+    "S13",
+    "S20"
+  ],
+  "same_paper_keys": {},
+  "shown_papers": {
+    "S09": {
+      "paper_id": "acc45b68564ae3938ef98fb02fc06fdc373e1d59",
+      "title": "Conditional safe haven behavior of bitcoin during market stress using explainable artificial intelligence",
+      "year": 2026,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S10": {
+      "paper_id": "11b2d48d6660b888849d28eb5b2bf0494d12a6e3",
+      "title": "Cryptocurrency volatility spillovers in emerging markets: a dynamic connectedness analysis",
+      "year": 2026,
+      "shown_for": [
+        "I1",
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S11": {
+      "paper_id": "132f8c387ba994b8f3088698b22405d5dae328b1",
+      "title": "Risk-Controlled AML Triage Under Temporal Drift on the Elliptic Bitcoin Transaction Graph",
+      "year": 2026,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S12": {
+      "paper_id": "f2974795f987f291c1f328dfd99c7aefe1dc206d",
+      "title": "Predicting Market Trends with Enhanced Technical Indicator Integration and Classification Models",
+      "year": 2024,
+      "shown_for": [
+        "I1",
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S13": {
+      "paper_id": "d60f52aac42302fa1e93e0705eff0571b4c0342c",
+      "title": "Explainable Machine Learning for Next-Day Bitcoin Price Direction Classification Using OHLC-Derived Features",
+      "year": 2026,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": true
+    },
+    "S14": {
+      "paper_id": "c75ea1a8f86ec08b01c74c709ca55e9c5f36762c",
+      "title": "Comprehensive Modeling Approaches for Forecasting Bitcoin Transaction Fees: A Comparative Study",
+      "year": 2025,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S15": {
+      "paper_id": "ae3c449a9b11ae8fa7a21134cf74728cc22e62b5",
+      "title": "Comparison of Accuracy of Linear Regression and Random Forest Models in Predicting Bitcoin Prices",
+      "year": 2025,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S16": {
+      "paper_id": "0f69dab68cbf535c2c20922a8777ad4098027323",
+      "title": "Bitcoin Price Direction Forecasting and Market Variables",
+      "year": 2025,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S17": {
+      "paper_id": "3f91536a4cf56728c2493738e38e4dc59b9b9806",
+      "title": "Bitnas: An Integrated TBTN-based System for Bitcoin Trading Behavior Analysis and Evaluation",
+      "year": 2026,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S18": {
+      "paper_id": "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+      "title": "Enhanced Bitcoin Price Direction Forecasting With DQN",
+      "year": 2024,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S19": {
+      "paper_id": "2e0b90247d7b226b86ea0a4493af38f08f962b91",
+      "title": "Performance Evaluation of a Rule-Based Algorithmic Trading Framework: Evidence From 8,772 Live Cryptocurrency Bitcoin Trades",
+      "year": 2026,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S20": {
+      "paper_id": "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+      "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+      "year": 2022,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": true
+    }
+  },
+  "cost_usd": 0.0,
+  "model_calls": 13,
+  "cache_hits": 13,
+  "elapsed_s": 0.182
+}

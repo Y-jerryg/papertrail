@@ -1,0 +1,128 @@
+{
+  "style": "numeric, in order of first citation; entries built by code from the sources' metadata",
+  "version_id": "O-v2",
+  "references": [
+    {
+      "number": 1,
+      "key": "S03",
+      "entry": "Oluwadamilare Omole, D. Enke (2024). Deep learning for Bitcoin price direction prediction: models and trading strategies empirically compared. Financial Innovation. doi:10.1186/s40854-024-00643-1. https://www.semanticscholar.org/paper/18f1204a154f15a0496c62184677b4b2b0615f10",
+      "title": "Deep learning for Bitcoin price direction prediction: models and trading strategies empirically compared",
+      "authors": [
+        "Oluwadamilare Omole",
+        "D. Enke"
+      ],
+      "year": 2024,
+      "venue": "Financial Innovation",
+      "doi": "10.1186/s40854-024-00643-1",
+      "arxiv_id": null,
+      "url": "https://www.semanticscholar.org/paper/18f1204a154f15a0496c62184677b4b2b0615f10",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work"
+      ],
+      "citations": 3
+    },
+    {
+      "number": 2,
+      "key": "S04",
+      "entry": "Arthur Emanuel de Oliveira Carosia (2024). Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning. arXiv.org. arXiv:2410.14532. doi:10.48550/arXiv.2410.14532. https://www.semanticscholar.org/paper/a1585033f7b8ea60f0a18dad24f942c3ed4e9a4d",
+      "title": "Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning",
+      "authors": [
+        "Arthur Emanuel de Oliveira Carosia"
+      ],
+      "year": 2024,
+      "venue": "arXiv.org",
+      "doi": "10.48550/arXiv.2410.14532",
+      "arxiv_id": "2410.14532",
+      "url": "https://www.semanticscholar.org/paper/a1585033f7b8ea60f0a18dad24f942c3ed4e9a4d",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction"
+      ],
+      "citations": 1
+    },
+    {
+      "number": 3,
+      "key": "S08",
+      "entry": "José Ángel Islas Anguiano, A. García-Medina (2025). Technical Analysis Meets Machine Learning: Bitcoin Evidence. arXiv:2511.00665. https://www.semanticscholar.org/paper/351677ae147d72d131e3d718d2824ed3cb80157e",
+      "title": "Technical Analysis Meets Machine Learning: Bitcoin Evidence",
+      "authors": [
+        "José Ángel Islas Anguiano",
+        "A. García-Medina"
+      ],
+      "year": 2025,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2511.00665",
+      "url": "https://www.semanticscholar.org/paper/351677ae147d72d131e3d718d2824ed3cb80157e",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work"
+      ],
+      "citations": 3
+    },
+    {
+      "number": 4,
+      "key": "S20",
+      "entry": "S. Basher, Perry A. Sadorsky (2022). Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility? Machine Learning with Applications. doi:10.1016/j.mlwa.2022.100355. https://www.semanticscholar.org/paper/55a6cbebf797bf556c913ec8b35937ab93519cd1",
+      "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+      "authors": [
+        "S. Basher",
+        "Perry A. Sadorsky"
+      ],
+      "year": 2022,
+      "venue": "Machine Learning with Applications",
+      "doi": "10.1016/j.mlwa.2022.100355",
+      "arxiv_id": null,
+      "url": "https://www.semanticscholar.org/paper/55a6cbebf797bf556c913ec8b35937ab93519cd1",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "related_work",
+      "cited_in": [
+        "related_work"
+      ],
+      "citations": 1
+    }
+  ],
+  "uncited_sources": [
+    {
+      "key": "S01",
+      "title": "Predicting the bitcoin return direction with logistic, discriminant analysis and machine learning classification techniques",
+      "year": 2021
+    },
+    {
+      "key": "S02",
+      "title": "An Accurate Bitcoin Price Prediction using logistic regression with LSTM Machine Learning model",
+      "year": 2021
+    },
+    {
+      "key": "S05",
+      "title": "Predicting Bitcoin Trends Through Machine Learning Using Sentiment Analysis with Technical Indicators",
+      "year": 2023
+    },
+    {
+      "key": "S06",
+      "title": "Impact Machine Learning Classification And Technical Indicators, Forecast The Direction Of Bitcoin",
+      "year": 2023
+    },
+    {
+      "key": "S07",
+      "title": "Google trend index as an investor sentiment proxy in cryptomarket: nonlinear relationships with cryptomarket and predicting bitcoin returns with machine learning approach",
+      "year": 2025
+    },
+    {
+      "key": "S12",
+      "title": "Predicting Market Trends with Enhanced Technical Indicator Integration and Classification Models",
+      "year": 2024
+    },
+    {
+      "key": "S13",
+      "title": "Explainable Machine Learning for Next-Day Bitcoin Price Direction Classification Using OHLC-Derived Features",
+      "year": 2026
+    }
+  ]
+}

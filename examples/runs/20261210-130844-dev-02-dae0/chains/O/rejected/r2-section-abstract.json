@@ -1,0 +1,70 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "section:abstract",
+  "kind": "section",
+  "section": "abstract",
+  "reason_codes": [
+    "previously_rejected"
+  ],
+  "reasons": [
+    "previously_rejected: round 1 rejected exactly this edit of this text (audit:meaning); a rejected edit is not sent to the revision audit again"
+  ],
+  "original": "This paper addresses the problem of whether public sentiment adds incremental directional information for a daily bitcoin direction forecast beyond price-based features alone. Existing work has shown mixed and sometimes weak sentiment effects, and it remains unclear whether apparent gains persist when future information leakage is tightly controlled. We propose a comparison between a price-only baseline and a price-plus-sentiment model built from a public sentiment feature set derived from a reddit sentiment source and a news sentiment source. To prevent leakage, the study uses leakage-safe temporal alignment, a walk-forward split, an embargoed test window, and nested hyperparameter tuning confined to each training window. Evaluation is conducted out of sample using directional accuracy and directional F1, while also tracking the fold-level performance gap against the price-only baseline. For context, the price-plus-sentiment model will be compared with the random-walk baseline and majority-class baseline to determine whether any added sentiment signal is practically meaningful. The central question is whether public sentiment remains useful once the forecasting task is framed strictly as a leakage-safe daily bitcoin direction forecast.",
+  "candidate": "The problem considered here is whether public sentiment adds incremental directional information for a daily bitcoin direction forecast beyond price-based features alone. Existing work has shown mixed and sometimes weak sentiment effects, and it remains unclear whether apparent gains persist when future information leakage is tightly controlled. This study compares a price-only baseline with a price-plus-sentiment model built from a public sentiment feature set derived from a reddit sentiment source and a news sentiment source. To prevent leakage, the design uses leakage-safe temporal alignment, a walk-forward split, an embargoed test window, and nested hyperparameter tuning confined to each training window. Evaluation is conducted out of sample using directional accuracy and directional F1, while also tracking the fold-level performance gap against the price-only baseline; for context, the price-plus-sentiment model will be compared with the random-walk baseline and majority-class baseline to determine whether any added sentiment signal is practically meaningful.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.09",
+      "hint": "Mix short and long sentences; do not pad or split artificially.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "about_the_document",
+      "rule": "about_the_document",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 0,
+      "match": "This paper addresses",
+      "hint": "Write about the subject, not about what the paper or section does; planned work stays planned.",
+      "source": "extra"
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 174,
+        "words_after": 148,
+        "length_ratio": 0.851,
+        "fk_before": 18.65,
+        "fk_after": 20.75
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 2.5,
+      "section_weighted_after": 0.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 2.5,
+  "style_after": 0.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "e8141aa30296a902c275e2214fcd3497738aef601b523e820a1ca9286b8819fd",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

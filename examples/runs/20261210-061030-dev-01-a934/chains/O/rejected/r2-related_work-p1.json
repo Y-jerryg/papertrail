@@ -1,0 +1,88 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "related_work-p1",
+  "kind": "paragraph",
+  "section": "related_work",
+  "reason_codes": [
+    "format"
+  ],
+  "reasons": [
+    "format: the text contains triple quotes or a code fence"
+  ],
+  "original": "Recent Bitcoin direction-forecasting studies often combine classification and trading evaluation, but they do not always separate the two questions cleanly. One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03]. That work is close to our setting because it ties predictive performance to a trading rule. It still leaves open whether such gains would remain after explicit transaction costs, slippage, and a decision rule that allows abstention near the classification boundary. We will therefore test whether a public-data classifier can produce an economic edge when the same next-day direction signal is converted into trading actions under realistic frictions and a no-trade region. Another line of work used random forests and bagging for Bitcoin direction forecasting, found that technical indicators were the most important predictors, and interpreted the results as evidence of some market inefficiency and broader cross-asset relationships [@S20]. That study supports the relevance of technical predictors, and it still focuses on improving direction forecasts and feature interpretation. Our question is different: we ask whether stronger directional accuracy persists once position sizing and abstention are introduced, instead of merely raising classification scores.",
+  "candidate": "\"\"\"Recent Bitcoin direction-forecasting studies often combine classification and trading evaluation, but they do not always separate the two questions cleanly. One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03]. That work is close to our setting because it ties predictive performance to a trading rule. It still leaves open whether such gains would remain after explicit transaction costs, slippage, and a decision rule that allows abstention near the classification boundary. We will therefore test whether a public-data classifier can produce an economic edge when the same next-day direction signal is converted into trading actions under realistic frictions and a no-trade region. Another line of work used random forests and bagging for Bitcoin direction forecasting, found that technical indicators were the most important predictors, and interpreted the results as evidence of some market inefficiency and broader cross-asset relationships [@S20]. That study supports the relevance of technical predictors, and it still focuses on improving direction forecasts and feature interpretation. Our question is different: we ask whether stronger directional accuracy persists once position sizing and abstention are introduced. We focus on more than merely raising classification scores.\"\"\"",
+  "findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 7,
+      "match": "instead of",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [
+        {
+          "check": "direction",
+          "before_up_down": [
+            2,
+            0
+          ],
+          "after_up_down": [
+            3,
+            0
+          ]
+        }
+      ],
+      "metrics": {
+        "words_before": 227,
+        "words_after": 230,
+        "length_ratio": 1.013,
+        "fk_before": 18.71,
+        "fk_after": 17.46
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 6,
+      "total": 7,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 0.5,
+      "section_weighted_after": 0.0
+    }
+  },
+  "soft_flags": [
+    {
+      "check": "direction",
+      "before_up_down": [
+        2,
+        0
+      ],
+      "after_up_down": [
+        3,
+        0
+      ]
+    }
+  ],
+  "audit": null,
+  "style_before": 0.5,
+  "style_after": 0.0,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "aaacd84f8384ae31d018d52eac204be300e2984b921ad8cc59329cbd0038b8d1",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

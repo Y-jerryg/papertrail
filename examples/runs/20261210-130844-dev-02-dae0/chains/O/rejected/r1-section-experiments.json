@@ -1,0 +1,98 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "section:experiments",
+  "kind": "section",
+  "section": "experiments",
+  "reason_codes": [
+    "guard:readability"
+  ],
+  "reasons": [
+    "guard:readability: readability: grade shift too large (-3.33)"
+  ],
+  "original": "We will evaluate the daily bitcoin direction forecast with walk-forward split design so that each fold is trained only on past observations and tested only on strictly later observations. This protocol will let us compare a price-only baseline against a price-plus-sentiment model under the same temporal partitions, so any difference can be attributed to the public sentiment feature set rather than to a different sample split. We plan to tune model settings inside each training window through nested hyperparameter tuning, using only the training portion of that fold for inner validation. This will keep the embargoed test window untouched until the final fold evaluation and will reduce the risk of peeking at future outcomes while selecting the best configuration. We will also place an embargoed test window around each split point to reduce leakage from overlapping dependence between adjacent observations and to make the evaluation closer to a real forecasting setting.\n\nFor each fold, we will report directional accuracy and directional F1 for both models, along with the fold-level performance gap between the price-only baseline and the price-plus-sentiment model. We will compute the same directional metrics for the random-walk baseline and the majority-class baseline so that any gain over simple heuristics is explicit. The main comparison will be whether adding the public sentiment feature set improves out-of-sample direction forecasting on the same fold definitions that the price-only baseline faces. If sentiment is useful, the price-plus-sentiment model should improve consistently across folds rather than only in isolated windows. If sentiment is redundant with price-based features, the fold-level performance gap should stay near zero or change sign across time.\n\nWe will test whether the fold-level performance gap is statistically consistent across the evaluation period. A stable advantage for the price-plus-sentiment model would support the claim that public sentiment adds incremental directional value beyond price-based features. By contrast, little or no systematic improvement over the price-only baseline, especially once the random-walk baseline and majority-class baseline are surpassed, would support the hypothesis that sentiment adds limited directional forecasting value after leakage-safe temporal alignment. In that case, any apparent sentiment effect would likely be weak, horizon-sensitive, or absorbed by price information already available to the model.",
+  "candidate": "We will evaluate the daily bitcoin direction forecast with a walk-forward split design. Each fold will be trained only on past observations and tested only on strictly later observations. This protocol will let us compare a price-only baseline against a price-plus-sentiment model under the same temporal partitions. Any difference can then be attributed to the public sentiment feature set, not to a different sample split. We plan to tune model settings inside each training window through nested hyperparameter tuning, using only the training portion of that fold for inner validation. The embargoed test window will stay untouched until the final fold evaluation. That will reduce the risk of peeking at future outcomes while selecting the best configuration. We will also place an embargoed test window around each split point. That step is meant to reduce leakage from overlapping dependence between adjacent observations and to make the evaluation closer to a real forecasting setting.\n\nFor each fold, we will report directional accuracy and directional F1 for both models. We will also report the fold-level performance gap between the price-only baseline and the price-plus-sentiment model. The random-walk baseline and the majority-class baseline will be scored with the same directional metrics, so any gain over simple heuristics is explicit. The main comparison will ask whether adding the public sentiment feature set improves out-of-sample direction forecasting on the same fold definitions faced by the price-only baseline. If sentiment is useful, the price-plus-sentiment model should improve consistently across folds. Isolated windows will not be enough. If sentiment is redundant with price-based features, the fold-level performance gap should stay near zero or change sign across time.\n\nWe will test whether the fold-level performance gap is statistically consistent across the evaluation period. A stable advantage for the price-plus-sentiment model would support the claim that public sentiment adds incremental directional value beyond price-based features. By contrast, little or no systematic improvement over the price-only baseline would support the hypothesis that sentiment adds limited directional forecasting value after leakage-safe temporal alignment. That interpretation becomes stronger once the random-walk baseline and majority-class baseline are surpassed. In that case, any apparent sentiment effect would likely be weak, horizon-sensitive, or absorbed by price information already available to the model.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.24",
+      "hint": "Mix short and long sentences; do not pad or split artificially.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 1,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    },
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 3,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "readability",
+          "reason": "grade shift too large",
+          "shift": -3.33
+        }
+      ],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 1,
+          "after": 3
+        }
+      ],
+      "metrics": {
+        "words_before": 361,
+        "words_after": 367,
+        "length_ratio": 1.017,
+        "fk_before": 17.71,
+        "fk_after": 14.38
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 3.0,
+      "section_weighted_after": 0.0
+    }
+  },
+  "soft_flags": [
+    {
+      "check": "negation",
+      "before": 1,
+      "after": 3
+    }
+  ],
+  "audit": null,
+  "style_before": 3.0,
+  "style_after": 0.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "84fae72a47371326d819031754c49b7f78794cfe5dbc9cdedf493dedf6aaf6a3",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

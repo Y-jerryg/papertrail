@@ -1,0 +1,72 @@
+[
+  {
+    "key": "S16",
+    "source_db": "semantic_scholar",
+    "external_id": "65c76eef37bbcf8ba3dd90f34197945c25c74644",
+    "doi": "10.1515/jdis-2025-0479",
+    "arxiv_id": null,
+    "title": "A Joint Multi-Task Learning Framework for Citation Intent and Citation Evaluation Classification",
+    "authors": [
+      "Yang Zhao",
+      "Guangyin Zhang"
+    ],
+    "year": 2026,
+    "venue": "Journal of Data and Information Science",
+    "url": "https://www.semanticscholar.org/paper/65c76eef37bbcf8ba3dd90f34197945c25c74644",
+    "pdf_url": "https://doi.org/10.1515/jdis-2025-0479",
+    "abstract": "Abstract Purpose This study aims to improve fine-grained understanding of citation contexts in scientific literature by jointly modeling two complementary aspects of citation behavior: citation intent and citation evaluation. Design/methodology/approach We propose a joint multi-task learning (Joint-MTL) framework that simultaneously models citation intent classification and citation evaluation classification through a shared encoder with task-specific prediction heads. To support the evaluation task, we construct a new manually annotated dataset, CiteEva. The model is trained using an alternating optimization strategy across the two tasks, enabling the shared encoder to learn representations that capture both functional and evaluative characteristics of citation contexts. Findings Experiments conducted on the public SciCite dataset and the newly constructed CiteEva dataset show that the joint learning framework consistently outperforms strong single-task baselines and several recent multi-task or feature-based approaches. Additional analysis reveals a moderate representation overlap between the two tasks, indicating that they share meaningful semantic signals while maintaining task-specific distinctions. These findings empirically support the effectiveness of jointly modeling citation intent and citation evaluation. Research limitations The current study focuses on two citation-related tasks and evaluates the framework on a limited set of datasets and citation categories. Future work could extend the approach to additional citation analysis tasks and larger-scale corpora. Practical implications The proposed approach can support applications such as scientific impact assessment, literature review assistance, and scholarly knowledge mining by enabling more nuanced interpretation of citation roles and evaluative stances. Originality/value This study provides empirical evidence for the benefit of jointly modeling citation intent and citation evaluation and introduces CiteEva, a new high-quality dataset for citation evaluation research, contributing to more comprehensive citation context analysis.",
+    "tldr": null,
+    "citation_count": 1,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:41:52.178528Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S17",
+    "source_db": "arxiv",
+    "external_id": "2511.16198",
+    "doi": null,
+    "arxiv_id": "2511.16198",
+    "title": "SemanticCite: Citation Verification with AI-Powered Full-Text Analysis and Evidence-Based Reasoning",
+    "authors": [
+      "Sebastian Haan"
+    ],
+    "year": 2025,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2511.16198",
+    "pdf_url": "https://arxiv.org/pdf/2511.16198v1",
+    "abstract": "Effective scientific communication depends on accurate citations that validate sources and guide readers to supporting evidence. Yet academic literature faces mounting challenges: semantic citation errors that misrepresent sources, AI-generated hallucinated references, and traditional citation formats that point to entire papers without indicating which sections substantiate specific claims. We introduce SemanticCite, an AI-powered system that verifies citation accuracy through full-text source analysis while providing rich contextual information via detailed reasoning and relevant text snippets. Our approach combines multiple retrieval methods with a four-class classification system (Supported, Partially Supported, Unsupported, Uncertain) that captures nuanced claim-source relationships and enables appropriate remedial actions for different error types. Our experiments show that fine-tuned lightweight language models achieve performance comparable to large commercial systems with significantly lower computational requirements, making large-scale citation verification practically feasible. The system provides transparent, evidence-based explanations that support user understanding and trust. We contribute a comprehensive dataset of over 1,000 citations with detailed alignments, functional classifications, semantic annotations, and bibliometric metadata across eight disciplines, alongside fine-tuned models and the complete verification framework as open-source software. SemanticCite addresses critical challenges in research integrity through scalable citation verification, streamlined peer review, and quality control for AI-generated content, providing an open-source foundation for maintaining citation accuracy at scale.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:42:40.907183Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S23",
+    "source_db": "arxiv",
+    "external_id": "2609.18905",
+    "doi": null,
+    "arxiv_id": "2609.18905",
+    "title": "Structured Claim-Level Discourse Representations for Dense Health Narratives",
+    "authors": [
+      "Farnoushsadat Nilizadeh",
+      "Elham Pourabbas Vafa",
+      "Shirin Nilizadeh",
+      "Eduard Dragut"
+    ],
+    "year": 2026,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2609.18905",
+    "pdf_url": "https://arxiv.org/pdf/2609.18905v1",
+    "abstract": "Health discourse in social media videos often contains densely entangled claims spanning multiple thematic aspects, stances, evidential frames, and rhetorical functions within short conversational spans. Existing approaches largely rely on coarse topic-level, sentiment-based, or stance-oriented representations that do not adequately capture this structure. Our analysis identifies an average of 13.22 atomic claims per minute, motivating richer claim-level discourse representations. We introduce a structured framework for claim-level discourse analysis in dense health narratives. Our framework models discourse through tuples linking atomic claims with thematic aspects, stance, and multidimensional pragmatic discourse attributes. To support this setting, we construct a benchmark spanning four health domains with 1,191 manually annotated claims from 60 videos. Using this framework, we evaluate automated structured discourse analysis under different discourse context settings. Results show that current LLMs achieve strong performance on thematic categorization and stance prediction, but struggle with high-dimensional pragmatic profiling. We also find that different discourse tasks benefit from different forms of contextual reasoning, suggesting that future systems may require task decomposition and specialized inference strategies.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:43:19.758118Z",
+    "selected_reason": "closest prior work found by the novelty check of I3"
+  }
+]

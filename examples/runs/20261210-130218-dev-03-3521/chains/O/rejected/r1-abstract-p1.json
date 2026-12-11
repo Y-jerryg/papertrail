@@ -1,0 +1,66 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "abstract-p1",
+  "kind": "paragraph",
+  "section": "abstract",
+  "reason_codes": [
+    "format",
+    "no_gain"
+  ],
+  "reasons": [
+    "format: the text contains triple quotes or a code fence",
+    "no_gain: the weighted style score of the abstract section does not fall (0.5 -> 2)"
+  ],
+  "original": "Bitcoin AML research is commonly evaluated within a single benchmark, yet strong in-domain performance on Elliptic or Elliptic++ does not show whether learned signals survive changes in graph construction, feature schema, sampling policy, or label distribution. Existing work has improved within-dataset prediction with temporal modeling, introduced Elliptic2 as a labeled subgraph benchmark, and highlighted leakage risks in Elliptic++, but it leaves open whether a model trained on one public Bitcoin AML dataset can transfer to another under leakage-resistant conditions. We propose a cross-dataset transfer evaluation setting built around a shared training-and-testing workflow, the transfer pipeline, in which a model is trained on one benchmark and tested on another under zero-shot transfer and light fine-tuning. The study compares a temporal-GCN/LSTM baseline, a graph encoder baseline, and a non-graph classifier baseline, and uses subgraph pooling when evaluating transfer to Elliptic2. Performance will be assessed with AUROC, average precision, F1 on the illicit class, and calibration. The evaluation will compare transfer against within-dataset training, use time-aware splits, and include a random-label or time-shuffled control to distinguish reusable AML structure from benchmark-specific fitting.",
+  "candidate": "\"\"\"Bitcoin AML research is commonly evaluated within a single benchmark, yet strong in-domain performance on Elliptic or Elliptic++ does not show whether learned signals survive changes in graph construction, feature schema, sampling policy, or label distribution. Existing work has improved within-dataset prediction with temporal modeling, introduced Elliptic2 as a labeled subgraph benchmark, and leakage risks in Elliptic++, but it leaves open whether a model trained on one public Bitcoin AML dataset can transfer to another under leakage-resistant conditions. We propose a cross-dataset transfer evaluation setting built around a shared training-and-testing workflow, the transfer pipeline, in which a model is trained on one benchmark and tested on another under zero-shot transfer and light fine-tuning. The study compares a temporal-GCN/LSTM baseline, a graph encoder baseline, and a non-graph classifier baseline, and uses subgraph pooling when evaluating transfer to Elliptic2. Performance will be assessed with AUROC, average precision, F1 on the illicit class, and calibration. The evaluation will compare transfer against within-dataset training, use time-aware splits, and include a random-label or time-shuffled control to distinguish reusable AML structure from benchmark-specific fitting.\"\"\"",
+  "findings": [
+    {
+      "category": "ai_vocab",
+      "rule": "ai_vocab",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 1,
+      "match": "highlighted",
+      "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+      "source": "wikipedia"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 180,
+        "words_after": 179,
+        "length_ratio": 0.994,
+        "fk_before": 19.97,
+        "fk_after": 19.84
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 3,
+      "total": 5,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 0.5,
+      "section_weighted_after": 2.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 0.5,
+  "style_after": 2.0,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "5fe9c372d322c126268f3955a9888d4038a9dd7dfdf09857dcf170bc72185986",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

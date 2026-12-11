@@ -8,6 +8,7 @@ between would drop their staged values)."""
 
 from __future__ import annotations
 
+import json
 import shutil
 from datetime import date
 from pathlib import Path
@@ -15,7 +16,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from papertrail import config, scans
+from papertrail import config, graph, scans
 from papertrail.nodes import human_edit
 from papertrail.store import RunStore
 from papertrail.ui import (
@@ -26,6 +27,7 @@ from papertrail.ui import (
     live,
     progress,
     research,
+    runs_export,
     shell,
     state,
     wording,
@@ -444,7 +446,7 @@ def test_a_replay_shows_every_event_without_network_or_key(archive):
     at = page(app(archive), "runs")
     at.selectbox(key="replay_run").set_value(archive.run_id).run()
     at.select_slider(key="replay_speed").set_value("instant").run()
-    at.button(key="replay_start").click().run()
+    start_replay(at)
     assert_clean(at)
     events = archive.read_events()
     assert any(f"Replay finished: {len(events)} events" in s.value for s in at.success)
@@ -452,6 +454,71 @@ def test_a_replay_shows_every_event_without_network_or_key(archive):
     result = f"{wording.strategy_name('O')}: {wording.STYLE_SCORE_NAME} "
     assert any(result in c.value for s in at.status for c in s.caption)  # what the step produced
     assert wording.REPLAY_NOTE in [c.value for c in at.caption]  # no model is called, nothing is spent
+
+
+def choose_replay_idea(at: AppTest) -> AppTest:
+    """When a replay has stopped to ask for the idea, choose the one idea it offers (the saved paper's), so
+    that the replay runs to its end. Nothing to do when the replay did not stop."""
+    offered = [b for b in at.button if str(b.key).startswith("replay_choose_") and not b.disabled]
+    if offered:
+        assert len(offered) == 1  # only the idea the paper was written about
+        offered[0].click().run()
+    return at
+
+
+def start_replay(at: AppTest) -> AppTest:
+    """Press "Replay this paper" and let the replay run to its end (see :func:`choose_replay_idea`)."""
+    at.button(key="replay_start").click().run()
+    return choose_replay_idea(at)
+
+
+def with_whole_paper_events(archive, *, stop_after: int | None = None) -> str | None:
+    """Wrap the archive's record in the two events about the whole paper, as a pipeline run has them (the
+    test archive is built step by step, without them). With ``stop_after`` the record is cut right after the
+    first step start at or after that line; returns the step that was cut, else None."""
+    path = archive.root / "events.jsonl"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    events = [json.loads(line) for line in lines]
+    whole = {"node": graph.PIPELINE_NODE, "data": {}}
+    start = json.dumps({**events[0], **whole, "type": "start", "message": "Pipeline started"})
+    end = json.dumps({**events[-1], **whole, "type": "end", "message": "Pipeline finished"})
+    if stop_after is None:
+        path.write_text("\n".join([start, *lines, end]) + "\n", encoding="utf-8")
+        return None
+    cut = next(i for i, event in enumerate(events) if i >= stop_after and event["type"] == "start")
+    path.write_text("\n".join([start, *lines[: cut + 1]]) + "\n", encoding="utf-8")
+    return events[cut]["node"]
+
+
+def replay_labels(archive) -> tuple[AppTest, list[str]]:
+    at = page(app(archive), "runs")
+    at.selectbox(key="replay_run").set_value(archive.run_id).run()
+    at.select_slider(key="replay_speed").set_value("instant").run()
+    start_replay(at)
+    assert_clean(at)
+    return at, [s.label for s in at.status]
+
+
+def test_a_replay_leaves_no_box_busy_and_shows_the_whole_paper_in_one_box(archive):
+    """The events about the whole paper come first and last. They share one box, which is busy while the
+    steps run and done at the end; a second box at the bottom would leave the first one spinning."""
+    assert runs_export.WHOLE_PAPER_NODE == graph.PIPELINE_NODE
+    with_whole_paper_events(archive)
+    at, labels = replay_labels(archive)
+    whole = wording.stage_name(graph.PIPELINE_NODE, detailed=True)
+    assert [label for label in labels if label.startswith(whole)] == [f"{whole}: done"]
+    assert labels[0] == f"{whole}: done"  # at the top, above the steps
+    assert all(s.state != "running" for s in at.status), labels
+
+
+def test_a_replay_of_a_stopped_paper_says_which_step_did_not_finish(archive):
+    """A record that ends in the middle of a step: its box and the paper's box say so and stop spinning."""
+    node = with_whole_paper_events(archive, stop_after=4)
+    at, labels = replay_labels(archive)
+    whole = wording.stage_name(graph.PIPELINE_NODE, detailed=True)
+    assert f"{whole}: {runs_export.NOT_FINISHED}" in labels
+    assert labels[-1] == f"{wording.stage_name(node, detailed=True)}: {runs_export.NOT_FINISHED}"
+    assert all(s.state != "running" for s in at.status), labels
 
 
 def test_example_runs_are_listed_replayable_and_read_only(archive):
@@ -469,5 +536,5 @@ def test_example_runs_are_listed_replayable_and_read_only(archive):
     page(at, "runs")
     at.selectbox(key="replay_run").set_value(archive.run_id).run()
     at.select_slider(key="replay_speed").set_value("instant").run()
-    at.button(key="replay_start").click().run()
+    start_replay(at)
     assert any("Replay finished" in s.value for s in at.success)

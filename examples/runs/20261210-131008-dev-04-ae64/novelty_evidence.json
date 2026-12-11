@@ -1,0 +1,128 @@
+[
+  {
+    "id": "E16-1",
+    "source_key": "S16",
+    "kind": "method",
+    "quote": "We propose a joint multi-task learning (Joint-MTL) framework that simultaneously models citation intent classification and citation evaluation classification through a shared encoder with task-specific prediction heads.",
+    "paraphrase": "The paper proposes a joint multi-task learning framework with a shared encoder and task-specific heads for citation intent and citation evaluation classification.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-2",
+    "source_key": "S16",
+    "kind": "dataset",
+    "quote": "To support the evaluation task, we construct a new manually annotated dataset, CiteEva.",
+    "paraphrase": "The study constructs a new manually annotated dataset named CiteEva to support the citation evaluation task.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-3",
+    "source_key": "S16",
+    "kind": "finding",
+    "quote": "Experiments conducted on the public SciCite dataset and the newly constructed CiteEva dataset show that the joint learning framework consistently outperforms strong single-task baselines and several recent multi-task or feature-based approaches.",
+    "paraphrase": "Experiments show that the joint learning framework outperforms strong single-task baselines and other recent approaches on SciCite and CiteEva.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E16-4",
+    "source_key": "S16",
+    "kind": "limitation",
+    "quote": "The current study focuses on two citation-related tasks and evaluates the framework on a limited set of datasets and citation categories.",
+    "paraphrase": "The research is limited to two citation-related tasks and evaluates on a limited set of datasets and citation categories.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-1",
+    "source_key": "S17",
+    "kind": "background",
+    "quote": "Effective scientific communication depends on accurate citations that validate sources and guide readers to supporting evidence.",
+    "paraphrase": "The paper states that effective scientific communication requires accurate citations that validate sources and guide readers to supporting evidence.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-2",
+    "source_key": "S17",
+    "kind": "definition",
+    "quote": "We introduce SemanticCite, an AI-powered system that verifies citation accuracy through full-text source analysis while providing rich contextual information via detailed reasoning and relevant text snippets.",
+    "paraphrase": "The paper defines SemanticCite as an AI-powered system that verifies citation accuracy using full-text source analysis and provides contextual information with reasoning and snippets.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-3",
+    "source_key": "S17",
+    "kind": "method",
+    "quote": "Our approach combines multiple retrieval methods with a four-class classification system (Supported, Partially Supported, Unsupported, Uncertain) that captures nuanced claim-source relationships and enables appropriate remedial actions for different error types.",
+    "paraphrase": "The paper says its approach uses multiple retrieval methods and a four-class classification system to capture nuanced claim-source relationships.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-4",
+    "source_key": "S17",
+    "kind": "finding",
+    "quote": "Our experiments show that fine-tuned lightweight language models achieve performance comparable to large commercial systems with significantly lower computational requirements, making large-scale citation verification practically feasible.",
+    "paraphrase": "The paper reports that experiments show fine-tuned lightweight language models match large commercial systems’ performance with significantly lower computational requirements.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E17-5",
+    "source_key": "S17",
+    "kind": "dataset",
+    "quote": "We contribute a comprehensive dataset of over 1,000 citations with detailed alignments, functional classifications, semantic annotations, and bibliometric metadata across eight disciplines, alongside fine-tuned models and the complete verification framework as open-source software.",
+    "paraphrase": "The paper claims it contributes a dataset of over 1,000 citations with detailed alignments, classifications, semantic annotations, and metadata across eight disciplines.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E23-1",
+    "source_key": "S23",
+    "kind": "background",
+    "quote": "Health discourse in social media videos often contains densely entangled claims spanning multiple thematic aspects, stances, evidential frames, and rhetorical functions within short conversational spans.",
+    "paraphrase": "The paper states that social media video health discourse contains densely entangled claims across multiple aspects and functions within short spans.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E23-2",
+    "source_key": "S23",
+    "kind": "finding",
+    "quote": "Our analysis identifies an average of 13.22 atomic claims per minute, motivating richer claim-level discourse representations.",
+    "paraphrase": "The paper reports an average rate of 13.22 atomic claims per minute in its analysis.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E23-3",
+    "source_key": "S23",
+    "kind": "method",
+    "quote": "We introduce a structured framework for claim-level discourse analysis in dense health narratives.",
+    "paraphrase": "The paper proposes a structured framework that models discourse by linking atomic claims to thematic aspects, stance, and pragmatic attributes.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E23-4",
+    "source_key": "S23",
+    "kind": "dataset",
+    "quote": "To support this setting, we construct a benchmark spanning four health domains with 1,191 manually annotated claims from 60 videos.",
+    "paraphrase": "The paper describes constructing a benchmark with four health domains and 1,191 manually annotated claims from 60 videos.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E23-5",
+    "source_key": "S23",
+    "kind": "finding",
+    "quote": "Results show that current LLMs achieve strong performance on thematic categorization and stance prediction, but struggle with high-dimensional pragmatic profiling.",
+    "paraphrase": "The paper finds that current LLMs perform well on thematic categorization and stance prediction but struggle with high-dimensional pragmatic profiling.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

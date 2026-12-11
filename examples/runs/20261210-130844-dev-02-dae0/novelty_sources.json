@@ -1,0 +1,99 @@
+[
+  {
+    "key": "S13",
+    "source_db": "arxiv",
+    "external_id": "2504.18206",
+    "doi": "10.3390/engproc2023039027",
+    "arxiv_id": "2504.18206",
+    "title": "A Machine Learning Approach For Bitcoin Forecasting",
+    "authors": [
+      "Stefano Sossi-Rojas",
+      "Gissel Velarde",
+      "Damian Zieba"
+    ],
+    "year": 2025,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2504.18206",
+    "pdf_url": "https://arxiv.org/pdf/2504.18206v1",
+    "abstract": "Bitcoin is one of the cryptocurrencies that is gaining more popularity in recent years. Previous studies have shown that closing price alone is not enough to forecast stock market series. We introduce a new set of time series and demonstrate that a subset is necessary to improve directional accuracy based on a machine learning ensemble. In our experiments, we study which time series and machine learning algorithms deliver the best results. We found that the most relevant time series that contribute to improving directional accuracy are Open, High and Low, with the largest contribution of Low in combination with an ensemble of Gated Recurrent Unit network and a baseline forecast. The relevance of other Bitcoin-related features that are not price-related is negligible. The proposed method delivers similar performance to the state-of-the-art when observing directional accuracy.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-03T20:05:12.970815Z",
+    "selected_reason": "closest prior work found by the novelty check of I1"
+  },
+  {
+    "key": "S14",
+    "source_db": "arxiv",
+    "external_id": "2210.00883",
+    "doi": null,
+    "arxiv_id": "2210.00883",
+    "title": "Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach",
+    "authors": [
+      "Federico D'Amario",
+      "Milos Ciganovic"
+    ],
+    "year": 2022,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2210.00883",
+    "pdf_url": "https://arxiv.org/pdf/2210.00883v1",
+    "abstract": "Cryptocurrencies have become a trendy topic recently, primarily due to their disruptive potential and reports of unprecedented returns. In addition, academics increasingly acknowledge the predictive power of Social Media in many fields and, more specifically, for financial markets and economics. In this paper, we leverage the predictive power of Twitter and Reddit sentiment together with Google Trends indexes and volume to forecast the log returns of ten cryptocurrencies. Specifically, we consider $Bitcoin$, $Ethereum$, $Tether$, $Binance Coin$, $Litecoin$, $Enjin Coin$, $Horizen$, $Namecoin$, $Peercoin$, and $Feathercoin$. We evaluate the performance of LASSO-VAR using daily data from January 2018 to January 2022. In a 30 days recursive forecast, we can retrieve the correct direction of the actual series more than 50% of the time. We compare this result with the main benchmarks, and we see a 10% improvement in Mean Directional Accuracy (MDA). The use of sentiment and attention variables as predictors increase significantly the forecast accuracy in terms of MDA but not in terms of Root Mean Squared Errors. We perform a Granger causality test using a post-double LASSO selection for high-dimensional VARs. Results show no \"causality\" from Social Media sentiment to cryptocurrencies returns",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-03T20:05:12.970815Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S16",
+    "source_db": "arxiv",
+    "external_id": "2004.01498",
+    "doi": null,
+    "arxiv_id": "2004.01498",
+    "title": "Deep Probabilistic Modelling of Price Movements for High-Frequency Trading",
+    "authors": [
+      "Ye-Sheen Lim",
+      "Denise Gorse"
+    ],
+    "year": 2020,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2004.01498",
+    "pdf_url": "https://arxiv.org/pdf/2004.01498v1",
+    "abstract": "In this paper we propose a deep recurrent architecture for the probabilistic modelling of high-frequency market prices, important for the risk management of automated trading systems. Our proposed architecture incorporates probabilistic mixture models into deep recurrent neural networks. The resulting deep mixture models simultaneously address several practical challenges important in the development of automated high-frequency trading strategies that were previously neglected in the literature: 1) probabilistic forecasting of the price movements; 2) single objective prediction of both the direction and size of the price movements. We train our models on high-frequency Bitcoin market data and evaluate them against benchmark models obtained from the literature. We show that our model outperforms the benchmark models in both a metric-based test and in a simulated trading scenario",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:28:28.413396Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S20",
+    "source_db": "arxiv",
+    "external_id": "2502.14897",
+    "doi": null,
+    "arxiv_id": "2502.14897",
+    "title": "Market-Derived Financial Sentiment Analysis: Context-Aware Language Models for Crypto Forecasting",
+    "authors": [
+      "Hamid Moradi-Kamali",
+      "Mohammad-Hossein Rajabi-Ghozlou",
+      "Mahdi Ghazavi",
+      "Ali Soltani",
+      "Amirreza Sattarzadeh",
+      "Reza Entezari-Maleki"
+    ],
+    "year": 2025,
+    "venue": null,
+    "url": "https://arxiv.org/abs/2502.14897",
+    "pdf_url": "https://arxiv.org/pdf/2502.14897v2",
+    "abstract": "Financial Sentiment Analysis (FSA) traditionally relies on human-annotated sentiment labels to infer investor sentiment and forecast market movements. However, inferring the potential market impact of words based on their human-perceived intentions is inherently challenging. We hypothesize that the historical market reactions to words, offer a more reliable indicator of their potential impact on markets than subjective sentiment interpretations by human annotators. To test this hypothesis, a market-derived labeling approach is proposed to assign tweet labels based on ensuing short-term price trends, enabling the language model to capture the relationship between textual signals and market dynamics directly. A domain-specific language model was fine-tuned on these labels, achieving up to an 11% improvement in short-term trend prediction accuracy over traditional sentiment-based benchmarks. Moreover, by incorporating market and temporal context through prompt-tuning, the proposed context-aware language model demonstrated an accuracy of 89.6% on a curated dataset of 227 impactful Bitcoin-related news events with significant market impacts. Aggregating daily tweet predictions into trading signals, our method outperformed traditional fusion models (which combine sentiment-based and price-based predictions). It challenged the assumption that sentiment-based signals are inferior to price-based predictions in forecasting market movements. Backtesting these signals across three distinct market regimes yielded robust Sharpe ratios of up to 5.07 in trending markets and 3.73 in neutral markets. Our findings demonstrate that language models can serve as effective short-term market predictors. This paradigm shift underscores the untapped capabilities of language models in financial decision-making and opens new avenues for market prediction applications.",
+    "tldr": null,
+    "citation_count": null,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:28:37.041892Z",
+    "selected_reason": "closest prior work found by the novelty check of I3"
+  }
+]

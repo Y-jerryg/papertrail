@@ -1,0 +1,105 @@
+[
+  {
+    "id": "I1",
+    "title": "Rolling-window Bitcoin direction across regimes",
+    "one_line": "A model that looks strong on one backtest will keep its directional edge across different Bitcoin market regimes.",
+    "gap": "The retrieved studies mostly evaluate a single split or report only in-sample/out-of-sample accuracy, but they do not test whether directional gains survive across different market regimes and rolling forecast windows. Evidence: E01-3, E03-3, E06-2, E08-3.",
+    "gap_evidence_ids": [
+      "E01-3",
+      "E03-3",
+      "E06-2",
+      "E08-3"
+    ],
+    "method_sketch": "Use public Bitcoin price data and compute a small set of technical indicators plus lagged returns and volume-based features. Train a simple classifier such as logistic regression, random forest, and XGBoost under a rolling-origin evaluation with fixed retraining windows to forecast the next-day direction. Add a regime split based on volatility or trend strength so performance is measured separately in calm and turbulent periods. This differs from prior work by emphasizing temporal stability rather than one overall test score.",
+    "planned_evaluation": "Dataset: public daily BTC/USD prices and volume from a major exchange or market data source, with features derived only from past prices/volume. Baselines: buy-and-hold for trading comparison, naive last-direction baseline, and the same model family trained with a single static split. Metrics: accuracy, balanced accuracy, AUC, and simple trading return with transaction costs. Support for the claim would be consistently better rolling-window performance than static-split training and naive baselines across multiple regimes; refutation would be large performance swings or no edge outside one regime.",
+    "risks": [
+      "Rolling-window gains may be small and economically insignificant once transaction costs are included.",
+      "A regime definition based on volatility or trend could be arbitrary and sensitive to thresholds.",
+      "This may be already common in forecasting papers, reducing conceptual novelty even if the dataset differs."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin direction forecast indicators",
+        "bitcoin rolling backtest xgboost"
+      ],
+      "closest_prior": [
+        "S06",
+        "S12",
+        "S13"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S06 is the closest match: it trains multiple classifiers (including logistic regression, random forest, and XGBoost) on Bitcoin using technical indicators and evaluates with time-series aware splitting, targeting next-direction classification. S12 is also directly aligned with next-direction classification using a similar “technical indicators + ML classifier” setup (including a demonstration on Bitcoin), though it does not emphasize robustness of the predictive edge across distinct market regimes. S13 uses overlapping model families (LR/RF/XGBoost) and next-day direction classification with chronological splits, but reports negative directional discrimination; it still does not frame the key novelty as regime-specific stability of an edge over rolling windows.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  {
+    "id": "I2",
+    "title": "Which public feature set adds directional signal?",
+    "one_line": "Public sentiment or on-chain variables do not improve short-horizon Bitcoin direction forecasting beyond technical indicators alone.",
+    "gap": "Several papers use technical indicators, sentiment proxies, or on-chain data, but the evidence does not isolate which public data source adds the most incremental predictive value under the same forecasting setup. Evidence: E01-2, E03-2, E04-3, E06-1, E08-1.",
+    "gap_evidence_ids": [
+      "E01-2",
+      "E03-2",
+      "E04-3",
+      "E06-1",
+      "E08-1"
+    ],
+    "method_sketch": "Build parallel feature sets from three public sources: market technical indicators, Google Trends, and on-chain variables available at daily frequency. Train the same forecast model on each feature set alone and then in combinations, using one consistent time-series cross-validation design. Use a compact model such as XGBoost or logistic regression so differences are attributable to the data source rather than model complexity. The main comparison is incremental lift from adding one public source to another under the same evaluation protocol.",
+    "planned_evaluation": "Dataset: daily BTC prices, Google Trends for bitcoin-related search interest, and public on-chain metrics available at daily frequency. Baselines: technical-indicators-only model, sentiment-only model, on-chain-only model, and combined models; optionally a persistence baseline. Metrics: AUC, accuracy, F1, and out-of-sample log loss, plus a trading backtest with fixed costs. Support for the claim would be little or no improvement when adding sentiment or on-chain features over technical indicators alone across cross-validation folds; refutation would be a consistent gain in predictive and trading metrics from the added source.",
+    "risks": [
+      "Feature alignment across daily frequencies may be noisy because on-chain and Google Trends data update differently.",
+      "Google Trends and on-chain measures may be too weakly related to next-day direction to show stable gains.",
+      "If public datasets are already widely used together, the contribution may look like a repackaging of existing feature comparisons."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin direction forecast indicators",
+        "bitcoin feature evaluation cross validation"
+      ],
+      "closest_prior": [
+        "S01",
+        "S04",
+        "S03"
+      ],
+      "status": "likely_already_done",
+      "rationale": "S01 directly targets Bitcoin return direction classification and explicitly includes Google Trends as an exogenous predictor alongside other financial/macro variables, using in-/out-of-sample evaluation; this overlaps strongly with the “directional signal” question when you add public-interest data. S04 similarly combines a sentiment proxy (Fear&Greedy) with technical analysis indicators to predict Bitcoin movements, which overlaps with evaluating whether sentiment adds beyond technical indicators. S03 is direction prediction using on-chain data, overlapping with the “public/available variables” (on-chain variables) part, though it does not match the specific claim about sentiment/on-chain not improving beyond technical indicators because the abstract emphasizes model performance with on-chain features rather than a controlled “technical-only vs. technical+X” incremental lift comparison.",
+      "score": 2
+    },
+    "origin": "generated"
+  },
+  {
+    "id": "I3",
+    "title": "Forecast accuracy versus tradable Bitcoin edge",
+    "one_line": "Better directional accuracy does not necessarily translate into a profitable Bitcoin trading rule after costs and abstention are considered.",
+    "gap": "The studies report accuracy or returns, but they do not directly test whether predicted directions produce a robust economic edge after realistic costs and position-sizing rules. Evidence: E03-4, E03-5, E04-4, E08-3.",
+    "gap_evidence_ids": [
+      "E03-4",
+      "E03-5",
+      "E04-4",
+      "E08-3"
+    ],
+    "method_sketch": "Generate next-day direction forecasts from a simple public-data model such as logistic regression or LightGBM using technical indicators and lagged returns. Convert predictions into trading rules with three position-sizing choices: long-only, long-short, and thresholded no-trade when predicted probability is near 0.5. Evaluate the same signals with transaction costs, slippage assumptions, and holding-period returns, rather than only classification metrics. This differs from prior work by treating forecast quality and trading usefulness as separate questions.",
+    "planned_evaluation": "Dataset: public daily BTC price data with features from past prices and volume. Baselines: buy-and-hold, always-long, random signal, and the same forecasting model converted into different trading rules. Metrics: directional accuracy, precision/recall for up moves, cumulative return, Sharpe ratio, maximum drawdown, and turnover under a simple cost model. Support for the claim would be cases where higher classification scores fail to improve risk-adjusted returns after costs; refutation would be stable profits and improved risk-adjusted metrics relative to baselines.",
+    "risks": [
+      "Trading results can be highly sensitive to the chosen transaction cost and slippage assumptions.",
+      "A strong result may depend more on the specific market period than on the forecast model itself.",
+      "Position-sizing rules could introduce extra degrees of freedom and make comparisons harder to interpret."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin direction forecasting costs",
+        "bitcoin trading evaluation transaction"
+      ],
+      "closest_prior": [
+        "S03",
+        "S20",
+        "S08"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S03 directly links Bitcoin price-direction prediction to profitability via trading strategies informed by prediction quality, and it also evaluates multiple positions (long-and-short) through backtesting—so it overlaps with your core setup of using predictive models to drive trading rules. However, none of the provided abstracts make the specific separation you emphasize between forecast accuracy and trading usefulness after costs/abstention/thresholding near 0.5, nor do they describe an explicit no-trade region driven by calibrated probabilities. S20 focuses on forecast accuracy and feature importance for direction prediction using logit/random forests (and compares logit vs trees), but the abstract emphasizes directional accuracy and horizon results more than cost-aware trading rules and abstention. S08 compares ML models and technical-analysis strategies via trading performance, but the abstract does not mention the key mechanism of probability-threshold no-trade or a cost-aware evaluation tied explicitly to forecast-vs-trading usefulness separation.",
+      "score": 4
+    },
+    "origin": "generated"
+  }
+]

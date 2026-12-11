@@ -29,7 +29,7 @@ DONE, ACTIVE, WAITING, TODO, FAILED = (
     wording.STATE_FAILED,
 )
 EXAMPLES = ("20261203-235357-dev-01-b9fe", "20261203-235704-dev-01-c743")
-REPO_EXAMPLES = config.REPO_ROOT / "examples" / "runs"
+REPO_EXAMPLES = config.REPO_ROOT / "tests" / "fixtures" / "example_runs"
 EARLY = {"intake": "done", "scout": "done", "read": "done", "ideate": "done"}
 DRAFTED = {**EARLY, "pick_idea": "done", "plan": "done", "draft": "done", "verify": "done"}
 
@@ -313,6 +313,25 @@ def test_without_past_papers_only_the_configured_targets_are_shown(examples):
     text = progress.depth_text(full)
     assert f"at most {params.target_minutes:g} min and ${params.target_cost_usd:.2f}" in text
     assert f"${config.run_budget_usd():.2f} per paper" in text and "usually" not in text
+
+
+def test_a_paper_made_again_from_the_cache_does_not_count_as_a_past_paper():
+    """The papers that come with the repository were rebuilt from saved model answers: seconds and $0. They
+    are marked as such, and the depth choice does not present that as what a new paper takes."""
+    bundled = config.REPO_ROOT / "examples" / "runs"
+    run_ids = sorted(p.name for p in bundled.iterdir() if (p / "manifest.json").is_file())
+    for run_id in run_ids:
+        shutil.copytree(bundled / run_id, config.examples_runs_dir() / run_id)
+    summaries = [data.run_summary(data.find_run(run_id)) for run_id in run_ids]
+    assert summaries and all(s.from_cache and s.cost_usd == 0.0 and s.mode == "full" for s in summaries)
+    full = progress.estimate(summaries, "full")
+    assert full.papers == 0 and "usually" not in progress.depth_text(full)
+
+
+def test_a_paper_with_paid_model_calls_is_not_marked_as_made_from_the_cache(examples):
+    summaries = [data.run_summary(ref) for ref in examples]
+    assert not any(s.from_cache for s in summaries)
+    assert progress.estimate(summaries, "quick").papers == 2
 
 
 def test_the_time_left_of_a_running_paper_is_measured_time_against_the_median():

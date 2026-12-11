@@ -1,0 +1,339 @@
+{
+  "stage_version": 1,
+  "prompts": {
+    "support_audit": "support_audit@v1",
+    "repair": "repair@v2",
+    "check_retry": "check_retry@v1"
+  },
+  "models": {
+    "judge": "openai:gpt-5.4-nano",
+    "writer": "openai:gpt-5.4-mini"
+  },
+  "batch_size": 8,
+  "novelty_claims_forbidden": false,
+  "draft_sha256": "621c3640b4cebc1661a1d048ac095fcab8bfbf9af7807dcbe3d91d9e35fea62e",
+  "v0_sha256": "c38d281c6c5522a4192f407f820dbcf7bbef171f5d42bb2195b9c330197be333",
+  "v0_strategy": "repair",
+  "summary": {
+    "sentences_draft": 79,
+    "cited_sentences_draft": 31,
+    "verdicts_draft": {
+      "supported": 20,
+      "partial": 8,
+      "unsupported": 2,
+      "contradicted": 1
+    },
+    "errors_draft": {},
+    "warnings_draft": {
+      "uncited_prior_work": 2
+    },
+    "problem_sentences": 3,
+    "repaired": 3,
+    "deleted": 0,
+    "deleted_in_repair_round": 0,
+    "deleted_in_final_check": 0,
+    "reaudited_sentences": 3,
+    "verdicts_reaudit": {
+      "supported": 1,
+      "partial": 2,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "cited_sentences_v0": 31,
+    "verdicts_v0": {
+      "supported": 21,
+      "partial": 10,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "partial_flagged": 10,
+    "errors_v0": {},
+    "warnings_v0": {
+      "uncited_prior_work": 2
+    },
+    "words_draft_total": 2081,
+    "words_v0_total": 2062
+  },
+  "checks": {
+    "draft": {
+      "sentences": 79,
+      "cited_sentences": 31,
+      "failing_sentences": 0,
+      "errors": {},
+      "warnings": {
+        "uncited_prior_work": 2
+      },
+      "findings": [
+        {
+          "sentence_id": "introduction-p2-s1",
+          "section": "introduction",
+          "text": "Prior work has also built Bitcoin sentiment signals from a range of public sources.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Prior work') without a citation marker"
+            }
+          ]
+        },
+        {
+          "sentence_id": "related_work-p1-s1",
+          "section": "related_work",
+          "text": "Recent work has shown that sentiment signals can be made highly predictive when the labels themselves are tied closely to subsequent market movement.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Recent work') without a citation marker"
+            }
+          ]
+        }
+      ]
+    },
+    "v0": {
+      "sentences": 79,
+      "cited_sentences": 31,
+      "failing_sentences": 0,
+      "errors": {},
+      "warnings": {
+        "uncited_prior_work": 2
+      },
+      "findings": [
+        {
+          "sentence_id": "introduction-p2-s1",
+          "section": "introduction",
+          "text": "Prior work has also built Bitcoin sentiment signals from a range of public sources.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Prior work') without a citation marker"
+            }
+          ]
+        },
+        {
+          "sentence_id": "related_work-p1-s1",
+          "section": "related_work",
+          "text": "Recent work has shown that sentiment signals can be made highly predictive when the labels themselves are tied closely to subsequent market movement.",
+          "keys": [],
+          "errors": [],
+          "warnings": [
+            {
+              "code": "uncited_prior_work",
+              "message": "talks about prior work ('Recent work') without a citation marker"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "repair": {
+    "sections": [
+      {
+        "section": "related_work",
+        "problem_ids": {
+          "P1": "related_work-p1-s4",
+          "P2": "related_work-p2-s4"
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "repair@v2",
+            "cache_key": "6620b7766a67ca9735aed7e412bd69c788dc8eea1ee233d7d881fbf644b193d2",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": [],
+            "reply": {
+              "items": [
+                {
+                  "item_id": "P1",
+                  "action": "rewrite",
+                  "text": "That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20]."
+                },
+                {
+                  "item_id": "P2",
+                  "action": "rewrite",
+                  "text": "This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06]."
+                }
+              ]
+            }
+          }
+        ],
+        "problems_left": []
+      },
+      {
+        "section": "conclusion",
+        "problem_ids": {
+          "P1": "conclusion-p1-s2"
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "repair@v2",
+            "cache_key": "49b4d0425f12d6c3ef50bdaa58491f6d00ca056476c57e22a284ef9ad1671c75",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": [],
+            "reply": {
+              "items": [
+                {
+                  "item_id": "P1",
+                  "action": "rewrite",
+                  "text": "It will frame price-based features as the main comparator and will emphasize whether non-price-related Bitcoin features add anything beyond the price-based baseline in a daily bitcoin direction forecast [@S01; @S13]."
+                }
+              ]
+            }
+          }
+        ],
+        "problems_left": []
+      }
+    ],
+    "items": [
+      {
+        "sentence_id": "related_work-p1-s4",
+        "section": "related_work",
+        "text": "That line of work establishes that tightly integrated labeling, modeling, and backtesting can produce strong results, but it leaves open whether public sentiment features still add value when they are evaluated strictly as ex ante predictors rather than as market-derived proxies [@S20].",
+        "keys": [
+          "S20"
+        ],
+        "problems": [
+          "the support audit judged it unsupported: S20 provides results about curated-event accuracy and robust backtesting across regimes, but it does not mention the ex-ante vs market-derived-proxy evaluation or that it “leaves open whether public sentiment features still add value” (no corresponding text in E20-1 to E20-5)."
+        ],
+        "error_codes": [],
+        "audit_verdict": "unsupported",
+        "audit_reason": "S20 provides results about curated-event accuracy and robust backtesting across regimes, but it does not mention the ex-ante vs market-derived-proxy evaluation or that it “leaves open whether public sentiment features still add value” (no corresponding text in E20-1 to E20-5).",
+        "repair_action": "rewrite",
+        "rewrite": "That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20].",
+        "rewrite_problems": [],
+        "reaudit": [
+          {
+            "text": "That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20].",
+            "verdict": "supported",
+            "reason": "S20 reports up to an 11% improvement in short-term trend prediction accuracy, 89.6% curated-event accuracy, and robust Sharpe ratios up to 5.07/3.73 across three market regimes (“up to an 11% improvement in short-term trend prediction accuracy…”, “accuracy of 89.6% on a curated dataset…”, “robust Sharpe ratios of up to 5.07… and 3.73…”).",
+            "target": "repair/related_work-p1-s4"
+          }
+        ],
+        "outcome": "repaired",
+        "reason": null,
+        "new_sentences": [
+          "That line of work shows that market-derived labeling, modeling, and backtesting can produce strong results, including improved short-term trend prediction accuracy, high curated-event accuracy, and strong Sharpe ratios across market regimes [@S20]."
+        ]
+      },
+      {
+        "sentence_id": "related_work-p2-s4",
+        "section": "related_work",
+        "text": "This establishes that public discourse can track subsequent Bitcoin dynamics, but it does not settle whether the signal survives careful out-of-sample evaluation once temporal dependence is controlled [@S06].",
+        "keys": [
+          "S06"
+        ],
+        "problems": [
+          "the support audit judged it unsupported: S06 provides correlations and a Granger causality test, e.g., \"A Granger causality test confirms...\" but it does not mention out-of-sample evaluation with temporal dependence or whether the signal survives it."
+        ],
+        "error_codes": [],
+        "audit_verdict": "unsupported",
+        "audit_reason": "S06 provides correlations and a Granger causality test, e.g., \"A Granger causality test confirms...\" but it does not mention out-of-sample evaluation with temporal dependence or whether the signal survives it.",
+        "repair_action": "rewrite",
+        "rewrite": "This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06].",
+        "rewrite_problems": [],
+        "reaudit": [
+          {
+            "text": "This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06].",
+            "verdict": "partial",
+            "reason": "S06 finds “weak to moderate correlations… with… movements in price and volume from 1 to 5 days after” sentiment and that a “Granger causality test” supports predictive causality, which supports tracking but does not address the authors’ evaluation as “careful temporal evaluation” beyond 1–5 day horizons (“from 1 to 5 days after…”; “A Granger causality test…”).",
+            "target": "repair/related_work-p2-s4"
+          }
+        ],
+        "outcome": "repaired",
+        "reason": null,
+        "new_sentences": [
+          "This establishes that public discourse can track subsequent Bitcoin price and volume movements, but it does not settle whether the signal remains useful under careful temporal evaluation [@S06]."
+        ]
+      },
+      {
+        "sentence_id": "conclusion-p1-s2",
+        "section": "conclusion",
+        "text": "It will frame price-based features as the main comparator and will emphasize whether the public sentiment feature set can still improve a daily bitcoin direction forecast after the stronger price-only baseline is taken as the reference point [@S01; @S13].",
+        "keys": [
+          "S01",
+          "S13"
+        ],
+        "problems": [
+          "the support audit judged it contradicted: Contradicted because S13 claims “The relevance of other Bitcoin-related features that are not price-related is negligible,” which is inconsistent with the sentence’s claim that a “public sentiment feature set can still improve a daily bitcoin direction forecast” after a stronger price-only baseline."
+        ],
+        "error_codes": [],
+        "audit_verdict": "contradicted",
+        "audit_reason": "Contradicted because S13 claims “The relevance of other Bitcoin-related features that are not price-related is negligible,” which is inconsistent with the sentence’s claim that a “public sentiment feature set can still improve a daily bitcoin direction forecast” after a stronger price-only baseline.",
+        "repair_action": "rewrite",
+        "rewrite": "It will frame price-based features as the main comparator and will emphasize whether non-price-related Bitcoin features add anything beyond the price-based baseline in a daily bitcoin direction forecast [@S01; @S13].",
+        "rewrite_problems": [],
+        "reaudit": [
+          {
+            "text": "It will frame price-based features as the main comparator and will emphasize whether non-price-related Bitcoin features add anything beyond the price-based baseline in a daily bitcoin direction forecast [@S01; @S13].",
+            "verdict": "partial",
+            "reason": "S13 directly states “The relevance of other Bitcoin-related features that are not price-related is negligible,” supporting emphasizing a price-based baseline and whether non-price features add beyond it, but S01 does not address non-price feature additivity and only discusses feature importance broadly (“technical indicators are the most important features…”).",
+            "target": "repair/conclusion-p1-s2"
+          }
+        ],
+        "outcome": "repaired",
+        "reason": null,
+        "new_sentences": [
+          "It will frame price-based features as the main comparator and will emphasize whether non-price-related Bitcoin features add anything beyond the price-based baseline in a daily bitcoin direction forecast [@S01; @S13]."
+        ]
+      }
+    ]
+  },
+  "final_deletions": [],
+  "words": {
+    "budgets": {
+      "abstract": [
+        150,
+        200
+      ],
+      "introduction": [
+        350,
+        450
+      ],
+      "related_work": [
+        350,
+        450
+      ],
+      "methodology": [
+        350,
+        450
+      ],
+      "experiments": [
+        300,
+        400
+      ],
+      "conclusion": [
+        120,
+        180
+      ]
+    },
+    "draft": {
+      "abstract": 174,
+      "introduction": 457,
+      "related_work": 448,
+      "methodology": 497,
+      "experiments": 361,
+      "conclusion": 144
+    },
+    "v0": {
+      "abstract": 174,
+      "introduction": 457,
+      "related_work": 438,
+      "methodology": 497,
+      "experiments": 361,
+      "conclusion": 135
+    }
+  },
+  "totals": {
+    "cost_usd": 0.0,
+    "model_calls": 7,
+    "cache_hits": 7,
+    "elapsed_s": 0.034
+  }
+}

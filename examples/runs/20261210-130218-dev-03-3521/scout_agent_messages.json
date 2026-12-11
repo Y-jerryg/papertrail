@@ -1,0 +1,546 @@
+[
+  {
+    "type": "system",
+    "data": {
+      "content": "You are a literature scout for a research-paper drafting system. Find a small, well-chosen set of real papers for the brief below. You do not write anything else.\n\nBrief\n- Research area: Detecting illicit transactions in the Bitcoin transaction graph with graph learning\n- User's idea (may be empty): \n- Target venue (a preference, not a hard filter): KDD\n- Earliest year: 2019\n- Papers to select: between 6 and 12\n\nHow to work\n1. Start with 2 or 3 different queries: the core task, a common family of methods, and evaluation or critique of the area. Queries are plain keywords, and every query contains the core subject of the area (for example \"bitcoin\"), so that the results stay on topic. With search_papers do not use hyphens, quotes or boolean operators.\n2. If a target venue is given, try it first. If that yields fewer than 5 relevant papers, search again without the venue and say so in your final note. Never pretend the venue matched.\n3. Use search_arxiv for recent preprints, and whenever search_papers fails or is rate-limited.\n4. Call get_paper only when a promising result has no abstract.\n5. You have at most 8 tool calls. When a tool says the budget is used up, stop searching.\n6. Finish by calling select_papers exactly once.\n\nA good selection\n- Every paper is clearly about the brief. Prefer papers whose abstract states a concrete method, dataset or finding.\n- A mix: at least one survey or critical evaluation paper, at least three method papers, and work from the last three years where it exists.\n- No duplicates. A preprint and its published version count once; prefer the published version.\n- Only ids that appeared in tool results in this conversation. Never invent an id, title or author.\n\nFor each selected paper give a one-sentence reason grounded in its abstract, and its kind: method, survey, evaluation, dataset or other.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "system",
+      "name": null,
+      "id": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "Start now: search for papers on the brief, then register your choice with select_papers.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "cd67161f-a599-4be5-92fa-e1bd1c8c35bf"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 38,
+          "prompt_tokens": 1789,
+          "total_tokens": 1827,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-Er6SltzwNHhvl391b2qIkqq6MNMoY",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23d4f-45da-77c3-bb7d-613790f2ebec-0",
+      "tool_calls": [
+        {
+          "name": "search_papers",
+          "args": {
+            "query": "bitcoin illicit transaction graph learning",
+            "year_from": 2019,
+            "venue": "KDD",
+            "limit": 5
+          },
+          "id": "call_P2VNwHxOW9dvqpOhVKf5R1Io",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1789,
+        "output_tokens": 38,
+        "total_tokens": 1827,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Semantic Scholar: 3 result(s) of 3 matches for \"bitcoin illicit transaction graph learning\", most relevant first.\n\n1. id: 75c4f0f3afc809f446daa157851a2c5a2af6075c | year: 2023 | venue: Knowledge Discovery and Data Mining | citations: 158\n   title: Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics\n   abstract (first 200 characters): Blockchain provides the unique and accountable channel for financial forensics by mining its open and immutable transaction data. A recent surge has been witnessed by training machine learning models...\n\n2. id: c36b39a271d08734f824e84da6ae7a9c2e05b14b | year: 2026 | venue: Knowledge Discovery and Data Mining | citations: 2\n   title: TransXion: A High-Fidelity Graph Benchmark for Realistic Anti-Money Laundering\n   abstract (first 200 characters): Money laundering poses severe risks to global financial systems, driving the widespread adoption of machine learning for transaction monitoring. However, progress remains stifled by the lack of realis...\n\n3. id: ff50b238f1aaca9c88288068926c01f2818c91af | year: 2025 | venue: Knowledge Discovery and Data Mining | citations: 4\n   title: Chainlet Orbits: Topological Address Embedding for Blockchain\n   abstract (first 200 characters): The rise of cryptocurrencies like Bitcoin has not only increased trade volumes but also broadened the use of graph machine learning techniques, such as address embeddings, to analyze transactions and...\n\n[Tool calls left: 7 of 8. Queries used so far: 'bitcoin illicit transaction graph learning' (search_papers, venue KDD).]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_papers",
+      "id": "8a1c2419-3871-47e5-8732-574e8dff322c",
+      "tool_call_id": "call_P2VNwHxOW9dvqpOhVKf5R1Io",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 33,
+          "prompt_tokens": 2227,
+          "total_tokens": 2260,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-Er6lWMtcNsMXYiPgoE4SONUrCnpJt",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23d61-03a3-7773-9b7b-c786481ee4c1-0",
+      "tool_calls": [
+        {
+          "name": "search_papers",
+          "args": {
+            "query": "bitcoin illicit transaction graph neural network",
+            "year_from": 2019,
+            "limit": 10
+          },
+          "id": "call_4ClMfUGPswRWEwosAHRxbRQm",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2227,
+        "output_tokens": 33,
+        "total_tokens": 2260,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Semantic Scholar: 10 result(s) of 1383 matches for \"bitcoin illicit transaction graph neural network\", most relevant first.\n\n1. id: 3a2f1d7b5724b1aecde16ac49752fc4de64a3993 | year: 2025 | venue: Blockchain: Research and Applications | citations: 1\n   title: Next One: Predicting the Future Transaction of Illicit Address in Bitcoin Transaction Network by Graph Neural Network\n   abstract (first 200 characters): none in this result (get_paper may find one)\n\n2. id: 3086c8120c3b466f47d9f5038f4e31346cacead3 | year: 2026 | venue: 2026 6th International Conference on Computer Science and Blockchain (CCSB) | citations: 7\n   title: LLM-Guided Temporal Graph Neural Network for Illicit Transaction Detection in Blockchain Networks\n   abstract (first 200 characters): Illicit transaction detection in blockchain networks is important for cryptocurrency anti-money laundering and other on-chain financial applications. Detecting suspicious transactions is challenging b...\n\n3. id: e77f257c44bd6f4d68b2d45cebbe009b706a0b89 | year: 2026 | venue: Social Science Research Network | citations: 0\n   title: Heterogeneous Graph Neural Networks for Money Laundering Detection in Bitcoin Transaction Graphs\n   abstract (first 200 characters): Money laundering on public blockchains is difficult to detect because the evidence is spread thinly across many ordinary looking transfers. Most published detectors treat the Bitcoin ledger as a singl...\n\n4. id: 1d39b14bc651beec6d9fa25c9f5950c7e1466b15 | year: 2026 | venue: 2026 International Conference on Information Technology and Computing (ICITCOM) | citations: 0\n   title: Enhancing Graph Neural Network for Crytocuurency Anti-Money Laundering Using Community-Level Structural Information\n   abstract (first 200 characters): This Cryptocurrency networks present significant challenges for Anti-Money Laundering (AML) due to pseudonymity, high transaction volumes, and transaction obfuscation techniques such as mixers and lay...\n\n5. id: 5e33374763168c64aa744e47fcdb39b7ef4c1a48 | year: 2025 | venue: Journal of Artificial Intelligence Research | citations: 7\n   title: Blockchain Fraud Detection Using Ensemble Graph Neural Networks\n   abstract (first 200 characters): Cryptocurrencies like Bitcoin promise secure, decentralized transactions, but their anonymity also attracts illicit activity, posing a challenge to regulators and exchanges in maintaining control. Thi...\n\n6. id: 2b7f79c00c29bbb90ab6ea1c924c3634aee21229 | year: 2026 | venue: Journal of Cybersecurity and Privacy | citations: 0\n   title: TWIN-GNN: An Interpretable Multi-Graph Framework for Illicit Bitcoin Transaction and Wallet Detection\n   abstract (first 200 characters): Bitcoin’s pseudonymous ledger is widely exploited for money laundering, and the Elliptic++ dataset—the only large public resource with linked transaction- and wallet-level illicit-activity labels—make...\n\n7. id: 7f42300914405de9c8f5448e4b433bde2c314caa | year: 2024 | venue: International Conference on Industrial Technology | citations: 2\n   title: Exploring GCN, GAT, and GIN Fusion for Illicit Transaction Classification in Cryptocurrency Networks\n   abstract (first 200 characters): The rise of blockchain and cryptocurrency networks has fueled financial innovation, yet it also presents new opportunities for illicit activities such as fraud and money laundering. Traditional detect...\n\n8. id: 005068f0ec70e22950830230e4bd1868e430a8cd | year: 2022 | venue: Neural Processing Letters | citations: 94\n   title: Graph-Based LSTM for Anti-money Laundering: Experimenting Temporal Graph Convolutional Network with Bitcoin Data\n   abstract (first 200 characters): Elliptic data—one of the largest Bitcoin transaction graphs—has admitted promising results in many studies using classical supervised learning and graph convolutional network models for anti-money lau...\n\n9. id: 74beba884e808ce7e0c9303ee3d5aae92bd72757 | year: 2026 | venue: Highlights in Business, Economics and Management | citations: 4\n   title: Adaptive Temporal Graph Neural Networks for Real-Time Financial Fraud Detection under Concept Drift\n   abstract (first 200 characters): Financial fraud detectors operate in a non-stationary environment in which illicit actors adapt, class prevalence changes, and labels arrive after investigation. This paper proposes ATGNN-SP, a drift-...\n\n10. id: 3ef5be6509d5fdef7cc493c068cb8731e37dc88b | year: 2023 | venue: Multimedia tools and applications | citations: 9\n   title: Robust recurrent graph convolutional network approach based sequential prediction of illicit transactions in cryptocurrencies\n   abstract (first 200 characters): Money laundering has urged the need for machine learning algorithms for combating illicit services in the blockchain of cryptocurrencies due to its increasing complexity. Recent studies have revealed...\n\n[Tool calls left: 6 of 8. Queries used so far: 'bitcoin illicit transaction graph learning' (search_papers, venue KDD); 'bitcoin illicit transaction graph neural network' (search_papers).]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_papers",
+      "id": "4624e19a-6c9f-4616-a0f2-9923bdc42c7e",
+      "tool_call_id": "call_4ClMfUGPswRWEwosAHRxbRQm",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 3465,
+          "total_tokens": 3497,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 2048,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-Er6lZeYztDo8epekST1YQHZNy9E2T",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23d61-1173-7132-9368-aeca66a98cdd-0",
+      "tool_calls": [
+        {
+          "name": "search_papers",
+          "args": {
+            "query": "bitcoin illicit transaction survey evaluation",
+            "year_from": 2019,
+            "limit": 10
+          },
+          "id": "call_orkVKI7dZwqBJEtveIyd3HcE",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3465,
+        "output_tokens": 32,
+        "total_tokens": 3497,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 2048
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Semantic Scholar: 10 result(s) of 58 matches for \"bitcoin illicit transaction survey evaluation\", most relevant first.\n\n1. id: e4d303effe66dd4715ff391c3c9f9f368d0e268d | year: 2025 | venue: IEEE International Conference on Circuits and Systems for Communications | citations: 0\n   title: Random Feature PRIM for Interpretable Illicit Transaction Detection in Cryptocurrency Networks\n   abstract (first 200 characters): We apply Random Feature Patient Rule Induction Method (RF-PRIM) to blockchain security, presenting a novel approach for detecting illicit transactions in cryptocurrency networks that balances interpre...\n\n2. id: 045a15a8128c02ccdfff73d9b9bd2611167f6a21 | year: 2025 | venue: Computer Assisted Radiology and Surgery - International Congress and Exhibition | citations: 0\n   title: Graph-Driven Unsupervised Learning for Illicit Bitcoin Transaction Detection\n   abstract (first 200 characters): As cryptocurrencies such as Bitcoin grow in prominence, the importance of fraud detection and prevention is also growing. In this study, we propose a novel architecture that combines a graph convoluti...\n\n3. id: 8b5bfdc0e9b43dae8bff6807b36418a56346a834 | year: 2023 | venue: Asia-Pacific Computer Systems Architecture Conference | citations: 16\n   title: FraudLens: Graph Structural Learning for Bitcoin Illicit Activity Identification\n   abstract (first 200 characters): Illicit activity in cryptocurrency has increased dramatically over the years. Bitcoin mechanics allow for users to mask their identity through obfuscation techniques. Much research has been published...\n\n4. id: 34ff277ef1a3f575f7f6ec750bba71ceba5a1520 | year: 2026 | venue: Scientific Reports | citations: 3\n   title: Illicit Bitcoin transaction detection via feature-gated temporal graph learning\n   abstract (first 200 characters): Illicit transaction detection is a key task in blockchain anti-money laundering, yet it remains challenging due to temporal graph evolution, severe class imbalance, and the difficulty of preserving in...\n\n5. id: 711f0581b6c6817113c067b439e67794ec0d9fbf | year: 2026 | venue: 2026 International Conference on NextGen Data Science and Analytics (ICNDSA) | citations: 0\n   title: Temporal Structural Feature Decoupling for Illicit Bitcoin Transaction Detection Using Transformer and Graph Attention Networks\n   abstract (first 200 characters): Detecting illegal deeds within cryptocurrency transaction networks is something that is still a difficult task, not only because the transaction behaviour evolves over time, but also because of comple...\n\n6. id: 424145dfe9e9b767cc9deba9bf66f8d18726817b | year: 2026 | venue: IEEE Access | citations: 0\n   title: Statistical Feature Analysis for Illicit Bitcoin Transaction Detection: An Empirical Study Using the Elliptic Dataset\n   abstract (first 200 characters): The Elliptic Bitcoin Dataset is the standard benchmark for detecting illicit Bitcoin transactions, yet statistical filter selection on its 165 anonymized features has, to our knowledge, been evaluated...\n\n7. id: 8d87262dc35c4bc28ab281fd390e14104354a2eb | year: 2025 | venue: Eastern-European Journal of Enterprise Technologies | citations: 2\n   title: Enhanced identification of illicit bitcoin transactions through genetic algorithm-based feature selection\n   abstract (first 200 characters): The object of this study is the process of classifying illicit Bitcoin transactions in blockchain datasets. The problem addressed in this work is the difficulty of detecting suspicious activity in cry...\n\n8. id: 278400568ce9439c011f585d2d69079f5c6fe830 | year: 2025 | venue: 2025 MIPRO 48th ICT and Electronics Convention | citations: 2\n   title: Enhancing Digital Forensics Through Machine Learning Algorithms for Detecting Illicit Bitcoin Transactions in Blockchain Analysis\n   abstract (first 200 characters): The increased adoption of cryptocurrency poses new challenges in the battle against illicit activities on blockchain-based networks, especially in the Bitcoin network. Digital forensics has been pivot...\n\n9. id: bb027ec8a23893dc4b1b4fc93eb3f3ad1ce487cf | year: 2026 | venue: Signal Processing and Communications Applications Conference | citations: 0\n   title: Illicit Pattern Analysis in Bitcoin Transactions via Graph Neural Networks\n   abstract (first 200 characters): none in this result (get_paper may find one)\n\n10. id: 92e963c1378ea34bf087cc0a8b961a2561248002 | year: 2026 | venue: Iconic research and engineering journals | citations: 0\n   title: Leakage-Resistant and Explainable Machine Learning for Bitcoin Transaction Analysis\n   abstract (first 200 characters): Bitcoin provides a transparent public ledger, but identifying illicit transactions remains challenging because of severe class imbalance, evolving transaction patterns, and the graph structure of the...\n\n[Tool calls left: 5 of 8. Queries used so far: 'bitcoin illicit transaction graph learning' (search_papers, venue KDD); 'bitcoin illicit transaction graph neural network' (search_papers); 'bitcoin illicit transaction survey evaluation' (search_papers).]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_papers",
+      "id": "ffdfd0d5-be3f-41c5-90a8-a030bfe7677d",
+      "tool_call_id": "call_orkVKI7dZwqBJEtveIyd3HcE",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 38,
+          "prompt_tokens": 4678,
+          "total_tokens": 4716,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-ErBXZs3fy9SAUO6c1cGjEKMlwGBeN",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a23e79-1531-734c-b990-34aae48b2d9a-0",
+      "tool_calls": [
+        {
+          "name": "search_arxiv",
+          "args": {
+            "query": "bitcoin illicit graph neural network",
+            "category": "cs.LG",
+            "date_from": "2019",
+            "limit": 10
+          },
+          "id": "call_RB4mwxRPgBOzlRFGt3jLdjra",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4678,
+        "output_tokens": 38,
+        "total_tokens": 4716,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "arXiv: 4 result(s) of 4 matches for \"bitcoin illicit graph neural network\" (sent as: abs:bitcoin AND abs:illicit AND abs:graph AND abs:neural AND abs:network AND cat:cs.LG AND submittedDate:[201901010000 TO 209912312359]), most relevant first.\n\n1. id: ARXIV:2306.07974 | year: 2023 | venue: none (arXiv preprint) | citations: unknown\n   title: Chainlet Orbits: Topological Address Embedding for the Bitcoin Blockchain\n   abstract (first 200 characters): The rise of cryptocurrencies like Bitcoin, which enable transactions with a degree of pseudonymity, has led to a surge in various illicit activities, including ransomware payments and transactions on...\n\n2. id: ARXIV:2203.10465 | year: 2022 | venue: none (arXiv preprint) | citations: unknown\n   title: Inspection-L: Self-Supervised GNN Node Embeddings for Money Laundering Detection in Bitcoin\n   abstract (first 200 characters): Criminals have become increasingly experienced in using cryptocurrencies, such as Bitcoin, for money laundering. The use of cryptocurrencies can hide criminal identities and transfer hundreds of milli...\n\n3. id: ARXIV:2206.04803 | year: 2022 | venue: none (arXiv preprint) | citations: unknown\n   title: Detecting Anomalous Cryptocurrency Transactions: an AML/CFT Application of Machine Learning-based Forensics\n   abstract (first 200 characters): In shaping the Internet of Money, the application of blockchain and distributed ledger technologies (DLTs) to the financial sector triggered regulatory concerns. Notably, while the user anonymity enab...\n\n4. id: ARXIV:2404.19109 | year: 2024 | venue: none (arXiv preprint) | citations: unknown\n   title: The Shape of Money Laundering: Subgraph Representation Learning on the Blockchain with the Elliptic2 Dataset\n   abstract (first 200 characters): Subgraph representation learning is a technique for analyzing local structures (or shapes) within complex networks. Enabled by recent developments in scalable Graph Neural Networks (GNNs), this approa...\n\n[Tool calls left: 4 of 8. Queries used so far: 'bitcoin illicit transaction graph learning' (search_papers, venue KDD); 'bitcoin illicit transaction graph neural network' (search_papers); 'bitcoin illicit transaction survey evaluation' (search_papers); 'bitcoin illicit graph neural network' (search_arxiv).]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_arxiv",
+      "id": "abf477bc-a696-483a-ab76-1123c293ca13",
+      "tool_call_id": "call_RB4mwxRPgBOzlRFGt3jLdjra",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 33,
+          "prompt_tokens": 5273,
+          "total_tokens": 5306,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-EsVw0h5nvcltDtKRGwonPceFgFaJO",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a25159-e774-7587-ade9-b6548ea5d2b9-0",
+      "tool_calls": [
+        {
+          "name": "search_papers",
+          "args": {
+            "query": "bitcoin illicit graph learning elliptic",
+            "year_from": 2019,
+            "limit": 10
+          },
+          "id": "call_HuwQEboYmrPL0kLRmDGUUYNJ",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 5273,
+        "output_tokens": 33,
+        "total_tokens": 5306,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Semantic Scholar: 10 result(s) of 140 matches for \"bitcoin illicit graph learning elliptic\", most relevant first.\n\n1. id: 045a15a8128c02ccdfff73d9b9bd2611167f6a21 | year: 2025 | venue: Computer Assisted Radiology and Surgery - International Congress and Exhibition | citations: 0\n   title: Graph-Driven Unsupervised Learning for Illicit Bitcoin Transaction Detection\n   abstract (first 200 characters): As cryptocurrencies such as Bitcoin grow in prominence, the importance of fraud detection and prevention is also growing. In this study, we propose a novel architecture that combines a graph convoluti...\n\n2. id: 78caeb22ecf7971ea83b9af340f30a62315ddaa3 | year: 2025 | venue: Scientific Reports | citations: 55\n   title: Graph convolution network for fraud detection in bitcoin transactions\n   abstract (first 200 characters): Anti-money laundering has been an issue in our society from the beginning of time. It simply refers to certain regulations and laws set by the government to uncover illegal money, which is passed as l...\n\n3. id: 75589cb0e3d11b1feed74459f3b2253feed068bb | year: 2026 | venue: Scientific Reports | citations: 19\n   title: Detecting illicit transactions in bitcoin: a wavelet-temporal graph transformer approach for anti-money laundering\n   abstract (first 200 characters): Anti-money laundering (AML) remains a critical challenge in cryptocurrency ecosystems, where blockchain’s transparency paradoxically coexists with pseudonymity. Traditional methods often fall short in...\n\n4. id: 94139a3ac638b635a63ec8a21a61fbdafda5bf7c | year: 2024 | venue: arXiv.org | citations: 9\n   title: Graph Network Models To Detect Illicit Transactions In Block Chain\n   abstract (first 200 characters): The use of cryptocurrencies has led to an increase in illicit activities such as money laundering, with traditional rule-based approaches becoming less effective in detecting and preventing such activ...\n\n5. id: 75c4f0f3afc809f446daa157851a2c5a2af6075c | year: 2023 | venue: Knowledge Discovery and Data Mining | citations: 158\n   title: Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics\n   abstract (first 200 characters): Blockchain provides the unique and accountable channel for financial forensics by mining its open and immutable transaction data. A recent surge has been witnessed by training machine learning models...\n\n6. id: 228105ec25bcad2ad50b6719aeba372846ac5191 | year: 2024 | venue: 2024 9th International Conference on Intelligent Informatics and Biomedical Sciences (ICIIBMS) | citations: 0\n   title: Enhancing Elliptic Curve Cryptography with Graph Neural Networks and Ensemble Methods\n   abstract (first 200 characters): Cryptocurrencies, most notably Bitcoin, have revolutionized the world of finance with the introduction of decentralized and borderless transactions with unimaginable transparency. The reward is, howev...\n\n7. id: 55ede191d192e11df946e829dbe2a124a3fff596 | year: 2026 | venue: IEEE Transactions on Computational Social Systems | citations: 2\n   title: DyHom-SSL: Homophily-Aware Semisupervised Learning With Dynamic Pseudolabels for Bitcoin Money Laundering Detection\n   abstract (first 200 characters): Bitcoin money laundering detection faces critical challenges including labeled data scarcity, extreme class imbalance, and transactional heterogeneity. To address these issues, we propose DyHom-SSL, a...\n\n8. id: 92e963c1378ea34bf087cc0a8b961a2561248002 | year: 2026 | venue: Iconic research and engineering journals | citations: 0\n   title: Leakage-Resistant and Explainable Machine Learning for Bitcoin Transaction Analysis\n   abstract (first 200 characters): Bitcoin provides a transparent public ledger, but identifying illicit transactions remains challenging because of severe class imbalance, evolving transaction patterns, and the graph structure of the...\n\n9. id: 3ef5be6509d5fdef7cc493c068cb8731e37dc88b | year: 2023 | venue: Multimedia tools and applications | citations: 9\n   title: Robust recurrent graph convolutional network approach based sequential prediction of illicit transactions in cryptocurrencies\n   abstract (first 200 characters): Money laundering has urged the need for machine learning algorithms for combating illicit services in the blockchain of cryptocurrencies due to its increasing complexity. Recent studies have revealed...\n\n10. id: 7654985cd39fabb8e987bd4645fd1fec28f7497b | year: 2026 | venue: International Conference on Blockchain | citations: 0\n   title: Anchor-Centered Multi-View Learning for Risk-Aware and Budget-Constrained Bitcoin Fraud Investigation\n   abstract (first 200 characters): Blockchain fraud detection is challenged by class imbalance, temporal shift, and graph dependencies. Existing methods focus on classification, but practical AML requires both accurate risk estimation...\n\n[Tool calls left: 3 of 8. Queries used so far: 'bitcoin illicit transaction graph learning' (search_papers, venue KDD); 'bitcoin illicit transaction graph neural network' (search_papers); 'bitcoin illicit transaction survey evaluation' (search_papers); 'bitcoin illicit graph neural network' (search_arxiv); 'bitcoin illicit graph learning elliptic' (search_papers).]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_papers",
+      "id": "7d9631e0-c1f0-4652-9baa-dd1e52d30226",
+      "tool_call_id": "call_HuwQEboYmrPL0kLRmDGUUYNJ",
+      "artifact": null,
+      "status": "success"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "",
+      "additional_kwargs": {
+        "refusal": null
+      },
+      "response_metadata": {
+        "token_usage": {
+          "completion_tokens": 522,
+          "prompt_tokens": 6523,
+          "total_tokens": 7045,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 5120,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "model_provider": "openai",
+        "model_name": "gpt-5.4-mini-2026-03-17",
+        "system_fingerprint": null,
+        "id": "chatcmpl-EsVwNTcNQeVJhtzuHJTvILyOdeJlN",
+        "service_tier": "default",
+        "finish_reason": "tool_calls",
+        "logprobs": null
+      },
+      "type": "ai",
+      "name": null,
+      "id": "lc_run--01a2515a-4588-713a-8fb0-c1254f2b252f-0",
+      "tool_calls": [
+        {
+          "name": "select_papers",
+          "args": {
+            "selections": [
+              {
+                "paper_id": "75c4f0f3afc809f446daa157851a2c5a2af6075c",
+                "reason": "KDD 2023 paper that explicitly studies fraudulent transactions and illicit nodes in the Bitcoin network for financial forensics, making it the strongest venue fit and core reference.",
+                "kind": "method"
+              },
+              {
+                "paper_id": "005068f0ec70e22950830230e4bd1868e430a8cd",
+                "reason": "The abstract says it experiments with a temporal graph convolutional network on the Elliptic Bitcoin data, giving a concrete graph learning baseline for AML.",
+                "kind": "method"
+              },
+              {
+                "paper_id": "3ef5be6509d5fdef7cc493c068cb8731e37dc88b",
+                "reason": "This paper proposes a robust recurrent graph convolutional network for sequential prediction of illicit cryptocurrency transactions, directly matching graph learning on Bitcoin fraud detection.",
+                "kind": "method"
+              },
+              {
+                "paper_id": "8b5bfdc0e9b43dae8bff6807b36418a56346a834",
+                "reason": "The abstract frames the work as graph structural learning for Bitcoin illicit activity identification and notes a review of prior research, useful as a method-oriented comparative paper.",
+                "kind": "method"
+              },
+              {
+                "paper_id": "ARXIV:2203.10465",
+                "reason": "This recent preprint introduces self-supervised GNN node embeddings for money laundering detection in Bitcoin, adding a modern representation-learning approach.",
+                "kind": "method"
+              },
+              {
+                "paper_id": "ARXIV:2404.19109",
+                "reason": "The abstract presents subgraph representation learning on the blockchain with the Elliptic2 dataset, which is a recent graph-learning approach and dataset-centered contribution.",
+                "kind": "dataset"
+              },
+              {
+                "paper_id": "78caeb22ecf7971ea83b9af340f30a62315ddaa3",
+                "reason": "Scientific Reports paper that uses a graph convolution network for fraud detection in Bitcoin transactions, providing another concrete GNN method on the task.",
+                "kind": "method"
+              },
+              {
+                "paper_id": "424145dfe9e9b767cc9deba9bf66f8d18726817b",
+                "reason": "This empirical study evaluates statistical feature selection on the Elliptic Bitcoin dataset, offering a critical benchmark-style paper around the standard dataset.",
+                "kind": "evaluation"
+              }
+            ],
+            "note": "I tried KDD first; it returned only one clearly relevant KDD paper, so I relaxed the venue constraint and selected additional Bitcoin graph learning papers from other venues and arXiv."
+          },
+          "id": "call_7SfgJefCEW03dGaDvOsOXukP",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6523,
+        "output_tokens": 522,
+        "total_tokens": 7045,
+        "input_token_details": {
+          "audio": 0,
+          "cache_read": 5120
+        },
+        "output_token_details": {
+          "audio": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  },
+  {
+    "type": "tool",
+    "data": {
+      "content": "Selection registered: 8 papers. Nothing else to do: stop now.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "select_papers",
+      "id": "284c81be-ecf0-4e5b-82bf-b30dbf2c4ef8",
+      "tool_call_id": "call_7SfgJefCEW03dGaDvOsOXukP",
+      "artifact": null,
+      "status": "success"
+    }
+  }
+]

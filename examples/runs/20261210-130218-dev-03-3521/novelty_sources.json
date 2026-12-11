@@ -1,0 +1,123 @@
+[
+  {
+    "key": "S12",
+    "source_db": "semantic_scholar",
+    "external_id": "b8966273cc30ddcdd24fa805e6f67bda6c64a2e8",
+    "doi": null,
+    "arxiv_id": "2611.04000",
+    "title": "Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation",
+    "authors": [
+      "Run-Lin Liang",
+      "Simon Trimborn",
+      "N. V. van Giersbergen"
+    ],
+    "year": 2026,
+    "venue": null,
+    "url": "https://www.semanticscholar.org/paper/b8966273cc30ddcdd24fa805e6f67bda6c64a2e8",
+    "pdf_url": null,
+    "abstract": "Elliptic and its address-level extension Elliptic++ are widely used benchmark datasets in Bitcoin forensics, cited by more than 1300 academic studies according to Google Scholar. We identify future information leakage in Elliptic++. Its positional data split does not respect temporal order, and the exact definitions of its address-level features remain undocumented. We revisit how the 55 Elliptic++ address-level features are computed and propose a leakage-resistant pipeline. First, the exact feature definitions are recovered by linking Elliptic transactions to public ledger data. Second, we compute the features with a temporal split based on each address's first appearance, using only information available at the time of prediction. Once temporal ordering is enforced, the random forest (RF)'s strong predictive performance largely disappears: its F1 score on the illicit class falls from $0.846$ under the original leaky evaluation to just $0.291$ under our leakage-resistant pipeline. Furthermore, RF no longer outperforms a simple logistic regression baseline. We provide the exact feature definitions and executable code to reproduce the leakage-resistant features, so that future Bitcoin forensic models can be evaluated based on genuine predictive capability rather than temporal data leakage.",
+    "tldr": null,
+    "citation_count": 0,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:33:46.495080Z",
+    "selected_reason": "closest prior work found by the novelty check of I1"
+  },
+  {
+    "key": "S13",
+    "source_db": "semantic_scholar",
+    "external_id": "808c5ab8d12723c5ab6dea567114a94f686a88ce",
+    "doi": "10.1109/ICBC67748.2026.11575444",
+    "arxiv_id": null,
+    "title": "LLM-Guided Subgraph Synthesis for Bitcoin Money Laundering Detection",
+    "authors": [
+      "Jeongheon Kim",
+      "James Won-Ki Hong"
+    ],
+    "year": 2026,
+    "venue": "International Conference on Blockchain",
+    "url": "https://www.semanticscholar.org/paper/808c5ab8d12723c5ab6dea567114a94f686a88ce",
+    "pdf_url": null,
+    "abstract": "Bitcoin money laundering detection is challenged by class imbalance, where illicit transactions account for only a small portion of the data, and the limited availability of labeled illicit transaction patterns. Although graph neural networks can leverage transaction structures, their effectiveness is often constrained by the scarcity of diverse illicit subgraphs. We proposes an LLM-guided synthetic subgraph generation approach to augment the training data for Bitcoin money laundering detection. A Large Language Model interprets laundering scenarios to generate structurally diverse illicit transaction subgraphs, which are integrated into the training process through structureaware feature assignment. Experiments on the Elliptic dataset using Random Forest, GCN, and Skip-GCN show that synthetic subgraphs have limited benefits on non-graph models, while offering complementary gains for graph-based models in a modeldependent manner. The results highlight both the potential and limitations of LLM-generated subgraphs, emphasizing the importance of careful design in synthetic data augmentation.",
+    "tldr": null,
+    "citation_count": 0,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:34:01.464207Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S14",
+    "source_db": "semantic_scholar",
+    "external_id": "b0626c2a9062d89c63c3d463ecca475330274c06",
+    "doi": "10.11648/j.ijdsa.20261205.11",
+    "arxiv_id": null,
+    "title": "Coverage and Protocol-Aware Evaluation of Risk Enrichment and Graph-Tabular Learning for Anti-Money Laundering and Fraud Detection",
+    "authors": [
+      "K. Bettaieb",
+      "A. Echi",
+      "Houcem Hammami"
+    ],
+    "year": 2026,
+    "venue": "International Journal of Data Science and Analysis",
+    "url": "https://www.semanticscholar.org/paper/b0626c2a9062d89c63c3d463ecca475330274c06",
+    "pdf_url": "https://article.sciencepg.com/pdf/j.ijdsa.20261205.11",
+    "abstract": "Reported gains from graph-based machine learning in anti-money laundering and fraud detection can vary substantially with the historical evidence available to a model and with the evaluation protocol used. This study introduces a coverage-aware and protocol-aware evaluation framework for assessing account-risk enrichment, graph neural networks, tabular gradient boosting, and graph-tabular stacking across synthetic banking anti-money-laundering data, a real Bitcoin transaction graph, and a complementary real credit-card fraud dataset. The analysis compares account-risk enrichment, four topology-only graph neural networks, XGBoost, LightGBM, and embedding-based stacking under warm-start, account-grouped, cold-start, coverage-sensitivity, and temporal evaluation settings. On the synthetic HI-Small benchmark, strict account grouping removes source-account historical coverage by construction and substantially limits the opportunity for enrichment to contribute useful signal. Under the warm-start protocol, enrichment produces only a small change in discrimination, while the coverage-sensitivity analysis shows no reliable improvement in ROC-AUC as historical coverage increases. PR-AUC results instead indicate a small but consistent performance cost at most tested coverage levels after correction for multiple comparisons. On the lower-coverage LI-Small benchmark, enrichment again shows a small negative effect that does not remain significant after manuscript-wide correction. External validation on the Elliptic Bitcoin graph shows that topology-only graph neural networks do not automatically outperform strong tabular models. GraphSAGE is the strongest graph neural network tested, but XGBoost and LightGBM achieve clearly higher ROC-AUC and PR-AUC. Graph-tabular stacking is also dataset dependent: it yields small positive gains on Elliptic, while tabular features alone are competitive with or superior to stacking on HI-Small. These results show that graph-based improvements should not be interpreted independently of historical coverage, split construction, and feature redundancy. Practical evaluation should report coverage and protocol alongside graph-derived claims, use strong tabular baselines, and complement ROC-AUC with PR-AUC and calibration-oriented metrics before concluding that a graph-based method provides a robust advantage.",
+    "tldr": null,
+    "citation_count": 0,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:34:12.458426Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S17",
+    "source_db": "semantic_scholar",
+    "external_id": "3e5a487edb3a993b1d16a3c837aad158ea1e708e",
+    "doi": "10.1109/ICPADS67057.2025.11323013",
+    "arxiv_id": null,
+    "title": "Money Laundering Detection Based on Suspicious Subgraph in Bitcoin Networks",
+    "authors": [
+      "Ai-Ling Meng",
+      "Xu Chen",
+      "Xiang-Ling Li"
+    ],
+    "year": 2025,
+    "venue": "International Conference on Parallel and Distributed Systems",
+    "url": "https://www.semanticscholar.org/paper/3e5a487edb3a993b1d16a3c837aad158ea1e708e",
+    "pdf_url": null,
+    "abstract": "Money laundering in Bitcoin networks threatens social stability and undermines global economic security, making its detection a top priority for governments and relevant sectors. However, existing detection methods often struggle to extract critical transaction information due to the inherent heterogeneity and massive noise in Bitcoin networks, resulting in low detection performance. To address this challenge, we propose a novel suspicious subgraph-enhanced method to identify covert money laundering activities in Bitcoin networks. Our core innovation is a semantic-driven subgraph analysis strategy, realized as a proactive financial purification mechanism. This strategy fundamentally reframes the problem by focusing on semantic relevance over mere topology, thereby achieving active denoising and functional isolation. Crucially, it successfully mitigates the inherent feature dilution problem in Graph Neural Networks (GNNs) by providing a semantically pure, signal-rich subgraph input. Experiments on large-scale Bitcoin transaction data confirm the practical superiority of our approach, demonstrating a significant 20% increase in recall compared to traditional Graph Convolutional Network (GCN) models, with high overall accuracy (96%) and recall (98%), thus meeting stringent regulatory requirements.",
+    "tldr": null,
+    "citation_count": 0,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:34:01.464207Z",
+    "selected_reason": "closest prior work found by the novelty check of I2"
+  },
+  {
+    "key": "S21",
+    "source_db": "semantic_scholar",
+    "external_id": "35b1f9a3204b74d03b42879b888f5b790d0ed0a3",
+    "doi": "10.1145/3383455.3422549",
+    "arxiv_id": "2005.14635",
+    "title": "Machine learning methods to detect money laundering in the bitcoin blockchain in the presence of label scarcity",
+    "authors": [
+      "Joan F. Lorenz",
+      "Maria Inês Silva",
+      "David Oliveira Aparício",
+      "João Tiago Ascensão",
+      "P. Bizarro"
+    ],
+    "year": 2020,
+    "venue": "International Conference on AI in Finance",
+    "url": "https://www.semanticscholar.org/paper/35b1f9a3204b74d03b42879b888f5b790d0ed0a3",
+    "pdf_url": "https://dl.acm.org/doi/pdf/10.1145/3383455.3422549",
+    "abstract": "Every year, criminals launder billions of dollars acquired from serious felonies (e.g., terrorism, drug smuggling, or human trafficking), harming countless people and economies. Cryptocurrencies, in particular, have developed as a haven for money laundering activity. Machine Learning can be used to detect these illicit patterns. However, labels are so scarce that traditional supervised algorithms are inapplicable. Here, we address money laundering detection assuming minimal access to labels. First, we show that existing state-of-the-art solutions using unsupervised anomaly detection methods are inadequate to detect the illicit patterns in a real Bitcoin transaction dataset. Then, we show that our proposed active learning solution is capable of matching the performance of a fully supervised baseline by using just 5% of the labels. This solution mimics a typical real-life situation in which a limited number of labels can be acquired through manual annotation by experts.",
+    "tldr": null,
+    "citation_count": 164,
+    "read_level": "abstract",
+    "access_mode": "cache",
+    "retrieved_at": "2026-12-07T16:34:17.974774Z",
+    "selected_reason": "closest prior work found by the novelty check of I3"
+  }
+]

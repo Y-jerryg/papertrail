@@ -1,0 +1,149 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "section:introduction",
+  "kind": "section",
+  "section": "introduction",
+  "reason_codes": [
+    "audit:meaning"
+  ],
+  "reasons": [
+    "audit:meaning: meaning_preserved is false (Substantial content removed: the final paragraph beginning “A claim-level entailment analysis should therefore provide a sharper diagnostic…” was dropped in the after text.)"
+  ],
+  "original": "Citation quality has become a central concern in RAG, but prior work shows that cited answers can still be unreliable. One study defines citation faithfulness as genuine reliance on cited documents rather than post-rationalized support, and reports that up to 57% of citations lack faithfulness. Another line of work introduces VeriCite as a framework for rigorously validating supporting evidence and improving answer attribution, and reports that it can improve citation quality while maintaining answer correctness [@S01; @S02].\n\nThese findings suggest that strong-looking citations do not guarantee that every statement in an answer is actually supported. Existing factuality metrics such as FActScore and citation recall can also overestimate factuality when paragraphs contain entity ambiguity or other cases that are difficult to judge as a whole, which motivates a finer-grained evaluation of support [@S05]. In other words, a paragraph-level score may miss the fact that some claims are supported while others are not.\n\nWe propose to evaluate cited RAG answers by decomposing each response into atomic claims and scoring whether each claim is supported by the cited passages. This claim-level support score is intended to make support judgments more local and more interpretable than answer-level citation summaries. It also aligns the evaluation target with the unit at which many failures actually occur: a response may contain a mix of supported statements, unsupported statements, and statements that are only partially covered by the cited evidence.\n\nWe will compare the resulting claim-level support score against citation-recall-style and faithfulness-style metrics on the same responses. The goal is to measure when these metrics agree and when they diverge, especially on examples where one cited passage supports only part of a claim or where different claims in the same answer have different evidence status. We expect that this comparison will expose cases in which broader citation-quality measures treat an answer as acceptable even though one or more atomic claims remain unsupported.\n\nA claim-level entailment analysis should therefore provide a sharper diagnostic of citation quality than coarse metrics alone. In particular, we hypothesize that it will identify unsupported claims that broader citation-quality measures miss, especially in responses that mix supported and unsupported statements. If that hypothesis holds, the analysis will offer a more precise way to study where citation errors arise and how they affect the reliability of cited RAG outputs.",
+  "candidate": "Citation quality has become a central concern in RAG, but prior work shows that cited answers can still be unreliable. One study defines citation faithfulness as genuine reliance on cited documents. It reports that up to 57% of citations lack faithfulness.\n\nAnother line of work introduces VeriCite as a framework for rigorously validating supporting evidence and improving answer attribution, and reports that it can improve citation quality while maintaining answer correctness [@S01; @S02]. These findings suggest that strong-looking citations do not guarantee that every statement in an answer is actually supported.\n\nExisting factuality metrics such as FActScore and citation recall can also overestimate factuality when paragraphs contain entity ambiguity or other cases that are difficult to judge as a whole, which motivates a finer-grained evaluation of support [@S05]. A paragraph-level score may miss the fact that some claims are supported while others are not.\n\nWe propose to evaluate cited RAG answers by decomposing each response into atomic claims and scoring whether each claim is supported by the cited passages. The claim-level support score makes support judgments more local and more interpretable than answer-level citation summaries. It also aligns the evaluation target with the unit at which many failures actually occur: a response may contain a mix of supported statements, unsupported statements, and statements that are only partially covered by the cited evidence.\n\nWe will compare the resulting claim-level support score against citation-recall-style and faithfulness-style metrics on the same responses. The goal is to measure when these metrics agree and when they diverge, especially on examples where one cited passage supports only part of a claim or where different claims in the same answer have different evidence status. We expect that this comparison will expose cases in which broader citation-quality measures treat an answer as acceptable even though one or more atomic claims remain unsupported.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "uniform_paragraph_shape",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "5/5 paragraphs have 3 sentences",
+      "hint": "Let paragraph length follow the content: merge thin ones, split dense ones.",
+      "source": "v1"
+    },
+    {
+      "category": "symmetry",
+      "rule": "paragraph_length_uniform",
+      "weight": 1.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "paragraph-length CV=0.06",
+      "hint": "Vary paragraph length.",
+      "source": "v1"
+    },
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.28",
+      "hint": "Mix short and long sentences; do not pad or split artificially.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 1,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    },
+    {
+      "category": "staged_opener",
+      "rule": "staged_opener",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 2,
+      "match": "In other words",
+      "hint": "Drop the opener and start with the subject, or name the actual logical relation.",
+      "source": "extra"
+    },
+    {
+      "category": "about_the_document",
+      "rule": "about_the_document",
+      "weight": 0.5,
+      "paragraph": 2,
+      "sentence": 1,
+      "match": "is intended to",
+      "hint": "Write about the subject, not about what the paper or section does; planned work stays planned.",
+      "source": "extra"
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [
+        {
+          "check": "direction",
+          "before_up_down": [
+            6,
+            0
+          ],
+          "after_up_down": [
+            5,
+            0
+          ]
+        }
+      ],
+      "metrics": {
+        "words_before": 380,
+        "words_after": 301,
+        "length_ratio": 0.792,
+        "fk_before": 16.9,
+        "fk_after": 15.75
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 6.5,
+      "section_weighted_after": 0.0
+    }
+  },
+  "soft_flags": [
+    {
+      "check": "direction",
+      "before_up_down": [
+        6,
+        0
+      ],
+      "after_up_down": [
+        5,
+        0
+      ]
+    }
+  ],
+  "audit": {
+    "auditor": "revision",
+    "target": "section:introduction",
+    "verdict": "fail",
+    "issues": [
+      "Substantial content removed: the final paragraph beginning “A claim-level entailment analysis should therefore provide a sharper diagnostic…” was dropped in the after text."
+    ],
+    "reason": null,
+    "checks": {
+      "meaning_preserved": false,
+      "citation_attachment_ok": true,
+      "fluency_ok": true
+    },
+    "model": "openai:gpt-5.4-nano",
+    "prompt_id": "revision_audit@v1"
+  },
+  "style_before": 6.5,
+  "style_after": 0.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "544c7df2f3c9421d8c2e79cf403b171fccf98cc3745b714ae724558805b377f8",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

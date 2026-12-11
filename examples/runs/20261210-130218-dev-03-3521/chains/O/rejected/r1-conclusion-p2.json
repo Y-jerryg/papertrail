@@ -1,0 +1,96 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "conclusion-p2",
+  "kind": "paragraph",
+  "section": "conclusion",
+  "reason_codes": [
+    "format",
+    "guard:readability",
+    "unflagged_changed"
+  ],
+  "reasons": [
+    "format: the text contains triple quotes or a code fence",
+    "guard:readability: readability: grade shift too large (-5.0)",
+    "unflagged_changed: only 0 of the 1 sentence(s) the linter did not flag came back word for word (at least 50% must)"
+  ],
+  "original": "A central interpretive claim will be that strong transfer would indicate reusable temporal or structural AML patterns, whereas weak transfer would suggest that current benchmarks are too dataset-specific for broad generalization claims. On that basis, the paper will provide practical guidance for evaluating future Bitcoin AML models under leakage-resistant and cross-dataset settings, with an emphasis on comparing transfer against within-dataset baselines rather than relying on a single experimental regime.",
+  "candidate": "\"\"\"A central interpretive claim will be that strong transfer would indicate reusable temporal or structural AML patterns, whereas weak transfer would suggest that current benchmarks are too dataset-specific for broad generalization claims. On that basis, the paper will provide guidance for evaluating future Bitcoin AML models under leakage-resistant and cross-dataset settings, with an emphasis on comparing transfer against within-dataset baselines. It will not rely on a single experimental regime.\"\"\"",
+  "findings": [
+    {
+      "category": "ai_vocab",
+      "rule": "ai_vocab",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 1,
+      "match": "practical",
+      "hint": "Use a plain, common word or drop the word, keeping the meaning; do not swap in a near synonym of the same kind.",
+      "source": "wikipedia"
+    },
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 1,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "readability",
+          "reason": "grade shift too large",
+          "shift": -5.0
+        }
+      ],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "metrics": {
+        "words_before": 69,
+        "words_after": 69,
+        "length_ratio": 1.0,
+        "fk_before": 21.98,
+        "fk_after": 16.98
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 0,
+      "total": 1,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 1.5,
+      "section_weighted_after": 0.5
+    }
+  },
+  "soft_flags": [
+    {
+      "check": "negation",
+      "before": 0,
+      "after": 1
+    }
+  ],
+  "audit": null,
+  "style_before": 1.5,
+  "style_after": 0.5,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "ba10136c08f95c3f03bc8e033e9828dc36baacc3bf482a22116ccd53bd6b9ac8",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

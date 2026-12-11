@@ -1,0 +1,108 @@
+[
+  {
+    "id": "I1",
+    "title": "Leakage audit for Bitcoin direction models",
+    "one_line": "If evaluated with walk-forward splits, an embargo, and no test-period tuning, several published Bitcoin direction models will lose much or all of their reported edge over naive baselines.",
+    "gap": "Prior Bitcoin direction papers report stronger models and feature sets, but the retrieved work does not test whether those gains survive a leakage-aware audit with walk-forward splits, an embargo, and strict separation of tuning from the final test period. Several studies report high accuracy or low error for random forests, DQN, Neuro-Fuzzy, LSTM, and sentiment-based models, yet they do not establish that the evaluation protocol itself is free of look-ahead bias or test-period tuning (E01-1, E02-5, E03-3, E04-5, E05-4, E07-4, E08-3).",
+    "gap_evidence_ids": [
+      "E01-1",
+      "E02-5",
+      "E03-3",
+      "E04-5",
+      "E05-4",
+      "E07-4",
+      "E08-3"
+    ],
+    "method_sketch": "Collect public Bitcoin price data and any publicly available feature sets used by representative families from the literature: technical indicators, price/volume features, and optionally public sentiment features. Re-run each family under a walk-forward evaluation, with model selection done only on the training portion of each fold and an embargo gap between train and test to reduce overlap leakage from lagged features and label construction. Compare the audited models to naive baselines that are hard to beat in direction forecasting, such as a random-walk sign forecast and a majority-class forecast. Keep the model classes close to those already used in the literature so the contribution is the evaluation protocol rather than a new predictor.",
+    "planned_evaluation": "Use public Bitcoin daily data, with horizons such as 1-day-ahead direction and possibly a few longer horizons. For each representative model family, compare a leakage-prone protocol to a leakage-aware protocol, then compare the leakage-aware results against random-walk and majority-class baselines. Report accuracy, balanced accuracy, F1, MCC, and directional hit rate across folds, plus simple trading-aware summaries only if labels are unchanged. The claim is supported if the audited models remain consistently above baselines across walk-forward folds and horizons; it is refuted if performance collapses to baseline levels or below once leakage is controlled.",
+    "risks": [
+      "The audit may reproduce the literature’s ranking, making the contribution mainly confirmatory rather than corrective.",
+      "Some models may already have been evaluated with time-series splits in the original papers, so the leakage concern may apply unevenly across studies.",
+      "Embargo choices and feature lags can be contentious; if set too conservatively, they may understate feasible predictive power."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin direction forecasting dataset",
+        "bitcoin model evaluation walkforward"
+      ],
+      "closest_prior": [
+        "S01",
+        "S13",
+        "S02"
+      ],
+      "status": "no_close_match_found",
+      "rationale": "The listed works (e.g., S01, S13, S02) study Bitcoin price direction forecasting models using technical indicators and/or selected feature sets, but their abstracts do not mention leakage auditing, walk-forward re-evaluation with embargo gaps, or restricting model selection to the training portion of each fold. Therefore, they overlap on the *prediction task* and general feature families, but not on the proposed *evaluation/protocol contribution* aimed at showing how reported edge can disappear under anti-leakage evaluation. Since no abstract indicates a systematic leak-proof re-analysis, the idea appears not to be directly answered by these prior papers.",
+      "score": 2
+    },
+    "origin": "user_given"
+  },
+  {
+    "id": "I2",
+    "title": "Benchmark against naive direction rules",
+    "one_line": "Under a leakage-aware walk-forward protocol, representative Bitcoin direction models will not reliably outperform simple directional baselines.",
+    "gap": "The retrieved papers often compare a proposed model to one or two alternatives, but they do not consistently benchmark against simple direction baselines under the same public-data, walk-forward, leakage-controlled protocol. Reported gains over logit, ARIMA, or buy-and-hold do not by themselves show that a model adds directional value beyond a naive forecast rule (E01-1, E03-3, E03-4, E07-4).",
+    "gap_evidence_ids": [
+      "E01-1",
+      "E03-3",
+      "E03-4",
+      "E07-4"
+    ],
+    "method_sketch": "Use public Bitcoin daily prices to build a compact benchmark suite for direction forecasting. Evaluate a small set of representative models from the literature, but make the main comparison against simple public-data baselines: random walk sign, last-observation carry-forward sign, and majority-class direction. Use walk-forward splits with an embargo and nested tuning inside each training window, so that every model sees only information available at the forecast origin.",
+    "planned_evaluation": "Use one or more public Bitcoin daily datasets and a fixed set of forecast horizons. For each fold, tune models only on past data, then evaluate on the next window. Baselines: random-walk direction, previous-day sign, and majority-class forecast; optional logistic regression as a simple learned baseline. Metrics: accuracy, balanced accuracy, F1, MCC, and confusion matrices. The claim is supported if the more complex models do not beat the simple baselines by a meaningful margin across folds and horizons.",
+    "risks": [
+      "A simple baseline suite may be too weak to discriminate among model families if the label distribution is very imbalanced.",
+      "If the literature’s gains are genuine, this study may mostly confirm that some models do beat naive rules.",
+      "Different papers use different targets and horizons, so harmonizing them may require simplifying the comparison."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin direction forecasting benchmarks",
+        "bitcoin walk forward evaluation"
+      ],
+      "closest_prior": [
+        "S14",
+        "S01",
+        "S16"
+      ],
+      "status": "related_work_exists",
+      "rationale": "Several listed works evaluate Bitcoin direction/return forecasting with ML or statistical models on daily data and compare against benchmarks, e.g., S14 forecasts log-return direction using LASSO-VAR with sentiment/Google Trends and reports improved mean directional accuracy over “main benchmarks.” S01 specifically targets Bitcoin price direction forecasting with classifiers (random forests/logit) and reports directional accuracy gains over alternative models and baselines. However, none of the abstracts describe the specific claim-checking setup of your idea: a leakage-aware walk-forward protocol with nested tuning inside each training window and a primary comparison to naive public-data directional rules (random-walk sign, last-observation carry-forward sign, majority-class) to test whether literature models *fail* to beat them reliably. S16 is about probabilistic high-frequency price modeling and direction, but the abstract does not discuss leakage-aware walk-forward benchmarking against naive direction baselines.",
+      "score": 2
+    },
+    "origin": "user_refined"
+  },
+  {
+    "id": "I3",
+    "title": "Leakage-safe test of sentiment value",
+    "one_line": "After leakage-safe evaluation, public sentiment features will add little or no directional forecasting value beyond price-based features alone.",
+    "gap": "The sentiment-oriented papers show mixed or weak-to-moderate predictive relationships, but they do not isolate whether sentiment features help only when the evaluation is leakage-safe and the tuning is confined to past data. The evidence suggests sentiment can be predictive, yet it leaves open whether reported improvements are robust under a disciplined temporal split and compared with a non-sentiment baseline (E04-5, E05-3, E06-3, E06-4, E07-2).",
+    "gap_evidence_ids": [
+      "E04-5",
+      "E05-3",
+      "E06-3",
+      "E06-4",
+      "E07-2"
+    ],
+    "method_sketch": "Assemble a public dataset combining Bitcoin daily prices with publicly available sentiment signals from sources used in the literature, such as Reddit or news archives, restricted to timestamps that are strictly prior to each prediction time. Evaluate a sentiment-augmented model and a price-only model under walk-forward splits with embargoed test windows and nested tuning. Focus on whether sentiment contributes incremental directional value once temporal leakage is controlled, rather than on maximizing headline accuracy.",
+    "planned_evaluation": "Use public Bitcoin price data plus public Reddit/news sentiment sources, aligned by publication time. Compare price-only versus price-plus-sentiment models across walk-forward folds with embargo, and include random-walk and majority-class baselines. Report directional metrics and the difference in performance between the two feature sets, with statistical comparison across folds if feasible. The claim is supported if sentiment does not improve out-of-sample direction metrics over price-only models; it is refuted if the sentiment-augmented models consistently outperform with leakage controlled.",
+    "risks": [
+      "Public sentiment timestamps may be noisy or delayed, making leakage-safe alignment difficult.",
+      "Sentiment effects may be horizon-dependent, so a null result at one horizon may not generalize.",
+      "This question may overlap with prior sentiment papers that already report mixed or controversial benefits, reducing the novelty of the conclusion."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin sentiment test dataset",
+        "bitcoin walk forward leakage"
+      ],
+      "closest_prior": [
+        "S20",
+        "S06",
+        "S05"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S20 directly targets whether sentiment-derived textual signals add forecasting value versus price-based features by outperforming fusion models, and it reports daily aggregation and backtesting across regimes—this overlaps with your goal of assessing incremental directional utility. However, the abstract does not mention leakage-safe construction (strictly pre-timestamp features, embargoed test windows, nested tuning) or a conditional “sentiment adds little beyond price alone” conclusion under explicit leakage controls. S05 and S06 use social/news sentiment to predict returns/price movements, but they similarly do not emphasize leakage-safe evaluation or an incremental comparison that controls temporal leakage and quantifies added directional value beyond price-only baselines under walk-forward/embargo protocols.",
+      "score": 3
+    },
+    "origin": "user_refined"
+  }
+]

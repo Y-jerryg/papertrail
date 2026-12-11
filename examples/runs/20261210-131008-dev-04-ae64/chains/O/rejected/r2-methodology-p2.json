@@ -1,0 +1,64 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "methodology-p2",
+  "kind": "paragraph",
+  "section": "methodology",
+  "reason_codes": [
+    "no_gain"
+  ],
+  "reasons": [
+    "no_gain: the weighted style score of the methodology section does not fall (1 -> 1)"
+  ],
+  "original": "For each claim-passage pair, we will apply an NLI-based verifier or a pairwise support classifier that assigns one of three labels: supported, contradicted, or unrelated. Prior work on citation generation has used retrieval together with an NLI-based citation module, and VeriCite similarly inserts NLI-based claim verification into a multi-stage pipeline, while another study uses a four-class scheme to capture nuanced claim-source relations; these designs motivate using NLI-style labeling as the core support test [@S03; @S02; @S17]. We will map the pairwise labels into a claim-level support score. Supported pairs will contribute positively, contradicted pairs will contribute negatively, and unrelated pairs will contribute zero or near-zero weight under a fixed scoring rule. This score will be computed per claim and then aggregated per answer, so that an answer with mixed evidence status can be distinguished from one in which all claims are equally well supported. The aggregation rule will be defined once and held constant across systems, so that differences reflect the underlying evidence quality rather than scoring artifacts. Because the output is claim based, the score should remain sensitive to cases where a cited passage supports only part of a claim or where different claims in the same response have different evidence status.",
+  "candidate": "For each claim-passage pair, we will apply an NLI-based verifier or a pairwise support classifier that assigns one of three labels: supported, contradicted, or unrelated. Prior work on citation generation has used retrieval together with an NLI-based citation module, and VeriCite similarly inserts NLI-based claim verification into a multi-stage pipeline, while another study uses a four-class scheme to capture nuanced claim-source relations; these designs motivate using NLI-style labeling as the core support test [@S03; @S02; @S17]. We will map the pairwise labels into a claim-level support score. Supported pairs will contribute positively, contradicted pairs will contribute negatively, and unrelated pairs will contribute zero or near-zero weight under a fixed scoring rule. This score will be computed per claim and then aggregated per answer, so that an answer with mixed evidence status can be distinguished from one in which all claims are equally well supported. The aggregation rule will be defined once and held constant across systems, so that differences reflect the underlying evidence quality rather than scoring artifacts. Because the output is claim based, the score should remain sensitive to cases where a cited passage supports only part of a claim. It should also remain sensitive to cases where different claims in the same response have different evidence status.",
+  "findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 5,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 200,
+        "words_after": 206,
+        "length_ratio": 1.03,
+        "fk_before": 17.32,
+        "fk_after": 16.22
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 5,
+      "total": 6,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 1.0,
+      "section_weighted_after": 1.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 1.0,
+  "style_after": 1.0,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "7343b51aa6bc774b5569c2dc8bd1f9b22e559e5aff0a14551b3725c9da6e864f",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

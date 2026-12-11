@@ -1,0 +1,829 @@
+{
+  "version_id": "v0",
+  "prompt": "support_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "batch_size": 8,
+  "summary": {
+    "draft_cited_sentences": 16,
+    "draft_verdicts": {
+      "supported": 11,
+      "partial": 4,
+      "unsupported": 1,
+      "contradicted": 0
+    },
+    "reaudited_sentences": 1,
+    "reaudit_verdicts": {
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "v0_cited_sentences": 16,
+    "v0_verdicts": {
+      "supported": 11,
+      "partial": 5,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "spot_check": 5
+  },
+  "v0_sentences": [
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "Another line of work introduces VeriCite as a framework for rigorously validating supporting evidence and improving answer attribution, and reports that it can improve citation quality while maintaining answer correctness [@S01; @S02].",
+      "keys": [
+        "S01",
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "S02 states that it introduces “VeriCite, designed to rigorously validate supporting evidence and enhance answer attribution” and that “VeriCite can significantly improve citation quality while maintaining the correctness of the answers.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S02 states that it introduces “VeriCite, designed to rigorously validate supporting evidence and enhance answer attribution” and that “VeriCite can significantly improve citation quality while maintaining the correctness of the answers.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s2",
+      "section": "introduction",
+      "text": "Existing factuality metrics such as FActScore and citation recall can also overestimate factuality when paragraphs contain entity ambiguity or other cases that are difficult to judge as a whole, which motivates a finer-grained evaluation of support [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly says that “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate these non-factual paragraphs and overestimate their factuality” and that it is due to “entity ambiguity.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly says that “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate these non-factual paragraphs and overestimate their factuality” and that it is due to “entity ambiguity.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One study introduced VeriCite as a framework to validate supporting evidence and improve answer attribution, using a three-stage process in which generated claims are verified with NLI, supporting evidence is selected, and the final answer is refined; experiments across open-source LLMs and datasets reported better citation quality while preserving answer correctness [@S02].",
+      "keys": [
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "S02 describes VeriCite as validating supporting evidence and improving attribution (“rigorously validate supporting evidence and enhance answer attribution”), provides the “three-stage generation” with “claims verified through the NLI model” and evidence selection, and reports improved citation quality while “maintaining the correctness of the answers.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S02 describes VeriCite as validating supporting evidence and improving attribution (“rigorously validate supporting evidence and enhance answer attribution”), provides the “three-stage generation” with “claims verified through the NLI model” and evidence selection, and reports improved citation quality while “maintaining the correctness of the answers.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "One paper found that many citations lack faithfulness because models often attach citations after the fact, with up to 57% of citations judged unfaithful, and argued that this undermines reliable attribution and user trust [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "S01 reports “up to 57% of citations lack faithfulness” and that it “undermines reliable attribution and may result in misplaced trust,” matching the claim of many unfaithful citations and undermined attribution/user trust.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S01 reports “up to 57% of citations lack faithfulness” and that it “undermines reliable attribution and may result in misplaced trust,” matching the claim of many unfaithful citations and undermined attribution/user trust.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s3",
+      "section": "related_work",
+      "text": "Another citation-focused generation approach used retrieval together with an NLI-based citation module and regenerated responses until all statements were supported by citations, showing improved hallucination handling on benchmark tasks [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "S03 states the approach “incorporates a retrieval module” and an “NLI-based citation generation module,” and that it “can regenerate responses until all statements are supported by citations,” with experiments on hallucination-related datasets showing improved benchmark performance.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S03 states the approach “incorporates a retrieval module” and an “NLI-based citation generation module,” and that it “can regenerate responses until all statements are supported by citations,” with experiments on hallucination-related datasets showing improved benchmark performance.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s2",
+      "section": "related_work",
+      "text": "D-FActScore showed that citation recall and related factuality metrics can overestimate factuality for paragraphs with entity ambiguity, and that an enhanced metric can better assess such cases [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 directly claims that “existing factuality metrics, including FActScore and citation recall… overestimate their factuality” for cases caused by “entity ambiguity,” and that it introduces “D-FActScore, specifically designed for content with ambiguous entities.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 directly claims that “existing factuality metrics, including FActScore and citation recall… overestimate their factuality” for cases caused by “entity ambiguity,” and that it introduces “D-FActScore, specifically designed for content with ambiguous entities.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p4-s2",
+      "section": "related_work",
+      "text": "MEMERAG builds multilingual RAG examples and has expert annotators assess faithfulness and relevance, then uses the dataset to benchmark automatic judges [@S04].",
+      "keys": [
+        "S04"
+      ],
+      "verdict": "partial",
+      "reason": "S04 says “expert annotators for faithfulness and relevance,” but the provided evidence does not explicitly mention “multilingual RAG examples” (only that the benchmark uses MIRACL and native-language questions).",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p4-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S04 says “expert annotators for faithfulness and relevance,” but the provided evidence does not explicitly mention “multilingual RAG examples” (only that the benchmark uses MIRACL and native-language questions).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p4-s3",
+      "section": "related_work",
+      "text": "SemanticCite verifies citation accuracy with full-text source analysis and a four-class claim-source relation scheme, supported by a manually annotated citation dataset with detailed alignments and metadata [@S17].",
+      "keys": [
+        "S17"
+      ],
+      "verdict": "partial",
+      "reason": "S17 supports the full-text analysis and verification plus a “four-class classification system,” and it provides “a comprehensive dataset of over 1,000 citations with detailed alignments… and… metadata,” but it does not explicitly state that the dataset is “manually annotated.”",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p4-s3",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S17 supports the full-text analysis and verification plus a “four-class classification system,” and it provides “a comprehensive dataset of over 1,000 citations with detailed alignments… and… metadata,” but it does not explicitly state that the dataset is “manually annotated.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p2-s2",
+      "section": "methodology",
+      "text": "Prior work on citation generation has used retrieval together with an NLI-based citation module, and VeriCite similarly inserts NLI-based claim verification into a multi-stage pipeline, while another study uses a four-class scheme to capture nuanced claim-source relations; these designs motivate using NLI-style labeling as the core support test [@S03; @S02; @S17].",
+      "keys": [
+        "S03",
+        "S02",
+        "S17"
+      ],
+      "verdict": "supported",
+      "reason": "S03 says it combines “retrieval module” with “a natural language inference-based citation generation module,” S02 says VeriCite generates claims “verified through the NLI model,” and S17 describes a four-class scheme for “nuanced claim-source relationships,” which together match “retrieval … with an NLI-based citation module,” “NLI-based claim verification,” and the “four-class scheme … nuanced claim-source relations.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S03 says it combines “retrieval module” with “a natural language inference-based citation generation module,” S02 says VeriCite generates claims “verified through the NLI model,” and S17 describes a four-class scheme for “nuanced claim-source relationships,” which together match “retrieval … with an NLI-based citation module,” “NLI-based claim verification,” and the “four-class scheme … nuanced claim-source relations.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p3-s2",
+      "section": "methodology",
+      "text": "This choice is motivated by prior work showing that FActScore and citation recall can overestimate factuality when content is hard to assess at the paragraph level, especially in the presence of entity ambiguity, and by a benchmark paper that uses automatic judges to evaluate multilingual outputs [@S05; @S04].",
+      "keys": [
+        "S05",
+        "S04"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly states “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate … and overestimate their factuality,” and also links the issue to “entity ambiguity,” matching the sentence’s claims about FActScore/citation recall overestimation “in the presence of entity ambiguity.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly states “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate … and overestimate their factuality,” and also links the issue to “entity ambiguity,” matching the sentence’s claims about FActScore/citation recall overestimation “in the presence of entity ambiguity.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p1-s4",
+      "section": "experiments",
+      "text": "The benchmark choice is motivated by prior datasets that pair generated answers with expert annotations for faithfulness and relevance, and by scientific verification datasets that include expert-annotated supporting evidence for fine-grained evaluation [@S04; @S07].",
+      "keys": [
+        "S04",
+        "S07"
+      ],
+      "verdict": "supported",
+      "reason": "S04 says the benchmark assesses responses “by expert annotators for faithfulness and relevance” and that it is used to benchmark “multilingual automatic evaluators (LLM-as-a-judge),” while S07 says it contains “expert-annotated supporting evidence” for fine-grained evaluation.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 says the benchmark assesses responses “by expert annotators for faithfulness and relevance” and that it is used to benchmark “multilingual automatic evaluators (LLM-as-a-judge),” while S07 says it contains “expert-annotated supporting evidence” for fine-grained evaluation.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p1-s5",
+      "section": "experiments",
+      "text": "We will additionally prefer datasets with detailed citation alignments when available, since one citation-verification study reports a corpus with over 1,000 citations and associated semantic annotations [@S17].",
+      "keys": [
+        "S17"
+      ],
+      "verdict": "partial",
+      "reason": "S17 reports “a comprehensive dataset of over 1,000 citations with detailed alignments,” which directly supports “a corpus with over 1,000 citations and associated semantic annotations.”",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p1-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S17 reports “a comprehensive dataset of over 1,000 citations with detailed alignments,” which directly supports “a corpus with over 1,000 citations and associated semantic annotations.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p2-s2",
+      "section": "experiments",
+      "text": "We will also use expert annotations and supporting evidence to compare automatic judgments against human labels, following related work on faithfulness and relevance evaluation and on fine-grained scientific claim verification [@S04; @S07].",
+      "keys": [
+        "S04",
+        "S07"
+      ],
+      "verdict": "partial",
+      "reason": "S07 states that SciVer provides “expert-annotated supporting evidence” (“To enable fine-grained evaluation, each example includes expert-annotated supporting evidence.”) and that experiments show “a substantial performance gap between these models and human experts on SciVer” (“Our experiment reveals a substantial performance gap between these models and human experts on SciVer.”), but S04 only says expert annotators assess faithfulness and relevance (“generating responses… which are then assessed by expert annotators for faithfulness and relevance”) without explicitly describing comparing automatic judgments against human labels.",
+      "origin": "repair",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "repair/experiments-p2-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S07 states that SciVer provides “expert-annotated supporting evidence” (“To enable fine-grained evaluation, each example includes expert-annotated supporting evidence.”) and that experiments show “a substantial performance gap between these models and human experts on SciVer” (“Our experiment reveals a substantial performance gap between these models and human experts on SciVer.”), but S04 only says expert annotators assess faithfulness and relevance (“generating responses… which are then assessed by expert annotators for faithfulness and relevance”) without explicitly describing comparing automatic judgments against human labels.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p2-s4",
+      "section": "experiments",
+      "text": "This is consistent with prior annotation-driven evaluation work that emphasizes agreement reporting and expert-annotated evidence for fine-grained assessment [@S04; @S07].",
+      "keys": [
+        "S04",
+        "S07"
+      ],
+      "verdict": "partial",
+      "reason": "S04 includes “high inter-annotator agreement,” and S07 states each example includes “expert-annotated supporting evidence,” which supports the sentence’s emphasis on agreement reporting and expert-annotated evidence; however, the sentence’s “emphasizes agreement reporting and expert-annotated evidence for fine-grained assessment” is not directly phrased as such in the quotes.",
+      "origin": "draft",
+      "spot_check": true,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p2-s4",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S04 includes “high inter-annotator agreement,” and S07 states each example includes “expert-annotated supporting evidence,” which supports the sentence’s emphasis on agreement reporting and expert-annotated evidence; however, the sentence’s “emphasizes agreement reporting and expert-annotated evidence for fine-grained assessment” is not directly phrased as such in the quotes.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p3-s2",
+      "section": "experiments",
+      "text": "This comparison is necessary because prior work has argued that citation recall and related factuality metrics can overestimate support in cases where paragraph-level assessment is ambiguous [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly states that “FActScore and citation recall … overestimate their factuality” in cases involving “entity ambiguity,” matching the rationale about paragraph-level ambiguity and overestimation due to citation recall and related factuality metrics.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly states that “FActScore and citation recall … overestimate their factuality” in cases involving “entity ambiguity,” matching the rationale about paragraph-level ambiguity and overestimation due to citation recall and related factuality metrics.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s1",
+      "section": "conclusion",
+      "text": "Reliable attribution matters because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17].",
+      "keys": [
+        "S01",
+        "S17"
+      ],
+      "verdict": "supported",
+      "reason": "S01 says citation faithfulness issues “undermine reliable attribution and may result in misplaced trust,” and S17 says “Effective scientific communication depends on accurate citations that validate sources and guide readers to supporting evidence,” which supports both the trust/misplaced confidence and guidance-to-evidence parts of the sentence.",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S01 says citation faithfulness issues “undermine reliable attribution and may result in misplaced trust,” and S17 says “Effective scientific communication depends on accurate citations that validate sources and guide readers to supporting evidence,” which supports both the trust/misplaced confidence and guidance-to-evidence parts of the sentence.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "draft_audit": [
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "Another line of work introduces VeriCite as a framework for rigorously validating supporting evidence and improving answer attribution, and reports that it can improve citation quality while maintaining answer correctness [@S01; @S02].",
+      "keys": [
+        "S01",
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "S02 states that it introduces “VeriCite, designed to rigorously validate supporting evidence and enhance answer attribution” and that “VeriCite can significantly improve citation quality while maintaining the correctness of the answers.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S02 states that it introduces “VeriCite, designed to rigorously validate supporting evidence and enhance answer attribution” and that “VeriCite can significantly improve citation quality while maintaining the correctness of the answers.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p2-s2",
+      "section": "introduction",
+      "text": "Existing factuality metrics such as FActScore and citation recall can also overestimate factuality when paragraphs contain entity ambiguity or other cases that are difficult to judge as a whole, which motivates a finer-grained evaluation of support [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly says that “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate these non-factual paragraphs and overestimate their factuality” and that it is due to “entity ambiguity.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly says that “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate these non-factual paragraphs and overestimate their factuality” and that it is due to “entity ambiguity.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One study introduced VeriCite as a framework to validate supporting evidence and improve answer attribution, using a three-stage process in which generated claims are verified with NLI, supporting evidence is selected, and the final answer is refined; experiments across open-source LLMs and datasets reported better citation quality while preserving answer correctness [@S02].",
+      "keys": [
+        "S02"
+      ],
+      "verdict": "supported",
+      "reason": "S02 describes VeriCite as validating supporting evidence and improving attribution (“rigorously validate supporting evidence and enhance answer attribution”), provides the “three-stage generation” with “claims verified through the NLI model” and evidence selection, and reports improved citation quality while “maintaining the correctness of the answers.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S02 describes VeriCite as validating supporting evidence and improving attribution (“rigorously validate supporting evidence and enhance answer attribution”), provides the “three-stage generation” with “claims verified through the NLI model” and evidence selection, and reports improved citation quality while “maintaining the correctness of the answers.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "One paper found that many citations lack faithfulness because models often attach citations after the fact, with up to 57% of citations judged unfaithful, and argued that this undermines reliable attribution and user trust [@S01].",
+      "keys": [
+        "S01"
+      ],
+      "verdict": "supported",
+      "reason": "S01 reports “up to 57% of citations lack faithfulness” and that it “undermines reliable attribution and may result in misplaced trust,” matching the claim of many unfaithful citations and undermined attribution/user trust.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S01 reports “up to 57% of citations lack faithfulness” and that it “undermines reliable attribution and may result in misplaced trust,” matching the claim of many unfaithful citations and undermined attribution/user trust.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s3",
+      "section": "related_work",
+      "text": "Another citation-focused generation approach used retrieval together with an NLI-based citation module and regenerated responses until all statements were supported by citations, showing improved hallucination handling on benchmark tasks [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "S03 states the approach “incorporates a retrieval module” and an “NLI-based citation generation module,” and that it “can regenerate responses until all statements are supported by citations,” with experiments on hallucination-related datasets showing improved benchmark performance.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S03 states the approach “incorporates a retrieval module” and an “NLI-based citation generation module,” and that it “can regenerate responses until all statements are supported by citations,” with experiments on hallucination-related datasets showing improved benchmark performance.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p3-s2",
+      "section": "related_work",
+      "text": "D-FActScore showed that citation recall and related factuality metrics can overestimate factuality for paragraphs with entity ambiguity, and that an enhanced metric can better assess such cases [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 directly claims that “existing factuality metrics, including FActScore and citation recall… overestimate their factuality” for cases caused by “entity ambiguity,” and that it introduces “D-FActScore, specifically designed for content with ambiguous entities.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 directly claims that “existing factuality metrics, including FActScore and citation recall… overestimate their factuality” for cases caused by “entity ambiguity,” and that it introduces “D-FActScore, specifically designed for content with ambiguous entities.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p4-s2",
+      "section": "related_work",
+      "text": "MEMERAG builds multilingual RAG examples and has expert annotators assess faithfulness and relevance, then uses the dataset to benchmark automatic judges [@S04].",
+      "keys": [
+        "S04"
+      ],
+      "verdict": "partial",
+      "reason": "S04 says “expert annotators for faithfulness and relevance,” but the provided evidence does not explicitly mention “multilingual RAG examples” (only that the benchmark uses MIRACL and native-language questions).",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p4-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S04 says “expert annotators for faithfulness and relevance,” but the provided evidence does not explicitly mention “multilingual RAG examples” (only that the benchmark uses MIRACL and native-language questions).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p4-s3",
+      "section": "related_work",
+      "text": "SemanticCite verifies citation accuracy with full-text source analysis and a four-class claim-source relation scheme, supported by a manually annotated citation dataset with detailed alignments and metadata [@S17].",
+      "keys": [
+        "S17"
+      ],
+      "verdict": "partial",
+      "reason": "S17 supports the full-text analysis and verification plus a “four-class classification system,” and it provides “a comprehensive dataset of over 1,000 citations with detailed alignments… and… metadata,” but it does not explicitly state that the dataset is “manually annotated.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p4-s3",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S17 supports the full-text analysis and verification plus a “four-class classification system,” and it provides “a comprehensive dataset of over 1,000 citations with detailed alignments… and… metadata,” but it does not explicitly state that the dataset is “manually annotated.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p2-s2",
+      "section": "methodology",
+      "text": "Prior work on citation generation has used retrieval together with an NLI-based citation module, and VeriCite similarly inserts NLI-based claim verification into a multi-stage pipeline, while another study uses a four-class scheme to capture nuanced claim-source relations; these designs motivate using NLI-style labeling as the core support test [@S03; @S02; @S17].",
+      "keys": [
+        "S03",
+        "S02",
+        "S17"
+      ],
+      "verdict": "supported",
+      "reason": "S03 says it combines “retrieval module” with “a natural language inference-based citation generation module,” S02 says VeriCite generates claims “verified through the NLI model,” and S17 describes a four-class scheme for “nuanced claim-source relationships,” which together match “retrieval … with an NLI-based citation module,” “NLI-based claim verification,” and the “four-class scheme … nuanced claim-source relations.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S03 says it combines “retrieval module” with “a natural language inference-based citation generation module,” S02 says VeriCite generates claims “verified through the NLI model,” and S17 describes a four-class scheme for “nuanced claim-source relationships,” which together match “retrieval … with an NLI-based citation module,” “NLI-based claim verification,” and the “four-class scheme … nuanced claim-source relations.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "methodology-p3-s2",
+      "section": "methodology",
+      "text": "This choice is motivated by prior work showing that FActScore and citation recall can overestimate factuality when content is hard to assess at the paragraph level, especially in the presence of entity ambiguity, and by a benchmark paper that uses automatic judges to evaluate multilingual outputs [@S05; @S04].",
+      "keys": [
+        "S05",
+        "S04"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly states “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate … and overestimate their factuality,” and also links the issue to “entity ambiguity,” matching the sentence’s claims about FActScore/citation recall overestimation “in the presence of entity ambiguity.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/methodology-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly states “existing factuality metrics, including FActScore and citation recall, cannot properly evaluate … and overestimate their factuality,” and also links the issue to “entity ambiguity,” matching the sentence’s claims about FActScore/citation recall overestimation “in the presence of entity ambiguity.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p1-s4",
+      "section": "experiments",
+      "text": "The benchmark choice is motivated by prior datasets that pair generated answers with expert annotations for faithfulness and relevance, and by scientific verification datasets that include expert-annotated supporting evidence for fine-grained evaluation [@S04; @S07].",
+      "keys": [
+        "S04",
+        "S07"
+      ],
+      "verdict": "supported",
+      "reason": "S04 says the benchmark assesses responses “by expert annotators for faithfulness and relevance” and that it is used to benchmark “multilingual automatic evaluators (LLM-as-a-judge),” while S07 says it contains “expert-annotated supporting evidence” for fine-grained evaluation.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S04 says the benchmark assesses responses “by expert annotators for faithfulness and relevance” and that it is used to benchmark “multilingual automatic evaluators (LLM-as-a-judge),” while S07 says it contains “expert-annotated supporting evidence” for fine-grained evaluation.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p1-s5",
+      "section": "experiments",
+      "text": "We will additionally prefer datasets with detailed citation alignments when available, since one citation-verification study reports a corpus with over 1,000 citations and associated semantic annotations [@S17].",
+      "keys": [
+        "S17"
+      ],
+      "verdict": "partial",
+      "reason": "S17 reports “a comprehensive dataset of over 1,000 citations with detailed alignments,” which directly supports “a corpus with over 1,000 citations and associated semantic annotations.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p1-s5",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S17 reports “a comprehensive dataset of over 1,000 citations with detailed alignments,” which directly supports “a corpus with over 1,000 citations and associated semantic annotations.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p2-s2",
+      "section": "experiments",
+      "text": "We will also compute correlation between the aggregated score and human support judgments at the answer level, since the benchmarked evaluators in related work are used to compare automatic judgments against expert annotations [@S04; @S07].",
+      "keys": [
+        "S04",
+        "S07"
+      ],
+      "verdict": "unsupported",
+      "reason": "The cited evidence describes LLM-as-a-judge benchmarking and expert annotations for faithfulness/relevance (S04) and a benchmark setup with expert evidence (S07), but it does not mention computing “correlation … at the answer level” between aggregated scores and human judgments.",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p2-s2",
+        "verdict": "unsupported",
+        "issues": [],
+        "reason": "The cited evidence describes LLM-as-a-judge benchmarking and expert annotations for faithfulness/relevance (S04) and a benchmark setup with expert evidence (S07), but it does not mention computing “correlation … at the answer level” between aggregated scores and human judgments.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p2-s4",
+      "section": "experiments",
+      "text": "This is consistent with prior annotation-driven evaluation work that emphasizes agreement reporting and expert-annotated evidence for fine-grained assessment [@S04; @S07].",
+      "keys": [
+        "S04",
+        "S07"
+      ],
+      "verdict": "partial",
+      "reason": "S04 includes “high inter-annotator agreement,” and S07 states each example includes “expert-annotated supporting evidence,” which supports the sentence’s emphasis on agreement reporting and expert-annotated evidence; however, the sentence’s “emphasizes agreement reporting and expert-annotated evidence for fine-grained assessment” is not directly phrased as such in the quotes.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p2-s4",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S04 includes “high inter-annotator agreement,” and S07 states each example includes “expert-annotated supporting evidence,” which supports the sentence’s emphasis on agreement reporting and expert-annotated evidence; however, the sentence’s “emphasizes agreement reporting and expert-annotated evidence for fine-grained assessment” is not directly phrased as such in the quotes.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "experiments-p3-s2",
+      "section": "experiments",
+      "text": "This comparison is necessary because prior work has argued that citation recall and related factuality metrics can overestimate support in cases where paragraph-level assessment is ambiguous [@S05].",
+      "keys": [
+        "S05"
+      ],
+      "verdict": "supported",
+      "reason": "S05 explicitly states that “FActScore and citation recall … overestimate their factuality” in cases involving “entity ambiguity,” matching the rationale about paragraph-level ambiguity and overestimation due to citation recall and related factuality metrics.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/experiments-p3-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S05 explicitly states that “FActScore and citation recall … overestimate their factuality” in cases involving “entity ambiguity,” matching the rationale about paragraph-level ambiguity and overestimation due to citation recall and related factuality metrics.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "conclusion-p1-s1",
+      "section": "conclusion",
+      "text": "Reliable attribution matters because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17].",
+      "keys": [
+        "S01",
+        "S17"
+      ],
+      "verdict": "supported",
+      "reason": "S01 says citation faithfulness issues “undermine reliable attribution and may result in misplaced trust,” and S17 says “Effective scientific communication depends on accurate citations that validate sources and guide readers to supporting evidence,” which supports both the trust/misplaced confidence and guidance-to-evidence parts of the sentence.",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/conclusion-p1-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S01 says citation faithfulness issues “undermine reliable attribution and may result in misplaced trust,” and S17 says “Effective scientific communication depends on accurate citations that validate sources and guide readers to supporting evidence,” which supports both the trust/misplaced confidence and guidance-to-evidence parts of the sentence.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "reaudit": [
+    {
+      "problem_sentence_id": "experiments-p2-s2",
+      "text": "We will also use expert annotations and supporting evidence to compare automatic judgments against human labels, following related work on faithfulness and relevance evaluation and on fine-grained scientific claim verification [@S04; @S07].",
+      "keys": [
+        "S04",
+        "S07"
+      ],
+      "verdict": "partial",
+      "reason": "S07 states that SciVer provides “expert-annotated supporting evidence” (“To enable fine-grained evaluation, each example includes expert-annotated supporting evidence.”) and that experiments show “a substantial performance gap between these models and human experts on SciVer” (“Our experiment reveals a substantial performance gap between these models and human experts on SciVer.”), but S04 only says expert annotators assess faithfulness and relevance (“generating responses… which are then assessed by expert annotators for faithfulness and relevance”) without explicitly describing comparing automatic judgments against human labels.",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "repair/experiments-p2-s2",
+        "verdict": "partial",
+        "issues": [],
+        "reason": "S07 states that SciVer provides “expert-annotated supporting evidence” (“To enable fine-grained evaluation, each example includes expert-annotated supporting evidence.”) and that experiments show “a substantial performance gap between these models and human experts on SciVer” (“Our experiment reveals a substantial performance gap between these models and human experts on SciVer.”), but S04 only says expert annotators assess faithfulness and relevance (“generating responses… which are then assessed by expert annotators for faithfulness and relevance”) without explicitly describing comparing automatic judgments against human labels.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "batches": {
+    "draft": [
+      {
+        "batch": 1,
+        "targets": [
+          "draft/introduction-p1-s3",
+          "draft/introduction-p2-s2",
+          "draft/related_work-p1-s2",
+          "draft/related_work-p2-s2",
+          "draft/related_work-p2-s3",
+          "draft/related_work-p3-s2",
+          "draft/related_work-p4-s2",
+          "draft/related_work-p4-s3"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "84141a470a23c9fbddb38a890fbaf419286d0c769aae68f9445191087252d7ef",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      },
+      {
+        "batch": 2,
+        "targets": [
+          "draft/methodology-p2-s2",
+          "draft/methodology-p3-s2",
+          "draft/experiments-p1-s4",
+          "draft/experiments-p1-s5",
+          "draft/experiments-p2-s2",
+          "draft/experiments-p2-s4",
+          "draft/experiments-p3-s2",
+          "draft/conclusion-p1-s1"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "8bdf444d9cdb9a6431d114d1d74d94f2889d4dac60fac3576ed88c391154973c",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      }
+    ],
+    "reaudit": [
+      {
+        "batch": 1,
+        "targets": [
+          "repair/experiments-p2-s2"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "c2bbcbea4114d31e97bc6572d46e68fece819ab8d8e390470859b04f62c182ee",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      }
+    ]
+  }
+}

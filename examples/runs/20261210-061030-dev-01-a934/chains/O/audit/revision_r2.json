@@ -1,0 +1,54 @@
+{
+  "chain": "O",
+  "round": 2,
+  "parent_id": "O-v1",
+  "prompt": "revision_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "pairs": [
+    {
+      "pair_id": "1",
+      "target": "section:introduction",
+      "kind": "section",
+      "soft_flags": [],
+      "before": "Prior Bitcoin forecasting studies often pair directional classification results with trading backtests, although the two are not the same question. One study reports that higher-accuracy price-direction predictions can be linked to a long-and-short buy-and-sell rule, and that this setup produced an annual return of 6654% in backtesting [@S03]. The same work argues that predictive models may have profit potential in Bitcoin trading [@S03]. Another study reports initial experiments in which investment returns surpassed the Buy&Hold baseline when sentiment indicators were combined with market information in a cryptocurrency prediction model [@S04]. A more recent note compares machine learning and technical-analysis strategies and reports that an LSTM model achieved a cumulative return of approximately 65.23% in under a year, outperforming LightGBM, EMA crossover, MACD+ADX, and Buy&Hold [@S08].\n\nThese studies leave open an important distinction between forecasting quality and tradable usefulness. Directional accuracy, ROC-AUC, and similar classification metrics describe how well a model orders or labels next-day price movement, but they do not determine whether a trading rule stays profitable after costs or whether abstaining from weak signals improves outcomes. A model may still produce excessive turnover or weak risk-adjusted returns once positions are actually opened and closed. This issue matters because a trading rule depends on when the strategy enters the market, how often it trades, and how sensitive it is to frictions such as transaction cost and slippage. A backtest that treats every prediction as an action can therefore blur the line between predictive skill and realizable market edge.\n\nWe therefore propose to separate forecast quality from tradable edge by evaluating the same next-day Bitcoin direction signals both as classification outputs and as trading rules. The study will use public daily Bitcoin prices and volume together with lagged returns and technical indicators, and it will compare a logistic regression model and LightGBM on the same feature set. The predicted decision probability will then be converted into trading rules that include a long-only rule, a long-short rule, and a no-trade threshold around the decision boundary. We will assess these rules under realistic transaction cost and slippage assumptions and compare classification performance with cumulative return, Sharpe ratio, maximum drawdown, and turnover on the same holdout period. Under this design, stronger directional accuracy will count as evidence of a tradable edge only if it remains economically meaningful after abstention and execution frictions are introduced.",
+      "after": "Prior Bitcoin forecasting studies often pair directional classification results with trading backtests, although the two are not the same question. One study reports that higher-accuracy price-direction predictions can be linked to a long-and-short buy-and-sell rule, and that this setup produced an annual return of 6654% in backtesting [@S03]. The same work argues that predictive models may have profit potential in Bitcoin trading [@S03]. Another study reports initial experiments in which investment returns surpassed the Buy&Hold baseline when sentiment indicators were combined with market information in a cryptocurrency prediction model [@S04]. A more recent note compares machine learning and technical-analysis strategies and reports that an LSTM model achieved a cumulative return of approximately 65.23% in under a year, outperforming LightGBM, EMA crossover, MACD+ADX, and Buy&Hold [@S08].\n\nThese studies leave open an important distinction between forecasting quality and tradable usefulness. Directional accuracy, ROC-AUC, and similar classification metrics describe how well a model orders or labels next-day price movement, but they do not determine whether a trading rule stays profitable after costs or whether abstaining from weak signals improves outcomes. A model may still produce excessive turnover or weak risk-adjusted returns once positions are actually opened and closed.\n\nThis issue matters because a trading rule depends on when the strategy enters the market, how often it trades, and how sensitive it is to frictions such as transaction cost and slippage. A backtest that treats every prediction as an action can therefore blur the line between predictive skill and realizable market edge.\n\nWe therefore propose to separate forecast quality from tradable edge by evaluating the same next-day Bitcoin direction signals both as classification outputs and as trading rules. The study will use public daily Bitcoin prices and volume together with lagged returns and technical indicators, and it will compare a logistic regression model and LightGBM on the same feature set. The predicted decision probability will then be converted into trading rules that include a long-only rule, a long-short rule, and a no-trade threshold around the decision boundary. We will assess these rules under realistic transaction cost and slippage assumptions and compare classification performance with cumulative return, Sharpe ratio, maximum drawdown, and turnover on the same holdout period. Under this design, stronger directional accuracy will count as evidence of a tradable edge only if it remains economically meaningful after abstention and execution frictions are introduced.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "section:introduction",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt": "revision_audit@v1",
+      "cache_key": "d98a74d07df249ed8efa3bc0f9cddd3ace1a8fddb9b3e475188e9de2cda7eb4f",
+      "cache_hit": true,
+      "cost_usd": 0.0,
+      "problems": [],
+      "reply": {
+        "pairs": [
+          {
+            "pair_id": "Pair 1",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          }
+        ]
+      }
+    }
+  ],
+  "problems_left": []
+}

@@ -1,0 +1,466 @@
+{
+  "version_id": "v0",
+  "prompt": "support_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "batch_size": 8,
+  "summary": {
+    "draft_cited_sentences": 8,
+    "draft_verdicts": {
+      "supported": 8,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "reaudited_sentences": 2,
+    "reaudit_verdicts": {
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "v0_cited_sentences": 8,
+    "v0_verdicts": {
+      "supported": 8,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "spot_check": 0
+  },
+  "v0_sentences": [
+    {
+      "sentence_id": "introduction-p1-s2",
+      "section": "introduction",
+      "text": "One study reports that higher-accuracy price-direction predictions can be linked to a long-and-short buy-and-sell rule, and that this setup produced an annual return of 6654% in backtesting [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S03's statement that “The long-and-short buy-and-sell investment approach generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S03's statement that “The long-and-short buy-and-sell investment approach generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "The same work argues that predictive models may have profit potential in Bitcoin trading [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S03’s claim: “This study provides evidence of the potential profitability of predictive models in Bitcoin trading.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S03’s claim: “This study provides evidence of the potential profitability of predictive models in Bitcoin trading.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s4",
+      "section": "introduction",
+      "text": "Another study reports initial experiments in which investment returns surpassed the Buy&Hold baseline when sentiment indicators were combined with market information in a cryptocurrency prediction model [@S04].",
+      "keys": [
+        "S04"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S04’s “Our initial experiments demonstrate promising results… surpassing the Buy&Hold baseline” and its description of combining “the Fear&Greedy Index… [with] Technical Analysis indicators… and… Machine Learning.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S04’s “Our initial experiments demonstrate promising results… surpassing the Buy&Hold baseline” and its description of combining “the Fear&Greedy Index… [with] Technical Analysis indicators… and… Machine Learning.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s5",
+      "section": "introduction",
+      "text": "A more recent note compares machine learning and technical-analysis strategies and reports that an LSTM model achieved a cumulative return of approximately 65.23% in under a year, outperforming LightGBM, EMA crossover, MACD+ADX, and Buy&Hold [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S08’s “Our results show that the LSTM model achieved a cumulative return of approximately 65.23% in under a year… outperforming… as well as the baseline buy-and-hold.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s5",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S08’s “Our results show that the LSTM model achieved a cumulative return of approximately 65.23% in under a year… outperforming… as well as the baseline buy-and-hold.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "S03 states the study compares deep learning models with an ARIMA benchmark and then evaluates trading profitability (“predict Bitcoin price directions and the subsequent profitability of trading strategies based on these predictions” and “compares… and ARIMA (benchmark)”), reports the best combo accuracy (“achieving an accuracy of 82.44%”), and gives the long-and-short backtest return (“generated an extraordinary annual return of 6654%”).",
+      "origin": "repair",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S03 states the study compares deep learning models with an ARIMA benchmark and then evaluates trading profitability (“predict Bitcoin price directions and the subsequent profitability of trading strategies based on these predictions” and “compares… and ARIMA (benchmark)”), reports the best combo accuracy (“achieving an accuracy of 82.44%”), and gives the long-and-short backtest return (“generated an extraordinary annual return of 6654%”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s5",
+      "section": "related_work",
+      "text": "Another line of work used random forests and bagging for Bitcoin direction forecasting, found that technical indicators were the most important predictors, and interpreted the results as evidence of some market inefficiency and broader cross-asset relationships [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S20’s statements that “technical indicators are the most important features… suggesting some degree of market inefficiency.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s5",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S20’s statements that “technical indicators are the most important features… suggesting some degree of market inefficiency.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s1",
+      "section": "related_work",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "S08 explicitly says it compares “two machine learning models-LightGBM and… LSTM” with “EMA crossover and… MACD+ADX” for “Bitcoin trading performance,” matching the sentence’s components, but the sentence does not claim any specific results beyond the described evaluation.",
+      "origin": "repair",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p2-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S08 explicitly says it compares “two machine learning models-LightGBM and… LSTM” with “EMA crossover and… MACD+ADX” for “Bitcoin trading performance,” matching the sentence’s components, but the sentence does not claim any specific results beyond the described evaluation.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "That paper reported that LSTM achieved a cumulative return of approximately 65.23% in under a year and outperformed LightGBM, the technical-analysis strategies, and baseline buy-and-hold [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S08’s “LSTM model achieved a cumulative return of approximately 65.23% in under a year, significantly outperforming… the EMA and MACD+ADX strategies, as well as the baseline buy-and-hold.”",
+      "origin": "draft",
+      "spot_check": false,
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S08’s “LSTM model achieved a cumulative return of approximately 65.23% in under a year, significantly outperforming… the EMA and MACD+ADX strategies, as well as the baseline buy-and-hold.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "draft_audit": [
+    {
+      "sentence_id": "introduction-p1-s2",
+      "section": "introduction",
+      "text": "One study reports that higher-accuracy price-direction predictions can be linked to a long-and-short buy-and-sell rule, and that this setup produced an annual return of 6654% in backtesting [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S03's statement that “The long-and-short buy-and-sell investment approach generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S03's statement that “The long-and-short buy-and-sell investment approach generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s3",
+      "section": "introduction",
+      "text": "The same work argues that predictive models may have profit potential in Bitcoin trading [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S03’s claim: “This study provides evidence of the potential profitability of predictive models in Bitcoin trading.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s3",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S03’s claim: “This study provides evidence of the potential profitability of predictive models in Bitcoin trading.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s4",
+      "section": "introduction",
+      "text": "Another study reports initial experiments in which investment returns surpassed the Buy&Hold baseline when sentiment indicators were combined with market information in a cryptocurrency prediction model [@S04].",
+      "keys": [
+        "S04"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S04’s “Our initial experiments demonstrate promising results… surpassing the Buy&Hold baseline” and its description of combining “the Fear&Greedy Index… [with] Technical Analysis indicators… and… Machine Learning.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s4",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S04’s “Our initial experiments demonstrate promising results… surpassing the Buy&Hold baseline” and its description of combining “the Fear&Greedy Index… [with] Technical Analysis indicators… and… Machine Learning.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "introduction-p1-s5",
+      "section": "introduction",
+      "text": "A more recent note compares machine learning and technical-analysis strategies and reports that an LSTM model achieved a cumulative return of approximately 65.23% in under a year, outperforming LightGBM, EMA crossover, MACD+ADX, and Buy&Hold [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S08’s “Our results show that the LSTM model achieved a cumulative return of approximately 65.23% in under a year… outperforming… as well as the baseline buy-and-hold.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/introduction-p1-s5",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S08’s “Our results show that the LSTM model achieved a cumulative return of approximately 65.23% in under a year… outperforming… as well as the baseline buy-and-hold.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s2",
+      "section": "related_work",
+      "text": "One 2024 study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S03’s “combining Boruta feature selection… achieving an accuracy of 82.44%” and “generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.”",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S03’s “combining Boruta feature selection… achieving an accuracy of 82.44%” and “generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p1-s5",
+      "section": "related_work",
+      "text": "Another line of work used random forests and bagging for Bitcoin direction forecasting, found that technical indicators were the most important predictors, and interpreted the results as evidence of some market inefficiency and broader cross-asset relationships [@S20].",
+      "keys": [
+        "S20"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S20’s statements that “technical indicators are the most important features… suggesting some degree of market inefficiency.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p1-s5",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S20’s statements that “technical indicators are the most important features… suggesting some degree of market inefficiency.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s1",
+      "section": "related_work",
+      "text": "A more direct comparison appears in a 2025 note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S08’s description of comparing “Light… and… LSTM… and… EMA crossover… and… MACD+ADX.”",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S08’s description of comparing “Light… and… LSTM… and… EMA crossover… and… MACD+ADX.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "sentence_id": "related_work-p2-s2",
+      "section": "related_work",
+      "text": "That paper reported that LSTM achieved a cumulative return of approximately 65.23% in under a year and outperformed LightGBM, the technical-analysis strategies, and baseline buy-and-hold [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "Supported by S08’s “LSTM model achieved a cumulative return of approximately 65.23% in under a year, significantly outperforming… the EMA and MACD+ADX strategies, as well as the baseline buy-and-hold.”",
+      "outcome": "kept",
+      "audit": {
+        "auditor": "support",
+        "target": "draft/related_work-p2-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "Supported by S08’s “LSTM model achieved a cumulative return of approximately 65.23% in under a year, significantly outperforming… the EMA and MACD+ADX strategies, as well as the baseline buy-and-hold.”",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "reaudit": [
+    {
+      "problem_sentence_id": "related_work-p1-s2",
+      "text": "One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03].",
+      "keys": [
+        "S03"
+      ],
+      "verdict": "supported",
+      "reason": "S03 states the study compares deep learning models with an ARIMA benchmark and then evaluates trading profitability (“predict Bitcoin price directions and the subsequent profitability of trading strategies based on these predictions” and “compares… and ARIMA (benchmark)”), reports the best combo accuracy (“achieving an accuracy of 82.44%”), and gives the long-and-short backtest return (“generated an extraordinary annual return of 6654%”).",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p1-s2",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S03 states the study compares deep learning models with an ARIMA benchmark and then evaluates trading profitability (“predict Bitcoin price directions and the subsequent profitability of trading strategies based on these predictions” and “compares… and ARIMA (benchmark)”), reports the best combo accuracy (“achieving an accuracy of 82.44%”), and gives the long-and-short backtest return (“generated an extraordinary annual return of 6654%”).",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    },
+    {
+      "problem_sentence_id": "related_work-p2-s1",
+      "text": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+      "keys": [
+        "S08"
+      ],
+      "verdict": "supported",
+      "reason": "S08 explicitly says it compares “two machine learning models-LightGBM and… LSTM” with “EMA crossover and… MACD+ADX” for “Bitcoin trading performance,” matching the sentence’s components, but the sentence does not claim any specific results beyond the described evaluation.",
+      "outcome": "repaired",
+      "audit": {
+        "auditor": "support",
+        "target": "repair/related_work-p2-s1",
+        "verdict": "supported",
+        "issues": [],
+        "reason": "S08 explicitly says it compares “two machine learning models-LightGBM and… LSTM” with “EMA crossover and… MACD+ADX” for “Bitcoin trading performance,” matching the sentence’s components, but the sentence does not claim any specific results beyond the described evaluation.",
+        "checks": {},
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "support_audit@v1"
+      }
+    }
+  ],
+  "batches": {
+    "draft": [
+      {
+        "batch": 1,
+        "targets": [
+          "draft/introduction-p1-s2",
+          "draft/introduction-p1-s3",
+          "draft/introduction-p1-s4",
+          "draft/introduction-p1-s5",
+          "draft/related_work-p1-s2",
+          "draft/related_work-p1-s5",
+          "draft/related_work-p2-s1",
+          "draft/related_work-p2-s2"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "6f92fc6f2fd152039f7015306364be0c72450b7f384e8f9ef2e24a7aa0e71b6f",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      }
+    ],
+    "reaudit": [
+      {
+        "batch": 1,
+        "targets": [
+          "repair/related_work-p1-s2",
+          "repair/related_work-p2-s1"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "support_audit@v1",
+            "cache_key": "32424e5011e5ce5113ef21e2bf8563f24adf2d65dbc1333bbaf65fdfa3d92ba8",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": []
+          }
+        ]
+      }
+    ]
+  }
+}

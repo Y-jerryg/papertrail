@@ -1,0 +1,561 @@
+{
+  "stage_version": 1,
+  "requested_scout": "agent",
+  "used_scout": "agent",
+  "fallback": null,
+  "mode": "full",
+  "brief": {
+    "task_id": "DEV-02",
+    "area": "Evaluation methodology for Bitcoin price-direction forecasting",
+    "given_idea": "Many reported gains in Bitcoin direction forecasting may come from look-ahead leakage and from tuning on the test period. Propose a leakage audit: re-evaluate representative model families under walk-forward splits with an embargo between training and test data, and compare them with naive baselines such as a random walk.",
+    "target_venue": null,
+    "year_from": 2018
+  },
+  "limits": {
+    "min_sources": 6,
+    "max_sources": 12,
+    "agent_tool_calls": 8,
+    "agent_recursion_limit": 25
+  },
+  "services": {
+    "semantic_scholar": "used for 2 search(es), then unavailable (HTTP 429 after 5 attempts)",
+    "semantic_scholar_searches_answered": 2,
+    "arxiv": "used",
+    "single_source_note": "Semantic Scholar answered 2 search(es), then became unavailable (HTTP 429 after 5 attempts): the remaining searches used arXiv only.",
+    "s2_error": "Semantic Scholar is unavailable: HTTP 429: {\"message\": \"Too Many Requests. Please wait and try again or apply for a key for higher rate limits. https://www.semanticscholar.org/product/api#api-key-form\", \"code\": \"429\"} (gave up after 5 attempts with 4 retries)"
+  },
+  "venue": {
+    "target": null,
+    "status": "not requested",
+    "note": null
+  },
+  "notices": [
+    "Semantic Scholar unavailable (HTTP 429 after 5 attempts): it answered 2 search(es) before; the rest of this run uses arXiv only"
+  ],
+  "scripted_queries": null,
+  "queries": [
+    {
+      "n": 1,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin price forecasting direction",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "limit": 5
+      },
+      "sent_query": "bitcoin price forecasting direction",
+      "returned": 5,
+      "total": 2471,
+      "ids": [
+        "0f69dab68cbf535c2c20922a8777ad4098027323",
+        "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+        "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+        "eeddcd2c9defbd97ce0001c12f38e55876b461fe",
+        "2bef075eff476cdebfb6b5f4f32c644104053037"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.002,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 2,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin walk forward leakage evaluation",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "limit": 5
+      },
+      "sent_query": "bitcoin walk forward leakage evaluation",
+      "returned": 5,
+      "total": 94,
+      "ids": [
+        "2a33e4f4f823bd0f68793e8a515a29c5a904310f",
+        "1d797e57ae0e7f83d32823f53f6e0b55d3624490",
+        "ab23bc45e8c676dd30f58c2fcee6be6a0d7ae358",
+        "63b5028bb8a116c1b7e025b6d0a1027fd1571c9e",
+        "4e97ba7ad3e2ba25737306b70cbfa6c6a5bc848c"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.002,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 3,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin random forest sentiment forecasting",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "limit": 5
+      },
+      "sent_query": null,
+      "returned": 0,
+      "total": null,
+      "ids": [],
+      "from_cache": null,
+      "elapsed_s": 45.005,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": "SourceUnavailable: Semantic Scholar is unavailable: HTTP 429: {\"message\": \"Too Many Requests. Please wait and try again or apply for a key for higher rate limits. https://www.semanticscholar.org/product/api#api-key-form\", \"code\": \"429\"} (gave up after 5 attempts with 4 retries)",
+      "refused": false
+    },
+    {
+      "n": 4,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin direction forecasting",
+      "paper_id": null,
+      "filters": {
+        "date_from": "2018",
+        "limit": 5
+      },
+      "sent_query": "abs:bitcoin AND abs:direction AND abs:forecasting AND submittedDate:[201801010000 TO 209912312359]",
+      "returned": 5,
+      "total": 15,
+      "ids": [
+        "ARXIV:2504.18206",
+        "ARXIV:2006.14473",
+        "ARXIV:2309.10546",
+        "ARXIV:2505.20508",
+        "ARXIV:2511.20105"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.004,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 5,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin leakage walk forward",
+      "paper_id": null,
+      "filters": {
+        "date_from": "2018",
+        "limit": 5
+      },
+      "sent_query": "abs:bitcoin AND abs:leakage AND abs:walk AND abs:forward AND submittedDate:[201801010000 TO 209912312359]",
+      "returned": 0,
+      "total": 0,
+      "ids": [],
+      "from_cache": true,
+      "elapsed_s": 0.001,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 6,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin sentiment prediction",
+      "paper_id": null,
+      "filters": {
+        "date_from": "2018",
+        "limit": 5
+      },
+      "sent_query": "abs:bitcoin AND abs:sentiment AND abs:prediction AND submittedDate:[201801010000 TO 209912312359]",
+      "returned": 5,
+      "total": 32,
+      "ids": [
+        "ARXIV:2001.10343",
+        "ARXIV:1811.03146",
+        "ARXIV:2006.14473",
+        "ARXIV:2411.03035",
+        "ARXIV:2303.09397"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.003,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 7,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin forecasting evaluation sentiment technical",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "limit": 5
+      },
+      "sent_query": null,
+      "returned": 0,
+      "total": null,
+      "ids": [],
+      "from_cache": null,
+      "elapsed_s": 0.0,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": "skipped: Semantic Scholar was unavailable earlier in this session",
+      "refused": false
+    }
+  ],
+  "candidates": 19,
+  "selection": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "ids": [
+          "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+          "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+          "eeddcd2c9defbd97ce0001c12f38e55876b461fe",
+          "2bef075eff476cdebfb6b5f4f32c644104053037",
+          "ARXIV:2001.10343",
+          "ARXIV:1811.03146",
+          "ARXIV:2006.14473",
+          "ARXIV:2309.10546"
+        ],
+        "kinds": [
+          "method",
+          "method",
+          "method",
+          "dataset",
+          "method",
+          "evaluation",
+          "method",
+          "method"
+        ],
+        "note": "Semantic Scholar rate-limited after a few queries, so I completed the search with arXiv preprints and did not enforce a venue filter.",
+        "valid_ids": [
+          "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+          "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+          "eeddcd2c9defbd97ce0001c12f38e55876b461fe",
+          "2bef075eff476cdebfb6b5f4f32c644104053037",
+          "ARXIV:2001.10343",
+          "ARXIV:1811.03146",
+          "ARXIV:2006.14473",
+          "ARXIV:2309.10546"
+        ],
+        "unknown_ids": [],
+        "duplicate_ids": [],
+        "composition": {
+          "method": 6,
+          "survey": 0,
+          "evaluation": 1,
+          "dataset": 1,
+          "other": 0
+        },
+        "hard_problems": [],
+        "soft_problems": [],
+        "outcome": "accepted",
+        "warnings": []
+      }
+    ],
+    "note": "Semantic Scholar rate-limited after a few queries, so I completed the search with arXiv preprints and did not enforce a venue filter.",
+    "warnings": [],
+    "composition": {
+      "method": 6,
+      "survey": 0,
+      "evaluation": 1,
+      "dataset": 1,
+      "other": 0
+    },
+    "papers": [
+      {
+        "key": "S01",
+        "paper_id": "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+        "aliases": [],
+        "kind": "method",
+        "year": 2022,
+        "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+        "reason": "The abstract explicitly studies Bitcoin price direction forecasting with random forests and examines the importance of interest rates, inflation, and market volatility, making it a strong representative method paper."
+      },
+      {
+        "key": "S02",
+        "paper_id": "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+        "aliases": [],
+        "kind": "method",
+        "year": 2024,
+        "title": "Enhanced Bitcoin Price Direction Forecasting With DQN",
+        "reason": "This paper proposes a DQN-based approach for Bitcoin price direction forecasting and compares it against a correlation-based feature selection setup, fitting the model-family comparison goal."
+      },
+      {
+        "key": "S03",
+        "paper_id": "eeddcd2c9defbd97ce0001c12f38e55876b461fe",
+        "aliases": [],
+        "kind": "method",
+        "year": 2019,
+        "title": "Bitcoin price forecasting with neuro-fuzzy techniques",
+        "reason": "The abstract frames Bitcoin price forecasting with neuro-fuzzy techniques, giving a concrete nondeep baseline family to audit under leakage-controlled evaluation."
+      },
+      {
+        "key": "S04",
+        "paper_id": "2bef075eff476cdebfb6b5f4f32c644104053037",
+        "aliases": [],
+        "kind": "dataset",
+        "year": 2022,
+        "title": "A Sentiment and Emotion Annotated Dataset for Bitcoin Price Forecasting Based on Reddit Posts",
+        "reason": "This paper introduces a sentiment and emotion annotated dataset for Bitcoin price forecasting from Reddit posts, which is useful for testing whether text-based signals survive proper temporal splits."
+      },
+      {
+        "key": "S05",
+        "paper_id": "ARXIV:2001.10343",
+        "aliases": [],
+        "kind": "method",
+        "year": 2020,
+        "title": "Predictive analysis of Bitcoin price considering social sentiments",
+        "reason": "The abstract says it uses sentiment analysis on news and social media to predict Bitcoin price, providing a recent social-sentiment forecasting method relevant to leakage audits."
+      },
+      {
+        "key": "S06",
+        "paper_id": "ARXIV:1811.03146",
+        "aliases": [],
+        "kind": "evaluation",
+        "year": 2018,
+        "title": "Multi-channel discourse as an indicator for Bitcoin price and volume movements",
+        "reason": "This paper studies how Bitcoin-related news and online discourse relate to price and volume movements, which makes it a useful early benchmark for direction and information-timing issues."
+      },
+      {
+        "key": "S07",
+        "paper_id": "ARXIV:2006.14473",
+        "aliases": [],
+        "kind": "method",
+        "year": 2020,
+        "title": "Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis",
+        "reason": "The abstract states that it predicts Bitcoin price using machine learning techniques and public sentiment analysis, supplying another representative sentiment-driven forecasting approach."
+      },
+      {
+        "key": "S08",
+        "paper_id": "ARXIV:2309.10546",
+        "aliases": [],
+        "kind": "method",
+        "year": 2023,
+        "title": "Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies",
+        "reason": "Although not Bitcoin-specific, the abstract proposes a loss function for financial forecasting aimed at algorithmic investment strategies, relevant as a recent methodological paper on directional prediction objectives."
+      }
+    ]
+  },
+  "agent": {
+    "model_turns": 8,
+    "tool_calls_used": 7,
+    "tool_calls_budget": 8,
+    "recursion_limit": 25,
+    "stopped_by_code_after_selection": true,
+    "elapsed_s": 45.061,
+    "failure": null,
+    "failure_kind": null,
+    "transcript_file": "scout_agent_messages.json",
+    "turns": [
+      {
+        "turn": 1,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin price forecasting direction",
+              "year_from": 2018,
+              "limit": 5
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 2,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin walk forward leakage evaluation",
+              "year_from": 2018,
+              "limit": 5
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 3,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin random forest sentiment forecasting",
+              "year_from": 2018,
+              "limit": 5
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 4,
+        "tool_calls": [
+          {
+            "name": "search_arxiv",
+            "args": {
+              "query": "bitcoin direction forecasting",
+              "date_from": "2018",
+              "limit": 5
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 5,
+        "tool_calls": [
+          {
+            "name": "search_arxiv",
+            "args": {
+              "query": "bitcoin leakage walk forward",
+              "date_from": "2018",
+              "limit": 5
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 6,
+        "tool_calls": [
+          {
+            "name": "search_arxiv",
+            "args": {
+              "query": "bitcoin sentiment prediction",
+              "date_from": "2018",
+              "limit": 5
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 7,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin forecasting evaluation sentiment technical",
+              "year_from": 2018,
+              "limit": 5
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 8,
+        "tool_calls": [
+          {
+            "name": "select_papers",
+            "args": {
+              "selections": [
+                {
+                  "paper_id": "55a6cbebf797bf556c913ec8b35937ab93519cd1",
+                  "reason": "The abstract explicitly studies Bitcoin price direction forecasting with random forests and examines the importance of interest rates, inflation, and market volatility, making it a strong representative method paper.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "d281da8d8b10485671530fa3aae264a39e0d5ac7",
+                  "reason": "This paper proposes a DQN-based approach for Bitcoin price direction forecasting and compares it against a correlation-based feature selection setup, fitting the model-family comparison goal.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "eeddcd2c9defbd97ce0001c12f38e55876b461fe",
+                  "reason": "The abstract frames Bitcoin price forecasting with neuro-fuzzy techniques, giving a concrete nondeep baseline family to audit under leakage-controlled evaluation.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "2bef075eff476cdebfb6b5f4f32c644104053037",
+                  "reason": "This paper introduces a sentiment and emotion annotated dataset for Bitcoin price forecasting from Reddit posts, which is useful for testing whether text-based signals survive proper temporal splits.",
+                  "kind": "dataset"
+                },
+                {
+                  "paper_id": "ARXIV:2001.10343",
+                  "reason": "The abstract says it uses sentiment analysis on news and social media to predict Bitcoin price, providing a recent social-sentiment forecasting method relevant to leakage audits.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "ARXIV:1811.03146",
+                  "reason": "This paper studies how Bitcoin-related news and online discourse relate to price and volume movements, which makes it a useful early benchmark for direction and information-timing issues.",
+                  "kind": "evaluation"
+                },
+                {
+                  "paper_id": "ARXIV:2006.14473",
+                  "reason": "The abstract states that it predicts Bitcoin price using machine learning techniques and public sentiment analysis, supplying another representative sentiment-driven forecasting approach.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "ARXIV:2309.10546",
+                  "reason": "Although not Bitcoin-specific, the abstract proposes a loss function for financial forecasting aimed at algorithmic investment strategies, relevant as a recent methodological paper on directional prediction objectives.",
+                  "kind": "method"
+                }
+              ],
+              "note": "Semantic Scholar rate-limited after a few queries, so I completed the search with arXiv preprints and did not enforce a venue filter."
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      }
+    ]
+  },
+  "cost_usd": 0.0,
+  "model_calls": 8,
+  "cache_hits": 8,
+  "elapsed_s": 45.541
+}

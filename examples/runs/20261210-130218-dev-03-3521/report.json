@@ -1,0 +1,195 @@
+{
+  "run_id": "20261210-130218-dev-03-3521",
+  "task_id": "DEV-03",
+  "area": "Detecting illicit transactions in the Bitcoin transaction graph with graph learning",
+  "mode": "full",
+  "title": "Cross-dataset transfer for Bitcoin AML graphs",
+  "strategy": "O",
+  "chain": "O",
+  "final_version_id": "O-v2",
+  "final_version_strategy": "O",
+  "final_version_file": "chains/O/versions/O-v2.md",
+  "stop_reason": "max_rounds",
+  "stop_explanation": "ran the maximum of 2 round(s)",
+  "rounds": 2,
+  "max_rounds": 2,
+  "style_density": {
+    "v0": 9.022556,
+    "final": 5.200208
+  },
+  "words": {
+    "total": 1923,
+    "by_section": {
+      "abstract": 180,
+      "introduction": 355,
+      "related_work": 353,
+      "methodology": 483,
+      "experiments": 404,
+      "conclusion": 148
+    }
+  },
+  "citations": {
+    "markers": 10,
+    "cited_sources": 4,
+    "uncited_sources": [
+      "S03",
+      "S04",
+      "S05",
+      "S07",
+      "S08",
+      "S13",
+      "S14",
+      "S17",
+      "S21"
+    ]
+  },
+  "files": {
+    "final": "final.md",
+    "final_numbered": "final_numbered.md",
+    "references": "references.json"
+  },
+  "ai_statement": false,
+  "models": {
+    "writer": "openai:gpt-5.4-mini",
+    "agent": "openai:gpt-5.4-mini",
+    "judge": "openai:gpt-5.4-nano"
+  },
+  "settings": {
+    "mode": "full",
+    "strategy": "O",
+    "auto": true,
+    "max_rounds": null,
+    "auto_reason": "--auto",
+    "chain": "O",
+    "rounds": 2
+  },
+  "nodes": [
+    {
+      "node": "intake",
+      "stage": "intake",
+      "status": "ran",
+      "duration_s": 0.003,
+      "cost_usd": 0.0,
+      "model_calls": 0,
+      "cache_hits": 0
+    },
+    {
+      "node": "scout",
+      "stage": "scout",
+      "status": "ran",
+      "duration_s": 0.584,
+      "cost_usd": 0.0,
+      "model_calls": 6,
+      "cache_hits": 6
+    },
+    {
+      "node": "read",
+      "stage": "read",
+      "status": "ran",
+      "duration_s": 0.016,
+      "cost_usd": 0.0,
+      "model_calls": 8,
+      "cache_hits": 8
+    },
+    {
+      "node": "ideate",
+      "stage": "ideate",
+      "status": "ran",
+      "duration_s": 0.166,
+      "cost_usd": 0.0,
+      "model_calls": 13,
+      "cache_hits": 13
+    },
+    {
+      "node": "pick_idea",
+      "stage": "pick_idea",
+      "status": "ran",
+      "duration_s": 0.006,
+      "cost_usd": 0.0,
+      "model_calls": 0,
+      "cache_hits": 0
+    },
+    {
+      "node": "plan",
+      "stage": "plan",
+      "status": "ran",
+      "duration_s": 0.016,
+      "cost_usd": 0.0,
+      "model_calls": 2,
+      "cache_hits": 2
+    },
+    {
+      "node": "draft",
+      "stage": "draft",
+      "status": "ran",
+      "duration_s": 0.034,
+      "cost_usd": 0.0,
+      "model_calls": 7,
+      "cache_hits": 7
+    },
+    {
+      "node": "verify",
+      "stage": "verify",
+      "status": "ran",
+      "duration_s": 0.034,
+      "cost_usd": 0.0,
+      "model_calls": 2,
+      "cache_hits": 2
+    },
+    {
+      "node": "style_loop_O",
+      "stage": "style_loop/O",
+      "status": "ran",
+      "duration_s": 0.365,
+      "cost_usd": 0.0,
+      "model_calls": 17,
+      "cache_hits": 17
+    }
+  ],
+  "totals": {
+    "duration_s": 1.224,
+    "cost_usd": 0.0,
+    "model_calls": 55,
+    "cache_hits": 55,
+    "scope": "the nodes of the invocation that finalized, before finalize itself"
+  },
+  "run_cost_usd": 0.0,
+  "run_model_calls": 55,
+  "targets": {
+    "mode": "full",
+    "target_minutes": 10.0,
+    "target_cost_usd": 0.6,
+    "measured_seconds": 1.224,
+    "measured_minutes": 0.02,
+    "measured_cost_usd": 0.0,
+    "time_met": true,
+    "cost_met": true,
+    "note": "Measured time is the sum of the recorded node durations of every attempt up to finalize (time spent waiting for a person is not included; a node cut short by a killed process is not recorded). Measured cost is every model call of the run in calls.jsonl."
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "command": "run",
+      "started_at": "2026-12-10T13:02:18.419738Z",
+      "status": "finalizing",
+      "failures": [],
+      "nodes_ran": [
+        "intake",
+        "scout",
+        "read",
+        "ideate",
+        "pick_idea",
+        "plan",
+        "draft",
+        "verify",
+        "style_loop_O"
+      ],
+      "nodes_reused": [],
+      "duration_s": 1.224,
+      "cost_usd": 0.0
+    }
+  ],
+  "errors": [],
+  "finalized_at": "2026-12-10T13:02:19.719842Z",
+  "finalize_seconds": 0.006
+}

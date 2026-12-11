@@ -1,0 +1,98 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "section:experiments",
+  "kind": "section",
+  "section": "experiments",
+  "reason_codes": [
+    "guard:readability"
+  ],
+  "reasons": [
+    "guard:readability: readability: grade shift too large (-3.5)"
+  ],
+  "original": "We will evaluate cross-dataset transfer evaluation on the public Bitcoin AML benchmarks by training on one dataset and testing on the other at the transaction level, with the main targets being illicit-versus-licit prediction under a shared label mapping. We plan to report AUROC, average precision, F1 on the illicit class, and calibration whenever the model outputs probabilities, so that the evaluation reflects both ranking quality and the usefulness of the predicted scores. To make the comparison interpretable, the same preprocessing, feature alignment, and temporal ordering rules will be applied within each transfer pipeline, and all splits will preserve time order to the extent supported by the datasets.\n\nThe central comparison will be between zero-shot transfer and light fine-tuning on a small labeled target sample. In the zero-shot transfer setting, a model trained on the source dataset will be applied directly to the target dataset without any target-domain updates. In the light fine-tuning setting, the same source-trained model will receive only a small amount of target supervision before evaluation. We will compare both settings against within-dataset training and testing on the same dataset, because that control establishes the strongest in-domain reference point for each benchmark.\n\nWe will include a temporal-GCN/LSTM baseline, a graph encoder baseline, and a non-graph classifier baseline trained on the same feature set. This design will let us separate gains from temporal and relational modeling from gains that arise simply from access to the raw transaction features. For the graph encoder baseline family, we will keep the encoder architecture fixed across source and target whenever possible, so that transfer behavior is not confounded by architecture changes. We will also run a random-label or time-shuffled control. If a transfer advantage remains under that control, it would suggest leakage or split artifacts rather than reusable structure; if the advantage disappears, that would support the intended interpretation of transfer.\n\nOur expectation is that transfer performance will drop relative to within-dataset training, but still remain materially above the non-graph classifier baseline if the learned representations capture reusable temporal and structural patterns. We will treat that pattern as support for the hypothesis that cross-dataset transfer can preserve much of the advantage of graph-based AML models even when the benchmark changes. If Elliptic2 is usable in the public release, we will also perform a second transfer check from transaction graphs to labeled subgraphs after subgraph pooling, to see whether the same representations remain useful across graph granularity.",
+  "candidate": "We will evaluate cross-dataset transfer evaluation on the public Bitcoin AML benchmarks by training on one dataset and testing on the other at the transaction level. The main targets will be illicit-versus-licit prediction under a shared label mapping. We plan to report AUROC, average precision, F1 on the illicit class, and calibration whenever the model outputs probabilities. This will let the evaluation reflect both ranking quality and the usefulness of the predicted scores. To make the comparison interpretable, the same preprocessing, feature alignment, and temporal ordering rules will be applied within each transfer pipeline. All splits will preserve time order to the extent supported by the datasets.\n\nThe central comparison will be between zero-shot transfer and light fine-tuning on a small labeled target sample. In the zero-shot transfer setting, a model trained on the source dataset will be applied directly to the target dataset without any target-domain updates. In the light fine-tuning setting, the same source-trained model will receive only a small amount of target supervision before evaluation. We will compare both settings against within-dataset training and testing on the same dataset. That control establishes the strongest in-domain reference point for each benchmark.\n\nWe will include a temporal-GCN/LSTM baseline, a graph encoder baseline, and a non-graph classifier baseline trained on the same feature set. This design will let us separate gains from temporal and relational modeling from gains that arise simply from access to the raw transaction features. For the graph encoder baseline family, we will keep the encoder architecture fixed across source and target whenever possible. That will keep transfer behavior from being confounded by architecture changes. We will also run a random-label control and a time-shuffled control. If a transfer advantage remains under those controls, it would suggest leakage or split artifacts. If the advantage disappears, that would support the intended interpretation of transfer.\n\nOur expectation is that transfer performance will drop relative to within-dataset training, but it will still remain materially above the non-graph classifier baseline if the learned representations capture reusable temporal and structural patterns. We will treat that pattern as support for the hypothesis that cross-dataset transfer can preserve much of the advantage of graph-based AML models when the benchmark changes. If Elliptic2 is usable in the public release, we will also perform a second transfer check from transaction graphs to labeled subgraphs after subgraph pooling. The goal is to see whether the same representations remain useful across graph granularity.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "paragraph_length_uniform",
+      "weight": 1.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "paragraph-length CV=0.11",
+      "hint": "Vary paragraph length.",
+      "source": "v1"
+    },
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.28",
+      "hint": "Mix short and long sentences; do not pad or split artificially.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 2,
+      "sentence": 4,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "checks": {
+    "quality_guard": {
+      "passed": false,
+      "hard": [
+        {
+          "check": "readability",
+          "reason": "grade shift too large",
+          "shift": -3.5
+        }
+      ],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 2,
+          "after": 1
+        }
+      ],
+      "metrics": {
+        "words_before": 404,
+        "words_after": 406,
+        "length_ratio": 1.005,
+        "fk_before": 16.97,
+        "fk_after": 13.46
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 3.5,
+      "section_weighted_after": 1.0
+    }
+  },
+  "soft_flags": [
+    {
+      "check": "negation",
+      "before": 2,
+      "after": 1
+    }
+  ],
+  "audit": null,
+  "style_before": 3.5,
+  "style_after": 1.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "23dd4ac101375b7cbfd99ed2dabac0abf17694092ecaeed7d07b2eda07235061",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

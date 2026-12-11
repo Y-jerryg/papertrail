@@ -15,6 +15,7 @@ the small test archive.
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 from pathlib import Path
 
@@ -23,13 +24,18 @@ from streamlit.testing.v1 import AppTest
 
 from papertrail import config
 from papertrail.store import RunStore
-from papertrail.ui import data, draft_revise, research, runs_export, shell, state, wording
-from tests.test_ui import PAGES, assert_clean, texts
+from papertrail.tools.style_lint import DEFAULT_RULE_SET, RULE_SET_KEY
+from papertrail.ui import data, draft_revise, evaluation, research, runs_export, shell, state, wording
+from tests.test_ui import PAGES, assert_clean, choose_replay_idea, start_replay, texts
 from tests.ui_archive import copy_archive, isolated_template
 from tests.ui_screen import first_screen, forbidden_on
 
 APP = config.REPO_ROOT / "app.py"
-REPO_EXAMPLES = config.REPO_ROOT / "examples" / "runs"
+REPO_EXAMPLES = config.REPO_ROOT / "tests" / "fixtures" / "example_runs"
+#: The papers that come with the repository (``examples/runs``): what a fresh clone lists and replays.
+BUNDLED_EXAMPLES = config.REPO_ROOT / "examples" / "runs"
+BUNDLED = tuple(sorted(p.name for p in BUNDLED_EXAMPLES.iterdir() if (p / "manifest.json").is_file()))
+#: Two older quick papers (style rule set v1, strategies O and H), kept as fixtures for the tests below.
 EXAMPLE_O = "20261203-235357-dev-01-b9fe"  # quick, targeted edits
 EXAMPLE_H = "20261203-235704-dev-01-c743"  # quick, humanizer agent
 EXAMPLES = (EXAMPLE_O, EXAMPLE_H)
@@ -111,7 +117,7 @@ def open_app(run_id: str | None = None) -> AppTest:
 def replay(at: AppTest, run_id: str) -> AppTest:
     at.selectbox(key=runs_export.REPLAY_KEY).set_value(run_id).run()
     at.select_slider(key=runs_export.SPEED_KEY).set_value("instant").run()
-    return at.button(key="replay_start").click().run()
+    return start_replay(at)
 
 
 def sha256(data_bytes: bytes) -> str:
@@ -315,6 +321,8 @@ def test_the_history_lists_papers_by_title_with_open_replay_and_download(archive
     # Replay on a row replays that paper at once
     at.button(key=f"replay_{EXAMPLE_O}").click().run()
     assert_clean(at)
+    choose_replay_idea(at)  # the replay stops once, to ask for the idea, as a new paper does
+    assert_clean(at)
     events = RunStore.open(EXAMPLE_O, runs_dir=config.examples_runs_dir()).read_events()
     assert any(f"Replay finished: {len(events)} events" in s.value for s in at.success)
     assert "No model was called and nothing was spent." in " ".join(s.value for s in at.success)
@@ -353,5 +361,149 @@ def test_the_no_key_banner_replays_an_example_paper(examples):
     button.click().run()
     assert_clean(at)
     assert at.title[0].value == wording.PAGE_HISTORY
+    choose_replay_idea(at)  # the replay stops once, to ask for the idea, as a new paper does
+    assert_clean(at)
     assert any("Replay finished: " in s.value for s in at.success)
     assert at.selectbox(key=runs_export.REPLAY_KEY).value in EXAMPLES
+
+
+def test_the_bundled_examples_are_the_evaluated_papers_under_the_current_style_rules():
+    """What comes with the repository is what the evaluation reports: one finished full-mode paper per
+    development brief, every revision chain made with the default style rule set."""
+    tasks = []
+    for run_id in BUNDLED:
+        manifest = RunStore.open(run_id, runs_dir=BUNDLED_EXAMPLES).read_manifest()
+        assert manifest.status == "completed" and manifest.mode == "full", run_id
+        tasks.append(manifest.brief.task_id)
+        reports = sorted((BUNDLED_EXAMPLES / run_id).glob("chains/*/loop_report.json"))
+        assert reports, run_id
+        for path in reports:
+            settings = json.loads(path.read_text(encoding="utf-8"))["settings"]
+            assert settings["lint_config_values"][RULE_SET_KEY] == DEFAULT_RULE_SET, path
+    assert sorted(tasks) == ["DEV-01", "DEV-02", "DEV-03", "DEV-04"]
+
+
+@pytest.mark.parametrize("run_id", BUNDLED)
+def test_a_bundled_example_opens_on_every_page_and_replays_to_the_end(run_id):
+    shutil.copytree(BUNDLED_EXAMPLES / run_id, config.examples_runs_dir() / run_id)
+    at = open_app(run_id)
+    assert at.session_state[state.RUN_KEY] == run_id
+    for name in ("research", "draft", "evaluation", "runs"):
+        at.switch_page(PAGES[name]).run()
+        assert_clean(at)
+    replay(at, run_id)
+    assert_clean(at)
+    events = RunStore.open(run_id, runs_dir=config.examples_runs_dir()).read_events()
+    assert any(f"Replay finished: {len(events)} events" in s.value for s in at.success)
+    whole = wording.stage_name(runs_export.WHOLE_PAPER_NODE, detailed=True)
+    labels = [s.label for s in at.status]
+    assert labels[0] == f"{whole}: done" and labels.count(f"{whole}: done") == 1, labels
+    assert all(s.state != "running" for s in at.status), labels
+
+
+def test_the_history_says_which_papers_were_made_again_from_the_cache(examples):
+    """A bundled paper cost $0 because its model answers were saved ones; its row says so. A paper whose
+    calls were paid for carries no such mark."""
+    run_id = BUNDLED[0]
+    shutil.copytree(BUNDLED_EXAMPLES / run_id, config.examples_runs_dir() / run_id)
+    summaries = {ref.run_id: data.run_summary(ref) for ref in data.run_folders()}
+    assert summaries[run_id].from_cache and not summaries[EXAMPLE_O].from_cache
+    at = open_app(run_id)
+    at.switch_page(PAGES["runs"]).run()
+    assert_clean(at)
+    marks = [c.value for c in at.caption if f" · {runs_export.FROM_CACHE}" in c.value]
+    assert len(marks) == 1  # one bundled paper, two with paid calls
+
+
+def test_a_replay_stops_at_the_idea_and_goes_on_only_with_the_saved_one():
+    """Like a new paper, a replay stops to ask which idea to write about. It shows the ideas, lets the
+    reader press only the one the saved paper went on with, and then plays the rest."""
+    run_id = BUNDLED[0]
+    shutil.copytree(BUNDLED_EXAMPLES / run_id, config.examples_runs_dir() / run_id)
+    store = RunStore.open(run_id, runs_dir=config.examples_runs_dir())
+    view = data.ideas_view(store)
+    chosen = view.choice.idea.id
+    at = open_app(run_id)
+    at.switch_page(PAGES["runs"]).run()
+    at.selectbox(key=runs_export.REPLAY_KEY).set_value(run_id).run()
+    at.select_slider(key=runs_export.SPEED_KEY).set_value("instant").run()
+    at.button(key="replay_start").click().run()
+    assert_clean(at)
+    assert not any("Replay finished" in s.value for s in at.success)  # stopped, not finished
+    assert any("The replay is waiting for you" in i.value for i in at.info)
+    offered = {b.key: b for b in at.button if str(b.key).startswith("replay_choose_")}
+    assert set(offered) == {f"replay_choose_{idea.id}" for idea in view.ideas} and len(offered) == 3
+    assert [key for key, b in offered.items() if not b.disabled] == [f"replay_choose_{chosen}"]
+    labels = [s.label for s in at.status]
+    assert wording.stage_name("ideate", detailed=True) + ": done" in labels  # the steps before the stop
+    assert not any(label.startswith(wording.stage_name("plan", detailed=True)) for label in labels)
+    offered[f"replay_choose_{chosen}"].click().run()
+    assert_clean(at)
+    events = store.read_events()
+    assert any(f"Replay finished: {len(events)} events" in s.value for s in at.success)
+    assert all(s.state != "running" for s in at.status)
+
+
+DEMO = "20261210-061030-dev-01-a934"  # the Bitcoin paper of the demo; it carries a person's edit
+
+
+def own_copy(run_id: str) -> None:
+    """A bundled paper as a paper of one's own (in ``runs/``), so that it can be edited."""
+    shutil.copytree(BUNDLED_EXAMPLES / run_id, config.runs_dir() / run_id)
+
+
+def test_the_evaluation_shows_what_a_persons_edit_changed():
+    edit = data.person_edit(BUNDLED_EXAMPLES / DEMO)
+    assert edit is not None and (edit.sentences_changed, edit.sentences_total) == (24, 81)
+    assert edit.whole["edited"].label == "AI" and edit.sections["experiments"]["edited"].label == "Mixed"
+    assert data.person_edit(BUNDLED_EXAMPLES / BUNDLED[-1]) is None  # only the demo paper has one
+    own_copy(DEMO)
+    at = open_app(DEMO)
+    at.switch_page(PAGES["evaluation"]).run()
+    assert_clean(at)
+    assert [t.label for t in at.tabs] == [evaluation.PERSON_EDIT_TAB, evaluation.SCAN_TOOLS_TAB]
+    assert any("**24 of the 81 sentences**" in m.value for m in at.markdown)
+    shown = {m.label: m.value for m in at.metric}
+    for (_, title), value in zip(data.PERSON_EDIT_STAGES, ("100% AI", "100% AI", "88.6% AI"), strict=True):
+        assert shown[title] == value
+    assert evaluation.share_text(0.000272) == "0.03%" and evaluation.share_text(1.0) == "100%"
+
+
+def test_the_hand_editor_says_where_the_checker_asks_for_a_rewrite():
+    own_copy(DEMO)
+    at = open_app(DEMO)
+    at.switch_page(PAGES["draft"]).run()
+    assert_clean(at)
+    said = " ".join(m.value for m in at.markdown)
+    assert f"**{draft_revise.EDIT_GUIDE_HEADING}**" in said
+    assert "The style checker points to 5 places in this version." in said
+    assert "**Introduction, paragraph 3**, sentence 1: “matters”" in said
+    assert "**Conclusion** (the whole section): its sentences are all about the same length" in said
+    # The editor opens on the first paragraph the checker points to, with its advice next to the text.
+    assert at.selectbox(key=draft_revise.EDIT_BLOCK_KEY).value == "introduction-p3"
+    assert f"**{draft_revise.EDIT_HINTS_HEADING}**" in said and "- Sentence 1: “matters”" in said
+    assert "- In Introduction as a whole, its sentences are all about the same length." in said
+    at.selectbox(key=draft_revise.EDIT_BLOCK_KEY).set_value("methodology-p1").run()
+    assert "The style checker flags nothing in this paragraph or in its section." in [
+        c.value for c in at.caption
+    ]
+
+
+def test_the_editor_opens_on_the_first_flagged_paragraph():
+    blocks = ["abstract-p1", "introduction-p1", "introduction-p2", "conclusion-p1"]
+    words = data.StyleExample("introduction", "ai_vocabulary", "matters", "", 1.0, paragraph=1, sentence=0)
+    even = data.StyleExample("conclusion", "burstiness", "sentence-length CV 0.2", "", 1.0)
+    assert draft_revise.first_flagged_block([even, words], blocks) == "introduction-p2"
+    assert draft_revise.first_flagged_block([even], blocks) == "conclusion-p1"
+    assert draft_revise.first_flagged_block([], blocks) == "abstract-p1"
+    gone = data.StyleExample("methodology", "ai_vocabulary", "robust", "", 1.0, paragraph=4, sentence=0)
+    assert draft_revise.first_flagged_block([gone], blocks) == "abstract-p1"
+
+
+def test_the_start_form_keeps_the_other_revisions_in_a_fold():
+    at = open_app()
+    at.switch_page(PAGES["research"]).run()
+    assert_clean(at)
+    assert research.OTHER_REVISIONS_LABEL in [e.label for e in at.expander]
+    choice = at.radio(key=research.FIELDS["strategy"])
+    assert choice.value == config.DEFAULT_STYLE_STRATEGY and list(choice.options) != []

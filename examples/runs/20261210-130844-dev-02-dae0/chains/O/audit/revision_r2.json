@@ -1,0 +1,60 @@
+{
+  "chain": "O",
+  "round": 2,
+  "parent_id": "O-v1",
+  "prompt": "revision_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "pairs": [
+    {
+      "pair_id": "1",
+      "target": "section:methodology",
+      "kind": "section",
+      "soft_flags": [
+        {
+          "check": "negation",
+          "before": 4,
+          "after": 5
+        }
+      ],
+      "before": "We will assemble a public Bitcoin dataset that pairs daily market prices with Reddit sentiment source and news sentiment source text, and we will align every observation to the prediction timestamp using leakage-safe temporal alignment so that only information published beforehand enters the feature set. We assume that source timestamps are sufficiently precise to determine whether a post, comment, or article was available before each forecast cut-off. This design is meant to prevent label leakage from future news or later revisions, which is especially important when sentiment is aggregated over short horizons. Prior Bitcoin sentiment datasets have already been built from pre-processed Reddit posts and comments together with Bitcoin financial data, and related work has also collected data from public forums and established news outlets for Bitcoin sentiment analysis [@S04; @S06]. Prior work on social sentiment forecasting has likewise used Google News and Reddit posts as predictive inputs for future Bitcoin value [@S05].\n\nOur public sentiment feature set will be constructed from Reddit posts, Reddit comments, and news text drawn from those public sources, with each source summarized separately before any combined representation is formed. We assume that the same content can be transformed into counts, polarity summaries, or other aggregations without using any future market response. Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums [@S04; @S06]. That literature motivates using public sentiment as an observable input, not as a hidden or market-derived label [@S05].\n\nTo isolate incremental value, we will compare a price-only baseline against a price-plus-sentiment model under the same forecasting protocol. We assume that any advantage attributable to sentiment should appear as a consistent improvement over the price-only baseline. A gain that depends on a particular split or tuning choice would not support the claim we want to test. This comparison is designed to answer whether sentiment adds directional information beyond price-based features alone. Prior direction-forecasting work has shown that random forests can outperform logit models for Bitcoin direction, and that technical indicators can dominate the feature ranking [@S01]. Other work has argued that non-price-related Bitcoin features contribute negligibly, which makes a direct baseline comparison necessary [@S13].\n\nThe prediction target will be the daily bitcoin direction forecast, and we will evaluate it with directional accuracy and directional F1 on out-of-sample data rather than with raw prediction error alone. We assume that directional correctness is the relevant criterion in a decision setting in which sign matters more than magnitude. Model selection will therefore be treated as a forecasting problem for directional signals, and hyperparameters will be chosen to support trading-relevant direction metrics. Prior work on forecast losses has argued that classical error functions can be poorly matched to buy/sell decisions, and directional losses can improve hyperparameter selection and out-of-sample investment quality [@S08]. That motivation supports our focus on direction-based evaluation, not on RMSE-style assessment.",
+      "after": "We will assemble a public Bitcoin dataset that pairs daily market prices with Reddit sentiment source and news sentiment source text, and we will align every observation to the prediction timestamp using leakage-safe temporal alignment so that only information published beforehand enters the feature set. We assume that source timestamps are sufficiently precise to determine whether a post, comment, or article was available before each forecast cut-off. This design is meant to prevent label leakage from future news or later revisions, which is especially important when sentiment is aggregated over short horizons. Prior Bitcoin sentiment datasets have already been built from pre-processed Reddit posts and comments together with Bitcoin financial data, and related work has also collected data from public forums and established news outlets for Bitcoin sentiment analysis [@S04; @S06]. Prior work on social sentiment forecasting has likewise used Google News and Reddit posts as predictive inputs for future Bitcoin value [@S05].\n\nOur public sentiment feature set will be constructed from Reddit posts, Reddit comments, and news text drawn from those public sources, with each source summarized separately before any combined representation is formed. We assume that the same content can be transformed into counts, polarity summaries, or other aggregations without using any future market response. Prior Bitcoin sentiment studies have explicitly used Reddit, news, and related public channels for sentiment collection, including a ready-to-use Reddit sentiment dataset and a multi-source collection spanning news, subreddits, and forums [@S04; @S06]. That literature motivates using public sentiment as an observable input, not as a hidden or market-derived label [@S05].\n\nTo isolate incremental value, we will compare a price-only baseline against a price-plus-sentiment model under the same forecasting protocol. We assume that any advantage attributable to sentiment should appear as a consistent improvement over the price-only baseline. A gain that depends on a particular split or tuning choice would not support the claim we want to test. This comparison is designed to answer whether sentiment adds directional information beyond price-based features alone. Prior direction-forecasting work has shown that random forests can outperform logit models for Bitcoin direction, and that technical indicators can dominate the feature ranking [@S01]. Other work has argued that non-price-related Bitcoin features contribute negligibly, which makes a direct baseline comparison necessary [@S13].\n\nThe prediction target will be the daily bitcoin direction forecast, and we will evaluate it with directional accuracy and directional F1 on out-of-sample data. Raw prediction error alone will not be the main criterion. We assume that directional correctness is the relevant criterion in a decision setting in which sign is more important than magnitude. Model selection will therefore be treated as a forecasting problem for directional signals, and hyperparameters will be chosen to support trading-relevant direction metrics. Prior work on forecast losses has argued that classical error functions can be poorly matched to buy/sell decisions, and directional losses can improve hyperparameter selection and out-of-sample investment quality [@S08]. That motivation supports our focus on direction-based evaluation, not on RMSE-style assessment.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "section:methodology",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt": "revision_audit@v1",
+      "cache_key": "0a2814431e7b9026edf8c4e136f8a5bb2ea5e4be4f8aa67c165ab9e14375fb00",
+      "cache_hit": true,
+      "cost_usd": 0.0,
+      "problems": [],
+      "reply": {
+        "pairs": [
+          {
+            "pair_id": "Pair 1",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          }
+        ]
+      }
+    }
+  ],
+  "problems_left": []
+}

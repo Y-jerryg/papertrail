@@ -1,0 +1,107 @@
+{
+  "chain": "O",
+  "round": 1,
+  "parent_id": "v0",
+  "prompt": "revision_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "pairs": [
+    {
+      "pair_id": "1",
+      "target": "section:related_work",
+      "kind": "section",
+      "soft_flags": [
+        {
+          "check": "negation",
+          "before": 3,
+          "after": 2
+        },
+        {
+          "check": "direction",
+          "before_up_down": [
+            2,
+            0
+          ],
+          "after_up_down": [
+            1,
+            0
+          ]
+        }
+      ],
+      "before": "Recent Bitcoin AML graph work has shown that stronger within-dataset prediction can come from architectures that combine temporal and relational signals. One study proposed a temporal-GCN model that uses long short-term memory together with GCN layers to classify illicit transactions in Elliptic from transaction features only [@S02]. The same study reported that this model achieved significant success relative to prior work under the same experimental settings on the same dataset [@S02]. That line of work establishes that temporal message passing can improve transaction-level illicit detection when training and testing are done within one benchmark. It still leaves open whether those gains survive when the model is moved to a different public Bitcoin AML dataset with a different graph construction, feature schema, and label distribution. Our study differs by testing exactly that cross-dataset transfer question for a temporal transaction model, rather than treating the benchmark as fixed.\n\nA second line of work reframes AML at a coarser granularity. One study argued that AML is naturally a subgraph problem and that standard graph methods may operate at a suboptimal abstraction level for that task [@S06]. In that setting, the authors introduced Elliptic2, a large dataset with 122K labeled Bitcoin subgraphs embedded in a much larger background graph [@S06]. This work establishes that subgraph-level supervision is a meaningful benchmark for Bitcoin forensics, but it does not answer whether knowledge learned from a transaction-level benchmark can be transferred to a subgraph-level benchmark, or vice versa. Our study differs by treating subgraph pooling as a transfer setting and by asking whether a model trained on one graph granularity can generalize to another after minimal adaptation. That comparison is important because transfer may fail not only across datasets, but also across the representation choices that define the benchmark itself.\n\nA third relevant stream revisits the most widely used Bitcoin forensics benchmarks and their evaluation protocols. Recent work notes that Elliptic and Elliptic++ are widely used benchmark datasets in Bitcoin forensics [@S12]. The same work identifies future information leakage in Elliptic++ and shows that its positional data split does not respect temporal order [@S12]. This establishes that benchmark design can materially affect apparent model performance, and it motivates leakage-resistant evaluation when comparing methods on Elliptic++ [@S12]. However, that line of work focuses on correcting within-benchmark evaluation rather than comparing whether a trained model preserves its advantage after moving to another dataset. Our paper builds on that concern by using leakage-resistant splits and then asking whether a model trained in one public Bitcoin AML setting remains effective in another under zero-shot transfer and light fine-tuning.",
+      "after": "Recent Bitcoin AML graph work has shown that stronger within-dataset prediction can come from architectures that combine temporal and relational signals. One study proposed a temporal-GCN model that uses long short-term memory together with GCN layers to classify illicit transactions in Elliptic from transaction features only [@S02]. The same study reported that this model achieved strong performance relative to prior work under the same experimental settings on the same dataset [@S02]. Temporal message passing can improve transaction-level illicit detection when training and testing are done within one benchmark. Our study differs by testing that cross-dataset transfer question for a temporal transaction model on a different public Bitcoin AML dataset with a different graph construction, feature schema, and label distribution.\n\nA second line of work reframes AML at a coarser granularity. One study argued that AML is naturally a subgraph problem and that standard graph methods may operate at a suboptimal abstraction level for that task [@S06]. In that setting, the authors introduced Elliptic2, a large dataset with 122K labeled Bitcoin subgraphs embedded in a much larger background graph [@S06]. This work establishes that subgraph-level supervision is a meaningful benchmark for Bitcoin forensics, but it does not answer whether knowledge learned from a transaction-level benchmark can be transferred to a subgraph-level benchmark, or vice versa. Our study treats subgraph pooling as a transfer setting and asks whether a model trained on one graph granularity can generalize to another after minimal adaptation.\n\nA third relevant stream revisits the most widely used Bitcoin forensics benchmarks and their evaluation protocols. Recent work notes that Elliptic and Elliptic++ are widely used benchmark datasets in Bitcoin forensics [@S12]. The same work identifies future information leakage in Elliptic++ and shows that its positional data split does not respect temporal order [@S12]. This establishes that benchmark design can materially affect apparent model performance, and it motivates leakage-resistant evaluation when comparing methods on Elliptic++ [@S12]. However, that line of work focuses on correcting within-benchmark evaluation.\n\nOur paper builds on that concern by using leakage-resistant splits and then asking whether a model trained in one public Bitcoin AML setting remains effective in another under zero-shot transfer and light fine-tuning.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "section:related_work",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    },
+    {
+      "pair_id": "2",
+      "target": "conclusion-p1",
+      "kind": "paragraph",
+      "soft_flags": [
+        {
+          "check": "negation",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "before": "This paper will argue that cross-dataset transfer should complement standard within-dataset benchmarking for Bitcoin AML graph models. Rather than treating performance on a single benchmark as sufficient evidence of generalization, we will frame transfer as a stricter test of whether learned signals survive changes in data collection, labeling, and graph construction. We will also discuss how dataset mismatch, label-space alignment, and graph granularity shape transfer outcomes, since these factors can alter what a model actually learns and how that learning carries across benchmarks.",
+      "after": "This paper will argue that cross-dataset transfer should complement standard within-dataset benchmarking for Bitcoin AML graph models. Performance on a single benchmark is not sufficient evidence of generalization, and transfer is a stricter test of whether learned signals survive changes in data collection, labeling, and graph construction. We will also discuss how dataset mismatch, label-space alignment, and graph granularity shape transfer outcomes, since these factors can alter what a model actually learns and how that learning carries across benchmarks.",
+      "outcome": "pass",
+      "record": {
+        "auditor": "revision",
+        "target": "conclusion-p1",
+        "verdict": "pass",
+        "issues": [],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": true,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt": "revision_audit@v1",
+      "cache_key": "c5818ef6ccc73364df0a0cf2c9ddb52cd27537305f55f68a4464526aece48f03",
+      "cache_hit": true,
+      "cost_usd": 0.0,
+      "problems": [],
+      "reply": {
+        "pairs": [
+          {
+            "pair_id": "Pair 1",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          },
+          {
+            "pair_id": "Pair 2",
+            "meaning_preserved": true,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": []
+          }
+        ]
+      }
+    }
+  ],
+  "problems_left": []
+}

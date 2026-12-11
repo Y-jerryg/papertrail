@@ -1,0 +1,602 @@
+{
+  "stage_version": 1,
+  "prompt": "plan@v5",
+  "model": "openai:gpt-5.4-mini",
+  "idea_id": "I1",
+  "novelty_claim_forbidden": false,
+  "closest_prior_with_evidence": [
+    "S02",
+    "S01",
+    "S03"
+  ],
+  "evidence_shown": 49,
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt": "plan@v5",
+      "cache_key": "f32c0fbcba374e562470dfda0ae4efbef08bc3f1e9046d233ed3962480287411",
+      "cache_hit": true,
+      "cost_usd": 0.0,
+      "problems": [
+        "terminology names the concept(s) ['dataset', 'metric'] more than once; name each concept once"
+      ],
+      "reply": {
+        "title": "Claim-level support for cited RAG answers",
+        "terminology": [
+          {
+            "concept": "method",
+            "name": "claim-level support score"
+          },
+          {
+            "concept": "annotation protocol",
+            "name": "claim splitting"
+          },
+          {
+            "concept": "dataset",
+            "name": "citation-bearing RAG evaluation set"
+          },
+          {
+            "concept": "dataset",
+            "name": "manually annotated claim-support subset"
+          },
+          {
+            "concept": "metric",
+            "name": "citation recall"
+          },
+          {
+            "concept": "metric",
+            "name": "FActScore-style support"
+          },
+          {
+            "concept": "metric",
+            "name": "human support agreement"
+          },
+          {
+            "concept": "label set",
+            "name": "claim-support labels"
+          }
+        ],
+        "protected_terms": [
+          "RAG",
+          "NLI",
+          "LLM",
+          "LLMs",
+          "FActScore",
+          "VeriCite",
+          "citation faithfulness",
+          "citation recall",
+          "SciCite",
+          "CiteEva",
+          "SemanticCite"
+        ],
+        "sections": {
+          "sec1_introduction": {
+            "goal": "Motivate a claim-level evaluation of cited RAG answers and position it against existing citation-quality metrics.",
+            "claims": [
+              {
+                "text": "Prior work on citation faithfulness and citation quality shows that cited answers can still be unreliable, with substantial rates of unfaithful or low-quality attributions.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-2",
+                  "E01-3",
+                  "E02-2",
+                  "E02-4"
+                ]
+              },
+              {
+                "text": "Existing factuality metrics such as FActScore and citation recall can overestimate factuality when claims are hard to assess at the paragraph level, motivating more fine-grained evaluation.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E05-3",
+                  "E05-4",
+                  "E05-5"
+                ]
+              },
+              {
+                "text": "We propose to evaluate cited RAG answers by decomposing each response into atomic claims and scoring whether each claim is supported by the cited passages.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "We will compare the resulting claim-level support score against citation-recall-style and faithfulness-style metrics to measure when the metrics agree and when they diverge.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "A claim-level entailment analysis will identify unsupported claims that broader citation-quality measures miss, especially in responses that mix supported and unsupported statements.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          },
+          "sec2_related_work": {
+            "goal": "Show how the proposed evaluation compares with the closest citation-verification and citation-faithfulness papers, and with broader RAG evaluation benchmarks.",
+            "claims": [
+              {
+                "text": "VeriCite validates supporting evidence with NLI inside a multi-stage RAG pipeline and reports improved citation quality while preserving answer correctness.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E02-2",
+                  "E02-3",
+                  "E02-4"
+                ]
+              },
+              {
+                "text": "Our work differs by using claim-level entailment scores as an evaluation target for cited answers rather than as a component for improving generation.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E02-2",
+                  "E02-3",
+                  "E02-4"
+                ]
+              },
+              {
+                "text": "The citation faithfulness line of work defines faithfulness as genuine reliance on cited documents and reports that many citations are unfaithful because of post-rationalization.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-2",
+                  "E01-3",
+                  "E01-4"
+                ]
+              },
+              {
+                "text": "Citation-Enhanced Generation uses retrieval and an NLI-based citation module to regenerate responses until all statements are supported by citations.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E03-1",
+                  "E03-2",
+                  "E03-3",
+                  "E03-4"
+                ]
+              },
+              {
+                "text": "D-FActScore shows that citation recall and related factuality metrics can overestimate factuality for paragraphs with entity ambiguity.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E05-3",
+                  "E05-4",
+                  "E05-5"
+                ]
+              },
+              {
+                "text": "MEMERAG benchmarks multilingual RAG outputs by having expert annotators assess faithfulness and relevance and uses the dataset to evaluate automatic judges.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E04-2",
+                  "E04-3",
+                  "E04-4"
+                ]
+              },
+              {
+                "text": "SemanticCite verifies citation accuracy with full-text source analysis and a four-class claim-source relationship scheme over a manually annotated citation dataset.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E17-2",
+                  "E17-3",
+                  "E17-5"
+                ]
+              }
+            ]
+          },
+          "sec3_methodology": {
+            "goal": "Define the proposed claim-splitting and entailment-scoring pipeline, together with the baselines it will be compared against.",
+            "claims": [
+              {
+                "text": "We will build a claim-splitting annotation procedure that converts each cited answer into atomic claims and links each claim to the passages cited by the model.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "For each claim-passage pair, we will apply an NLI-based verifier or pairwise support classifier to assign supported, contradicted, or unrelated labels.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E02-3",
+                  "E03-2",
+                  "E17-3"
+                ]
+              },
+              {
+                "text": "We will map these labels into a claim-level support score that can be aggregated per answer and compared across systems.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E17-3",
+                  "E05-4"
+                ]
+              },
+              {
+                "text": "We will also compute baseline citation-quality scores from citation recall and related faithfulness-style metrics for the same responses.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E05-3",
+                  "E17-3",
+                  "E04-3"
+                ]
+              },
+              {
+                "text": "A claim-level scoring scheme will be more sensitive to mixed-quality answers than answer-level citation metrics because it isolates support for each atomic claim.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          },
+          "sec4_experiments": {
+            "goal": "Specify the evaluation protocol, baselines, and success criteria for testing the proposed metric.",
+            "claims": [
+              {
+                "text": "We will evaluate on a public citation-bearing RAG benchmark when available and on a smaller manually annotated sample of citation-bearing QA outputs split into atomic claims.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E04-2",
+                  "E04-3",
+                  "E07-2",
+                  "E07-3",
+                  "E17-5"
+                ]
+              },
+              {
+                "text": "We will measure precision, recall, and F1 for claim-support detection against human annotations, along with correlation to human judgments at the answer level.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E04-3",
+                  "E07-4",
+                  "E17-4"
+                ]
+              },
+              {
+                "text": "We will compare the proposed claim-level support score against citation recall, FActScore-style support, and existing citation-quality metrics on the same examples.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E05-3",
+                  "E17-3"
+                ]
+              },
+              {
+                "text": "We will report inter-annotator agreement for the manual claim-support annotations and use the annotated subset to audit disagreement cases.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E04-1",
+                  "E07-3",
+                  "E17-5"
+                ]
+              },
+              {
+                "text": "The claim-level support score will correlate more closely with human support judgments than broader citation-quality metrics on responses with multiple atomic claims.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              },
+              {
+                "text": "The largest metric disagreements will occur on answers where a cited passage supports only part of a claim or where different claims in the same response have different evidence status.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          },
+          "sec5_conclusion": {
+            "goal": "Summarize the intended contribution and the kinds of diagnostic insights the study should provide.",
+            "claims": [
+              {
+                "text": "Reliable attribution matters because citation errors can mislead users and weaken trust in retrieval-augmented systems.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-4",
+                  "E02-4",
+                  "E17-1"
+                ]
+              },
+              {
+                "text": "If the proposed metric better matches human support labels, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The analysis will also produce a claim-level error taxonomy that distinguishes fully supported, partially supported, unsupported, and mismatched citations.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "A claim-level perspective will make it easier to identify which parts of a response need retrieval, citation, or generation fixes.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "attempt": 2,
+      "prompt": "plan@v5",
+      "cache_key": "6b6d1b318afb9d645655862f4f5d837a93d74539822dd587b970c919d76d63fa",
+      "cache_hit": true,
+      "cost_usd": 0.0,
+      "problems": [],
+      "reply": {
+        "title": "Claim-level support for cited RAG answers",
+        "terminology": [
+          {
+            "concept": "method",
+            "name": "claim-level support score"
+          },
+          {
+            "concept": "annotation protocol",
+            "name": "atomic claim splitting"
+          },
+          {
+            "concept": "dataset",
+            "name": "citation-bearing RAG evaluation set"
+          },
+          {
+            "concept": "metric",
+            "name": "human support agreement"
+          }
+        ],
+        "protected_terms": [
+          "RAG",
+          "NLI",
+          "LLM",
+          "LLMs",
+          "FActScore",
+          "VeriCite",
+          "citation faithfulness",
+          "citation recall",
+          "SciCite",
+          "CiteEva",
+          "SemanticCite"
+        ],
+        "sections": {
+          "sec1_introduction": {
+            "goal": "Motivate a claim-level evaluation of cited RAG answers and position it against existing citation-quality metrics.",
+            "claims": [
+              {
+                "text": "Prior work on citation faithfulness and citation quality shows that cited answers can still be unreliable, with substantial rates of unfaithful or low-quality attributions.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-2",
+                  "E01-3",
+                  "E02-2",
+                  "E02-4"
+                ]
+              },
+              {
+                "text": "Existing factuality metrics such as FActScore and citation recall can overestimate factuality when claims are hard to assess at the paragraph level, motivating more fine-grained evaluation.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E05-3",
+                  "E05-4",
+                  "E05-5"
+                ]
+              },
+              {
+                "text": "We propose to evaluate cited RAG answers by decomposing each response into atomic claims and scoring whether each claim is supported by the cited passages.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "We will compare the resulting claim-level support score against citation-recall-style and faithfulness-style metrics to measure when the metrics agree and when they diverge.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "A claim-level entailment analysis will identify unsupported claims that broader citation-quality measures miss, especially in responses that mix supported and unsupported statements.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          },
+          "sec2_related_work": {
+            "goal": "Show how the proposed evaluation compares with the closest citation-verification and citation-faithfulness papers, and with broader RAG evaluation benchmarks.",
+            "claims": [
+              {
+                "text": "VeriCite validates supporting evidence with NLI inside a multi-stage RAG pipeline and reports improved citation quality while preserving answer correctness.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E02-2",
+                  "E02-3",
+                  "E02-4"
+                ]
+              },
+              {
+                "text": "Our work differs by using claim-level entailment scores as an evaluation target for cited answers rather than as a component for improving generation.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E02-2",
+                  "E02-3",
+                  "E02-4"
+                ]
+              },
+              {
+                "text": "The citation faithfulness line of work defines faithfulness as genuine reliance on cited documents and reports that many citations are unfaithful because of post-rationalization.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-2",
+                  "E01-3",
+                  "E01-4"
+                ]
+              },
+              {
+                "text": "Citation-Enhanced Generation uses retrieval and an NLI-based citation module to regenerate responses until all statements are supported by citations.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E03-1",
+                  "E03-2",
+                  "E03-3",
+                  "E03-4"
+                ]
+              },
+              {
+                "text": "D-FActScore shows that citation recall and related factuality metrics can overestimate factuality for paragraphs with entity ambiguity.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E05-3",
+                  "E05-4",
+                  "E05-5"
+                ]
+              },
+              {
+                "text": "MEMERAG benchmarks multilingual RAG outputs by having expert annotators assess faithfulness and relevance and uses the dataset to evaluate automatic judges.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E04-2",
+                  "E04-3",
+                  "E04-4"
+                ]
+              },
+              {
+                "text": "SemanticCite verifies citation accuracy with full-text source analysis and a four-class claim-source relationship scheme over a manually annotated citation dataset.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E17-2",
+                  "E17-3",
+                  "E17-5"
+                ]
+              }
+            ]
+          },
+          "sec3_methodology": {
+            "goal": "Define the proposed claim-splitting and entailment-scoring pipeline, together with the baselines it will be compared against.",
+            "claims": [
+              {
+                "text": "We will build a claim-splitting annotation procedure that converts each cited answer into atomic claims and links each claim to the passages cited by the model.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "For each claim-passage pair, we will apply an NLI-based verifier or pairwise support classifier to assign supported, contradicted, or unrelated labels.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E02-3",
+                  "E03-2",
+                  "E17-3"
+                ]
+              },
+              {
+                "text": "We will map these labels into a claim-level support score that can be aggregated per answer and compared across systems.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E17-3",
+                  "E05-4"
+                ]
+              },
+              {
+                "text": "We will also compute baseline citation-quality scores from citation recall and related faithfulness-style metrics for the same responses.",
+                "kind": "proposal",
+                "evidence_ids": [
+                  "E05-3",
+                  "E17-3",
+                  "E04-3"
+                ]
+              },
+              {
+                "text": "A claim-level scoring scheme will be more sensitive to mixed-quality answers than answer-level citation metrics because it isolates support for each atomic claim.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          },
+          "sec4_experiments": {
+            "goal": "Specify the evaluation protocol, baselines, and success criteria for testing the proposed metric.",
+            "claims": [
+              {
+                "text": "We will evaluate on a public citation-bearing RAG benchmark when available and on a smaller manually annotated sample of citation-bearing QA outputs split into atomic claims.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E04-2",
+                  "E04-3",
+                  "E07-2",
+                  "E07-3",
+                  "E17-5"
+                ]
+              },
+              {
+                "text": "We will measure precision, recall, and F1 for claim-support detection against human annotations, along with correlation to human judgments at the answer level.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E04-3",
+                  "E07-4",
+                  "E17-4"
+                ]
+              },
+              {
+                "text": "We will compare the proposed claim-level support score against citation recall, FActScore-style support, and existing citation-quality metrics on the same examples.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E05-3",
+                  "E17-3"
+                ]
+              },
+              {
+                "text": "We will report inter-annotator agreement for the manual claim-support annotations and use the annotated subset to audit disagreement cases.",
+                "kind": "planned_experiment",
+                "evidence_ids": [
+                  "E04-1",
+                  "E07-3",
+                  "E17-5"
+                ]
+              },
+              {
+                "text": "The claim-level support score will correlate more closely with human support judgments than broader citation-quality metrics on responses with multiple atomic claims.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              },
+              {
+                "text": "The largest metric disagreements will occur on answers where a cited passage supports only part of a claim or where different claims in the same response have different evidence status.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          },
+          "sec5_conclusion": {
+            "goal": "Summarize the intended contribution and the kinds of diagnostic insights the study should provide.",
+            "claims": [
+              {
+                "text": "Reliable attribution matters because citation errors can mislead users and weaken trust in retrieval-augmented systems.",
+                "kind": "literature_fact",
+                "evidence_ids": [
+                  "E01-4",
+                  "E02-4",
+                  "E17-1"
+                ]
+              },
+              {
+                "text": "If the proposed metric better matches human support labels, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "The analysis will also produce a claim-level error taxonomy that distinguishes fully supported, partially supported, unsupported, and mismatched citations.",
+                "kind": "proposal",
+                "evidence_ids": []
+              },
+              {
+                "text": "A claim-level perspective will make it easier to identify which parts of a response need retrieval, citation, or generation fixes.",
+                "kind": "hypothesis",
+                "evidence_ids": []
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "dropped_claims": [],
+  "warnings": [],
+  "claims_per_section": {
+    "introduction": 5,
+    "related_work": 7,
+    "methodology": 5,
+    "experiments": 6,
+    "conclusion": 4
+  },
+  "claim_kinds": {
+    "hypothesis": 5,
+    "literature_fact": 9,
+    "planned_experiment": 4,
+    "proposal": 9
+  },
+  "totals": {
+    "cost_usd": 0.0,
+    "model_calls": 2,
+    "cache_hits": 2,
+    "elapsed_s": 0.008
+  }
+}

@@ -1,0 +1,299 @@
+[
+  {
+    "id": "E01-1",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "First, random forests predict Bitcoin and gold price directions with a higher degree of accuracy than logit models.",
+    "paraphrase": "The paper reports that random forests and bagging achieve higher prediction accuracy than logit models for Bitcoin direction forecasting.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-2",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "Second, technical indicators are the most important features for predicting Bitcoin and gold price direction, suggesting some degree of market inefficiency.",
+    "paraphrase": "The paper finds that technical indicators are the most important features for predicting Bitcoin (and gold) price direction.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-3",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "Third, oil price volatility is important for predicting Bitcoin and gold prices indicating that Bitcoin is a substitute for gold in diversifying this type of volatility.",
+    "paraphrase": "The paper concludes that oil price volatility is important for forecasting Bitcoin and gold prices and interprets this as Bitcoin being a substitute for gold in diversifying volatility.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-4",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "By comparison, gold prices are more influenced by inflation than Bitcoin prices, indicating that gold can be used as a hedge or diversification asset against inflation.",
+    "paraphrase": "The paper states that gold prices are more influenced by inflation than Bitcoin prices, so gold can hedge or diversify against inflation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-1",
+    "source_key": "S02",
+    "kind": "background",
+    "quote": "In the Bitcoin trading landscape, predicting price movements is paramount.",
+    "paraphrase": "The paper states that predicting Bitcoin price movements is paramount in the trading landscape.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-2",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "Utilizing the Pearson correlation method, we extract essential data points from a comprehensive set of 14 data features.",
+    "paraphrase": "The paper describes using the Pearson correlation method to extract essential data points from 14 features.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-3",
+    "source_key": "S02",
+    "kind": "dataset",
+    "quote": "We consider historical Bitcoin prices, representing past market behavior; trading volumes, which highlight the level of trading activity; network metrics that provide insights into Bitcoin’s blockchain operations; and social indicators: analyzed sentiments from Twitter, tracked Bitcoin-related search trends on Google and on Twitter.",
+    "paraphrase": "The paper states that its features include historical prices, trading volumes, network metrics, and social indicators from Twitter and search trends.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-4",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "A defining aspect of our model is its innovative reward function, tailored for enhancing predicting Bitcoin price direction, distinguished by its multi-faceted reward function.",
+    "paraphrase": "The paper claims its DQN model uses an innovative reward function for predicting Bitcoin price direction.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-5",
+    "source_key": "S02",
+    "kind": "finding",
+    "quote": "Notably, in our tests, our model achieved an impressive F1-score of 95%, offering substantial promise for traders and investors.",
+    "paraphrase": "The paper reports that in its tests the model achieved an F1-score of 95%.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-1",
+    "source_key": "S03",
+    "kind": "background",
+    "quote": "Cryptocurrencies, with Bitcoin being the most notable example, have attracted considerable attention in recent years, and they have experienced large fluctuations in their price.",
+    "paraphrase": "The paper states that Bitcoin has experienced large price fluctuations and has attracted considerable attention in recent years.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-2",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "This study proposes a computational intelligence technique that uses a hybrid Neuro-Fuzzy controller, namely PATSOS, to forecast the direction in the change of the daily price of Bitcoin.",
+    "paraphrase": "The paper proposes a hybrid Neuro-Fuzzy controller (PATSOS) to forecast the direction of Bitcoin’s daily price changes.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-3",
+    "source_key": "S03",
+    "kind": "finding",
+    "quote": "The proposed methodology outperforms two other computational intelligence models, the first being developed with a simpler neuro-fuzzy approach, and the second being developed with artificial neural networks.",
+    "paraphrase": "The paper claims that the proposed PATSOS methodology outperforms two other computational intelligence models.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-4",
+    "source_key": "S03",
+    "kind": "finding",
+    "quote": "Furthermore, the investment returns achieved by a trading simulation, based on the signals of the proposed model, are 71.21% higher than the ones achieved through a naive buy-and-hold strategy.",
+    "paraphrase": "The paper reports that trading simulation returns based on the proposed model are 71.21% higher than a naive buy-and-hold strategy.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-1",
+    "source_key": "S04",
+    "kind": "background",
+    "quote": "After recent events during which GameStop’s stocks were believed to be influenced by WallStreetBets subReddit, Reddit has become a very hot topic on the cryptocurrency market.",
+    "paraphrase": "The paper states that Reddit has become a hot topic in cryptocurrency markets following events where public opinion on Reddit was believed to influence stock prices.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-2",
+    "source_key": "S04",
+    "kind": "definition",
+    "quote": "A popular integration technique regards representing social media opinions via sentiment features.",
+    "paraphrase": "The paper identifies sentiment features as a popular technique for representing social media opinions in forecasting tasks.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-3",
+    "source_key": "S04",
+    "kind": "dataset",
+    "quote": "We propose a novel Bitcoin Reddit Sentiment Dataset, a ready-to-use dataset annotated with state-of-the-art sentiment and emotion recognition.",
+    "paraphrase": "The paper proposes a ready-to-use dataset annotated with state-of-the-art sentiment and emotion recognition for Bitcoin Reddit sentiment.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-4",
+    "source_key": "S04",
+    "kind": "dataset",
+    "quote": "The dataset contains pre-processed Reddit posts and comments about Bitcoin from several domain-related subReddits along with Bitcoin’s financial data.",
+    "paraphrase": "The paper states the dataset includes pre-processed Reddit posts and comments about Bitcoin from multiple subreddits along with Bitcoin financial data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-5",
+    "source_key": "S04",
+    "kind": "finding",
+    "quote": "Our results show controversial benefits of sentiment and emotion features advocating for more sophisticated social media integration techniques.",
+    "paraphrase": "The paper reports that its results show mixed (controversial) benefits of using sentiment and emotion features for crypto price change forecasting.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-1",
+    "source_key": "S05",
+    "kind": "background",
+    "quote": "We report on the use of sentiment analysis on news and social media to analyze and predict the price of Bitcoin.",
+    "paraphrase": "The paper states that it uses sentiment analysis on news and social media to analyze and predict Bitcoin price.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-2",
+    "source_key": "S05",
+    "kind": "definition",
+    "quote": "We focus on using social sentiment as a feature to predict future Bitcoin value, and in particular, consider Google News and Reddit posts.",
+    "paraphrase": "The paper claims that social sentiment is used as a feature to predict future Bitcoin value using Google News and Reddit posts.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-3",
+    "source_key": "S05",
+    "kind": "finding",
+    "quote": "We find that social sentiment gives a good estimate of how future Bitcoin values may move.",
+    "paraphrase": "The paper reports that social sentiment provides a good estimate of how future Bitcoin values may move.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-4",
+    "source_key": "S05",
+    "kind": "method",
+    "quote": "We achieve the lowest test RMSE of 434.87 using an LSTM that takes as inputs the historical price of various cryptocurrencies, the sentiment of news articles and the sentiment of Reddit posts.",
+    "paraphrase": "The paper reports achieving the lowest test RMSE of 434.87 using an LSTM with historical cryptocurrency prices and sentiment from news and Reddit.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-1",
+    "source_key": "S06",
+    "kind": "background",
+    "quote": "Being inherently digital, all Bitcoin-related fundamental data (from exchanges, as well as transactional data directly from the blockchain) is available online, something that is not true for traditional businesses or currencies traded on exchanges. This makes Bitcoin an interesting subject for such research, as it enables the mapping of sentiment to fundamental events that might otherwise be inaccessible.",
+    "paraphrase": "The paper argues Bitcoin’s digital nature makes exchange and blockchain data available online, enabling sentiment to be mapped to fundamental events that might otherwise be inaccessible.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-2",
+    "source_key": "S06",
+    "kind": "method",
+    "quote": "To achieve this, data over the year 2015 has been collected from Bitcointalk.org, (the biggest Bitcoin forum in post volume), established news sources such as Bloomberg and the Wall Street Journal, the complete /r/btc and /r/Bitcoin subreddits, and the bitcoin-otc and bitcoin-dev IRC channels.",
+    "paraphrase": "The study collects sentiment data over the year 2015 from specific online sources including Bitcointalk.org, established news sources, subreddits, and IRC channels.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-3",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "By analyzing this data on sentiment and volume, we find weak to moderate correlations between forum, news, and Reddit sentiment and movements in price and volume from 1 to 5 days after the sentiment was expressed.",
+    "paraphrase": "The authors report weak to moderate correlations between forum, news, and Reddit sentiment and subsequent movements in Bitcoin price and volume within 1 to 5 days.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-4",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "A Granger causality test confirms the predictive causality of the sentiment on the daily percentage price and volume movements, and at the same time underscores the predictive causality of market movements on sentiment expressions in online communities",
+    "paraphrase": "Granger causality results support that sentiment helps predict daily percentage price and volume movements, while market movements also predict sentiment expressions.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-1",
+    "source_key": "S07",
+    "kind": "background",
+    "quote": "Bitcoin is the first digital decentralized cryptocurrency that has shown a significant increase in market capitalization in recent years.",
+    "paraphrase": "The paper states that Bitcoin is the first digital decentralized cryptocurrency with significant market capitalization growth in recent years.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-2",
+    "source_key": "S07",
+    "kind": "method",
+    "quote": "We have applied sentiment analysis and supervised machine learning principles to the extracted tweets from Twitter and Reddit posts, and we analyze the correlation between bitcoin price movements and sentiments in tweets.",
+    "paraphrase": "The paper applies sentiment analysis and supervised machine learning to extracted tweets and Reddit posts and studies how they correlate with bitcoin price movements.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-3",
+    "source_key": "S07",
+    "kind": "method",
+    "quote": "Then we continue to implement Recurrent Neural Networks (RNN) with long short-term memory cells (LSTM). Thus, we analyzed the time series model prediction of bitcoin prices with greater efficiency using long short-term memory (LSTM) techniques and compared the predictability of bitcoin price and sentiment analysis of bitcoin tweets to the standard method (ARIMA).",
+    "paraphrase": "The paper uses LSTM-based recurrent neural networks to analyze time series prediction of bitcoin prices and compares them to ARIMA.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-4",
+    "source_key": "S07",
+    "kind": "finding",
+    "quote": "The RMSE (Root-mean-square error) of LSTM are 198.448 (single feature) and 197.515 (multi-feature) whereas the ARIMA model RMSE is 209.263 which shows that LSTM with multi feature shows the more accurate result.",
+    "paraphrase": "The paper reports lower RMSE for LSTM (single and multi-feature) than ARIMA, with LSTM multi-feature the most accurate.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-1",
+    "source_key": "S08",
+    "kind": "background",
+    "quote": "This paper investigates the issue of an adequate loss function in the optimization of machine learning models used in the forecasting of financial time series for the purpose of algorithmic investment strategies (AIS) construction.",
+    "paraphrase": "The paper studies how to choose an appropriate loss function for machine learning models that forecast financial time series for algorithmic investment strategy construction.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-2",
+    "source_key": "S08",
+    "kind": "method",
+    "quote": "We propose the Mean Absolute Directional Loss (MADL) function, solving important problems of classical forecast error functions in extracting information from forecasts to create efficient buy/sell signals in algorithmic investment strategies.",
+    "paraphrase": "The authors propose the Mean Absolute Directional Loss (MADL) function to address problems with classical forecast error functions for turning forecasts into buy/sell signals.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-3",
+    "source_key": "S08",
+    "kind": "finding",
+    "quote": "Finally, based on the data from two different asset classes (cryptocurrencies: Bitcoin and commodities: Crude Oil), we show that the new loss function enables us to select better hyperparameters for the LSTM model and obtain more efficient investment strategies, with regard to risk-adjusted return metrics on the out-of-sample data.",
+    "paraphrase": "Using data from Bitcoin and Crude Oil, the paper claims MADL helps select better LSTM hyperparameters and yields more efficient investment strategies measured by risk-adjusted returns on out-of-sample data.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

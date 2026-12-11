@@ -123,9 +123,12 @@ twice (the same as `papertrail resume`).
 ### Without an API key: replay
 
 Without `OPENAI_API_KEY` the app says so at the top, switches the buttons that write a paper off and offers
-**Replay an example paper**; everything archived still works. `examples/runs/` holds two complete runs that
-come with the repository, both DEV-01 in quick mode: `20261203-235357-dev-01-b9fe` (targeted edits, strategy
-O) and `20261203-235704-dev-01-c743` (humanizer agent, strategy H). They are read-only in the app. On
+**Replay an example paper**; everything archived still works. `examples/runs/` holds four complete runs that
+come with the repository: the four papers of the evaluation (DEV-01 to DEV-04), full mode, targeted edits
+(strategy O) under style rule set v2. `20261210-061030-dev-01-a934` is the Bitcoin paper of the demo,
+"Forecast accuracy versus tradable Bitcoin edge". Each was rebuilt from the caches without a model call, and
+its first and final drafts are byte for byte those of the evaluation (`REBUILD_NOTE.md` in a run folder
+says how). They are read-only in the app. On
 **History & export**, press **Replay** on a paper's row (or pick one under **Replay a paper** and press
 **Replay this paper**): its steps come back in their original order, at their original pace (long pauses
 shortened) or faster, read from the run folder alone. A replay calls no model and costs nothing.
@@ -150,7 +153,7 @@ reached from other machines). The passcode is never displayed.
 | `reference/` | verified reference implementations and golden tests that the package ports |
 | `docs/` | spec, build steps, development log, decisions, blockers |
 | `eval/` | development and held-out tasks, evaluation protocol, failure log |
-| `examples/runs/` | two complete example runs (read-only in the UI, replayable without a key) |
+| `examples/runs/` | four complete example runs, DEV-01 to DEV-04 (read-only in the UI, replayable without a key) |
 | `.streamlit/`, `static/fonts/` | the web interface's theme and its fonts (see `static/fonts/README.md`) |
 | `runs/`, `cache/`, `ledger/` | run archives, HTTP/LLM caches and the cost ledger (all git-ignored) |
 

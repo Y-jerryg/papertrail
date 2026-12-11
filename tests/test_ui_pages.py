@@ -438,11 +438,16 @@ def test_depth_estimates_come_from_past_papers_or_only_from_the_configured_targe
     at = fresh_app()  # the archive is a paper made step by step: no finished paper to measure
     options = at.radio(key="brief_mode").options
     assert options == [
-        progress.depth_text(progress.Estimate(mode, 0, None, None)) for mode in ("quick", "full")
+        research.depth_option(progress.depth_text(progress.Estimate(mode, 0, None, None)))
+        for mode in ("quick", "full")
     ]
+    assert all(option.count("\\$") == 2 and "$" not in option.replace("\\$", "") for option in options)
     assert all("target at most" in option and "usually" not in option for option in options)
     for run_id in EXAMPLES:  # two finished quick papers
-        shutil.copytree(config.REPO_ROOT / "examples" / "runs" / run_id, config.examples_runs_dir() / run_id)
+        shutil.copytree(
+            config.REPO_ROOT / "tests" / "fixtures" / "example_runs" / run_id,
+            config.examples_runs_dir() / run_id,
+        )
     at = fresh_app()
     quick, full = at.radio(key="brief_mode").options
     assert quick.startswith("Quick: usually about ") and quick.endswith("(based on 2 past runs)")
@@ -540,7 +545,10 @@ def test_a_finished_paper_folds_its_steps_and_a_stopped_one_shows_them(archive):
 # =========================================================================== C3: the idea cards
 def test_idea_cards_say_what_is_new_how_defensible_and_which_one_is_suggested():
     for run_id in EXAMPLES:
-        shutil.copytree(config.REPO_ROOT / "examples" / "runs" / run_id, config.examples_runs_dir() / run_id)
+        shutil.copytree(
+            config.REPO_ROOT / "tests" / "fixtures" / "example_runs" / run_id,
+            config.examples_runs_dir() / run_id,
+        )
     ref = data.find_run(EXAMPLES[0])
     view = data.ideas_view(ref.store())
     suggested, why = research.suggestion(view)

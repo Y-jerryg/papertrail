@@ -47,6 +47,8 @@ H_LEGEND = (
     "cited sentences it reworded."
 )
 READ_ONLY_EDIT = "This example paper is read-only. To edit a paragraph by hand, start a paper of your own."
+EDIT_GUIDE_HEADING = "Where to edit"
+EDIT_HINTS_HEADING = "What the checker flags in this paragraph"
 #: At most this many flagged examples per symptom class and version on the AI-style score tab.
 EXAMPLES_SHOWN = 3
 
@@ -804,12 +806,101 @@ def cards_column(ref: data.RunRef, block_id: str) -> None:
         )
 
 
+def checker_flags(
+    ref: data.RunRef, version: DraftVersion, catalog: data.VersionCatalog
+) -> list[data.StyleExample]:
+    """What the style checker flagged in this version, as its revision recorded it."""
+    info = catalog.get(version.version_id)
+    chain = info.chain if info is not None and info.chain else next(iter(catalog.reports), None)
+    return data.style_examples(ref.store(), chain, version.version_id) if chain else []
+
+
+def block_place(block_id: str) -> tuple[str, int]:
+    """``introduction-p3`` -> ("introduction", 2): the section of a paragraph and its 0-based position."""
+    section, _, number = block_id.rpartition("-p")
+    return (section, int(number) - 1) if section and number.isdigit() else (block_id, -1)
+
+
+def flag_text(flag: data.StyleExample) -> str:
+    """One flag in plain words: the flagged words and their kind, or what is even in a whole section."""
+    if flag.paragraph >= 0:
+        return f"“{common.md_escape(flag.match)}” ({wording.category_name(flag.category)})"
+    if flag.match.startswith("sentence-length"):
+        return "its sentences are all about the same length"
+    if flag.match.startswith("paragraph-length"):
+        return "its paragraphs are all about the same length"
+    return f"“{common.md_escape(flag.match)}” ({wording.category_name(flag.category)})"
+
+
+def edit_overview(flags: list[data.StyleExample]) -> None:
+    """Above the editor: where the checker asks a person to look. An edit by hand starts from these places."""
+    with st.container(border=True):
+        st.markdown(f"**{EDIT_GUIDE_HEADING}**")
+        if not flags:
+            st.markdown("The style checker flags nothing in this version. Edit any paragraph you like.")
+            return
+        lines = [
+            f"- **{wording.target_label(f'{flag.section}-p{flag.paragraph + 1}')}**"
+            + (f", sentence {flag.sentence + 1}" if flag.sentence >= 0 else "")
+            + f": {flag_text(flag)}"
+            for flag in flags
+            if flag.paragraph >= 0
+        ]
+        lines += [
+            f"- **{wording.section_title(flag.section)}** (the whole section): {flag_text(flag)}"
+            for flag in flags
+            if flag.paragraph < 0
+        ]
+        st.markdown(
+            f"The style checker points to {wording.plural(len(flags), 'place')} in this version. Rewrite "
+            "them in your own words; the rest of the paper can stay as it is.\n\n" + "\n".join(lines)
+        )
+
+
+def edit_hints(flags: list[data.StyleExample], block_id: str) -> None:
+    """Next to the editor: what the checker flagged in the chosen paragraph and in its section, with its
+    advice."""
+    section, paragraph = block_place(block_id)
+    here = [flag for flag in flags if flag.section == section and flag.paragraph == paragraph]
+    around = [flag for flag in flags if flag.section == section and flag.paragraph < 0]
+    st.markdown(f"**{EDIT_HINTS_HEADING}**")
+    if not here and not around:
+        st.caption("The style checker flags nothing in this paragraph or in its section.")
+        return
+    for flag in here:
+        where = f"Sentence {flag.sentence + 1}: " if flag.sentence >= 0 else ""
+        st.markdown(f"- {where}{flag_text(flag)}")
+        if flag.hint:
+            st.caption(flag.hint)
+    for flag in around:
+        st.markdown(f"- In {wording.section_title(section)} as a whole, {flag_text(flag)}.")
+        if flag.hint:
+            st.caption(flag.hint)
+    st.caption("Keep every number, citation and term as it is.")
+
+
+def first_flagged_block(flags: list[data.StyleExample], block_ids: list[str]) -> str:
+    """The paragraph the editor opens on: the first one the checker points to, else the first paragraph of
+    a section it flags as a whole, else the first paragraph of the paper."""
+    for flag in flags:
+        block = f"{flag.section}-p{flag.paragraph + 1}"
+        if flag.paragraph >= 0 and block in block_ids:
+            return block
+    whole = {flag.section for flag in flags if flag.paragraph < 0}
+    for block in block_ids:
+        if block_place(block)[0] in whole:
+            return block
+    return block_ids[0]
+
+
 def edit_tab(ref: data.RunRef, version: DraftVersion, catalog: data.VersionCatalog) -> None:
     st.markdown(
         "Change one paragraph by hand. Your text goes through the same checks as an automatic edit: numbers, "
         "citations, protected terms, length, grammar and reading level, then a check that the meaning is "
         "the same. If it passes, it is saved as a new version; if not, you see why."
     )
+    flags = checker_flags(ref, version, catalog)
+    edit_overview(flags)
     if ref.read_only:
         st.info(READ_ONLY_EDIT)
         return
@@ -822,7 +913,7 @@ def edit_tab(ref: data.RunRef, version: DraftVersion, catalog: data.VersionCatal
     blocks = [(block.id, block.text) for section in version.sections for block in section.blocks]
     texts = dict(blocks)
     if st.session_state.get(EDIT_BLOCK_KEY) not in texts:
-        st.session_state[EDIT_BLOCK_KEY] = blocks[0][0]
+        st.session_state[EDIT_BLOCK_KEY] = first_flagged_block(flags, [b for b, _ in blocks])
     block_id = st.selectbox(
         "Paragraph",
         [b for b, _ in blocks],
@@ -830,7 +921,7 @@ def edit_tab(ref: data.RunRef, version: DraftVersion, catalog: data.VersionCatal
         format_func=lambda b: f"{wording.target_label(b)}: {texts[b][:70]}...",
     )
     has_cards = bool(data.claim_cards(ref.store(), block_id))
-    left, right = st.columns([3, 2]) if has_cards else (st.container(), None)
+    left, right = st.columns([3, 2])
     with left:
         text = st.text_area(
             "New text of the paragraph",
@@ -839,8 +930,9 @@ def edit_tab(ref: data.RunRef, version: DraftVersion, catalog: data.VersionCatal
             height=240,
         )
         clicked = st.button("Check and save my edit", key="edit_submit", type="primary")
-    if right is not None:
-        with right:
+    with right:
+        edit_hints(flags, block_id)
+        if has_cards:
             cards_column(ref, block_id)
     if clicked:
         with st.spinner("Checking your edit..."):

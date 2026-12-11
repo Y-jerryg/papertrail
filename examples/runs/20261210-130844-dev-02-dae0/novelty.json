@@ -1,0 +1,957 @@
+{
+  "stage_version": 3,
+  "prompts": {
+    "novelty_queries": "novelty_queries@v2",
+    "novelty_judge": "novelty_judge@v2"
+  },
+  "model": "openai:gpt-5.4-nano",
+  "services": {
+    "semantic_scholar": "unavailable (HTTP 429 after 5 attempts)",
+    "semantic_scholar_searches_answered": 0,
+    "arxiv": "used",
+    "single_source_note": "Semantic Scholar was unavailable (HTTP 429 after 5 attempts): this run used arXiv only.",
+    "s2_error": "Semantic Scholar is unavailable: HTTP 429: {\"message\": \"Too Many Requests. Please wait and try again or apply for a key for higher rate limits. https://www.semanticscholar.org/product/api#api-key-form\", \"code\": \"429\"} (gave up after 5 attempts with 4 retries)"
+  },
+  "notices": [
+    "Semantic Scholar unavailable (HTTP 429 after 5 attempts): this run uses arXiv only"
+  ],
+  "queries": [
+    {
+      "n": 1,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin direction forecasting dataset",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:direction AND abs:forecasting AND abs:dataset",
+      "returned": 2,
+      "total": 2,
+      "ids": [
+        "ARXIV:2509.15040",
+        "ARXIV:2608.17342"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.001,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I1",
+      "novelty_query": "bitcoin direction forecasting dataset"
+    },
+    {
+      "n": 2,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin direction forecasting",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:direction AND abs:forecasting",
+      "returned": 10,
+      "total": 15,
+      "ids": [
+        "ARXIV:2504.18206",
+        "ARXIV:2006.14473",
+        "ARXIV:2309.10546",
+        "ARXIV:2505.20508",
+        "ARXIV:2511.20105",
+        "ARXIV:2210.00883",
+        "ARXIV:2509.15040",
+        "ARXIV:2609.03437",
+        "ARXIV:2212.03443",
+        "ARXIV:2401.11621"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.004,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "broadened_from": "bitcoin direction forecasting dataset",
+      "broadened_because": "'bitcoin direction forecasting dataset' found 2 paper(s) on arXiv, where every keyword must be in the abstract; run again without 'dataset'",
+      "idea_id": "I1",
+      "novelty_query": "bitcoin direction forecasting dataset"
+    },
+    {
+      "n": 3,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin model evaluation walkforward",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:model AND abs:evaluation AND abs:walkforward",
+      "returned": 0,
+      "total": 0,
+      "ids": [],
+      "from_cache": true,
+      "elapsed_s": 0.0,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I1",
+      "novelty_query": "bitcoin model evaluation walkforward"
+    },
+    {
+      "n": 4,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin model evaluation",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:model AND abs:evaluation",
+      "returned": 10,
+      "total": 129,
+      "ids": [
+        "ARXIV:2007.07993",
+        "ARXIV:1812.05451",
+        "ARXIV:1702.00215",
+        "ARXIV:2002.07117",
+        "ARXIV:1909.01268",
+        "ARXIV:2505.00303",
+        "ARXIV:2503.14057",
+        "ARXIV:2304.02655",
+        "ARXIV:1903.07994",
+        "ARXIV:2510.15900"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.005,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "broadened_from": "bitcoin model evaluation walkforward",
+      "broadened_because": "'bitcoin model evaluation walkforward' found 0 paper(s) on arXiv, where every keyword must be in the abstract; run again without 'walkforward'",
+      "idea_id": "I1",
+      "novelty_query": "bitcoin model evaluation walkforward"
+    },
+    {
+      "n": 5,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin direction forecasting benchmarks",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:direction AND abs:forecasting AND abs:benchmarks",
+      "returned": 3,
+      "total": 3,
+      "ids": [
+        "ARXIV:2210.00883",
+        "ARXIV:2004.01498",
+        "ARXIV:2503.18096"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.002,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I2",
+      "novelty_query": "bitcoin direction forecasting benchmarks"
+    },
+    {
+      "n": 6,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin walk forward evaluation",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:walk AND abs:forward AND abs:evaluation",
+      "returned": 5,
+      "total": 5,
+      "ids": [
+        "ARXIV:2602.10785",
+        "ARXIV:2605.21316",
+        "ARXIV:2606.00071",
+        "ARXIV:2602.12380",
+        "ARXIV:2610.27751"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.004,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I2",
+      "novelty_query": "bitcoin walk forward evaluation"
+    },
+    {
+      "n": 7,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin sentiment test dataset",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:sentiment AND abs:test AND abs:dataset",
+      "returned": 2,
+      "total": 2,
+      "ids": [
+        "ARXIV:2607.15258",
+        "ARXIV:2502.14897"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.002,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I3",
+      "novelty_query": "bitcoin sentiment test dataset"
+    },
+    {
+      "n": 8,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin sentiment test",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:sentiment AND abs:test",
+      "returned": 10,
+      "total": 14,
+      "ids": [
+        "ARXIV:2001.10343",
+        "ARXIV:1811.03146",
+        "ARXIV:2303.09397",
+        "ARXIV:2607.15258",
+        "ARXIV:2209.12664",
+        "ARXIV:2510.08068",
+        "ARXIV:2409.15988",
+        "ARXIV:1906.05740",
+        "ARXIV:2502.14897",
+        "ARXIV:2210.00883"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.008,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "broadened_from": "bitcoin sentiment test dataset",
+      "broadened_because": "'bitcoin sentiment test dataset' found 2 paper(s) on arXiv, where every keyword must be in the abstract; run again without 'dataset'",
+      "idea_id": "I3",
+      "novelty_query": "bitcoin sentiment test dataset"
+    },
+    {
+      "n": 9,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin walk forward leakage",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:walk AND abs:forward AND abs:leakage",
+      "returned": 0,
+      "total": 0,
+      "ids": [],
+      "from_cache": true,
+      "elapsed_s": 0.0,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "note": "run on arXiv because Semantic Scholar was not usable",
+      "idea_id": "I3",
+      "novelty_query": "bitcoin walk forward leakage"
+    },
+    {
+      "n": 10,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin walk forward",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:walk AND abs:forward",
+      "returned": 6,
+      "total": 6,
+      "ids": [
+        "ARXIV:2602.10785",
+        "ARXIV:2010.01241",
+        "ARXIV:2605.21316",
+        "ARXIV:2606.00071",
+        "ARXIV:2602.12380",
+        "ARXIV:2610.27751"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.005,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "broadened_from": "bitcoin walk forward leakage",
+      "broadened_because": "'bitcoin walk forward leakage' found 0 paper(s) on arXiv, where every keyword must be in the abstract; run again without 'leakage'",
+      "idea_id": "I3",
+      "novelty_query": "bitcoin walk forward leakage"
+    }
+  ],
+  "ideas": [
+    {
+      "idea_id": "I1",
+      "queries": [
+        "bitcoin direction forecasting dataset",
+        "bitcoin model evaluation walkforward"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "a8b062e9b9202d8622714f6620927859e6f6edc76bfbd9c70c5de7082730b266",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 2 ('bitcoin model evaluation walk forward embargo') has 6 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecasting dataset",
+              "bitcoin model evaluation walk forward embargo"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "511b157149a879d3eacf4facc234d977ed17a6ef1ef5b657ec44cddb02f44710",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecasting dataset",
+              "bitcoin model evaluation walkforward"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "papers_found": 21,
+      "compared": [
+        {
+          "key": "S09",
+          "paper_id": "ARXIV:2509.15040",
+          "title": "From Patterns to Predictions: A Shapelet-Based Framework for Directional Forecasting in Noisy Financial Markets",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S10",
+          "paper_id": "ARXIV:2007.07993",
+          "title": "Bitcoin Transaction Forecasting with Deep Network Representation Learning",
+          "year": 2020,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S11",
+          "paper_id": "ARXIV:2608.17342",
+          "title": "MoFE: A Novel Mixture-of-Experts Framework with Fourier Neural Operators for Cryptocurrency Forecasting",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S12",
+          "paper_id": "ARXIV:1812.05451",
+          "title": "A Probabilistic Model of the Bitcoin Blockchain",
+          "year": 2018,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S13",
+          "paper_id": "ARXIV:2504.18206",
+          "title": "A Machine Learning Approach For Bitcoin Forecasting",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S01",
+          "paper_id": null,
+          "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S02",
+          "paper_id": null,
+          "title": "Enhanced Bitcoin Price Direction Forecasting With DQN",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S03",
+          "paper_id": null,
+          "title": "Bitcoin price forecasting with neuro-fuzzy techniques",
+          "year": 2019,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "94b3f6ded1bc19d8e68207a9768ef082bb973e3f4a350da24e2f637944f7c311",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "no_close_match_found",
+            "closest_prior": [
+              "S01",
+              "S13",
+              "S02"
+            ],
+            "rationale": "The listed works (e.g., S01, S13, S02) study Bitcoin price direction forecasting models using technical indicators and/or selected feature sets, but their abstracts do not mention leakage auditing, walk-forward re-evaluation with embargo gaps, or restricting model selection to the training portion of each fold. Therefore, they overlap on the *prediction task* and general feature families, but not on the proposed *evaluation/protocol contribution* aimed at showing how reported edge can disappear under anti-leakage evaluation. Since no abstract indicates a systematic leak-proof re-analysis, the idea appears not to be directly answered by these prior papers.",
+            "score": 2
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin direction forecasting dataset",
+          "bitcoin model evaluation walkforward"
+        ],
+        "closest_prior": [
+          "S01",
+          "S13",
+          "S02"
+        ],
+        "status": "no_close_match_found",
+        "rationale": "The listed works (e.g., S01, S13, S02) study Bitcoin price direction forecasting models using technical indicators and/or selected feature sets, but their abstracts do not mention leakage auditing, walk-forward re-evaluation with embargo gaps, or restricting model selection to the training portion of each fold. Therefore, they overlap on the *prediction task* and general feature families, but not on the proposed *evaluation/protocol contribution* aimed at showing how reported edge can disappear under anti-leakage evaluation. Since no abstract indicates a systematic leak-proof re-analysis, the idea appears not to be directly answered by these prior papers.",
+        "score": 2
+      },
+      "warnings": []
+    },
+    {
+      "idea_id": "I2",
+      "queries": [
+        "bitcoin direction forecasting benchmarks",
+        "bitcoin walk forward evaluation"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "8c32d9040b54b60abc51e0b6fd212700c1c9740bfb46566859c4895b51621902",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 2 ('walk forward evaluation sign prediction') has 5 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecasting benchmarks",
+              "walk forward evaluation sign prediction"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "b989b6f19b9d294747366b0ef04fca18aa0841984a1ebcfe4817523af6db07d4",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin direction forecasting benchmarks",
+              "bitcoin walk forward evaluation"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        5,
+        6
+      ],
+      "papers_found": 8,
+      "compared": [
+        {
+          "key": "S14",
+          "paper_id": "ARXIV:2210.00883",
+          "title": "Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S15",
+          "paper_id": "ARXIV:2602.10785",
+          "title": "A novel approach to trading strategy parameter optimization using double out-of-sample data and walk-forward techniques",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S16",
+          "paper_id": "ARXIV:2004.01498",
+          "title": "Deep Probabilistic Modelling of Price Movements for High-Frequency Trading",
+          "year": 2020,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S17",
+          "paper_id": "ARXIV:2605.21316",
+          "title": "Bitcoin's Power Law: Weak Structure, Strong Forecasts",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S18",
+          "paper_id": "ARXIV:2503.18096",
+          "title": "Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S01",
+          "paper_id": null,
+          "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S03",
+          "paper_id": null,
+          "title": "Bitcoin price forecasting with neuro-fuzzy techniques",
+          "year": 2019,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S07",
+          "paper_id": null,
+          "title": "Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis",
+          "year": 2020,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "faba3eb7e035331bf9eff0a2484a432c6ba342d26d37cde90dc5f30cba6d97d1",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S14",
+              "S01",
+              "S16"
+            ],
+            "rationale": "Several listed works evaluate Bitcoin direction/return forecasting with ML or statistical models on daily data and compare against benchmarks, e.g., S14 forecasts log-return direction using LASSO-VAR with sentiment/Google Trends and reports improved mean directional accuracy over “main benchmarks.” S01 specifically targets Bitcoin price direction forecasting with classifiers (random forests/logit) and reports directional accuracy gains over alternative models and baselines. However, none of the abstracts describe the specific claim-checking setup of your idea: a leakage-aware walk-forward protocol with nested tuning inside each training window and a primary comparison to naive public-data directional rules (random-walk sign, last-observation carry-forward sign, majority-class) to test whether literature models *fail* to beat them reliably. S16 is about probabilistic high-frequency price modeling and direction, but the abstract does not discuss leakage-aware walk-forward benchmarking against naive direction baselines.",
+            "score": 2
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin direction forecasting benchmarks",
+          "bitcoin walk forward evaluation"
+        ],
+        "closest_prior": [
+          "S14",
+          "S01",
+          "S16"
+        ],
+        "status": "related_work_exists",
+        "rationale": "Several listed works evaluate Bitcoin direction/return forecasting with ML or statistical models on daily data and compare against benchmarks, e.g., S14 forecasts log-return direction using LASSO-VAR with sentiment/Google Trends and reports improved mean directional accuracy over “main benchmarks.” S01 specifically targets Bitcoin price direction forecasting with classifiers (random forests/logit) and reports directional accuracy gains over alternative models and baselines. However, none of the abstracts describe the specific claim-checking setup of your idea: a leakage-aware walk-forward protocol with nested tuning inside each training window and a primary comparison to naive public-data directional rules (random-walk sign, last-observation carry-forward sign, majority-class) to test whether literature models *fail* to beat them reliably. S16 is about probabilistic high-frequency price modeling and direction, but the abstract does not discuss leakage-aware walk-forward benchmarking against naive direction baselines.",
+        "score": 2
+      },
+      "warnings": []
+    },
+    {
+      "idea_id": "I3",
+      "queries": [
+        "bitcoin sentiment test dataset",
+        "bitcoin walk forward leakage"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "42879c4d6bb86e745b03f42b1db91834b3a7145422700f7d5aed2b621084078d",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 2 ('bitcoin leakage free walk forward evaluation') has 6 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin sentiment test dataset",
+              "bitcoin leakage free walk forward evaluation"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "769da750c7d93e0570ee5620f785419b1edf9424535de63d9757ac86031a5c46",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin sentiment test dataset",
+              "bitcoin walk forward leakage"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "papers_found": 16,
+      "compared": [
+        {
+          "key": "S19",
+          "paper_id": "ARXIV:2607.15258",
+          "title": "Decoding Market Emotion from Blockchain Activity: A Data-Driven Sentiment Classifier",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S15",
+          "paper_id": "ARXIV:2602.10785",
+          "title": "A novel approach to trading strategy parameter optimization using double out-of-sample data and walk-forward techniques",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S20",
+          "paper_id": "ARXIV:2502.14897",
+          "title": "Market-Derived Financial Sentiment Analysis: Context-Aware Language Models for Crypto Forecasting",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S21",
+          "paper_id": "ARXIV:2010.01241",
+          "title": "Deep Learning for Digital Asset Limit Order Books",
+          "year": 2020,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S05",
+          "paper_id": "ARXIV:2001.10343",
+          "title": "Predictive analysis of Bitcoin price considering social sentiments",
+          "year": 2020,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "search",
+            "gap"
+          ]
+        },
+        {
+          "key": "S17",
+          "paper_id": "ARXIV:2605.21316",
+          "title": "Bitcoin's Power Law: Weak Structure, Strong Forecasts",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S06",
+          "paper_id": "ARXIV:1811.03146",
+          "title": "Multi-channel discourse as an indicator for Bitcoin price and volume movements",
+          "year": 2018,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "search",
+            "gap"
+          ]
+        },
+        {
+          "key": "S04",
+          "paper_id": null,
+          "title": "A Sentiment and Emotion Annotated Dataset for Bitcoin Price Forecasting Based on Reddit Posts",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "81bbcf4bcbb2d5ab644e7d50eefd6a326dac7c452c2c3e55027dd8599161312f",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S20",
+              "S06",
+              "S05"
+            ],
+            "rationale": "S20 directly targets whether sentiment-derived textual signals add forecasting value versus price-based features by outperforming fusion models, and it reports daily aggregation and backtesting across regimes—this overlaps with your goal of assessing incremental directional utility. However, the abstract does not mention leakage-safe construction (strictly pre-timestamp features, embargoed test windows, nested tuning) or a conditional “sentiment adds little beyond price alone” conclusion under explicit leakage controls. S05 and S06 use social/news sentiment to predict returns/price movements, but they similarly do not emphasize leakage-safe evaluation or an incremental comparison that controls temporal leakage and quantifies added directional value beyond price-only baselines under walk-forward/embargo protocols.",
+            "score": 3
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin sentiment test dataset",
+          "bitcoin walk forward leakage"
+        ],
+        "closest_prior": [
+          "S20",
+          "S06",
+          "S05"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S20 directly targets whether sentiment-derived textual signals add forecasting value versus price-based features by outperforming fusion models, and it reports daily aggregation and backtesting across regimes—this overlaps with your goal of assessing incremental directional utility. However, the abstract does not mention leakage-safe construction (strictly pre-timestamp features, embargoed test windows, nested tuning) or a conditional “sentiment adds little beyond price alone” conclusion under explicit leakage controls. S05 and S06 use social/news sentiment to predict returns/price movements, but they similarly do not emphasize leakage-safe evaluation or an incremental comparison that controls temporal leakage and quantifies added directional value beyond price-only baselines under walk-forward/embargo protocols.",
+        "score": 3
+      },
+      "warnings": []
+    }
+  ],
+  "new_sources": [
+    "S13",
+    "S14",
+    "S16",
+    "S20"
+  ],
+  "same_paper_keys": {},
+  "shown_papers": {
+    "S09": {
+      "paper_id": "ARXIV:2509.15040",
+      "title": "From Patterns to Predictions: A Shapelet-Based Framework for Directional Forecasting in Noisy Financial Markets",
+      "year": 2025,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S10": {
+      "paper_id": "ARXIV:2007.07993",
+      "title": "Bitcoin Transaction Forecasting with Deep Network Representation Learning",
+      "year": 2020,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S11": {
+      "paper_id": "ARXIV:2608.17342",
+      "title": "MoFE: A Novel Mixture-of-Experts Framework with Fourier Neural Operators for Cryptocurrency Forecasting",
+      "year": 2026,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S12": {
+      "paper_id": "ARXIV:1812.05451",
+      "title": "A Probabilistic Model of the Bitcoin Blockchain",
+      "year": 2018,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S13": {
+      "paper_id": "ARXIV:2504.18206",
+      "title": "A Machine Learning Approach For Bitcoin Forecasting",
+      "year": 2025,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": true
+    },
+    "S14": {
+      "paper_id": "ARXIV:2210.00883",
+      "title": "Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach",
+      "year": 2022,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S15": {
+      "paper_id": "ARXIV:2602.10785",
+      "title": "A novel approach to trading strategy parameter optimization using double out-of-sample data and walk-forward techniques",
+      "year": 2026,
+      "shown_for": [
+        "I2",
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S16": {
+      "paper_id": "ARXIV:2004.01498",
+      "title": "Deep Probabilistic Modelling of Price Movements for High-Frequency Trading",
+      "year": 2020,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S17": {
+      "paper_id": "ARXIV:2605.21316",
+      "title": "Bitcoin's Power Law: Weak Structure, Strong Forecasts",
+      "year": 2026,
+      "shown_for": [
+        "I2",
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S18": {
+      "paper_id": "ARXIV:2503.18096",
+      "title": "Informer in Algorithmic Investment Strategies on High Frequency Bitcoin Data",
+      "year": 2025,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S19": {
+      "paper_id": "ARXIV:2607.15258",
+      "title": "Decoding Market Emotion from Blockchain Activity: A Data-Driven Sentiment Classifier",
+      "year": 2026,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S20": {
+      "paper_id": "ARXIV:2502.14897",
+      "title": "Market-Derived Financial Sentiment Analysis: Context-Aware Language Models for Crypto Forecasting",
+      "year": 2025,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": true
+    },
+    "S21": {
+      "paper_id": "ARXIV:2010.01241",
+      "title": "Deep Learning for Digital Asset Limit Order Books",
+      "year": 2020,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    }
+  },
+  "cost_usd": 0.0,
+  "model_calls": 14,
+  "cache_hits": 14,
+  "elapsed_s": 0.13
+}

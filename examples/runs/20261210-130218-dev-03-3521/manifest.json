@@ -1,0 +1,205 @@
+{
+  "run_id": "20261210-130218-dev-03-3521",
+  "created_at": "2026-12-10T13:02:18.409148Z",
+  "brief": {
+    "task_id": "DEV-03",
+    "area": "Detecting illicit transactions in the Bitcoin transaction graph with graph learning",
+    "given_idea": null,
+    "target_venue": "KDD",
+    "year_from": 2019,
+    "constraints": [
+      "Public datasets only"
+    ],
+    "user_results": null,
+    "notes": "Checks that nothing is hard-wired to price forecasting."
+  },
+  "mode": "full",
+  "kind": "pipeline",
+  "git_commit": "ba80386907349fda6c24a46e7da0ce80733c9e32",
+  "package_versions": {
+    "python": "3.12.3",
+    "langchain": "1.3.18",
+    "langchain-core": "1.6.1",
+    "langchain-openai": "1.6.0",
+    "langgraph": "1.2.11",
+    "pydantic": "2.13.5",
+    "python-dotenv": "1.2.3",
+    "streamlit": "1.66.1",
+    "openai": "3.63.0",
+    "httpx": "0.29.0",
+    "langgraph-checkpoint": "4.3.2",
+    "pyyaml": "6.0.4",
+    "pypdf": "7.2.0",
+    "textstat": "0.7.13"
+  },
+  "config_snapshot": {
+    "app_version": "0.1.0",
+    "run_budget_usd": 0.6,
+    "total_budget_usd": 10.0,
+    "prices_usd_per_million_tokens": {
+      "openai:gpt-5.4-mini": {
+        "input": 0.75,
+        "cached_input": 0.075,
+        "output": 4.5,
+        "checked_on": "2026-12-03",
+        "source": "OpenAI pricing page via docs/SPEC.md section 6"
+      },
+      "openai:gpt-5.4-nano": {
+        "input": 0.2,
+        "cached_input": 0.02,
+        "output": 1.25,
+        "checked_on": "2026-12-03",
+        "source": "OpenAI pricing page via docs/SPEC.md section 6"
+      }
+    }
+  },
+  "models": {
+    "writer": "openai:gpt-5.4-mini",
+    "agent": "openai:gpt-5.4-mini",
+    "judge": "openai:gpt-5.4-nano"
+  },
+  "status": "completed",
+  "stage_status": {
+    "intake": {
+      "status": "done",
+      "input_hash": "8ddccc7351b59c6b66275decad38bb7ba8545144e62bf7493f28ef27f8145be0",
+      "outputs": {
+        "brief.json": "ccbd78b98cdfde29586a4d59fca5dd330b6f8215f19393e6f6acb9ca09120af2"
+      },
+      "started_at": "2026-12-10T13:02:18.453218Z",
+      "finished_at": "2026-12-10T13:02:18.454841Z",
+      "error": null
+    },
+    "scout": {
+      "status": "done",
+      "input_hash": "4369f769677cd425404a5a4491c0e54115f30c199fa3e8d1cad4f9034c018402",
+      "outputs": {
+        "sources.json": "0e168e117a84fec194da96d4921bd52acf4ac1d15081edbda7e915c2801bd0ec",
+        "search_log.json": "dd33165e9cd068c89a3e063bf00f9b196134038e76b95581822b522d38e48e6c",
+        "candidates.json": "69a67368c2ad75c42b9b7cea9702fd430e488d2206ccfb7d8a420ed1457c3466",
+        "scout_agent_messages.json": "d96a1917b54d4a2648c39cdb8f516e4b04fa84f3a5de59e6365979959b96bb3e"
+      },
+      "started_at": "2026-12-10T13:02:18.460777Z",
+      "finished_at": "2026-12-10T13:02:19.041623Z",
+      "error": null
+    },
+    "read": {
+      "status": "done",
+      "input_hash": "1f7650ca48a8dacf21b14c891a1a6f3f84876e571466a0909f7b6c1143dfa553",
+      "outputs": {
+        "evidence.json": "8b850a014eb3ff01c4ca18d559d64e65084a82037b260c667c7e063d7e9dfe3e",
+        "evidence_report.json": "97acf3a79a82043a57a864e251822f24b011844d26b89c36be1b8b9bef6a8c3b"
+      },
+      "started_at": "2026-12-10T13:02:19.046817Z",
+      "finished_at": "2026-12-10T13:02:19.060914Z",
+      "error": null
+    },
+    "ideate": {
+      "status": "done",
+      "input_hash": "c46c144f69e568b309efa96c0b48b5ddb5b537e355622882757579e52df89a2b",
+      "outputs": {
+        "ideas.json": "3f4dc9ca60c23f1a904e8e02b15e940d8f50f51a84e1d5b31fa03a1e09557e1b",
+        "ideation_report.json": "2f38ece3fc79ba571aed96f96918d64534aeb4a955c04db26e4f17553cd43991",
+        "novelty.json": "16179851d779274e49d887a9ddbf31d350102f9cd7c0400962ff987355e41017",
+        "novelty_sources.json": "0bcd1bffb83f3f06f4e45a534b03a41b2bc33636f757ba1efbb273ec624887f5",
+        "novelty_evidence.json": "8a3b394300f2a738b0d1fc3a1cde66cf9fca864ad6e7484e4a9ed8b30965a7da",
+        "novelty_evidence_report.json": "5a410a40f180bb4898b8a7e9fe87cdc52b19e6e8f6d23b6a3a911958fb5227db"
+      },
+      "started_at": "2026-12-10T13:02:19.068083Z",
+      "finished_at": "2026-12-10T13:02:19.226131Z",
+      "error": null
+    },
+    "pick_idea": {
+      "status": "done",
+      "input_hash": "fb7dda827bfe2c437bb2f542040a5ff84db85143d332e0a44794e0944f1311e7",
+      "outputs": {
+        "idea.json": "fc5e4b37a25a07bca2c666b88cd849580efe84de136883a6b8d455675b05a0cb"
+      },
+      "started_at": "2026-12-10T13:02:19.237363Z",
+      "finished_at": "2026-12-10T13:02:19.240269Z",
+      "error": null
+    },
+    "plan": {
+      "status": "done",
+      "input_hash": "36ab003ddde96c46f8ad614e401222465ad98aa56bafcbd96268b57691919c17",
+      "outputs": {
+        "plan.json": "14a54a8aea6f8a67d80af6511cfda2d907a7cfc7f5af7d22c63eb623d09fd62b",
+        "plan_report.json": "48cc1f5abd6705b83fe5404e31955ff426db4b6e281c712e25b644e56559e874"
+      },
+      "started_at": "2026-12-10T13:02:19.248912Z",
+      "finished_at": "2026-12-10T13:02:19.259815Z",
+      "error": null
+    },
+    "draft": {
+      "status": "done",
+      "input_hash": "85f865a0d726f6e4f86f65bc9165164a56d2dcd8ce9511aa25791ea26b864f18",
+      "outputs": {
+        "draft.json": "93613ddad8a685fc0e120f0709b201975dd83c46d869e70aa893a220cddf5b5b",
+        "draft.md": "c006cee2cf1a1426b65a0923183a0e570cfafa29a25457feee15029c0cbe4b20",
+        "draft_report.json": "391bce380cdfb8049a577122516b0b837de68347b3be08758b11967bf63c04e8"
+      },
+      "started_at": "2026-12-10T13:02:19.267849Z",
+      "finished_at": "2026-12-10T13:02:19.297813Z",
+      "error": null
+    },
+    "verify": {
+      "status": "done",
+      "input_hash": "f0404d6e843ec464ffab4c550f597ab95573dd35fe456c04b25fa97d4b1ae32b",
+      "outputs": {
+        "audit/support_v0.json": "8f4924a66e75964b75c89b3d88de48ca1a450b57f1ceb301e6bdb45988de158a",
+        "verify_report.json": "a17add577aa9ead32101968067a1f9a03eb587016f4dd0beb89a5c72c7622559",
+        "versions/v0.json": "d21e4129f7cd183db55ee9e1e9da01a50048a9807d71d50486689628ec53d9d5",
+        "versions/v0.md": "c006cee2cf1a1426b65a0923183a0e570cfafa29a25457feee15029c0cbe4b20"
+      },
+      "started_at": "2026-12-10T13:02:19.305522Z",
+      "finished_at": "2026-12-10T13:02:19.334919Z",
+      "error": null
+    },
+    "style_loop/O": {
+      "status": "done",
+      "input_hash": "904b5508d89c70cab501b98c20afb4af6f0d8d890dc823089daa307c6f4f684a",
+      "outputs": {
+        "chains/O/audit/revision_r1.json": "9e99da8bb43b260bc3d9b1f10b962e4cbff4225885470cc0c2728ec71bd57270",
+        "chains/O/audit/revision_r2.json": "2b5a59231fe08cc8af71046cb6005170d40f587c23eb7ebdbed5019e680299dc",
+        "chains/O/loop_report.json": "24ef82db0c9053619d580ab3d923dcb7fbd0777d6f481408a06149214f6e87ef",
+        "chains/O/rejected/r1-abstract-p1.json": "5c6a6b8fe4c5a0301088070fe2867316b582b508bfe446c09b2c7d8abd328be9",
+        "chains/O/rejected/r1-conclusion-p2.json": "43775fa0c4495361b05c6515e7b189e2cb003bc35e11cd73925249c2a9e2ba18",
+        "chains/O/rejected/r1-methodology-p2.json": "eccebe84f8bee3d0c20110a13f5fd11f6a4312e075ed8c8979e8f9bd2cbb96e0",
+        "chains/O/rejected/r1-methodology-p3.json": "933efca691cbd6a2f96a352d15695e67a77e13712232432419f212d7b684543f",
+        "chains/O/rejected/r1-section-experiments.json": "49a72e49f5e06e512618968ba4408f6f6101ef87fec114239d5c5ad0ae12f2cd",
+        "chains/O/rejected/r1-section-introduction.json": "bea5ea0a2bac40708c9c102c4e3eed05dd2b067504edb5bb9b397dfd333ed527",
+        "chains/O/rejected/r2-abstract-p1.json": "60117025727b3c609990c5b73772ada433b15aaef50d9d4ec850f33a8e607501",
+        "chains/O/rejected/r2-conclusion-p2.json": "fc286404341001e183387655fae5a16b3348c6cca8a37298ab146847384fe5e0",
+        "chains/O/rejected/r2-methodology-p2.json": "b8ca27f047454349bc2cf6f28c5f2d4c83c7b52462364cc459827dfa21d945ae",
+        "chains/O/rejected/r2-methodology-p3.json": "b966874c055409b9c00517a0be30f8e0b086b5aa793b0b7c5a905aec7337b322",
+        "chains/O/rejected/r2-section-experiments.json": "5ec992140b9d476751ff59d36365d65c1297bcb9513a2e7aed4eba1c68355c08",
+        "chains/O/rejected/r2-section-introduction.json": "224d6fc3bf55e95344688af7ca378aef80537020d16cba3a0a019360d9b08942",
+        "chains/O/scores/style_O-v1.json": "a06eac997edf4935b3368bc66ace0ddf998bcc9942844067c3dde99b8551fd3c",
+        "chains/O/scores/style_O-v2.json": "04178db394b3bd9773920e7a6de1e64c410ddd251790bf46507466d4a803fd9b",
+        "chains/O/scores/style_v0.json": "22a085acb7e3daec82153dda697419d18930b22e46adbd1031681c805cf12224",
+        "chains/O/versions/O-v1.json": "0f7ed84888e917316023188535aec61e6c9bb60a94e51e3b982b52e45d312039",
+        "chains/O/versions/O-v1.md": "b3b71114886a2251a79cdb0ce89e2dc5dfc8532ca2a89b3ad3b812124bb017af",
+        "chains/O/versions/O-v2.json": "339109bccd5cd44e279a7cfabef05848c5c3f3e4aa8e58384109d82764f895b8",
+        "chains/O/versions/O-v2.md": "8700f10c01a8b722c07b2c46ffd183d7df3f4c869fc64befa679cc78816377c1"
+      },
+      "started_at": "2026-12-10T13:02:19.375220Z",
+      "finished_at": "2026-12-10T13:02:19.703327Z",
+      "error": null
+    },
+    "finalize": {
+      "status": "done",
+      "input_hash": "7e744b68b1f6219d6568c6bf93b5732800a506df4bd17f8802d0bcee39a80736",
+      "outputs": {
+        "final.md": "b412a729a75a23a5fd48a6084d3befd669f702188ede96b1c720f061d8ca4fa8",
+        "final_numbered.md": "a4394866350a609e8f3257b14ae3a07203ddf94813f07764e2b33936d59735ab",
+        "references.json": "a2f029e6d5b5387f6cdbfbc445e323d5a0e101a66f5f3828c06ab998f3cc5f91",
+        "report.json": "bc9f253c400f24d54aacba9c5533ab5e1d745369aa9a5f1ce5462a7b2580f2be"
+      },
+      "started_at": "2026-12-10T13:02:19.712822Z",
+      "finished_at": "2026-12-10T13:02:19.722525Z",
+      "error": null
+    }
+  },
+  "cost_usd": 0.0,
+  "duration_s": 1.237
+}

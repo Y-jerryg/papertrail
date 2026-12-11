@@ -1,0 +1,317 @@
+[
+  {
+    "id": "E01-1",
+    "source_key": "S01",
+    "kind": "background",
+    "quote": "Large language models (LLMs) have transformed information retrieval through chat interfaces, but their hallucination tendencies pose significant risks.",
+    "paraphrase": "LLM hallucinations create significant risks for information retrieval when using chat interfaces.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-2",
+    "source_key": "S01",
+    "kind": "definition",
+    "quote": "we introduce citation faithfulness - whether the model's reliance on cited documents is genuine rather than post-rationalized to fit pre-existing knowledge.",
+    "paraphrase": "The paper defines citation faithfulness as whether the model's reliance on cited documents is genuine rather than post-rationalized to fit pre-existing knowledge.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-3",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "we reveal prevalent post-rationalization issues, finding that up to 57% of citations lack faithfulness.",
+    "paraphrase": "The paper reports that up to 57% of citations lack faithfulness due to prevalent post-rationalization issues.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E01-4",
+    "source_key": "S01",
+    "kind": "finding",
+    "quote": "This undermines reliable attribution and may result in misplaced trust, highlighting a critical gap in current LLM-based IR systems.",
+    "paraphrase": "The paper states that citation faithfulness issues undermine reliable attribution and can cause misplaced trust.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-1",
+    "source_key": "S02",
+    "kind": "background",
+    "quote": "Despite the impressive performance in complex question-answering tasks, RAG still struggle with hallucinations.",
+    "paraphrase": "The paper states that retrieval-augmented generation can still struggle with hallucinations.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-2",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "In this paper, we introduce a novel framework, called VeriCite, designed to rigorously validate supporting evidence and enhance answer attribution.",
+    "paraphrase": "The paper introduces VeriCite as a framework to rigorously validate supporting evidence and enhance answer attribution.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-3",
+    "source_key": "S02",
+    "kind": "method",
+    "quote": "Specifically, VeriCite breaks down into a three-stage generation: 1) The initial answer generation first generates a response based on all available contexts and has its claims verified through the NLI model; 2) the supporting evidence selection assesses the utility of each document and extracts useful supporting evidences; 3) the final answer refinement integrates the initial response and collected evidences to produce the final, refined answer.",
+    "paraphrase": "The paper specifies that VeriCite uses a three-stage generation process including NLI-based claim verification and evidence selection.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E02-4",
+    "source_key": "S02",
+    "kind": "finding",
+    "quote": "We conduct experiments across four open-source LLMs and four datasets, demonstrating that VeriCite can significantly improve citation quality while maintaining the correctness of the answers.",
+    "paraphrase": "The paper claims experiments show VeriCite improves citation quality while maintaining answer correctness.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-1",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "In this paper, we propose a novel post-hoc Citation-Enhanced Generation (CEG) approach combined with retrieval argumentation.",
+    "paraphrase": "The paper proposes a training-free post-hoc Citation-Enhanced Generation approach combined with retrieval argumentation to address hallucinations in chatbot responses.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-2",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "It incorporates a retrieval module to search for supporting documents relevant to the generated content, and employs a natural language inference-based citation generation module.",
+    "paraphrase": "The approach uses a retrieval module to search for supporting documents and a natural-language-inference-based citation generation module.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-3",
+    "source_key": "S03",
+    "kind": "method",
+    "quote": "Once the statements in the generated content lack of reference, our model can regenerate responses until all statements are supported by citations.",
+    "paraphrase": "The model regenerates responses until all generated statements are supported by citations.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E03-4",
+    "source_key": "S03",
+    "kind": "finding",
+    "quote": "Experiments on various hallucination-related datasets show our framework outperforms state-of-the-art methods in both hallucination detection and response regeneration on three benchmarks.",
+    "paraphrase": "Experiments show the framework outperforms state-of-the-art methods in hallucination detection and response regeneration on three benchmarks.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-1",
+    "source_key": "S04",
+    "kind": "finding",
+    "quote": "We describe our annotation process and show that it achieves high inter-annotator agreement.",
+    "paraphrase": "The paper claims that the dataset’s annotation process achieves high inter-annotator agreement.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-2",
+    "source_key": "S04",
+    "kind": "method",
+    "quote": "Our benchmark builds on the popular MIRACL dataset, using native-language questions and generating responses with diverse large language models (LLMs), which are then assessed by expert annotators for faithfulness and relevance.",
+    "paraphrase": "The benchmark uses native-language questions, generates responses with diverse LLMs, and has expert annotators assess faithfulness and relevance.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-3",
+    "source_key": "S04",
+    "kind": "method",
+    "quote": "Finally we apply the dataset to our main use-case which is to benchmark multilingual automatic evaluators (LLM-as-a-judge).",
+    "paraphrase": "The paper applies the benchmark to benchmark multilingual automatic evaluators using LLM-as-a-judge.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E04-4",
+    "source_key": "S04",
+    "kind": "finding",
+    "quote": "We show that our benchmark can reliably identify improvements offered by advanced prompting techniques and LLMs.",
+    "paraphrase": "The paper claims the benchmark can reliably identify improvements from advanced prompting techniques and LLMs.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-1",
+    "source_key": "S05",
+    "kind": "background",
+    "quote": "Long-form generations from large language models (LLMs) contain a mix of factual and non-factual claims, making evaluating factuality difficult.",
+    "paraphrase": "The paper states that long-form LLM generations mix factual and non-factual claims, which makes factuality evaluation difficult.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-2",
+    "source_key": "S05",
+    "kind": "finding",
+    "quote": "we show that strong open-source models like Llama-chat can generate paragraphs that contain verifiable facts, but the facts are combined into a non-factual paragraph due to entity ambiguity.",
+    "paraphrase": "The paper reports that open-source model outputs can include verifiable facts that are assembled into a non-factual paragraph due to entity ambiguity.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-3",
+    "source_key": "S05",
+    "kind": "limitation",
+    "quote": "existing factuality metrics, including FActScore and citation recall, cannot properly evaluate these non-factual paragraphs and overestimate their factuality.",
+    "paraphrase": "The paper claims that existing factuality metrics such as FActScore and citation recall cannot properly evaluate non-factual paragraphs with entity ambiguity and therefore overestimate factuality.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-4",
+    "source_key": "S05",
+    "kind": "method",
+    "quote": "we introduce an enhanced metric, D-FActScore, specifically designed for content with ambiguous entities.",
+    "paraphrase": "The paper introduces D-FActScore as an enhanced metric designed for content with ambiguous entities.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E05-5",
+    "source_key": "S05",
+    "kind": "finding",
+    "quote": "We evaluate the D-FActScores of people biographies generated by retrieval-augmented LLMs. We show that D-FActScore can better assess the factuality of paragraphs with entity ambiguity than FActScore.",
+    "paraphrase": "The paper reports that for people biographies generated by retrieval-augmented LLMs, D-FActScore assesses factuality better than FActScore when entity ambiguity is present.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-1",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "Our experiments on several LLMs show that incorporating perspectives from diverse languages can in fact improve robustness;",
+    "paraphrase": "The paper finds that incorporating perspectives from diverse languages improves cross-lingual robustness in a RAG setting.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-2",
+    "source_key": "S06",
+    "kind": "dataset",
+    "quote": "We thus introduce BordIRLines, a dataset of territorial disputes paired with retrieved Wikipedia documents, across 49 languages.",
+    "paraphrase": "The paper introduces BordIRLines as a dataset pairing territorial disputes with retrieved Wikipedia documents across 49 languages.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-3",
+    "source_key": "S06",
+    "kind": "method",
+    "quote": "We evaluate the cross-lingual robustness of this RAG setting by formalizing several modes for multilingual retrieval.",
+    "paraphrase": "The paper formalizes multiple modes for multilingual retrieval to evaluate cross-lingual robustness of the RAG setting.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-4",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "retrieving multilingual documents best improves response consistency and decreases geopolitical bias over RAG with purely in-language documents.",
+    "paraphrase": "The paper finds that retrieving multilingual documents best improves response consistency and decreases geopolitical bias compared to purely in-language documents.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E06-5",
+    "source_key": "S06",
+    "kind": "finding",
+    "quote": "finding a much wider variance in the linguistic distribution of response citations, when querying in low-resource languages.",
+    "paraphrase": "The paper finds that citation language distribution varies more when querying in low-resource languages.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-1",
+    "source_key": "S07",
+    "kind": "definition",
+    "quote": "We introduce SciVer, the first benchmark specifically designed to evaluate the ability of foundation models to verify claims within a multimodal scientific context.",
+    "paraphrase": "SciVer is introduced as a benchmark designed to evaluate foundation models for multimodal scientific claim verification.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-2",
+    "source_key": "S07",
+    "kind": "dataset",
+    "quote": "SciVer consists of 3,000 expert-annotated examples over 1,113 scientific papers, covering four subsets, each representing a common reasoning type in multimodal scientific claim verification.",
+    "paraphrase": "SciVer contains 3,000 expert-annotated examples drawn from 1,113 scientific papers across four subsets.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-3",
+    "source_key": "S07",
+    "kind": "method",
+    "quote": "To enable fine-grained evaluation, each example includes expert-annotated supporting evidence.",
+    "paraphrase": "Each SciVer example includes expert-annotated supporting evidence to enable fine-grained evaluation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E07-4",
+    "source_key": "S07",
+    "kind": "finding",
+    "quote": "Our experiment reveals a substantial performance gap between these models and human experts on SciVer.",
+    "paraphrase": "The experiments show a substantial performance gap between the evaluated models and human experts on SciVer.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-1",
+    "source_key": "S08",
+    "kind": "background",
+    "quote": "Claims made by individuals or entities are oftentimes nuanced and cannot be clearly labeled as entirely\"true\"or\"false\"-- as is frequently the case with scientific and political claims.",
+    "paraphrase": "The paper argues that many real-world claims are too nuanced to be labeled simply as entirely true or false.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-2",
+    "source_key": "S08",
+    "kind": "method",
+    "quote": "Thus, we propose ClaimSpect, a retrieval-augmented generation-based framework for automatically constructing a hierarchy of aspects typically considered when addressing a claim and enriching them with corpus-specific perspectives.",
+    "paraphrase": "The paper proposes ClaimSpect, a retrieval-augmented generation framework for automatically building a hierarchy of claim aspects and enriching them with corpus-specific perspectives.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-3",
+    "source_key": "S08",
+    "kind": "method",
+    "quote": "This structure hierarchically partitions an input corpus to retrieve relevant segments, which assist in discovering new sub-aspects.",
+    "paraphrase": "The approach hierarchically partitions a corpus to retrieve relevant segments that help discover new sub-aspects and perspectives.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-4",
+    "source_key": "S08",
+    "kind": "finding",
+    "quote": "We apply ClaimSpect to a wide variety of real-world scientific and political claims featured in our constructed dataset, showcasing its robustness and accuracy in deconstructing a nuanced claim and representing perspectives within a corpus.",
+    "paraphrase": "The paper reports that applying ClaimSpect to real-world scientific and political claims demonstrates robustness and accuracy in deconstructing nuanced claims and representing corpus perspectives.",
+    "location": "abstract",
+    "verbatim_ok": true
+  },
+  {
+    "id": "E08-5",
+    "source_key": "S08",
+    "kind": "finding",
+    "quote": "Through real-world case studies and human evaluation, we validate its effectiveness over multiple baselines.",
+    "paraphrase": "The paper claims effectiveness over multiple baselines based on real-world case studies and human evaluation.",
+    "location": "abstract",
+    "verbatim_ok": true
+  }
+]

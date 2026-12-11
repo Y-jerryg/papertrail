@@ -1,0 +1,86 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "methodology-p2",
+  "kind": "paragraph",
+  "section": "methodology",
+  "reason_codes": [
+    "no_gain"
+  ],
+  "reasons": [
+    "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 3.5)"
+  ],
+  "original": "The core transfer setting will use the same encoder family in both datasets, with parameters learned on one public benchmark and then evaluated on another. In zero-shot transfer, we will freeze the source-trained model and score the target dataset directly, using only the features that are available in both domains or that can be aligned by a shared preprocessing step. In light fine-tuning, we will start from the source-trained weights and update them on a small labeled subset of the target dataset, with the subset size fixed in advance and drawn only from the target training split. This setup assumes that the two datasets can be reduced to a common input feature family; when a feature is missing in one dataset, we will omit it rather than invent a proxy, so that any transfer gain reflects reusable structure rather than a hand-crafted feature bridge.",
+  "candidate": "The core transfer setting will use the same encoder family in both datasets, with parameters learned on one public benchmark and then evaluated on another. In zero-shot transfer, we will freeze the source-trained model and score the target dataset directly, using only the features that are available in both domains or that can be aligned by a shared preprocessing step. In light fine-tuning, we will start from the source-trained weights and update them on a small labeled subset of the target dataset, with the subset size fixed in advance and drawn only from the target training split. This setup assumes that the two datasets can be reduced to a common input feature family; when a feature is missing in one dataset, we will omit it, and any transfer gain reflects reusable structure, not a hand-crafted feature bridge.",
+  "findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 3,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    },
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 1,
+      "sentence": 3,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [
+        {
+          "check": "negation",
+          "before": 0,
+          "after": 1
+        }
+      ],
+      "metrics": {
+        "words_before": 144,
+        "words_after": 137,
+        "length_ratio": 0.951,
+        "fk_before": 17.95,
+        "fk_after": 17.32
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 3,
+      "total": 3,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 1.5,
+      "section_weighted_after": 3.5
+    }
+  },
+  "soft_flags": [
+    {
+      "check": "negation",
+      "before": 0,
+      "after": 1
+    }
+  ],
+  "audit": null,
+  "style_before": 1.5,
+  "style_after": 3.5,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "552596c6057b01e4c581794e956c7086d6f47fb56aaa51eb236a91f5f21c0cb1",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

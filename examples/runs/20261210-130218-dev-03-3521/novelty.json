@@ -1,0 +1,840 @@
+{
+  "stage_version": 3,
+  "prompts": {
+    "novelty_queries": "novelty_queries@v2",
+    "novelty_judge": "novelty_judge@v2"
+  },
+  "model": "openai:gpt-5.4-nano",
+  "services": {
+    "semantic_scholar": "used for 6 search(es)",
+    "semantic_scholar_searches_answered": 6,
+    "arxiv": "not asked",
+    "single_source_note": null,
+    "s2_error": null
+  },
+  "notices": [],
+  "queries": [
+    {
+      "n": 1,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin transfer evaluation illicit",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin transfer evaluation illicit",
+      "returned": 10,
+      "total": 459,
+      "ids": [
+        "5a0ffc0f5554e42bf9bc64835ce9ce388a8bbbaa",
+        "8b5bfdc0e9b43dae8bff6807b36418a56346a834",
+        "b8966273cc30ddcdd24fa805e6f67bda6c64a2e8",
+        "8d87262dc35c4bc28ab281fd390e14104354a2eb",
+        "278400568ce9439c011f585d2d69079f5c6fe830",
+        "99e3169c471e5becddabde30612dbf0568ed2332",
+        "045a15a8128c02ccdfff73d9b9bd2611167f6a21",
+        "34ff277ef1a3f575f7f6ec750bba71ceba5a1520",
+        "424145dfe9e9b767cc9deba9bf66f8d18726817b",
+        "5e7d0e69d902e157ff3dab34698ef20a46c6b7d2"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.004,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I1",
+      "novelty_query": "bitcoin transfer evaluation illicit"
+    },
+    {
+      "n": 2,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin temporal zero shot",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin temporal zero shot",
+      "returned": 10,
+      "total": 2667,
+      "ids": [
+        "58f9a3c38e760b7cda7fa7c4da0ebb5857050c1c",
+        "a98ccca451c06880b6e97de75592a6c4b0a3e0f6",
+        "01714c4da16ac7f6f3c9f639d593f4e16a732b74",
+        "686fadef85b03a8a852baf2eda7c488e0c3cf38c",
+        "285260b85a028524ad690ddbc096e9a58be7e896",
+        "5525a66b872f1c489027e0c66b53f5d2779030bf",
+        "62de757928ae1613f4f4f540ff896dce987d188e",
+        "d419565e9c06b39fda6972578c9b0febf54e40de",
+        "92fa8866857b0d51bfee3d144eb06c4fd7182a35",
+        "2900738d1d9a51726b6baae203d100e379f74418"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.006,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I1",
+      "novelty_query": "bitcoin temporal zero shot"
+    },
+    {
+      "n": 3,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin aml subgraph data",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin aml subgraph data",
+      "returned": 10,
+      "total": 73,
+      "ids": [
+        "808c5ab8d12723c5ab6dea567114a94f686a88ce",
+        "f3a62ac72e0f81b8b2c3e13a4bcd278115324b7a",
+        "3e5a487edb3a993b1d16a3c837aad158ea1e708e",
+        "ce4f427ba375c7f7ecf5b99e94effd1ed57302ae",
+        "8caf4735a73a7b26f724cac889cb814f868e12ef",
+        "43baba193e4672c725366abf35c15d5d9e4ffe9f",
+        "b03695b2828895409b3d7ff8cb6e45eae1bdded8",
+        "df5f5378a8ba1969499ef47580240311734ef935",
+        "2b66d2ad36a20843f4f980aa3675f3f0c06d7692",
+        "96b619089d281add19d87f2dda7fb638f209b9af"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.008,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I2",
+      "novelty_query": "bitcoin aml subgraph data"
+    },
+    {
+      "n": 4,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin graph embedding evaluation",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin graph embedding evaluation",
+      "returned": 10,
+      "total": 11478,
+      "ids": [
+        "b0626c2a9062d89c63c3d463ecca475330274c06",
+        "83a2e55be9525d3e1d1ec082006b6806ce4c4684",
+        "f3e450a9b23891c1a6d02950cb817b97a9ba2985",
+        "1b7da30c15a6af2a92032158d76ea7647532295e",
+        "b7497ee2e2648914b45bdfe8109d48a8d2b77321",
+        "719fa7686f09fdea4682f4c48ee61a6b02904797",
+        "f1833b793c9c7f72af775e59495e8afae945ca6b",
+        "acc855d74431537b98de5185e065e4eacbab7b26",
+        "d6472beb09ba45a2ba1ce25f4e5565a1f5f5cb98",
+        "ec94afd5a4d3f1e6409be95a57c7cca72a5dfa70"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.01,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I2",
+      "novelty_query": "bitcoin graph embedding evaluation"
+    },
+    {
+      "n": 5,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin labels active learning",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "bitcoin labels active learning",
+      "returned": 10,
+      "total": 12338,
+      "ids": [
+        "9befb2bd5939820736d0298ca224e1ccf2f6f1d9",
+        "35b1f9a3204b74d03b42879b888f5b790d0ed0a3",
+        "d54557b3aaf0a8e948e91080b9bcf6b3dd125e93",
+        "af3d5d364bb121c022773183a369acb13584b030",
+        "1a4d112a0460577e60542dac7008c302cb0052b6",
+        "241ecd3c3720723534505b4a03f9f9e03a3897a6",
+        "0074fc3ccd235942aef645ef766f1efd4753a477",
+        "9e095293833d56d5b047724add2339703b9ccac2",
+        "db1cdf9b9db000363f32cab49421206134aceab9",
+        "ef2d8e69966f8ce276059911d7dd53a1f7b02d03"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.011,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I3",
+      "novelty_query": "bitcoin labels active learning"
+    },
+    {
+      "n": 6,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "graph uncertainty calibration ranking",
+      "paper_id": null,
+      "filters": {
+        "limit": 10
+      },
+      "sent_query": "graph uncertainty calibration ranking",
+      "returned": 10,
+      "total": 1600,
+      "ids": [
+        "f3e720128e3ca5288dfc890994240ad6ca9db0a6",
+        "67de0dab68ffb721f31f93fde1595ef59e482ac1",
+        "3ea67649e549b713fed8b4e28521f19329a7b773",
+        "0bddcaefc0511d9b7b3e1a6ac69ac6b1727b2819",
+        "a4385024a6678a344bae205dfcd3633533d61043",
+        "d15bd659180b5652754eaae070c4749dc2309793",
+        "f59dc54856dec9969fdbf3016df5c84b1802eb95",
+        "a0b62692f8ea3146affafeb453aed04fcefe3f6d",
+        "c8c45b07abcf9261d88401a5d91b8959683a8d8b",
+        "943c369f8ac3dac7051e3759e685d6bf42cfceaa"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.015,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false,
+      "idea_id": "I3",
+      "novelty_query": "graph uncertainty calibration ranking"
+    }
+  ],
+  "ideas": [
+    {
+      "idea_id": "I1",
+      "queries": [
+        "bitcoin transfer evaluation illicit",
+        "bitcoin temporal zero shot"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "657f4f66dfefc790381d82b434b204d0500508c425c8d7b78964e5f1ada81e4a",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [
+            "query 2 ('temporal graph zero shot transfer') has 5 keyword(s); use 2 to 4: the search returns only papers whose abstract contains every keyword"
+          ],
+          "reply": {
+            "queries": [
+              "bitcoin transfer evaluation illicit",
+              "temporal graph zero shot transfer"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "d3590ecd911b5580c2d8828ba22c27bcb288a5e29671c066bdd5e15f463ad606",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin transfer evaluation illicit",
+              "bitcoin temporal zero shot"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        1,
+        2
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S09",
+          "paper_id": "5a0ffc0f5554e42bf9bc64835ce9ce388a8bbbaa",
+          "title": "Illicit drug distribution: Evaluation of DNA transfer between ziplock bags and capsules.",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S10",
+          "paper_id": "58f9a3c38e760b7cda7fa7c4da0ebb5857050c1c",
+          "title": "Enhancing Spatio-Temporal Zero-shot Action Recognition with Language-driven Description Attributes",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S04",
+          "paper_id": "8b5bfdc0e9b43dae8bff6807b36418a56346a834",
+          "title": "FraudLens: Graph Structural Learning for Bitcoin Illicit Activity Identification",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S11",
+          "paper_id": "a98ccca451c06880b6e97de75592a6c4b0a3e0f6",
+          "title": "TEZARNet: TEmporal Zero-Shot Activity Recognition Network",
+          "year": 2023,
+          "has_abstract": false,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S12",
+          "paper_id": "b8966273cc30ddcdd24fa805e6f67bda6c64a2e8",
+          "title": "Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S01",
+          "paper_id": null,
+          "title": "Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S02",
+          "paper_id": null,
+          "title": "Graph-Based LSTM for Anti-money Laundering: Experimenting Temporal Graph Convolutional Network with Bitcoin Data",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S06",
+          "paper_id": null,
+          "title": "The Shape of Money Laundering: Subgraph Representation Learning on the Blockchain with the Elliptic2 Dataset",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "2168a254ba478388bf15a0c4ac54780daf4b7638d2f2511ab278a9894cf3bba8",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S06",
+              "S02",
+              "S12"
+            ],
+            "rationale": "S06 introduces Elliptic2 and subgraph representation learning for AML, which overlaps with your proposed subgraph-level pooled experiment, but it does not address cross-dataset transfer (training on one dataset and evaluating zero-shot/light fine-tuning on another). S02 focuses on temporal GCN/LSTM-style classification for illicit transactions using Elliptic transaction features, which overlaps with your temporal transaction modeling baseline but remains within-dataset. S12 is about leakage-resistant evaluation and temporal feature/split correctness for Elliptic++, not about transfer across datasets or cross-dataset generalization performance.",
+            "score": 3
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin transfer evaluation illicit",
+          "bitcoin temporal zero shot"
+        ],
+        "closest_prior": [
+          "S06",
+          "S02",
+          "S12"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S06 introduces Elliptic2 and subgraph representation learning for AML, which overlaps with your proposed subgraph-level pooled experiment, but it does not address cross-dataset transfer (training on one dataset and evaluating zero-shot/light fine-tuning on another). S02 focuses on temporal GCN/LSTM-style classification for illicit transactions using Elliptic transaction features, which overlaps with your temporal transaction modeling baseline but remains within-dataset. S12 is about leakage-resistant evaluation and temporal feature/split correctness for Elliptic++, not about transfer across datasets or cross-dataset generalization performance.",
+        "score": 3
+      },
+      "warnings": []
+    },
+    {
+      "idea_id": "I2",
+      "queries": [
+        "bitcoin aml subgraph data",
+        "bitcoin graph embedding evaluation"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "fc6237c45eb20766c1dbcf6e4d8b644a61df1b68ef269a00a17394c2a174d753",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin aml subgraph data",
+              "bitcoin graph embedding evaluation"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        3,
+        4
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S13",
+          "paper_id": "808c5ab8d12723c5ab6dea567114a94f686a88ce",
+          "title": "LLM-Guided Subgraph Synthesis for Bitcoin Money Laundering Detection",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S14",
+          "paper_id": "b0626c2a9062d89c63c3d463ecca475330274c06",
+          "title": "Coverage and Protocol-Aware Evaluation of Risk Enrichment and Graph-Tabular Learning for Anti-Money Laundering and Fraud Detection",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S15",
+          "paper_id": "f3a62ac72e0f81b8b2c3e13a4bcd278115324b7a",
+          "title": "Preparing Blockchain Transaction Data for AI- Based AML Detection: A Reproducible Cloud Pipeline",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S16",
+          "paper_id": "83a2e55be9525d3e1d1ec082006b6806ce4c4684",
+          "title": "Benchmarks for Graph Embedding Evaluation",
+          "year": 2019,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S17",
+          "paper_id": "3e5a487edb3a993b1d16a3c837aad158ea1e708e",
+          "title": "Money Laundering Detection Based on Suspicious Subgraph in Bitcoin Networks",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S18",
+          "paper_id": "f3e450a9b23891c1a6d02950cb817b97a9ba2985",
+          "title": "Graph Embedding Techniques for Predicting Missing Links in Biological Networks: An Empirical Evaluation",
+          "year": 2024,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S01",
+          "paper_id": null,
+          "title": "Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S02",
+          "paper_id": null,
+          "title": "Graph-Based LSTM for Anti-money Laundering: Experimenting Temporal Graph Convolutional Network with Bitcoin Data",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "c7736a5b535c45e16b9febbd75bee32f20a65a52f7c2c9daa42d954954f05ce3",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S17",
+              "S13",
+              "S14"
+            ],
+            "rationale": "S17 is the closest on the core theme of using suspicious subgraphs for Bitcoin money laundering detection, suggesting some form of subgraph-based supervision/signal beyond plain node classification. However, its abstract does not indicate the specific proposal of treating Elliptic labeled clusters as induced subgraphs with an explicit subgraph-level prediction objective and a fair, matched comparison against a transaction-level baseline under matched evaluation protocols. S13 focuses on LLM-guided synthetic illicit subgraph augmentation rather than subgraph-level supervised learning and thus overlaps more with data augmentation than with the evaluation claim. S14 emphasizes evaluation protocol and graph/tabular models on AML tasks, but does not describe subgraph-level supervision over labeled clusters as in the idea.",
+            "score": 3
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin aml subgraph data",
+          "bitcoin graph embedding evaluation"
+        ],
+        "closest_prior": [
+          "S17",
+          "S13",
+          "S14"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S17 is the closest on the core theme of using suspicious subgraphs for Bitcoin money laundering detection, suggesting some form of subgraph-based supervision/signal beyond plain node classification. However, its abstract does not indicate the specific proposal of treating Elliptic labeled clusters as induced subgraphs with an explicit subgraph-level prediction objective and a fair, matched comparison against a transaction-level baseline under matched evaluation protocols. S13 focuses on LLM-guided synthetic illicit subgraph augmentation rather than subgraph-level supervised learning and thus overlaps more with data augmentation than with the evaluation claim. S14 emphasizes evaluation protocol and graph/tabular models on AML tasks, but does not describe subgraph-level supervision over labeled clusters as in the idea.",
+        "score": 3
+      },
+      "warnings": []
+    },
+    {
+      "idea_id": "I3",
+      "queries": [
+        "bitcoin labels active learning",
+        "graph uncertainty calibration ranking"
+      ],
+      "query_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_queries@v2",
+          "cache_key": "7fa599f4f018b6c52da80edc69f75ed75c76f46f9bbee811be66d89726155abf",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "queries": [
+              "bitcoin labels active learning",
+              "graph uncertainty calibration ranking"
+            ]
+          }
+        }
+      ],
+      "searches": [
+        5,
+        6
+      ],
+      "papers_found": 20,
+      "compared": [
+        {
+          "key": "S19",
+          "paper_id": "9befb2bd5939820736d0298ca224e1ccf2f6f1d9",
+          "title": "An Ensemble Learning Approach for Classifying Illicit Transactions in Bitcoin",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S20",
+          "paper_id": "f3e720128e3ca5288dfc890994240ad6ca9db0a6",
+          "title": "Machine learning-driven discovery of multicomponent pharmaceutical solid forms via DualNet: confidence-aware prediction and ranking of salts and cocrystals.",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S21",
+          "paper_id": "35b1f9a3204b74d03b42879b888f5b790d0ed0a3",
+          "title": "Machine learning methods to detect money laundering in the bitcoin blockchain in the presence of label scarcity",
+          "year": 2020,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S22",
+          "paper_id": "67de0dab68ffb721f31f93fde1595ef59e482ac1",
+          "title": "Teleport-Stabilized Quantum-Walk Transport for Robust Neoantigen Ranking in Near-Tie Regimes",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S23",
+          "paper_id": "d54557b3aaf0a8e948e91080b9bcf6b3dd125e93",
+          "title": "Exploiting counter-examples for active learning with partial labels",
+          "year": 2023,
+          "has_abstract": true,
+          "existing_source": false,
+          "why": [
+            "search"
+          ]
+        },
+        {
+          "key": "S02",
+          "paper_id": null,
+          "title": "Graph-Based LSTM for Anti-money Laundering: Experimenting Temporal Graph Convolutional Network with Bitcoin Data",
+          "year": 2022,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S07",
+          "paper_id": null,
+          "title": "Graph convolution network for fraud detection in bitcoin transactions",
+          "year": 2025,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        },
+        {
+          "key": "S08",
+          "paper_id": null,
+          "title": "Statistical Feature Analysis for Illicit Bitcoin Transaction Detection: An Empirical Study Using the Elliptic Dataset",
+          "year": 2026,
+          "has_abstract": true,
+          "existing_source": true,
+          "why": [
+            "gap"
+          ]
+        }
+      ],
+      "judge_attempts": [
+        {
+          "attempt": 1,
+          "prompt": "novelty_judge@v2",
+          "cache_key": "88d9202d4220d5075033a5956a316ec2db0f391ffb868f65280fc18b7a8dd23c",
+          "cache_hit": true,
+          "cost_usd": 0.0,
+          "problems": [],
+          "reply": {
+            "status": "related_work_exists",
+            "closest_prior": [
+              "S02",
+              "S21"
+            ],
+            "rationale": "S02 is the closest match: it uses the Elliptic Bitcoin dataset with a temporal-GCN and an active learning framework, deriving uncertainty via MC-dropout (and also MC-adversarial) and comparing acquisition functions against random sampling. Your idea differs mainly in emphasizing label-efficiency with uncertainty quality for illicit-transaction *ranking* and explicit probability calibration metrics (rather than primarily classification performance), but the core active-learning + MC-dropout on Elliptic/temporal-GCN overlap is substantial. S21 also targets money-laundering detection with label scarcity using an active learning approach and focuses on matching supervised performance with few labels, but its abstract does not mention uncertainty sampling mechanics, calibration, or ranking-focused evaluation.",
+            "score": 2
+          }
+        }
+      ],
+      "verdict": {
+        "queries": [
+          "bitcoin labels active learning",
+          "graph uncertainty calibration ranking"
+        ],
+        "closest_prior": [
+          "S02",
+          "S21"
+        ],
+        "status": "related_work_exists",
+        "rationale": "S02 is the closest match: it uses the Elliptic Bitcoin dataset with a temporal-GCN and an active learning framework, deriving uncertainty via MC-dropout (and also MC-adversarial) and comparing acquisition functions against random sampling. Your idea differs mainly in emphasizing label-efficiency with uncertainty quality for illicit-transaction *ranking* and explicit probability calibration metrics (rather than primarily classification performance), but the core active-learning + MC-dropout on Elliptic/temporal-GCN overlap is substantial. S21 also targets money-laundering detection with label scarcity using an active learning approach and focuses on matching supervised performance with few labels, but its abstract does not mention uncertainty sampling mechanics, calibration, or ranking-focused evaluation.",
+        "score": 2
+      },
+      "warnings": []
+    }
+  ],
+  "new_sources": [
+    "S12",
+    "S13",
+    "S14",
+    "S17",
+    "S21"
+  ],
+  "same_paper_keys": {},
+  "shown_papers": {
+    "S09": {
+      "paper_id": "5a0ffc0f5554e42bf9bc64835ce9ce388a8bbbaa",
+      "title": "Illicit drug distribution: Evaluation of DNA transfer between ziplock bags and capsules.",
+      "year": 2024,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S10": {
+      "paper_id": "58f9a3c38e760b7cda7fa7c4da0ebb5857050c1c",
+      "title": "Enhancing Spatio-Temporal Zero-shot Action Recognition with Language-driven Description Attributes",
+      "year": 2025,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S11": {
+      "paper_id": "a98ccca451c06880b6e97de75592a6c4b0a3e0f6",
+      "title": "TEZARNet: TEmporal Zero-Shot Activity Recognition Network",
+      "year": 2023,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": false
+    },
+    "S12": {
+      "paper_id": "b8966273cc30ddcdd24fa805e6f67bda6c64a2e8",
+      "title": "Revisiting Elliptic++ for Bitcoin Forensics: Feature Reconstruction and Leakage-Resistant Evaluation",
+      "year": 2026,
+      "shown_for": [
+        "I1"
+      ],
+      "joined_the_sources": true
+    },
+    "S13": {
+      "paper_id": "808c5ab8d12723c5ab6dea567114a94f686a88ce",
+      "title": "LLM-Guided Subgraph Synthesis for Bitcoin Money Laundering Detection",
+      "year": 2026,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S14": {
+      "paper_id": "b0626c2a9062d89c63c3d463ecca475330274c06",
+      "title": "Coverage and Protocol-Aware Evaluation of Risk Enrichment and Graph-Tabular Learning for Anti-Money Laundering and Fraud Detection",
+      "year": 2026,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S15": {
+      "paper_id": "f3a62ac72e0f81b8b2c3e13a4bcd278115324b7a",
+      "title": "Preparing Blockchain Transaction Data for AI- Based AML Detection: A Reproducible Cloud Pipeline",
+      "year": 2026,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S16": {
+      "paper_id": "83a2e55be9525d3e1d1ec082006b6806ce4c4684",
+      "title": "Benchmarks for Graph Embedding Evaluation",
+      "year": 2019,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S17": {
+      "paper_id": "3e5a487edb3a993b1d16a3c837aad158ea1e708e",
+      "title": "Money Laundering Detection Based on Suspicious Subgraph in Bitcoin Networks",
+      "year": 2025,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": true
+    },
+    "S18": {
+      "paper_id": "f3e450a9b23891c1a6d02950cb817b97a9ba2985",
+      "title": "Graph Embedding Techniques for Predicting Missing Links in Biological Networks: An Empirical Evaluation",
+      "year": 2024,
+      "shown_for": [
+        "I2"
+      ],
+      "joined_the_sources": false
+    },
+    "S19": {
+      "paper_id": "9befb2bd5939820736d0298ca224e1ccf2f6f1d9",
+      "title": "An Ensemble Learning Approach for Classifying Illicit Transactions in Bitcoin",
+      "year": 2023,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S20": {
+      "paper_id": "f3e720128e3ca5288dfc890994240ad6ca9db0a6",
+      "title": "Machine learning-driven discovery of multicomponent pharmaceutical solid forms via DualNet: confidence-aware prediction and ranking of salts and cocrystals.",
+      "year": 2025,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S21": {
+      "paper_id": "35b1f9a3204b74d03b42879b888f5b790d0ed0a3",
+      "title": "Machine learning methods to detect money laundering in the bitcoin blockchain in the presence of label scarcity",
+      "year": 2020,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": true
+    },
+    "S22": {
+      "paper_id": "67de0dab68ffb721f31f93fde1595ef59e482ac1",
+      "title": "Teleport-Stabilized Quantum-Walk Transport for Robust Neoantigen Ranking in Near-Tie Regimes",
+      "year": 2026,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    },
+    "S23": {
+      "paper_id": "d54557b3aaf0a8e948e91080b9bcf6b3dd125e93",
+      "title": "Exploiting counter-examples for active learning with partial labels",
+      "year": 2023,
+      "shown_for": [
+        "I3"
+      ],
+      "joined_the_sources": false
+    }
+  },
+  "cost_usd": 0.0,
+  "model_calls": 13,
+  "cache_hits": 13,
+  "elapsed_s": 0.146
+}

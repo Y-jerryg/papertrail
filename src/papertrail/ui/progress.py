@@ -82,6 +82,7 @@ class Facts:
     read_only: bool = False
     scans_total: int | None = None  # texts to scan (the same text counted once); None: not known
     scans_done: int | None = None
+    scores_recorded: bool = False  # the paper carries its detector scores already (a person's edit)
     mode: str | None = None
     elapsed_s: float = 0.0  # time of the recorded stages so far
     running_since: datetime | None = None  # start of the stage that is running now
@@ -93,6 +94,8 @@ class Facts:
 
     @property
     def scans_complete(self) -> bool:
+        if self.scores_recorded:
+            return True
         return self.scans_total is not None and self.scans_done == self.scans_total
 
     @property
@@ -166,6 +169,7 @@ def read_facts(ref: data.RunRef, summary: data.RunSummary | None = None) -> Fact
         read_only=ref.read_only,
         scans_total=total,
         scans_done=scanned,
+        scores_recorded=(root / data.PERSON_EDIT_RECORD).is_file(),
         mode=item.mode,
         elapsed_s=sum(row.seconds or 0.0 for row in item.stages if row.status == "done"),
         running_since=max((row.started_at for row in running if row.started_at), default=None),
@@ -438,11 +442,14 @@ class Estimate:
 
 def estimate(summaries: Iterable[data.RunSummary], mode: str) -> Estimate:
     """Median time and cost of the finished papers of ``mode`` among ``summaries`` (papers the pipeline made
-    from start to export: they have a ``final.md``, a recorded duration and a recorded cost)."""
+    from start to export: they have a ``final.md``, a recorded duration and a recorded cost). A paper made
+    again from the cache took seconds and cost nothing. That is not what a new paper takes, so it is left
+    out."""
     past = [
         item
         for item in summaries
         if item.mode == mode
+        and not item.from_cache
         and item.status == "completed"
         and item.has_final_md
         and item.duration_s is not None

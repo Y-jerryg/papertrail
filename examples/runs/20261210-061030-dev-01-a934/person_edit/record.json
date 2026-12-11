@@ -1,0 +1,156 @@
+{
+  "base_version_id": "O-v2",
+  "sentences_total": 81,
+  "sentences_changed": 24,
+  "gptzero": {
+    "whole": {
+      "first_draft": {
+        "ai": 1.0,
+        "mixed": 0.0,
+        "human": 0.0,
+        "words": 2031
+      },
+      "revised": {
+        "ai": 1.0,
+        "mixed": 0.0,
+        "human": 0.0,
+        "words": 1916
+      },
+      "edited": {
+        "ai": 0.886339,
+        "mixed": 0.113661,
+        "human": 0.0,
+        "words": 1880
+      }
+    },
+    "sections": {
+      "abstract": {
+        "first_draft": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 176
+        },
+        "revised": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 170
+        },
+        "edited": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 172
+        }
+      },
+      "introduction": {
+        "first_draft": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 423
+        },
+        "revised": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 389
+        },
+        "edited": {
+          "ai": 0.860344,
+          "mixed": 0.139656,
+          "human": 0.0,
+          "words": 366
+        }
+      },
+      "related_work": {
+        "first_draft": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 401
+        },
+        "revised": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 381
+        },
+        "edited": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 389
+        }
+      },
+      "methodology": {
+        "first_draft": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 478
+        },
+        "revised": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 461
+        },
+        "edited": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 447
+        }
+      },
+      "experiments": {
+        "first_draft": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 402
+        },
+        "revised": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 385
+        },
+        "edited": {
+          "ai": 0.000272,
+          "mixed": 0.999728,
+          "human": 0.0,
+          "words": 385
+        }
+      },
+      "conclusion": {
+        "first_draft": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 151
+        },
+        "revised": {
+          "ai": 1.0,
+          "mixed": 0.0,
+          "human": 0.0,
+          "words": 130
+        },
+        "edited": {
+          "ai": 0.886988,
+          "mixed": 0.113012,
+          "human": 0.0,
+          "words": 121
+        }
+      }
+    }
+  },
+  "about": {
+    "what": "A team member rewrote part of the final draft (version O-v2) by hand. edited.md is that text.",
+    "where_it_was_edited": "In Word, on an exported copy of the final draft: outside the app, so the app's checks (numbers, citations, terms, length, reading level, meaning) did not run on it.",
+    "sentences_changed": "Counted by comparing edited.md with version O-v2 sentence by sentence: 24 of its 81 sentences were rewritten (19 in the places the style checker points to, 5 elsewhere).",
+    "scores_first_draft_and_revised": "GPTZero API. The raw responses are kept with the evaluation run 20261207-162355-dev-01-8e63 (scores/gptzero/raw), whose first draft and version O-v2-v2 are byte for byte this paper's first draft and version O-v2.",
+    "scores_edited": "GPTZero API, as recorded by the team in its results form. No raw response is kept."
+  }
+}

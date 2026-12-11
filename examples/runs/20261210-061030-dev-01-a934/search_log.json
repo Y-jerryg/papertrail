@@ -1,0 +1,587 @@
+{
+  "stage_version": 1,
+  "requested_scout": "agent",
+  "used_scout": "agent",
+  "fallback": null,
+  "mode": "full",
+  "brief": {
+    "task_id": "DEV-01",
+    "area": "Short-horizon Bitcoin return and price-direction forecasting with machine learning",
+    "given_idea": null,
+    "target_venue": "ICAIF",
+    "year_from": 2018
+  },
+  "limits": {
+    "min_sources": 6,
+    "max_sources": 12,
+    "agent_tool_calls": 8,
+    "agent_recursion_limit": 25
+  },
+  "services": {
+    "semantic_scholar": "used for 4 search(es)",
+    "semantic_scholar_searches_answered": 4,
+    "arxiv": "used",
+    "single_source_note": null,
+    "s2_error": null
+  },
+  "venue": {
+    "target": "ICAIF",
+    "status": "relaxed",
+    "note": "Searched Semantic Scholar with venue ICAIF first, then without it (1 venue-filtered search(es), 3 repeated without the venue)."
+  },
+  "notices": [
+    "Venue filter ICAIF not applicable on arXiv; searching without it"
+  ],
+  "scripted_queries": null,
+  "queries": [
+    {
+      "n": 1,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin price prediction machine learning",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "venue": "ICAIF",
+        "limit": 10
+      },
+      "sent_query": "bitcoin price prediction machine learning",
+      "returned": 5,
+      "total": 5,
+      "ids": [
+        "93964c7d0655a2abc4b300ba7b5061066c12d98a",
+        "2237e11cfd9bfbfd70dd44081df98d528323ecd5",
+        "513d62375404d231183faab2ae815d699f86da3a",
+        "f5c65943c7a9febe2875336ba5b31abca26684fa",
+        "b767497226d37f15bb11e13302a3e74a5990aa11"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.002,
+      "venue": "applied",
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 2,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin return prediction machine learning",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "limit": 10
+      },
+      "sent_query": "bitcoin return prediction machine learning",
+      "returned": 10,
+      "total": 2911,
+      "ids": [
+        "06d24993796c7d41c418b8df385f7ae4a4cfb943",
+        "34b9354f03e315d4ae2d5414a5fecf2702f54cde",
+        "c3a36f60a4d98f404811ed486b9ea2cc7f63980a",
+        "9e16796329f18a0cb3119b27bc597be81a4d380a",
+        "9e78555d071f72226175f098b9eeb430540dee6b",
+        "375efa22171f84fecd358ae8f6a4547a0ffc38ee",
+        "91b8f5570831b219058a0c13ac2492f27e09d806",
+        "80a5c9bae300c86bbd748cf97951beded743f86e",
+        "1cff890efb115ffe4f75a6fa3ff244ff99ee0774",
+        "c05c7f195fe2945570824e552beea83d628d3abd"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.008,
+      "venue": "relaxed",
+      "relaxed_venue": true,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 3,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin direction prediction logistic machine learning",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "limit": 10
+      },
+      "sent_query": "bitcoin direction prediction logistic machine learning",
+      "returned": 10,
+      "total": 29412,
+      "ids": [
+        "765d69d574b8f6e5ffa25b7c286ecafaaf689c13",
+        "375efa22171f84fecd358ae8f6a4547a0ffc38ee",
+        "6ec62ff3c569c0f38355488c9f0c297627883e87",
+        "b293b02669d31e7e644a79e134ca298c3271a65c",
+        "18f1204a154f15a0496c62184677b4b2b0615f10",
+        "0c0aa83872644689334723f4f1845acba6f8c51b",
+        "c61e3b65b27184b7e5649df6727f787170aba377",
+        "67611c6966be3045da8dd61973dd8ba7fa39c527",
+        "aa083ad09445866b6b3b3077d41ec387664fa977",
+        "7074fbb899f6b4dff380cb8ac532de4a8100d821"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.013,
+      "venue": "relaxed",
+      "relaxed_venue": true,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 4,
+      "tool": "search_arxiv",
+      "service": "arxiv",
+      "query": "bitcoin return prediction",
+      "paper_id": null,
+      "filters": {
+        "category": "cs.LG",
+        "date_from": "2018",
+        "limit": 10
+      },
+      "sent_query": "abs:bitcoin AND abs:return AND abs:prediction AND cat:cs.LG AND submittedDate:[201801010000 TO 209912312359]",
+      "returned": 10,
+      "total": 18,
+      "ids": [
+        "ARXIV:2508.00078",
+        "ARXIV:2410.14532",
+        "ARXIV:2208.07254",
+        "ARXIV:2105.00707",
+        "ARXIV:2109.14789",
+        "ARXIV:2512.08124",
+        "ARXIV:2607.23370",
+        "ARXIV:2210.00883",
+        "ARXIV:2102.08189",
+        "ARXIV:2201.04699"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.019,
+      "venue": "not applicable on arXiv",
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 5,
+      "tool": "search_papers",
+      "service": "semantic_scholar",
+      "query": "bitcoin return forecast sentiment technical machine learning",
+      "paper_id": null,
+      "filters": {
+        "year_from": 2018,
+        "limit": 10
+      },
+      "sent_query": "bitcoin return forecast sentiment technical machine learning",
+      "returned": 10,
+      "total": 613,
+      "ids": [
+        "18e0320cf8385325c2635b74ae4d49e9a77b439e",
+        "a1585033f7b8ea60f0a18dad24f942c3ed4e9a4d",
+        "9e78555d071f72226175f098b9eeb430540dee6b",
+        "c05c7f195fe2945570824e552beea83d628d3abd",
+        "5191c25f861ccc44fec2b38e5486bdbc72de19de",
+        "66ddae2e789ffa38900a90431630024426ab6704",
+        "27f5761d0f499ef1a57391489f198adf6f779d98",
+        "c3a36f60a4d98f404811ed486b9ea2cc7f63980a",
+        "b7b653a0c824169ee139d0c69dec3219e2b23117",
+        "351677ae147d72d131e3d718d2824ed3cb80157e"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.014,
+      "venue": "relaxed",
+      "relaxed_venue": true,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 6,
+      "tool": "get_paper",
+      "service": null,
+      "query": null,
+      "paper_id": "c05c7f195fe2945570824e552beea83d628d3abd",
+      "filters": {},
+      "sent_query": null,
+      "returned": 1,
+      "total": null,
+      "ids": [
+        "c05c7f195fe2945570824e552beea83d628d3abd"
+      ],
+      "from_cache": true,
+      "elapsed_s": 0.003,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    },
+    {
+      "n": 7,
+      "tool": "get_paper",
+      "service": null,
+      "query": null,
+      "paper_id": "351677ae147d72d131e3d718d2824ed3cb80157e",
+      "filters": {},
+      "sent_query": null,
+      "returned": 1,
+      "total": null,
+      "ids": [
+        "351677ae147d72d131e3d718d2824ed3cb80157e"
+      ],
+      "from_cache": null,
+      "elapsed_s": 0.0,
+      "venue": null,
+      "relaxed_venue": false,
+      "error": null,
+      "refused": false
+    }
+  ],
+  "candidates": 40,
+  "selection": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "ids": [
+          "375efa22171f84fecd358ae8f6a4547a0ffc38ee",
+          "0c0aa83872644689334723f4f1845acba6f8c51b",
+          "18f1204a154f15a0496c62184677b4b2b0615f10",
+          "a1585033f7b8ea60f0a18dad24f942c3ed4e9a4d",
+          "5191c25f861ccc44fec2b38e5486bdbc72de19de",
+          "66ddae2e789ffa38900a90431630024426ab6704",
+          "c05c7f195fe2945570824e552beea83d628d3abd",
+          "351677ae147d72d131e3d718d2824ed3cb80157e"
+        ],
+        "kinds": [
+          "method",
+          "method",
+          "evaluation",
+          "method",
+          "method",
+          "method",
+          "method",
+          "evaluation"
+        ],
+        "note": "I relaxed the venue constraint after the ICAIF search returned fewer than five clearly relevant Bitcoin papers; the final set emphasizes 2018+ Bitcoin return/direction forecasting papers, including recent work.",
+        "valid_ids": [
+          "375efa22171f84fecd358ae8f6a4547a0ffc38ee",
+          "0c0aa83872644689334723f4f1845acba6f8c51b",
+          "18f1204a154f15a0496c62184677b4b2b0615f10",
+          "a1585033f7b8ea60f0a18dad24f942c3ed4e9a4d",
+          "5191c25f861ccc44fec2b38e5486bdbc72de19de",
+          "66ddae2e789ffa38900a90431630024426ab6704",
+          "c05c7f195fe2945570824e552beea83d628d3abd",
+          "351677ae147d72d131e3d718d2824ed3cb80157e"
+        ],
+        "unknown_ids": [],
+        "duplicate_ids": [],
+        "composition": {
+          "method": 6,
+          "survey": 0,
+          "evaluation": 2,
+          "dataset": 0,
+          "other": 0
+        },
+        "hard_problems": [],
+        "soft_problems": [],
+        "outcome": "accepted",
+        "warnings": []
+      }
+    ],
+    "note": "I relaxed the venue constraint after the ICAIF search returned fewer than five clearly relevant Bitcoin papers; the final set emphasizes 2018+ Bitcoin return/direction forecasting papers, including recent work.",
+    "warnings": [],
+    "composition": {
+      "method": 6,
+      "survey": 0,
+      "evaluation": 2,
+      "dataset": 0,
+      "other": 0
+    },
+    "papers": [
+      {
+        "key": "S01",
+        "paper_id": "375efa22171f84fecd358ae8f6a4547a0ffc38ee",
+        "aliases": [],
+        "kind": "method",
+        "year": 2021,
+        "title": "Predicting the bitcoin return direction with logistic, discriminant analysis and machine learning classification techniques",
+        "reason": "The abstract says it predicts Bitcoin return direction with logistic, discriminant analysis, and machine learning classification techniques, making it a direct fit for short-horizon direction forecasting."
+      },
+      {
+        "key": "S02",
+        "paper_id": "0c0aa83872644689334723f4f1845acba6f8c51b",
+        "aliases": [],
+        "kind": "method",
+        "year": 2021,
+        "title": "An Accurate Bitcoin Price Prediction using logistic regression with LSTM Machine Learning model",
+        "reason": "The paper explicitly combines logistic regression with an LSTM to predict Bitcoin prices and frames the work around extracting abnormal profits in the Bitcoin market."
+      },
+      {
+        "key": "S03",
+        "paper_id": "18f1204a154f15a0496c62184677b4b2b0615f10",
+        "aliases": [],
+        "kind": "evaluation",
+        "year": 2024,
+        "title": "Deep learning for Bitcoin price direction prediction: models and trading strategies empirically compared",
+        "reason": "Its abstract states that it compares deep learning models for Bitcoin price direction prediction and evaluates the profitability of the resulting trading strategies."
+      },
+      {
+        "key": "S04",
+        "paper_id": "a1585033f7b8ea60f0a18dad24f942c3ed4e9a4d",
+        "aliases": [
+          "ARXIV:2410.14532"
+        ],
+        "kind": "method",
+        "year": 2024,
+        "title": "Using Sentiment and Technical Analysis to Predict Bitcoin with Machine Learning",
+        "reason": "This preprint focuses on using sentiment and technical analysis to predict Bitcoin with machine learning, matching the brief's feature-driven short-horizon forecasting theme."
+      },
+      {
+        "key": "S05",
+        "paper_id": "5191c25f861ccc44fec2b38e5486bdbc72de19de",
+        "aliases": [],
+        "kind": "method",
+        "year": 2023,
+        "title": "Predicting Bitcoin Trends Through Machine Learning Using Sentiment Analysis with Technical Indicators",
+        "reason": "The title and abstract indicate a sentiment-analysis-plus-technical-indicators approach to predicting Bitcoin trends, which is squarely about price-direction forecasting."
+      },
+      {
+        "key": "S06",
+        "paper_id": "66ddae2e789ffa38900a90431630024426ab6704",
+        "aliases": [],
+        "kind": "method",
+        "year": 2023,
+        "title": "Impact Machine Learning Classification And Technical Indicators, Forecast The Direction Of Bitcoin",
+        "reason": "The abstract says it assesses machine-learning classifiers with technical indicators to forecast Bitcoin direction, providing a concrete benchmark-style method paper."
+      },
+      {
+        "key": "S07",
+        "paper_id": "c05c7f195fe2945570824e552beea83d628d3abd",
+        "aliases": [],
+        "kind": "method",
+        "year": 2025,
+        "title": "Google trend index as an investor sentiment proxy in cryptomarket: nonlinear relationships with cryptomarket and predicting bitcoin returns with machine learning approach",
+        "reason": "The abstract metadata identifies Bitcoin return prediction with a machine-learning approach using Google Trends as a sentiment proxy, relevant to return forecasting even though the full abstract was unavailable."
+      },
+      {
+        "key": "S08",
+        "paper_id": "351677ae147d72d131e3d718d2824ed3cb80157e",
+        "aliases": [],
+        "kind": "evaluation",
+        "year": 2025,
+        "title": "Technical Analysis Meets Machine Learning: Bitcoin Evidence",
+        "reason": "The full abstract compares LightGBM and LSTM against technical-analysis trading rules on Bitcoin and reports cumulative returns, making it a recent empirical evaluation."
+      }
+    ]
+  },
+  "agent": {
+    "model_turns": 8,
+    "tool_calls_used": 7,
+    "tool_calls_budget": 8,
+    "recursion_limit": 25,
+    "stopped_by_code_after_selection": true,
+    "elapsed_s": 0.143,
+    "failure": null,
+    "failure_kind": null,
+    "transcript_file": "scout_agent_messages.json",
+    "turns": [
+      {
+        "turn": 1,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin price prediction machine learning",
+              "year_from": 2018,
+              "venue": "ICAIF",
+              "limit": 10
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 2,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin return prediction machine learning",
+              "year_from": 2018,
+              "limit": 10
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 3,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin direction prediction logistic machine learning",
+              "year_from": 2018,
+              "limit": 10
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 4,
+        "tool_calls": [
+          {
+            "name": "search_arxiv",
+            "args": {
+              "query": "bitcoin return prediction",
+              "category": "cs.LG",
+              "date_from": "2018",
+              "limit": 10
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 5,
+        "tool_calls": [
+          {
+            "name": "search_papers",
+            "args": {
+              "query": "bitcoin return forecast sentiment technical machine learning",
+              "year_from": 2018,
+              "limit": 10
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 6,
+        "tool_calls": [
+          {
+            "name": "get_paper",
+            "args": {
+              "paper_id": "c05c7f195fe2945570824e552beea83d628d3abd"
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 7,
+        "tool_calls": [
+          {
+            "name": "get_paper",
+            "args": {
+              "paper_id": "351677ae147d72d131e3d718d2824ed3cb80157e"
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      },
+      {
+        "turn": 8,
+        "tool_calls": [
+          {
+            "name": "select_papers",
+            "args": {
+              "selections": [
+                {
+                  "paper_id": "375efa22171f84fecd358ae8f6a4547a0ffc38ee",
+                  "reason": "The abstract says it predicts Bitcoin return direction with logistic, discriminant analysis, and machine learning classification techniques, making it a direct fit for short-horizon direction forecasting.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "0c0aa83872644689334723f4f1845acba6f8c51b",
+                  "reason": "The paper explicitly combines logistic regression with an LSTM to predict Bitcoin prices and frames the work around extracting abnormal profits in the Bitcoin market.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "18f1204a154f15a0496c62184677b4b2b0615f10",
+                  "reason": "Its abstract states that it compares deep learning models for Bitcoin price direction prediction and evaluates the profitability of the resulting trading strategies.",
+                  "kind": "evaluation"
+                },
+                {
+                  "paper_id": "a1585033f7b8ea60f0a18dad24f942c3ed4e9a4d",
+                  "reason": "This preprint focuses on using sentiment and technical analysis to predict Bitcoin with machine learning, matching the brief's feature-driven short-horizon forecasting theme.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "5191c25f861ccc44fec2b38e5486bdbc72de19de",
+                  "reason": "The title and abstract indicate a sentiment-analysis-plus-technical-indicators approach to predicting Bitcoin trends, which is squarely about price-direction forecasting.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "66ddae2e789ffa38900a90431630024426ab6704",
+                  "reason": "The abstract says it assesses machine-learning classifiers with technical indicators to forecast Bitcoin direction, providing a concrete benchmark-style method paper.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "c05c7f195fe2945570824e552beea83d628d3abd",
+                  "reason": "The abstract metadata identifies Bitcoin return prediction with a machine-learning approach using Google Trends as a sentiment proxy, relevant to return forecasting even though the full abstract was unavailable.",
+                  "kind": "method"
+                },
+                {
+                  "paper_id": "351677ae147d72d131e3d718d2824ed3cb80157e",
+                  "reason": "The full abstract compares LightGBM and LSTM against technical-analysis trading rules on Bitcoin and reports cumulative returns, making it a recent empirical evaluation.",
+                  "kind": "evaluation"
+                }
+              ],
+              "note": "I relaxed the venue constraint after the ICAIF search returned fewer than five clearly relevant Bitcoin papers; the final set emphasizes 2018+ Bitcoin return/direction forecasting papers, including recent work."
+            }
+          }
+        ],
+        "text": "",
+        "cost_usd": 0.0,
+        "cache_hit": true,
+        "status": "ok",
+        "input_tokens": null,
+        "cached_input_tokens": null,
+        "output_tokens": null
+      }
+    ]
+  },
+  "cost_usd": 0.0,
+  "model_calls": 8,
+  "cache_hits": 8,
+  "elapsed_s": 2.076
+}

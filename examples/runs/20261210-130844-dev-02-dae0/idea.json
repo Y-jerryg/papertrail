@@ -1,0 +1,44 @@
+{
+  "idea": {
+    "id": "I3",
+    "title": "Leakage-safe test of sentiment value",
+    "one_line": "After leakage-safe evaluation, public sentiment features will add little or no directional forecasting value beyond price-based features alone.",
+    "gap": "The sentiment-oriented papers show mixed or weak-to-moderate predictive relationships, but they do not isolate whether sentiment features help only when the evaluation is leakage-safe and the tuning is confined to past data. The evidence suggests sentiment can be predictive, yet it leaves open whether reported improvements are robust under a disciplined temporal split and compared with a non-sentiment baseline (E04-5, E05-3, E06-3, E06-4, E07-2).",
+    "gap_evidence_ids": [
+      "E04-5",
+      "E05-3",
+      "E06-3",
+      "E06-4",
+      "E07-2"
+    ],
+    "method_sketch": "Assemble a public dataset combining Bitcoin daily prices with publicly available sentiment signals from sources used in the literature, such as Reddit or news archives, restricted to timestamps that are strictly prior to each prediction time. Evaluate a sentiment-augmented model and a price-only model under walk-forward splits with embargoed test windows and nested tuning. Focus on whether sentiment contributes incremental directional value once temporal leakage is controlled, rather than on maximizing headline accuracy.",
+    "planned_evaluation": "Use public Bitcoin price data plus public Reddit/news sentiment sources, aligned by publication time. Compare price-only versus price-plus-sentiment models across walk-forward folds with embargo, and include random-walk and majority-class baselines. Report directional metrics and the difference in performance between the two feature sets, with statistical comparison across folds if feasible. The claim is supported if sentiment does not improve out-of-sample direction metrics over price-only models; it is refuted if the sentiment-augmented models consistently outperform with leakage controlled.",
+    "risks": [
+      "Public sentiment timestamps may be noisy or delayed, making leakage-safe alignment difficult.",
+      "Sentiment effects may be horizon-dependent, so a null result at one horizon may not generalize.",
+      "This question may overlap with prior sentiment papers that already report mixed or controversial benefits, reducing the novelty of the conclusion."
+    ],
+    "novelty": {
+      "queries": [
+        "bitcoin sentiment test dataset",
+        "bitcoin walk forward leakage"
+      ],
+      "closest_prior": [
+        "S20",
+        "S06",
+        "S05"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S20 directly targets whether sentiment-derived textual signals add forecasting value versus price-based features by outperforming fusion models, and it reports daily aggregation and backtesting across regimes—this overlaps with your goal of assessing incremental directional utility. However, the abstract does not mention leakage-safe construction (strictly pre-timestamp features, embargoed test windows, nested tuning) or a conditional “sentiment adds little beyond price alone” conclusion under explicit leakage controls. S05 and S06 use social/news sentiment to predict returns/price movements, but they similarly do not emphasize leakage-safe evaluation or an incremental comparison that controls temporal leakage and quantifies added directional value beyond price-only baselines under walk-forward/embargo protocols.",
+      "score": 3
+    },
+    "origin": "user_refined"
+  },
+  "chosen_by": "auto",
+  "method": "auto_rule",
+  "reason": "highest novelty score (3/5) among the 3 candidate(s) not judged likely_already_done",
+  "novelty_claim_forbidden": false,
+  "warnings": [],
+  "candidates_sha256": "8ef9f2340844db7f7e8fbc1caa25f0ccf79c49d75fe9ae5e5a6093c10a6aa6ec",
+  "chosen_at": "2026-12-10T13:09:30.163829Z"
+}

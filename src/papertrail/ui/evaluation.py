@@ -680,6 +680,78 @@ def readers_section() -> None:
         st.caption(f"Limits: {score['limits']}.")
 
 
+# =========================================================================== a person's edit
+PERSON_EDIT_TAB = "First draft, revision and a person's edit"
+#: One colour per moment, light to dark: first draft, automatic revision, the person's edit.
+PERSON_EDIT_COLORS = ("#C9D1DE", "#7D93BD", "#1F3566")
+SCAN_TOOLS_TAB = "Scan a text yourself"
+
+
+def share_text(value: float) -> str:
+    """A 0-1 probability as a percentage that keeps a small value visible: 1 -> "100%", 0.886 -> "88.6%",
+    0.000272 -> "0.03%"."""
+    percent = 100 * value
+    if percent == round(percent):
+        return f"{percent:.0f}%"
+    return f"{percent:.2f}%" if percent < 0.1 else f"{percent:.1f}%"
+
+
+def person_edit_section(edit: data.PersonEdit) -> None:
+    """What GPTZero said about the paper at three moments: as first written, after the automatic revision,
+    and after a person rewrote part of it. Figures only; no colour says whether a change is good."""
+    st.markdown(
+        f"A team member rewrote **{edit.sentences_changed} of the {edit.sentences_total} sentences** in a "
+        "copy of the final draft, in their own words, starting from the places the style checker points to "
+        "(*Edit it yourself* lists them). GPTZero scored the whole paper at each moment."
+    )
+    previous: float | None = None
+    for column, (key, title) in zip(st.columns(3), data.PERSON_EDIT_STAGES, strict=True):
+        score = edit.whole[key]
+        change = None if previous is None else 100 * (score.ai - previous)
+        delta = None if change is None or abs(change) < 0.05 else f"{change:+.1f} points"
+        with column:
+            st.metric(title, f"{share_text(score.ai)} AI", delta=delta, delta_color="off")
+            words = f"{score.words:,} words · " if score.words is not None else ""
+            st.caption(f"{words}mixed {share_text(score.mixed)} · human {share_text(score.human)}")
+        previous = score.ai
+    # Numbered names keep the three bars of a section in the order of the three moments.
+    titles = [f"{number}. {title}" for number, (_, title) in enumerate(data.PERSON_EDIT_STAGES, start=1)]
+    rows: dict[str, list[Any]] = {"Section": []}
+    for title in titles:
+        rows[title] = []
+    table: list[dict[str, str]] = []
+    last = data.PERSON_EDIT_STAGES[-1][0]
+    for section, scores in edit.sections.items():
+        name = wording.section_title(section)
+        rows["Section"].append(name)
+        line = {"Section": name}
+        for name_of_bar, (key, title) in zip(titles, data.PERSON_EDIT_STAGES, strict=True):
+            rows[name_of_bar].append(round(100 * scores[key].ai, 2))
+            line[f"{title}: AI"] = share_text(scores[key].ai)
+        line["After the edit: mixed"] = share_text(scores[last].mixed)
+        line["After the edit: GPTZero's label"] = scores[last].label
+        table.append(line)
+    st.markdown("**Section by section** (GPTZero's AI probability, in percent)")
+    st.bar_chart(
+        rows,
+        x="Section",
+        y=titles,
+        color=list(PERSON_EDIT_COLORS),
+        stack=False,
+        sort=False,
+        y_label="AI probability (%)",
+        height=300,
+    )
+    st.dataframe(table, hide_index=True, width="stretch")
+    st.caption(
+        "GPTZero gives a text three probabilities: AI, mixed and human; its label is the largest of them. "
+        + wording.DETECTOR_CAUTION
+    )
+    if edit.text:
+        with st.expander("Read the paper as the person edited it"):
+            st.markdown(edit.text)
+
+
 # =========================================================================== the page
 def render() -> None:
     """The page (``ui/pages/evaluation.py`` calls this)."""
@@ -707,8 +779,26 @@ def render() -> None:
         common.start_link("See how far the paper is")
         return
     store = ref.store()
-    before, after, after_default, how = chosen_versions(store, catalog)
     st.markdown(f"#### {wording.DETECTOR_HEADING}")
+    edit = data.person_edit(ref.root)
+    if edit is None:
+        detector_tools(ref, store, catalog)
+    else:  # the recorded result first; the tools to scan other texts stay one click away
+        results, tools = st.tabs([PERSON_EDIT_TAB, SCAN_TOOLS_TAB])
+        with (
+            results,
+            common.guarded("Showing the person's edit", "Check person_edit/ of the paper's folder."),
+        ):
+            person_edit_section(edit)
+        with tools:
+            detector_tools(ref, store, catalog)
+    baseline_section(ref)
+    readers_section()
+
+
+def detector_tools(ref: data.RunRef, store: RunStore, catalog: data.VersionCatalog) -> None:
+    """GPTZero's scores of two versions of the paper, and everything needed to scan and record them."""
+    before, after, after_default, how = chosen_versions(store, catalog)
     show_flash()
     report: scans.ScanReport | None = None
     with common.guarded("Reading the detector scores", "Check scores/gptzero/ and scans/ of the paper."):
@@ -723,8 +813,6 @@ def render() -> None:
         statuses = scan_section(ref, store, catalog, before, after)
     with common.guarded("Preparing the scan form", "Reload the page."):
         advanced_form(ref, store, catalog, list(report.statuses) if report is not None else statuses)
-    baseline_section(ref)
-    readers_section()
 
 
 __all__ = ["ScreenshotError", "import_one", "render", "save_screenshot"]

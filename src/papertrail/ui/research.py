@@ -41,6 +41,8 @@ BRIEF_OK = "Your brief is complete."
 IDEAS_HEADING = "Ideas"
 PAPERS_HEADING = "Papers this draft rests on"
 NEW_LABEL = "**What is new:**"
+#: The fold that holds the choice of revision: the recommended one is used unless another is picked here.
+OTHER_REVISIONS_LABEL = "Advanced: other ways to revise"
 CHOSEN_BADGE = "✓ Chosen"
 DETAILS_LABEL = f"{wording.DETAILS}: the brief, internal names and the full activity log"
 ORIGIN_BADGES = {"user_given": "Your idea", "user_refined": "Your idea, refined"}
@@ -76,6 +78,12 @@ def fill_example(example: data.ExampleBrief) -> None:
     st.session_state[FIELDS["year_from"]] = str(brief.year_from) if brief.year_from else ""
     st.session_state[FIELDS["constraints"]] = "\n".join(brief.constraints)
     st.session_state[FIELDS["mode"]] = "quick"
+
+
+def depth_option(text: str) -> str:
+    """A depth option as a radio label: the dollar signs escaped, so that two amounts in one label are shown
+    as they are and not read as a formula."""
+    return text.replace("$", "\\$")
 
 
 def mode_help() -> str:
@@ -149,15 +157,22 @@ def brief_form(status: live.LiveStatus) -> None:
             wording.DEPTH_QUESTION,
             list(config.MODE_PARAMS),
             key=FIELDS["mode"],
-            format_func=lambda mode: progress.depth_text(state.estimate(mode)),
+            format_func=lambda mode: depth_option(progress.depth_text(state.estimate(mode))),
             help=mode_help(),
         )
-        st.radio(
-            wording.REVISION_QUESTION,
-            list(config.STYLE_STRATEGIES),
-            key=FIELDS["strategy"],
-            format_func=lambda s: wording.strategy_option(s, recommended=s == recommended),
+        current = st.session_state.get(FIELDS["strategy"], recommended)
+        st.markdown(
+            f"**{wording.REVISION_QUESTION}** "
+            f"{wording.strategy_option(current, recommended=current == recommended)}"
         )
+        with st.expander(OTHER_REVISIONS_LABEL, expanded=current != recommended):
+            st.radio(
+                wording.REVISION_QUESTION,
+                list(config.STYLE_STRATEGIES),
+                key=FIELDS["strategy"],
+                format_func=lambda s: wording.strategy_option(s, recommended=s == recommended),
+                label_visibility="collapsed",
+            )
         st.checkbox(
             wording.AUTO_PICK_LABEL,
             key=FIELDS["auto"],

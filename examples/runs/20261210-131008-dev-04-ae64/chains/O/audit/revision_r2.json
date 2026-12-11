@@ -1,0 +1,58 @@
+{
+  "chain": "O",
+  "round": 2,
+  "parent_id": "O-v1",
+  "prompt": "revision_audit@v1",
+  "model": "openai:gpt-5.4-nano",
+  "pairs": [
+    {
+      "pair_id": "1",
+      "target": "section:conclusion",
+      "kind": "section",
+      "soft_flags": [],
+      "before": "Reliable attribution matters because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17]. This study therefore asks a direct question: does the proposed metric track the support status that people actually see when they inspect cited passages? If it does, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores.\n\nThe analysis will also yield a claim-level error taxonomy that separates fully supported, partially supported, unsupported, and mismatched citations. That taxonomy should help distinguish cases where the retrieval step failed, cases where the citation was attached to the wrong statement, and cases where generation introduced unsupported content. Taken together, this claim-level perspective should make it easier to pinpoint whether a failure is best addressed through retrieval, citation selection, or generation changes.",
+      "after": "Reliable attribution is important because citation errors can undermine trust and leave readers with misplaced confidence in retrieval-augmented systems, and accurate citations are central to guiding readers toward evidence [@S01; @S17]. The proposed metric should therefore be assessed against the support status that people actually see when they inspect cited passages. If it tracks that judgment well, it can serve as a more diagnostic way to audit cited RAG outputs than coarse citation-quality scores.\n\nThe analysis will also yield a claim-level error taxonomy that separates fully supported, partially supported, unsupported, and mismatched citations. That taxonomy should help distinguish cases where the retrieval step failed, cases where the citation was attached to the wrong statement, and cases where generation introduced unsupported content. Taken together, this claim-level perspective should make it easier to pinpoint whether a failure is best addressed through retrieval, citation selection, or generation changes.",
+      "outcome": "fail",
+      "record": {
+        "auditor": "revision",
+        "target": "section:conclusion",
+        "verdict": "fail",
+        "issues": [
+          "Shifted framing from the study asking a direct yes/no question about whether the metric tracks user-visible support status to a more general prescription that the metric should be assessed against that judgment."
+        ],
+        "reason": null,
+        "checks": {
+          "meaning_preserved": false,
+          "citation_attachment_ok": true,
+          "fluency_ok": true
+        },
+        "model": "openai:gpt-5.4-nano",
+        "prompt_id": "revision_audit@v1"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt": "revision_audit@v1",
+      "cache_key": "96e4ac5e4d6d00c9a2b516f1dfb455dd46ffd9f3ace9be20cccd722205f6a10f",
+      "cache_hit": true,
+      "cost_usd": 0.0,
+      "problems": [],
+      "reply": {
+        "pairs": [
+          {
+            "pair_id": "Pair 1",
+            "meaning_preserved": false,
+            "citation_attachment_ok": true,
+            "fluency_ok": true,
+            "issues": [
+              "Shifted framing from the study asking a direct yes/no question about whether the metric tracks user-visible support status to a more general prescription that the metric should be assessed against that judgment."
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "problems_left": []
+}

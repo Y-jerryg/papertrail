@@ -1,0 +1,289 @@
+{
+  "title": "Cross-dataset transfer for Bitcoin AML graphs",
+  "terminology": {
+    "cross-dataset transfer evaluation setting": "cross-dataset transfer evaluation",
+    "shared training-and-testing workflow": "transfer pipeline",
+    "out-of-domain evaluation without adaptation": "zero-shot transfer",
+    "small-sample adaptation after transfer": "light fine-tuning",
+    "temporal graph model baseline": "temporal-GCN/LSTM baseline",
+    "graph encoder baseline family": "graph encoder baseline",
+    "feature-only comparator": "non-graph classifier baseline",
+    "subgraph aggregation step": "subgraph pooling",
+    "transaction-level benchmark graph": "Elliptic",
+    "address-level benchmark graph": "Elliptic++",
+    "labeled subgraph benchmark graph": "Elliptic2",
+    "ranking metric for class separation": "AUROC",
+    "precision-recall summary metric": "average precision",
+    "positive-class classification metric": "F1 on the illicit class",
+    "probability quality metric": "calibration"
+  },
+  "protected_terms": [
+    "Elliptic",
+    "Elliptic++",
+    "Elliptic2",
+    "Bitcoin",
+    "AML",
+    "GCN",
+    "LSTM",
+    "AUROC",
+    "F1",
+    "average precision",
+    "calibration"
+  ],
+  "sections": {
+    "introduction": {
+      "goal": "Motivate cross-dataset transfer as a missing evaluation for Bitcoin AML graph models and state the paper's central question.",
+      "claims": [
+        {
+          "id": "introduction-c1",
+          "section": "introduction",
+          "text": "Blockchain transaction data are useful for financial forensics because the ledger is open and immutable.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E01-1"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c2",
+          "section": "introduction",
+          "text": "Elliptic++ extends Elliptic with address-level data, and the associated paper evaluates fraud detection across multiple graph formulations.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E01-2",
+            "E01-3"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c3",
+          "section": "introduction",
+          "text": "Elliptic and Elliptic++ are widely used Bitcoin forensics benchmarks, but Elliptic++ has been shown to contain future information leakage under its original positional split.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E12-1",
+            "E12-2"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c4",
+          "section": "introduction",
+          "text": "We will study whether a model trained on one public Bitcoin AML dataset can transfer to another while preserving most of its advantage over within-dataset baselines.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "introduction-c5",
+          "section": "introduction",
+          "text": "We will align the task around shared licit and illicit targets and compare transfer under zero-shot and light fine-tuning settings.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "related_work": {
+      "goal": "Position the paper against the closest Bitcoin AML benchmarks and show that the gap is cross-dataset transfer rather than within-dataset prediction.",
+      "claims": [
+        {
+          "id": "related_work-c1",
+          "section": "related_work",
+          "text": "Temporal-GCN combines LSTM and GCN components to classify illicit Elliptic transactions using transaction features only and reports strong within-dataset gains on the same experimental setting.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E02-2",
+            "E02-4"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "related_work-c2",
+          "section": "related_work",
+          "text": "Our study differs by testing whether a temporal transaction model trained on one dataset remains effective when evaluated on a different public Bitcoin AML dataset.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "related_work-c3",
+          "section": "related_work",
+          "text": "Elliptic2 frames anti-money laundering as a subgraph problem and introduces a dataset of 122K labeled Bitcoin subgraphs in a much larger background graph.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E06-2",
+            "E06-3"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "related_work-c4",
+          "section": "related_work",
+          "text": "Our study differs by treating subgraph pooling as a transfer setting and asking whether a model trained on one graph granularity can generalize to another after minimal adaptation.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "related_work-c5",
+          "section": "related_work",
+          "text": "Recent work revisits Elliptic and Elliptic++ as benchmark datasets and shows that Elliptic++ requires leakage-resistant evaluation because its original split violates temporal order.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E12-1",
+            "E12-2"
+          ],
+          "support_status": "unverified"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "methodology": {
+      "goal": "Specify a controlled transfer-learning pipeline that isolates cross-dataset generalization from dataset-specific fitting.",
+      "claims": [
+        {
+          "id": "methodology-c1",
+          "section": "methodology",
+          "text": "We will build a common learning pipeline for transaction-level and, where possible, subgraph-level Bitcoin AML prediction using time-aware preprocessing and shared illicit-versus-licit labels.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c2",
+          "section": "methodology",
+          "text": "We will train the same encoder family on one dataset and evaluate it on another with zero-shot transfer and light fine-tuning, keeping the input feature family as aligned as the datasets allow.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c3",
+          "section": "methodology",
+          "text": "We will include a transaction-only temporal GCN/LSTM baseline and a graph encoder baseline so that transfer behavior, rather than feature engineering, is the main variable.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c4",
+          "section": "methodology",
+          "text": "We will add a simple pooling procedure for subgraph-level inputs when comparing transaction graphs with subgraph datasets such as Elliptic2.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "experiments": {
+      "goal": "Define the transfer evaluations, baselines, controls, and metrics that will test cross-dataset robustness.",
+      "claims": [
+        {
+          "id": "experiments-c1",
+          "section": "experiments",
+          "text": "We will evaluate transfer between Elliptic and Elliptic++ on transaction-level illicit prediction using AUROC, average precision, F1 on the illicit class, and calibration where probabilities are used.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c2",
+          "section": "experiments",
+          "text": "We will compare zero-shot transfer and few-shot fine-tuning against within-dataset training and testing on the same dataset.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c3",
+          "section": "experiments",
+          "text": "We will test a temporal-GCN/LSTM baseline, a recurrent GNN baseline, a GCN baseline, and a non-graph classifier trained on the same feature set.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c4",
+          "section": "experiments",
+          "text": "We will run a random-label or time-shuffled control to check whether any transfer gain comes from transferable structure rather than leakage or split artifacts.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c5",
+          "section": "experiments",
+          "text": "We expect transfer performance to drop relative to within-dataset training but remain materially above simple non-graph baselines if the learned representations capture reusable temporal and structural patterns.",
+          "kind": "hypothesis",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c6",
+          "section": "experiments",
+          "text": "If Elliptic2 is usable in the public release, we will perform a second transfer check from transaction graphs to labeled subgraphs after pooling.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        300,
+        400
+      ]
+    },
+    "conclusion": {
+      "goal": "Summarize the expected contribution as a transfer-oriented evaluation framework for Bitcoin AML models.",
+      "claims": [
+        {
+          "id": "conclusion-c1",
+          "section": "conclusion",
+          "text": "The paper will argue that cross-dataset transfer is a necessary complement to standard within-dataset benchmarking for Bitcoin AML graphs.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c2",
+          "section": "conclusion",
+          "text": "The paper will discuss how dataset mismatch, label-space alignment, and graph granularity affect whether learned AML signals transfer across benchmarks.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c3",
+          "section": "conclusion",
+          "text": "The paper will interpret strong transfer as evidence of reusable structure and weak transfer as evidence that current benchmarks may be too dataset-specific for claims of generalization.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c4",
+          "section": "conclusion",
+          "text": "The paper will provide practical guidance on evaluating future Bitcoin AML models under leakage-resistant and cross-dataset settings.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        120,
+        180
+      ]
+    }
+  }
+}

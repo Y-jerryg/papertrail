@@ -1,0 +1,89 @@
+{
+  "stage_version": 3,
+  "prompt": "evidence_extract@v1",
+  "model": "openai:gpt-5.4-nano",
+  "totals": {
+    "sources": 4,
+    "with_abstract": 4,
+    "returned": 18,
+    "kept": 18,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "kept_per_source_with_abstract": 4.5,
+    "all_kept_verbatim": true,
+    "cost_usd": 0.0
+  },
+  "per_source": [
+    {
+      "key": "S13",
+      "title": "A Machine Learning Approach For Bitcoin Forecasting",
+      "has_abstract": true,
+      "returned": 5,
+      "kept": 5,
+      "dropped": 0,
+      "evidence_ids": [
+        "E13-1",
+        "E13-2",
+        "E13-3",
+        "E13-4",
+        "E13-5"
+      ],
+      "cost_usd": 0.0,
+      "cache_hit": true,
+      "error": null
+    },
+    {
+      "key": "S14",
+      "title": "Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach",
+      "has_abstract": true,
+      "returned": 4,
+      "kept": 4,
+      "dropped": 0,
+      "evidence_ids": [
+        "E14-1",
+        "E14-2",
+        "E14-3",
+        "E14-4"
+      ],
+      "cost_usd": 0.0,
+      "cache_hit": true,
+      "error": null
+    },
+    {
+      "key": "S16",
+      "title": "Deep Probabilistic Modelling of Price Movements for High-Frequency Trading",
+      "has_abstract": true,
+      "returned": 4,
+      "kept": 4,
+      "dropped": 0,
+      "evidence_ids": [
+        "E16-1",
+        "E16-2",
+        "E16-3",
+        "E16-4"
+      ],
+      "cost_usd": 0.0,
+      "cache_hit": true,
+      "error": null
+    },
+    {
+      "key": "S20",
+      "title": "Market-Derived Financial Sentiment Analysis: Context-Aware Language Models for Crypto Forecasting",
+      "has_abstract": true,
+      "returned": 5,
+      "kept": 5,
+      "dropped": 0,
+      "evidence_ids": [
+        "E20-1",
+        "E20-2",
+        "E20-3",
+        "E20-4",
+        "E20-5"
+      ],
+      "cost_usd": 0.0,
+      "cache_hit": true,
+      "error": null
+    }
+  ],
+  "dropped": []
+}

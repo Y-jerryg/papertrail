@@ -12,6 +12,7 @@ Identifiers, internal step names and the per-model cost table are under Details.
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Sequence
 from typing import Any
@@ -33,6 +34,20 @@ SPEEDS = {"1x": 1.0, "2x": 2.0, "5x": 5.0, "20x": 20.0, "instant": 0.0}
 MAX_GAP_S = 2.0
 #: At most this many papers are listed at once (each row prepares its download); the search narrows the list.
 ROWS_SHOWN = 20
+#: The node of the events about the paper as a whole (``papertrail.graph.PIPELINE_NODE``): its first event
+#: comes before every step and its last one after them.
+WHOLE_PAPER_NODE = "pipeline"
+#: A step whose end is not in the saved record (the paper was stopped there).
+NOT_FINISHED = "not finished"
+#: Under the cost of a paper that was made again from saved model answers.
+FROM_CACHE = "from the cache"
+FROM_CACHE_FIRST = "from the cache (cost and model time are those of its first writing)"
+#: The step at which a paper stops to ask which idea to write about (``papertrail.graph``).
+IDEA_NODE = "pick_idea"
+#: Session key of a replay in progress: {"run_id", "phase"} with phase "waiting" (stopped at the idea
+#: choice) or "chosen" (the idea was chosen: play the rest).
+REPLAY_STATE = "_replay_state"
+REPLAY_OTHER_IDEA = "The saved paper was not written about this idea, so the replay cannot go on with it."
 HISTORY_HEADING = "Your papers"
 REPLAY_HEADING = "Replay a paper"
 
@@ -101,6 +116,14 @@ def ask_replay(run_id: str) -> None:
 ROW_COLUMNS = [5, 1.1, 1.3, 1.1, 1.2, 1.5]
 
 
+def from_cache_mark(item: data.RunSummary) -> str:
+    """The words on the row of a paper made again from saved model answers (empty for any other paper).
+    When its folder records what the answers first cost, the row shows that cost and model time."""
+    if not item.from_cache:
+        return ""
+    return FROM_CACHE_FIRST if item.first_cost_usd is not None else FROM_CACHE
+
+
 def paper_row(item: data.RunSummary) -> None:
     ref = data.find_run(item.run_id)
     title, cost, took, open_col, replay_col, download_col = st.columns(
@@ -114,10 +137,15 @@ def paper_row(item: data.RunSummary) -> None:
             method_text(item),
             f"{wording.mode_name(item.mode)} depth" if item.mode else "",
             "example" if item.origin == data.ORIGIN_EXAMPLES else "",
+            from_cache_mark(item),
         ]
         st.caption(" · ".join(part for part in parts if part))
-    cost.markdown(wording.money(item.cost_usd) if item.cost_usd is not None else "–")
+    first = item.from_cache and item.first_cost_usd is not None
+    money = item.first_cost_usd if first else item.cost_usd
+    cost.markdown(wording.money(money) if money is not None else "–")
     seconds = item.duration_s if item.duration_s is not None else item.stage_seconds
+    if first and item.first_seconds is not None:
+        seconds = item.first_seconds
     took.markdown(wording.duration(seconds) if seconds is not None else "–")
     open_col.button(
         wording.OPEN_LABEL,
@@ -191,7 +219,9 @@ def history() -> None:
         )
     st.caption(
         "Cost is what the paper's model calls cost (answers taken from the cache cost nothing). Time is the "
-        "time the last command that worked on the paper took."
+        f"time the last command that worked on the paper took. “{FROM_CACHE}” marks a paper that was made "
+        "again from saved model answers: the calls were paid for when the answers were first written, and "
+        "the row shows that cost and model time when the paper records them."
     )
     with st.expander(f"{wording.DETAILS}: every paper with its identifiers ({len(summaries)})"):
         st.dataframe(data.history_rows(summaries), hide_index=True, width="stretch")
@@ -344,52 +374,162 @@ def stage_result(ref: data.RunRef, node: str) -> str | None:
     return None
 
 
-def run_replay(ref: data.RunRef, speed: float) -> None:
+class _ReplayBox:
+    """One box of the replay: a step (or the paper as a whole) and whether the record has closed it."""
+
+    def __init__(self, stage: str, *, expanded: bool) -> None:
+        self.stage = stage
+        self.box: Any = st.status(stage, expanded=expanded, state="running")
+        self.said: str | None = None
+        self.running = True
+
+    def say(self, text: str | None) -> None:
+        if text and text != self.said:
+            self.box.markdown(text)
+            self.said = text
+
+    def close(self, what: str, state: str) -> None:
+        self.box.update(label=f"{self.stage}: {what}", state=state)
+        self.running = False
+
+    def reopen(self) -> None:
+        self.box.update(label=self.stage, state="running")
+        self.running = True
+
+
+def replay_pause_at(ref: data.RunRef, events: list[Any]) -> int | None:
+    """Where the replay stops for the reader to choose the idea: the first event of the step that chose it,
+    when the paper's folder has both the ideas and the choice the paper was written about. Else None."""
+    view = state.ideas(ref)
+    if view is None or view.choice is None or not view.ideas:
+        return None
+    return next((index for index, event in enumerate(events) if event.node == IDEA_NODE), None)
+
+
+def choose_replay_idea(run_id: str) -> None:
+    st.session_state[REPLAY_STATE] = {"run_id": run_id, "phase": "chosen"}
+
+
+def replay_idea_choice(ref: data.RunRef) -> None:
+    """The ideas as the paper saw them when it stopped to ask. A replay follows the saved paper, so only
+    the idea that paper went on with can be chosen."""
+    view = state.ideas(ref)
+    if view is None or view.choice is None:
+        return
+    chosen = view.choice.idea.id
+    st.info(
+        "**The replay is waiting for you**, as a new paper does at this step. These are the ideas "
+        "PaperTrail proposed and checked against existing work. Press "
+        f"**{wording.USE_IDEA_LABEL}** to go on. A replay follows the saved paper, so only the idea that "
+        "paper was written about can be chosen.",
+        icon=":material/pause_circle:",
+    )
+    for idea in view.ideas:
+        mine = idea.id == chosen
+        with st.container(border=True):
+            head = f"**{wording.idea_name(idea.id)}: {common.md_escape(idea.title)}**"
+            if mine and view.choice.chosen_by == "auto":
+                head += f" :blue-badge[★ {wording.SUGGESTED_BADGE}]"
+            st.markdown(head)
+            st.markdown(common.md_escape(idea.one_line))
+            gap = re.sub(r"\s*Evidence:\s*\.?\s*$", "", data.without_evidence_ids(idea.gap)).strip()
+            st.markdown(f"**What is new:** {common.md_escape(gap)}")
+            if idea.novelty is not None:
+                label, color = wording.novelty_label(idea.novelty.status)
+                score = f" {idea.novelty.score}/5" if idea.novelty.score is not None else ""
+                st.markdown(f"**How defensible is it?{score}** :{color}-badge[{label}]")
+            st.button(
+                wording.USE_IDEA_LABEL,
+                key=f"replay_choose_{idea.id}",
+                type="primary" if mine else "secondary",
+                disabled=not mine,
+                help="The replay goes on with this idea: plan, first draft, source check, revision."
+                if mine
+                else REPLAY_OTHER_IDEA,
+                on_click=choose_replay_idea if mine else None,
+                args=(ref.run_id,) if mine else None,
+            )
+            if not mine:
+                st.caption(REPLAY_OTHER_IDEA)
+
+
+def run_replay(ref: data.RunRef, speed: float, phase: str = "all") -> bool:
     """Show the paper's record again, step by step: one box per step under its plain name, with what was done
-    in sentences (:func:`papertrail.ui.wording.activity_text`) and what the step produced."""
+    in sentences (:func:`papertrail.ui.wording.activity_text`) and what the step produced. The paper as a
+    whole has one box, at the top: its first event opens it and its last one closes that same box, so it
+    is busy exactly as long as the steps under it. No box is left busy when the replay ends.
+
+    A paper stops once, to ask which idea to write about, and so does its replay (``phase``): "first" plays
+    up to that step and shows the ideas; "waiting" shows that first part again at once, still stopped;
+    "chosen" shows it at once and plays the rest. "all" never stops, and a record without a recorded choice
+    is always played that way. Returns True when the replay reached the end of the record."""
     events = state.events(ref)
     if not events:
         st.info("This paper has no record of its steps to replay.")
-        return
+        return True
+    pause = replay_pause_at(ref, events) if phase != "all" else None
+    if pause is None:
+        phase = "all"
+    stop = pause if pause is not None and phase in ("first", "waiting") else len(events)
+    shown_at_once = pause if pause is not None and phase in ("waiting", "chosen") else 0
     delays = data.replay_delays(events, speed=speed, max_gap_s=MAX_GAP_S)
     progress = st.progress(0.0, text="Replaying...")
-    box: Any = None
-    name: str | None = None
-    said: str | None = None
+    opened: list[_ReplayBox] = []
+    whole: _ReplayBox | None = None
+    step: _ReplayBox | None = None
     problems = 0
     for number, (event, delay) in enumerate(zip(events, delays, strict=True), start=1):
-        if delay > 0:
+        if number > stop:
+            break
+        if delay > 0 and number > shown_at_once:
             time.sleep(delay)
         stage = wording.stage_name(event.node, detailed=True)
-        if stage != name:
-            if box is not None:
-                box.update(expanded=False)
-            box = st.status(stage, expanded=True, state="running")
-            name, said = stage, None
-        text = wording.activity_text(event.data)
-        if text and text != said:
-            box.markdown(text)
-            said = text
+        if event.node == WHOLE_PAPER_NODE:
+            if whole is None:
+                whole = _ReplayBox(stage, expanded=False)
+                opened.append(whole)
+            elif event.type == "start" and not whole.running:  # the paper was continued later
+                whole.reopen()
+            current = whole
+        else:
+            if step is None or stage != step.stage:
+                if step is not None:
+                    step.box.update(expanded=False)
+                step = _ReplayBox(stage, expanded=True)
+                opened.append(step)
+            current = step
+        current.say(wording.activity_text(event.data))
         if event.type == "end":
             result = stage_result(ref, event.node)
             if result:
-                box.caption(result)
-            box.update(label=f"{stage}: done", state="complete")
+                current.box.caption(result)
+            current.close("done", "complete")
         elif event.type == "error":
             problems += 1
-            box.markdown(f"Stopped with a problem: {common.md_escape(event.message[:400])}")
-            box.update(label=f"{stage}: stopped with a problem", state="error")
+            current.box.markdown(f"Stopped with a problem: {common.md_escape(event.message[:400])}")
+            current.close("stopped with a problem", "error")
         elif event.type == "interrupt":
-            box.update(label=f"{stage}: {wording.WAITING_FOR_IDEA.lower()}", state="complete")
+            current.close(wording.WAITING_FOR_IDEA.lower(), "complete")
         progress.progress(number / len(events), text=f"{stage} · {number} of {len(events)}")
-    if box is not None:
-        box.update(expanded=False)
+    if step is not None:
+        step.box.update(expanded=False)
+    if stop < len(events):  # stopped at the choice of the idea: the paper's own box stays busy, as it was
+        progress.progress(
+            stop / len(events),
+            text=f"{wording.stage_name(IDEA_NODE, detailed=True)} · {wording.WAITING_FOR_IDEA.lower()}",
+        )
+        replay_idea_choice(ref)
+        return False
+    for item in opened:
+        if item.running:  # the record ends before this step does: say so instead of spinning for ever
+            item.close(NOT_FINISHED, "error")
     st.success(
         f"Replay finished: {len(events)} events"
         + (f", {wording.plural(problems, 'problem')}" if problems else "")
         + " shown from the paper's saved record. No model was called and nothing was spent."
     )
     st.button("Open this paper", key="replay_open", on_click=state.select_run, args=(ref.run_id,))
+    return True
 
 
 def replay() -> None:
@@ -440,9 +580,22 @@ def replay() -> None:
         f"{MAX_GAP_S:g} s are shortened). Click anything else on the page to stop."
     )
     clicked = st.button("Replay this paper", key="replay_start")
+    saved = st.session_state.get(REPLAY_STATE)
     if clicked or st.session_state.pop(REPLAY_NOW, False):
+        phase: str | None = "first"
+    elif isinstance(saved, dict) and saved.get("run_id") == ref.run_id:
+        phase = saved.get("phase") if saved.get("phase") in ("waiting", "chosen") else None
+    else:
+        phase = None
+    # A replay that is cut short (a click elsewhere while it plays) is over; one that waits for the idea
+    # stays on the page until the idea is chosen or another replay starts.
+    st.session_state[REPLAY_STATE] = None
+    if phase is not None:
+        finished = True
         with common.guarded("Replaying the paper", "Check events.jsonl of the paper's folder."):
-            run_replay(ref, SPEEDS[str(speed_name)])
+            finished = run_replay(ref, SPEEDS[str(speed_name)], phase)
+        if not finished:
+            st.session_state[REPLAY_STATE] = {"run_id": ref.run_id, "phase": "waiting"}
 
 
 # =========================================================================== the page

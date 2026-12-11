@@ -1,0 +1,64 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "methodology-p1",
+  "kind": "paragraph",
+  "section": "methodology",
+  "reason_codes": [
+    "format"
+  ],
+  "reasons": [
+    "format: the text contains triple quotes or a code fence"
+  ],
+  "original": "Our methodology will treat each cited answer as a sequence of atomic claims, where each claim is the smallest proposition that can be checked independently against the passages the model cited. We will annotate a citation-bearing RAG evaluation set by first splitting the response into these atomic claims and then linking each claim to the cited passages that were available to the model at generation time. This design assumes that a response can be decomposed into checkable units without changing the intended meaning, and that the cited passages are the appropriate evidence pool for judging support. We adopt this design to avoid the dilution that occurs when one supported statement and one unsupported statement are judged only at the paragraph level. The annotation protocol will remain explicit, and each claim-passage link will record whether the passage serves as direct support, partial support, or a distractor for the claim.",
+  "candidate": "\"\"\"Our methodology will treat each cited answer as a sequence of atomic claims, where each claim is the smallest proposition that can be checked independently against the passages the model cited. We will annotate a citation-bearing RAG evaluation set by first splitting the response into these atomic claims and then linking each claim to the cited passages that were available to the model at generation time. This design assumes that a response can be decomposed into checkable units without changing the intended meaning, and that the cited passages are the appropriate evidence pool for judging support. We adopt this design to avoid the dilution that occurs when one supported statement and one unsupported statement are judged only at the paragraph level. The annotation protocol will remain explicit, and each claim-passage link will record whether the passage is direct support, partial support, or a distractor for the claim.\"\"\"",
+  "findings": [
+    {
+      "category": "significance",
+      "rule": "significance",
+      "weight": 0.5,
+      "paragraph": 0,
+      "sentence": 4,
+      "match": "serves as",
+      "hint": "Drop the claim of importance or legacy and state the plain fact, with a simple verb such as is, are or has.",
+      "source": "wikipedia"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 148,
+        "words_after": 147,
+        "length_ratio": 0.993,
+        "fk_before": 16.76,
+        "fk_after": 16.67
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 3,
+      "total": 4,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 1.0,
+      "section_weighted_after": 0.5
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 1.0,
+  "style_after": 0.5,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "307e982dca91e734427b32ae8bc90988699a61d06bb7ffd7046f2f08ffd7bd95",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

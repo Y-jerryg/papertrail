@@ -1,0 +1,259 @@
+{
+  "stage_version": 1,
+  "prompts": {
+    "support_audit": "support_audit@v1",
+    "repair": "repair@v2",
+    "check_retry": "check_retry@v1"
+  },
+  "models": {
+    "judge": "openai:gpt-5.4-nano",
+    "writer": "openai:gpt-5.4-mini"
+  },
+  "batch_size": 8,
+  "novelty_claims_forbidden": false,
+  "draft_sha256": "715c2f858418f240fe66a3ddb6b56d1752dc902c285a7d94cb57b871b4ca11a3",
+  "v0_sha256": "4644663b95cc0975e9ad7dfa5bef9dd244cd1a0ba67616976c3f34c9c65c5dca",
+  "v0_strategy": "repair",
+  "summary": {
+    "sentences_draft": 75,
+    "cited_sentences_draft": 8,
+    "verdicts_draft": {
+      "supported": 8,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "errors_draft": {
+      "number_not_in_evidence": 2
+    },
+    "warnings_draft": {},
+    "problem_sentences": 2,
+    "repaired": 2,
+    "deleted": 0,
+    "deleted_in_repair_round": 0,
+    "deleted_in_final_check": 0,
+    "reaudited_sentences": 2,
+    "verdicts_reaudit": {
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "cited_sentences_v0": 8,
+    "verdicts_v0": {
+      "supported": 8,
+      "partial": 0,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "partial_flagged": 0,
+    "errors_v0": {},
+    "warnings_v0": {},
+    "words_draft_total": 2033,
+    "words_v0_total": 2031
+  },
+  "checks": {
+    "draft": {
+      "sentences": 75,
+      "cited_sentences": 8,
+      "failing_sentences": 2,
+      "errors": {
+        "number_not_in_evidence": 2
+      },
+      "warnings": {},
+      "findings": [
+        {
+          "sentence_id": "related_work-p1-s2",
+          "section": "related_work",
+          "text": "One 2024 study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03].",
+          "keys": [
+            "S03"
+          ],
+          "errors": [
+            {
+              "code": "number_not_in_evidence",
+              "message": "the number(s) 2024 appear in no evidence quote of the cited source(s) S03"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "sentence_id": "related_work-p2-s1",
+          "section": "related_work",
+          "text": "A more direct comparison appears in a 2025 note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+          "keys": [
+            "S08"
+          ],
+          "errors": [
+            {
+              "code": "number_not_in_evidence",
+              "message": "the number(s) 2025 appear in no evidence quote of the cited source(s) S08"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "v0": {
+      "sentences": 75,
+      "cited_sentences": 8,
+      "failing_sentences": 0,
+      "errors": {},
+      "warnings": {},
+      "findings": []
+    }
+  },
+  "repair": {
+    "sections": [
+      {
+        "section": "related_work",
+        "problem_ids": {
+          "P1": "related_work-p1-s2",
+          "P2": "related_work-p2-s1"
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "prompt": "repair@v2",
+            "cache_key": "fd55460c69a2b2940923780cb8c9287709f2fcb977ab8b1cdfba98e6336ce25a",
+            "cache_hit": true,
+            "cost_usd": 0.0,
+            "problems": [],
+            "reply": {
+              "items": [
+                {
+                  "item_id": "P1",
+                  "action": "rewrite",
+                  "text": "One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03]."
+                },
+                {
+                  "item_id": "P2",
+                  "action": "rewrite",
+                  "text": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08]."
+                }
+              ]
+            }
+          }
+        ],
+        "problems_left": []
+      }
+    ],
+    "items": [
+      {
+        "sentence_id": "related_work-p1-s2",
+        "section": "related_work",
+        "text": "One 2024 study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03].",
+        "keys": [
+          "S03"
+        ],
+        "problems": [
+          "the number(s) 2024 appear in no evidence quote of the cited source(s) S03"
+        ],
+        "error_codes": [
+          "number_not_in_evidence"
+        ],
+        "audit_verdict": "supported",
+        "audit_reason": "Supported by S03’s “combining Boruta feature selection… achieving an accuracy of 82.44%” and “generated an extraordinary annual return of 6654% when informed by higher-accuracy price-direction predictions.”",
+        "repair_action": "rewrite",
+        "rewrite": "One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03].",
+        "rewrite_problems": [],
+        "reaudit": [
+          {
+            "text": "One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03].",
+            "verdict": "supported",
+            "reason": "S03 states the study compares deep learning models with an ARIMA benchmark and then evaluates trading profitability (“predict Bitcoin price directions and the subsequent profitability of trading strategies based on these predictions” and “compares… and ARIMA (benchmark)”), reports the best combo accuracy (“achieving an accuracy of 82.44%”), and gives the long-and-short backtest return (“generated an extraordinary annual return of 6654%”).",
+            "target": "repair/related_work-p1-s2"
+          }
+        ],
+        "outcome": "repaired",
+        "reason": null,
+        "new_sentences": [
+          "One study compared several deep learning models with an ARIMA benchmark on Bitcoin direction prediction, and then used those forecasts to evaluate trading profitability in a backtest; it reported that the best feature-model combination reached 82.44% accuracy and that a long-and-short buy-and-sell approach produced an annual return of 6654% when driven by the stronger direction signals [@S03]."
+        ]
+      },
+      {
+        "sentence_id": "related_work-p2-s1",
+        "section": "related_work",
+        "text": "A more direct comparison appears in a 2025 note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+        "keys": [
+          "S08"
+        ],
+        "problems": [
+          "the number(s) 2025 appear in no evidence quote of the cited source(s) S08"
+        ],
+        "error_codes": [
+          "number_not_in_evidence"
+        ],
+        "audit_verdict": "supported",
+        "audit_reason": "Supported by S08’s description of comparing “Light… and… LSTM… and… EMA crossover… and… MACD+ADX.”",
+        "repair_action": "rewrite",
+        "rewrite": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+        "rewrite_problems": [],
+        "reaudit": [
+          {
+            "text": "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08].",
+            "verdict": "supported",
+            "reason": "S08 explicitly says it compares “two machine learning models-LightGBM and… LSTM” with “EMA crossover and… MACD+ADX” for “Bitcoin trading performance,” matching the sentence’s components, but the sentence does not claim any specific results beyond the described evaluation.",
+            "target": "repair/related_work-p2-s1"
+          }
+        ],
+        "outcome": "repaired",
+        "reason": null,
+        "new_sentences": [
+          "A more direct comparison appears in a note that evaluated Bitcoin trading performance using LightGBM and LSTM alongside EMA crossover and MACD+ADX rules [@S08]."
+        ]
+      }
+    ]
+  },
+  "final_deletions": [],
+  "words": {
+    "budgets": {
+      "abstract": [
+        150,
+        200
+      ],
+      "introduction": [
+        350,
+        450
+      ],
+      "related_work": [
+        350,
+        450
+      ],
+      "methodology": [
+        350,
+        450
+      ],
+      "experiments": [
+        300,
+        400
+      ],
+      "conclusion": [
+        120,
+        180
+      ]
+    },
+    "draft": {
+      "abstract": 176,
+      "introduction": 423,
+      "related_work": 403,
+      "methodology": 478,
+      "experiments": 402,
+      "conclusion": 151
+    },
+    "v0": {
+      "abstract": 176,
+      "introduction": 423,
+      "related_work": 401,
+      "methodology": 478,
+      "experiments": 402,
+      "conclusion": 151
+    }
+  },
+  "totals": {
+    "cost_usd": 0.0,
+    "model_calls": 3,
+    "cache_hits": 3,
+    "elapsed_s": 0.039
+  }
+}

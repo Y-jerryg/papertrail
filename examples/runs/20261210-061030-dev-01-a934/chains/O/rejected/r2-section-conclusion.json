@@ -1,0 +1,59 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 2,
+  "target": "section:conclusion",
+  "kind": "section",
+  "section": "conclusion",
+  "reason_codes": [
+    "no_gain"
+  ],
+  "reasons": [
+    "no_gain: the weighted style score of the conclusion section does not fall (2 -> 2)"
+  ],
+  "original": "This analysis separates forecasting skill from trading usefulness as two distinct outcomes for Bitcoin direction models. A strong classifier is not automatically useful in the market. The final discussion assesses whether the same signal remains economically meaningful once realistic frictions and abstention are introduced. It also summarizes how sensitive the trading interpretation is to the assumed transaction cost, slippage, sample period, and position-sizing rule.\n\nA model can be useful for prediction even if it does not generate a reliable trading edge after costs. If the signal performs well only in classification terms, directional accuracy alone is not sufficient evidence of tradable value. The broader contribution is an evaluation framework that places predictive quality and economic usefulness side by side, so future Bitcoin direction studies can report both without conflating them.",
+  "candidate": "This analysis separates forecasting skill from trading usefulness as two distinct outcomes for Bitcoin direction models. A strong classifier is not automatically useful in the market, and the final discussion assesses whether the same signal remains economically meaningful once realistic frictions and abstention are introduced. It also summarizes how sensitive the trading interpretation is to the assumed transaction cost, slippage, sample period, and position-sizing rule.\n\nA model can be useful for prediction even if it does not generate a reliable trading edge after costs. If the signal performs well only in classification terms, directional accuracy alone is not sufficient evidence of tradable value. The broader contribution is an evaluation framework that places predictive quality and economic usefulness side by side, so future Bitcoin direction studies can report both without conflating them.",
+  "findings": [
+    {
+      "category": "symmetry",
+      "rule": "sentence_length_uniform",
+      "weight": 2.0,
+      "paragraph": -1,
+      "sentence": -1,
+      "match": "sentence-length CV=0.27",
+      "hint": "Mix short and long sentences; do not pad or split artificially.",
+      "source": "v1"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 130,
+        "words_after": 131,
+        "length_ratio": 1.008,
+        "fk_before": 15.89,
+        "fk_after": 17.07
+      }
+    },
+    "citation_check": [],
+    "style": {
+      "section_weighted_before": 2.0,
+      "section_weighted_after": 2.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 2.0,
+  "style_after": 2.0,
+  "call": {
+    "prompt": "revise_targeted_section@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "d92db02f00e5d1ca12099a6f32b748c79c1fa914c083b07697f9d94bfb9fd19b",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}

@@ -74,6 +74,8 @@ def test_every_page_renders_on_a_copy_of_the_real_dev01_run(monkeypatch):
     at.selectbox(key="replay_run").set_value(REAL_RUN).run()
     at.select_slider(key="replay_speed").set_value("instant").run()
     at.button(key="replay_start").click().run()
+    for button in [b for b in at.button if str(b.key).startswith("replay_choose_") and not b.disabled]:
+        button.click().run()  # the replay stops to ask for the idea: choose the saved paper's
     assert_clean(at)
     events = store.read_events()
     assert any(f"Replay finished: {len(events)} events" in s.value for s in at.success)

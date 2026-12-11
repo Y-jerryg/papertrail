@@ -1,0 +1,45 @@
+{
+  "idea": {
+    "id": "I1",
+    "title": "Claim-level support for cited RAG answers",
+    "one_line": "A claim-level entailment score over cited passages will disagree with existing citation-quality measures on a substantial fraction of RAG outputs.",
+    "gap": "The retrieved papers assess citation quality, faithfulness, or support in general, but they do not isolate whether each generated claim is actually entailed by the cited passages at the claim level rather than only whether the citation seems relevant or the answer is globally better. E01-2 E01-3 E02-2 E02-4 E03-2 E03-4",
+    "gap_evidence_ids": [
+      "E01-2",
+      "E01-3",
+      "E02-2",
+      "E02-4",
+      "E03-2",
+      "E03-4"
+    ],
+    "method_sketch": "Use public RAG-style QA datasets with answers that include citations, or create a small benchmark by sampling existing citation-bearing outputs and manually splitting them into atomic claims. For each claim, retrieve the cited passages and run a pairwise support classifier or NLI model to decide whether the passage entails, contradicts, or does not address the claim. Compare this claim-level support score against simpler citation-recall-style scoring and against human labels on a small annotated subset. The procedure differs from the cited work by evaluating support for individual claims inside a response rather than only overall citation faithfulness or answer-level quality.",
+    "planned_evaluation": "Datasets: a public citation-bearing RAG benchmark if available, plus a small manually annotated sample drawn from public QA outputs with citations; use a subset of examples from the cited papers only if their data are public. Baselines: citation recall, FActScore-style support, and any available answer-level citation quality metric. Metrics: precision/recall/F1 for claim-support detection against human annotations, correlation with human judgment, and error analysis on unsupported claims. The claim is supported if the new claim-level score matches human support judgments better than the baselines and surfaces unsupported claims that the baselines miss.",
+    "risks": [
+      "Public datasets with explicit citations may be scarce, forcing a small custom annotation set.",
+      "An NLI model may be too weak or too biased toward lexical overlap, limiting gains over simpler metrics.",
+      "The idea may already be partly covered by existing citation-faithfulness or citation-recall evaluations, leaving only an incremental variant."
+    ],
+    "novelty": {
+      "queries": [
+        "citations evaluation benchmark",
+        "entailment model assessment"
+      ],
+      "closest_prior": [
+        "S02",
+        "S01",
+        "S03"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S02 (VeriCite) uses NLI to verify claims against evidence during a multi-stage RAG/citation pipeline, which strongly overlaps with claim-level entailment checking of cited passages. However, the idea’s novelty is explicitly to *evaluate* claim-level support scores and compare them against citation-recall/faithfulness measures on a substantial fraction of RAG outputs, including an analysis showing disagreement with existing citation-quality metrics—whereas S02 is framed as improving citation quality rather than introducing a benchmarked claim-support scoring evaluation methodology. S01 (citation faithfulness vs correctness) and S03 (regenerate until statements are supported by citations) are also about citation verification at the statement level, but their abstractions emphasize post-rationalization/faithfulness or retrieval-argumentation/regeneration rather than a systematic claim-splitting and claim-level entailment scoring framework for benchmarking and metric comparison.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  "chosen_by": "auto",
+  "method": "auto_rule",
+  "reason": "highest novelty score (3/5) among the 3 candidate(s) not judged likely_already_done; tie with I2, I3, the earlier candidate wins",
+  "novelty_claim_forbidden": false,
+  "warnings": [],
+  "candidates_sha256": "1621ab168a03b535f190ea2afb55b25f456234660d819dbc07b0f60ff0717feb",
+  "chosen_at": "2026-12-10T13:10:54.039746Z"
+}

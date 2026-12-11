@@ -200,6 +200,13 @@ class RunSummary:
     brief: Brief | None = None
     title: str | None = None  # the paper's title, once it is planned
     strategy: str | None = None  # the revision of the paper's pipeline (report.json, else pipeline.json)
+    #: Every model call of the command that finished the paper was answered from the cache (report.json):
+    #: the paper was made again from saved answers, so its cost and time say nothing about a new paper.
+    from_cache: bool = False
+    #: For such a paper, when its folder says so (``rebuild.json``): what its model answers cost and how
+    #: much model time they took when they were first written.
+    first_cost_usd: float | None = None
+    first_seconds: float | None = None
 
     @property
     def topic(self) -> str:
@@ -272,6 +279,37 @@ def run_strategy(root: Path) -> str | None:
     )
 
 
+def _answered_from_the_cache(root: Path) -> bool:
+    """True when ``report.json`` counts at least one model call and every one of them as a cache hit."""
+    path = root / FINALIZE_REPORT_FILE
+    if not path.is_file():
+        return False
+    try:
+        report: Any = json.loads(path.read_bytes().decode("utf-8-sig"))
+    except (OSError, ValueError):
+        return False
+    totals = report.get("totals") if isinstance(report, dict) else None
+    if not isinstance(totals, dict):
+        return False
+    calls, hits = totals.get("model_calls"), totals.get("cache_hits")
+    return isinstance(calls, int) and isinstance(hits, int) and calls > 0 and hits == calls
+
+
+REBUILD_FILE = "rebuild.json"
+
+
+def _first_written(root: Path, name: str) -> float | None:
+    """A figure of ``rebuild.json`` (what a paper made again from the cache cost when first written)."""
+    path = root / REBUILD_FILE
+    if not path.is_file():
+        return None
+    try:
+        value = json.loads(path.read_bytes().decode("utf-8-sig")).get(name)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
+
+
 def run_summary(ref: RunRef) -> RunSummary:
     """One row of the run history (manifest, chains, final.md); a manifest that cannot be read gives a row
     that says so instead of failing the whole table."""
@@ -324,6 +362,9 @@ def run_summary(ref: RunRef) -> RunSummary:
         brief=manifest.brief,
         title=_json_field(root / PLAN_FILE, "title"),
         strategy=run_strategy(root),
+        from_cache=_answered_from_the_cache(root),
+        first_cost_usd=_first_written(root, "first_cost_usd"),
+        first_seconds=_first_written(root, "first_model_seconds"),
     )
 
 
@@ -1618,6 +1659,15 @@ class StyleExample:
     match: str
     hint: str
     weight: float
+    paragraph: int = -1  # 0-based paragraph of the section; -1: the flag is about the section as a whole
+    sentence: int = -1  # 0-based sentence of that paragraph; -1: none
+
+
+def _index(value: Any) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return -1
 
 
 def style_score_file(chain: str, version_id: str) -> str:
@@ -1645,9 +1695,96 @@ def style_examples(store: RunStore, chain: str, version_id: str) -> list[StyleEx
                         match=str(item.get("match", "")),
                         hint=str(item.get("hint", "")),
                         weight=float(item.get("weight") or 0),
+                        paragraph=_index(item.get("paragraph")),
+                        sentence=_index(item.get("sentence")),
                     )
                 )
     return examples
+
+
+# =========================================================================== a person's edit and its scores
+PERSON_EDIT_DIR = "person_edit"
+PERSON_EDIT_RECORD = f"{PERSON_EDIT_DIR}/record.json"
+PERSON_EDIT_TEXT = f"{PERSON_EDIT_DIR}/edited.md"
+#: The three texts of the comparison, in order: (key in the record, what the pages call it).
+PERSON_EDIT_STAGES = (
+    ("first_draft", "First draft"),
+    ("revised", "After the automatic revision"),
+    ("edited", "After the person's edit"),
+)
+
+
+@dataclass(frozen=True)
+class DetectorScore:
+    """GPTZero's three probabilities for one text (0-1) and its word count."""
+
+    ai: float
+    mixed: float
+    human: float
+    words: int | None = None
+
+    @property
+    def label(self) -> str:
+        """The class with the highest probability, as GPTZero names it."""
+        return max((("AI", self.ai), ("Mixed", self.mixed), ("Human", self.human)), key=lambda x: x[1])[0]
+
+
+@dataclass(frozen=True)
+class PersonEdit:
+    """A person's rewrite of the final draft, kept with the paper (``person_edit/``): how much was rewritten
+    and what GPTZero said about the first draft, the automatic revision and the person's text."""
+
+    base_version_id: str
+    sentences_total: int
+    sentences_changed: int
+    whole: Mapping[str, DetectorScore]  # stage key -> score of the whole paper
+    sections: Mapping[str, Mapping[str, DetectorScore]]  # section -> stage key -> score
+    text: str | None  # the edited paper (markdown), when it is kept too
+
+
+def _detector_score(value: Any) -> DetectorScore | None:
+    if not isinstance(value, dict):
+        return None
+    try:
+        words = value.get("words")
+        return DetectorScore(
+            ai=float(value["ai"]),
+            mixed=float(value["mixed"]),
+            human=float(value["human"]),
+            words=int(words) if words is not None else None,
+        )
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def person_edit(root: Path) -> PersonEdit | None:
+    """The person's edit kept in the paper's folder, or None when there is none or it cannot be read."""
+    path = root / PERSON_EDIT_RECORD
+    if not path.is_file():
+        return None
+    try:
+        record: Any = json.loads(path.read_bytes().decode("utf-8-sig"))
+        detector = record["gptzero"]
+        whole = {key: _detector_score(detector["whole"].get(key)) for key, _ in PERSON_EDIT_STAGES}
+        sections = {
+            str(section): {key: _detector_score(scores.get(key)) for key, _ in PERSON_EDIT_STAGES}
+            for section, scores in detector["sections"].items()
+        }
+        if any(score is None for score in whole.values()):
+            return None
+        if any(score is None for scores in sections.values() for score in scores.values()):
+            return None
+        text_path = root / PERSON_EDIT_TEXT
+        return PersonEdit(
+            base_version_id=str(record["base_version_id"]),
+            sentences_total=int(record["sentences_total"]),
+            sentences_changed=int(record["sentences_changed"]),
+            whole=whole,  # type: ignore[arg-type]
+            sections=sections,  # type: ignore[arg-type]
+            text=text_path.read_bytes().decode("utf-8-sig") if text_path.is_file() else None,
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
 
 
 def category_rates(score: Any) -> dict[str, float]:

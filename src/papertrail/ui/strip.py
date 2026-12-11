@@ -33,12 +33,24 @@ def status_line(item: data.RunSummary, prog: progress.Progress) -> str:
     parts = [status, f"{wording.mode_name(item.mode)} depth"]
     if item.created_at is not None:
         parts.append(f"started {wording.local_time(item.created_at)}")
+    if item.from_cache:  # seconds and $0 would describe the copying, not the writing of the paper
+        parts.append(from_cache_words(item))
+        return " · ".join(parts)
     seconds = item.duration_s if item.duration_s is not None else item.stage_seconds
     if seconds is not None:
         parts.append(f"{wording.duration(seconds)} of work")
     if item.cost_usd is not None:
         parts.append(f"{wording.money(item.cost_usd)} spent")
     return " · ".join(parts)
+
+
+def from_cache_words(item: data.RunSummary) -> str:
+    """How a paper made again from saved model answers is described, with what those answers cost when
+    they were first written (when the paper's folder records it)."""
+    if item.first_cost_usd is None:
+        return "made again from saved model answers"
+    took = f" in {wording.duration(item.first_seconds)} of model time" if item.first_seconds else ""
+    return f"from saved model answers, first written for {wording.money(item.first_cost_usd)}{took}"
 
 
 def hint_for(ref: data.RunRef, prog: progress.Progress) -> progress.Hint:

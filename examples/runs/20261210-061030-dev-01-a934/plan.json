@@ -1,0 +1,307 @@
+{
+  "title": "Forecast accuracy versus tradable Bitcoin edge",
+  "terminology": {
+    "forecasting model based on past price and volume features": "public-data classifier",
+    "logistic regression model used as a benchmark": "logistic regression",
+    "gradient-boosted tree model used as a benchmark": "LightGBM",
+    "binary target of next-day upward or downward movement": "next-day direction",
+    "predicted probability used to decide whether to trade": "decision probability",
+    "region around 0.5 where no position is taken": "no-trade threshold",
+    "rule that takes a long position when an upward move is predicted": "long-only rule",
+    "rule that switches between long and short positions": "long-short rule",
+    "historical cost assumption applied to each trade": "transaction cost",
+    "price impact assumption applied to each trade": "slippage",
+    "aggregate profit over the test period": "cumulative return",
+    "risk-adjusted return metric": "Sharpe ratio",
+    "largest observed peak-to-trough loss": "maximum drawdown",
+    "share of trades made by a strategy": "turnover",
+    "overall correctness of up or down predictions": "directional accuracy",
+    "probability-ranking metric for binary classification": "ROC-AUC",
+    "chronological evaluation split for time series data": "holdout period",
+    "public daily Bitcoin prices and volume": "Bitcoin daily market data",
+    "lagged returns and technical indicators used as predictors": "technical feature set"
+  },
+  "protected_terms": [
+    "Bitcoin",
+    "LightGBM",
+    "LSTM",
+    "ROC-AUC",
+    "MCC",
+    "Sharpe ratio",
+    "Buy&Hold",
+    "MACD",
+    "ADX",
+    "RSI",
+    "EMA",
+    "Google Trends",
+    "XGBoost",
+    "Logistic Regression",
+    "Random Forest",
+    "Time Series Split",
+    "Optuna"
+  ],
+  "sections": {
+    "introduction": {
+      "goal": "Motivate the paper by showing that forecast metrics and trading usefulness are related but distinct evaluation targets.",
+      "claims": [
+        {
+          "id": "introduction-c1",
+          "section": "introduction",
+          "text": "Prior Bitcoin forecasting studies often report directional classification results together with trading backtests, but they usually treat predictive performance and trading performance as a single question.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E03-4",
+            "E03-5",
+            "E04-4",
+            "E08-3"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c2",
+          "section": "introduction",
+          "text": "One prior study links higher-accuracy direction predictions to a long-and-short trading rule and reports extremely large annual returns from that setup.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E03-4",
+            "E03-5"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c3",
+          "section": "introduction",
+          "text": "Another prior study compares machine learning and technical-analysis trading strategies and reports cumulative return improvements over Buy&Hold.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E08-3"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "introduction-c4",
+          "section": "introduction",
+          "text": "We propose to separate forecast quality from tradable edge by evaluating the same next-day Bitcoin direction signals as classification outputs and as trading rules under realistic costs and abstention thresholds.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "related_work": {
+      "goal": "Position the proposed paper against the closest prior Bitcoin direction-forecasting and trading studies.",
+      "claims": [
+        {
+          "id": "related_work-c1",
+          "section": "related_work",
+          "text": "A 2024 study compared several deep learning models and ARIMA on Bitcoin direction prediction, then backtested trading strategies informed by those predictions and reported very high returns when the best direction model was used.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E03-1",
+            "E03-2",
+            "E03-3",
+            "E03-4",
+            "E03-5"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "related_work-c2",
+          "section": "related_work",
+          "text": "Our study differs by testing whether a simple public-data classifier produces a robust economic edge after transaction costs, slippage, and a no-trade region are imposed on the same prediction signal.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "related_work-c3",
+          "section": "related_work",
+          "text": "A 2022 study used random forests and bagging for Bitcoin direction forecasting, found technical indicators to be important features, and connected the results to market inefficiency and broader asset-market interpretation.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E20-1",
+            "E20-2",
+            "E20-3",
+            "E20-4"
+          ],
+          "support_status": "unverified"
+        },
+        {
+          "id": "related_work-c4",
+          "section": "related_work",
+          "text": "We build on that direction-forecasting setup by evaluating whether stronger directional accuracy actually survives conversion into a trading rule with position sizing and abstention rather than only improving classification scores.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "related_work-c5",
+          "section": "related_work",
+          "text": "A 2025 note compared LightGBM and LSTM with EMA crossover and MACD+ADX trading strategies, reporting that LSTM outperformed the other approaches on cumulative return.",
+          "kind": "literature_fact",
+          "evidence_ids": [
+            "E08-1",
+            "E08-3",
+            "E08-4"
+          ],
+          "support_status": "unverified"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "methodology": {
+      "goal": "Describe the forecasting models, signal conversion rules, and evaluation setup.",
+      "claims": [
+        {
+          "id": "methodology-c1",
+          "section": "methodology",
+          "text": "We will train a next-day Bitcoin direction classifier using public daily price and volume data with lagged returns and technical indicators as features.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c2",
+          "section": "methodology",
+          "text": "We will compare a logistic regression model and a LightGBM model as the main forecasting engines for the same feature set.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c3",
+          "section": "methodology",
+          "text": "We will convert predicted probabilities into three trading rules: long-only, long-short, and thresholded no-trade around the decision boundary.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c4",
+          "section": "methodology",
+          "text": "We will evaluate each trading rule under a simple cost model that includes transaction costs and slippage assumptions.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "methodology-c5",
+          "section": "methodology",
+          "text": "We will compute classification metrics and trading metrics on the same test period so that forecast quality and tradable edge can be compared directly.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        350,
+        450
+      ]
+    },
+    "experiments": {
+      "goal": "Specify how the paper will test whether better forecasting actually translates into tradable Bitcoin edge.",
+      "claims": [
+        {
+          "id": "experiments-c1",
+          "section": "experiments",
+          "text": "We will measure directional accuracy, precision, recall, and ROC-AUC for each forecasting model on a chronological holdout period.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c2",
+          "section": "experiments",
+          "text": "We will measure cumulative return, Sharpe ratio, maximum drawdown, and turnover for each trading rule derived from the forecasts.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c3",
+          "section": "experiments",
+          "text": "We will run the same predictions through buy-and-hold, always-long, and random-signal baselines to benchmark both prediction quality and trading performance.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c4",
+          "section": "experiments",
+          "text": "We will compare performance across several abstention thresholds near 0.5 to test whether withholding trades improves risk-adjusted returns after costs.",
+          "kind": "planned_experiment",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c5",
+          "section": "experiments",
+          "text": "We expect at least one model to achieve better classification scores without a commensurate improvement in risk-adjusted trading performance once costs and abstention are applied.",
+          "kind": "hypothesis",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "experiments-c6",
+          "section": "experiments",
+          "text": "We expect the long-short rule to be more sensitive to costs and slippage than the long-only rule, making the thresholded no-trade rule potentially more stable.",
+          "kind": "hypothesis",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        300,
+        400
+      ]
+    },
+    "conclusion": {
+      "goal": "Frame the expected contribution as an evaluation framework that distinguishes predictive accuracy from economic usefulness.",
+      "claims": [
+        {
+          "id": "conclusion-c1",
+          "section": "conclusion",
+          "text": "The paper will conclude by separating forecasting skill from trading usefulness as two distinct evaluation outcomes for Bitcoin direction models.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c2",
+          "section": "conclusion",
+          "text": "The final discussion will summarize whether the same signal remains economically meaningful after realistic frictions and abstention are introduced.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c3",
+          "section": "conclusion",
+          "text": "The paper will also discuss how sensitive the trading conclusions are to cost assumptions, sample period, and position-sizing rule.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        },
+        {
+          "id": "conclusion-c4",
+          "section": "conclusion",
+          "text": "If the signal performs well only in classification terms, the conclusion will emphasize that directional accuracy alone is not enough evidence of a tradable edge.",
+          "kind": "proposal",
+          "evidence_ids": [],
+          "support_status": "not_applicable"
+        }
+      ],
+      "word_budget": [
+        120,
+        180
+      ]
+    }
+  }
+}

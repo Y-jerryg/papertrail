@@ -1,0 +1,235 @@
+{
+  "style": "numeric, in order of first citation; entries built by code from the sources' metadata",
+  "version_id": "O-v2",
+  "references": [
+    {
+      "number": 1,
+      "key": "S04",
+      "entry": "Pavlo Seroyizhko, Zhanel Zhexenova, Muhammad Shafiq, et al. (2022). A Sentiment and Emotion Annotated Dataset for Bitcoin Price Forecasting Based on Reddit Posts. FINNLP. doi:10.18653/v1/2022.finnlp-1.27. https://www.semanticscholar.org/paper/2bef075eff476cdebfb6b5f4f32c644104053037",
+      "title": "A Sentiment and Emotion Annotated Dataset for Bitcoin Price Forecasting Based on Reddit Posts",
+      "authors": [
+        "Pavlo Seroyizhko",
+        "Zhanel Zhexenova",
+        "Muhammad Shafiq",
+        "Fabio Merizzi",
+        "Andrea Galassi",
+        "F. Ruggeri"
+      ],
+      "year": 2022,
+      "venue": "FINNLP",
+      "doi": "10.18653/v1/2022.finnlp-1.27",
+      "arxiv_id": null,
+      "url": "https://www.semanticscholar.org/paper/2bef075eff476cdebfb6b5f4f32c644104053037",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "methodology",
+        "conclusion"
+      ],
+      "citations": 6
+    },
+    {
+      "number": 2,
+      "key": "S05",
+      "entry": "Pratikkumar Prajapati (2020). Predictive analysis of Bitcoin price considering social sentiments. arXiv:2001.10343. https://arxiv.org/abs/2001.10343",
+      "title": "Predictive analysis of Bitcoin price considering social sentiments",
+      "authors": [
+        "Pratikkumar Prajapati"
+      ],
+      "year": 2020,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2001.10343",
+      "url": "https://arxiv.org/abs/2001.10343",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work",
+        "methodology",
+        "conclusion"
+      ],
+      "citations": 7
+    },
+    {
+      "number": 3,
+      "key": "S06",
+      "entry": "Marvin Aron Kennis (2018). Multi-channel discourse as an indicator for Bitcoin price and volume movements. arXiv:1811.03146. https://arxiv.org/abs/1811.03146",
+      "title": "Multi-channel discourse as an indicator for Bitcoin price and volume movements",
+      "authors": [
+        "Marvin Aron Kennis"
+      ],
+      "year": 2018,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "1811.03146",
+      "url": "https://arxiv.org/abs/1811.03146",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work",
+        "methodology",
+        "conclusion"
+      ],
+      "citations": 10
+    },
+    {
+      "number": 4,
+      "key": "S07",
+      "entry": "S M Raju, Ali Mohammad Tarif (2020). Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis. arXiv:2006.14473. https://arxiv.org/abs/2006.14473",
+      "title": "Real-Time Prediction of BITCOIN Price using Machine Learning Techniques and Public Sentiment Analysis",
+      "authors": [
+        "S M Raju",
+        "Ali Mohammad Tarif"
+      ],
+      "year": 2020,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2006.14473",
+      "url": "https://arxiv.org/abs/2006.14473",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction"
+      ],
+      "citations": 1
+    },
+    {
+      "number": 5,
+      "key": "S20",
+      "entry": "Hamid Moradi-Kamali, Mohammad-Hossein Rajabi-Ghozlou, Mahdi Ghazavi, et al. (2025). Market-Derived Financial Sentiment Analysis: Context-Aware Language Models for Crypto Forecasting. arXiv:2502.14897. https://arxiv.org/abs/2502.14897",
+      "title": "Market-Derived Financial Sentiment Analysis: Context-Aware Language Models for Crypto Forecasting",
+      "authors": [
+        "Hamid Moradi-Kamali",
+        "Mohammad-Hossein Rajabi-Ghozlou",
+        "Mahdi Ghazavi",
+        "Ali Soltani",
+        "Amirreza Sattarzadeh",
+        "Reza Entezari-Maleki"
+      ],
+      "year": 2025,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2502.14897",
+      "url": "https://arxiv.org/abs/2502.14897",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "related_work",
+        "conclusion"
+      ],
+      "citations": 7
+    },
+    {
+      "number": 6,
+      "key": "S14",
+      "entry": "Federico D'Amario, Milos Ciganovic (2022). Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach. arXiv:2210.00883. https://arxiv.org/abs/2210.00883",
+      "title": "Forecasting Cryptocurrencies Log-Returns: a LASSO-VAR and Sentiment Approach",
+      "authors": [
+        "Federico D'Amario",
+        "Milos Ciganovic"
+      ],
+      "year": 2022,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2210.00883",
+      "url": "https://arxiv.org/abs/2210.00883",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "conclusion"
+      ],
+      "citations": 2
+    },
+    {
+      "number": 7,
+      "key": "S13",
+      "entry": "Stefano Sossi-Rojas, Gissel Velarde, Damian Zieba (2025). A Machine Learning Approach For Bitcoin Forecasting. arXiv:2504.18206. doi:10.3390/engproc2023039027. https://arxiv.org/abs/2504.18206",
+      "title": "A Machine Learning Approach For Bitcoin Forecasting",
+      "authors": [
+        "Stefano Sossi-Rojas",
+        "Gissel Velarde",
+        "Damian Zieba"
+      ],
+      "year": 2025,
+      "venue": null,
+      "doi": "10.3390/engproc2023039027",
+      "arxiv_id": "2504.18206",
+      "url": "https://arxiv.org/abs/2504.18206",
+      "source_db": "arxiv",
+      "first_cited_in": "introduction",
+      "cited_in": [
+        "introduction",
+        "methodology",
+        "conclusion"
+      ],
+      "citations": 3
+    },
+    {
+      "number": 8,
+      "key": "S01",
+      "entry": "S. Basher, Perry A. Sadorsky (2022). Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility? Machine Learning with Applications. doi:10.1016/j.mlwa.2022.100355. https://www.semanticscholar.org/paper/55a6cbebf797bf556c913ec8b35937ab93519cd1",
+      "title": "Forecasting Bitcoin price direction with random forests: How important are interest rates, inflation, and market volatility?",
+      "authors": [
+        "S. Basher",
+        "Perry A. Sadorsky"
+      ],
+      "year": 2022,
+      "venue": "Machine Learning with Applications",
+      "doi": "10.1016/j.mlwa.2022.100355",
+      "arxiv_id": null,
+      "url": "https://www.semanticscholar.org/paper/55a6cbebf797bf556c913ec8b35937ab93519cd1",
+      "source_db": "semantic_scholar",
+      "first_cited_in": "methodology",
+      "cited_in": [
+        "methodology",
+        "conclusion"
+      ],
+      "citations": 2
+    },
+    {
+      "number": 9,
+      "key": "S08",
+      "entry": "Jakub Michańków, Paweł Sakowski, Robert Ślepaczuk (2023). Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies. arXiv:2309.10546. https://arxiv.org/abs/2309.10546",
+      "title": "Mean Absolute Directional Loss as a New Loss Function for Machine Learning Problems in Algorithmic Investment Strategies",
+      "authors": [
+        "Jakub Michańków",
+        "Paweł Sakowski",
+        "Robert Ślepaczuk"
+      ],
+      "year": 2023,
+      "venue": null,
+      "doi": null,
+      "arxiv_id": "2309.10546",
+      "url": "https://arxiv.org/abs/2309.10546",
+      "source_db": "arxiv",
+      "first_cited_in": "methodology",
+      "cited_in": [
+        "methodology",
+        "conclusion"
+      ],
+      "citations": 2
+    }
+  ],
+  "uncited_sources": [
+    {
+      "key": "S02",
+      "title": "Enhanced Bitcoin Price Direction Forecasting With DQN",
+      "year": 2024
+    },
+    {
+      "key": "S03",
+      "title": "Bitcoin price forecasting with neuro-fuzzy techniques",
+      "year": 2019
+    },
+    {
+      "key": "S16",
+      "title": "Deep Probabilistic Modelling of Price Movements for High-Frequency Trading",
+      "year": 2020
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "I1",
+    "title": "Claim-level support for cited RAG answers",
+    "one_line": "A claim-level entailment score over cited passages will disagree with existing citation-quality measures on a substantial fraction of RAG outputs.",
+    "gap": "The retrieved papers assess citation quality, faithfulness, or support in general, but they do not isolate whether each generated claim is actually entailed by the cited passages at the claim level rather than only whether the citation seems relevant or the answer is globally better. E01-2 E01-3 E02-2 E02-4 E03-2 E03-4",
+    "gap_evidence_ids": [
+      "E01-2",
+      "E01-3",
+      "E02-2",
+      "E02-4",
+      "E03-2",
+      "E03-4"
+    ],
+    "method_sketch": "Use public RAG-style QA datasets with answers that include citations, or create a small benchmark by sampling existing citation-bearing outputs and manually splitting them into atomic claims. For each claim, retrieve the cited passages and run a pairwise support classifier or NLI model to decide whether the passage entails, contradicts, or does not address the claim. Compare this claim-level support score against simpler citation-recall-style scoring and against human labels on a small annotated subset. The procedure differs from the cited work by evaluating support for individual claims inside a response rather than only overall citation faithfulness or answer-level quality.",
+    "planned_evaluation": "Datasets: a public citation-bearing RAG benchmark if available, plus a small manually annotated sample drawn from public QA outputs with citations; use a subset of examples from the cited papers only if their data are public. Baselines: citation recall, FActScore-style support, and any available answer-level citation quality metric. Metrics: precision/recall/F1 for claim-support detection against human annotations, correlation with human judgment, and error analysis on unsupported claims. The claim is supported if the new claim-level score matches human support judgments better than the baselines and surfaces unsupported claims that the baselines miss.",
+    "risks": [
+      "Public datasets with explicit citations may be scarce, forcing a small custom annotation set.",
+      "An NLI model may be too weak or too biased toward lexical overlap, limiting gains over simpler metrics.",
+      "The idea may already be partly covered by existing citation-faithfulness or citation-recall evaluations, leaving only an incremental variant."
+    ],
+    "novelty": {
+      "queries": [
+        "citations evaluation benchmark",
+        "entailment model assessment"
+      ],
+      "closest_prior": [
+        "S02",
+        "S01",
+        "S03"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S02 (VeriCite) uses NLI to verify claims against evidence during a multi-stage RAG/citation pipeline, which strongly overlaps with claim-level entailment checking of cited passages. However, the idea’s novelty is explicitly to *evaluate* claim-level support scores and compare them against citation-recall/faithfulness measures on a substantial fraction of RAG outputs, including an analysis showing disagreement with existing citation-quality metrics—whereas S02 is framed as improving citation quality rather than introducing a benchmarked claim-support scoring evaluation methodology. S01 (citation faithfulness vs correctness) and S03 (regenerate until statements are supported by citations) are also about citation verification at the statement level, but their abstractions emphasize post-rationalization/faithfulness or retrieval-argumentation/regeneration rather than a systematic claim-splitting and claim-level entailment scoring framework for benchmarking and metric comparison.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  {
+    "id": "I2",
+    "title": "Citation support across query languages",
+    "one_line": "Citation support is weaker for low-resource-language queries than for high-resource-language queries, even when the answer appears consistent.",
+    "gap": "The retrieved work discusses multilingual retrieval and citation-language distribution, but it does not directly test whether citations in low-resource languages actually support the generated claims better or worse than citations in high-resource languages. E06-1 E06-4 E06-5",
+    "gap_evidence_ids": [
+      "E06-1",
+      "E06-4",
+      "E06-5"
+    ],
+    "method_sketch": "Build a multilingual evaluation set by taking a subset of the BordIRLines-style territorial dispute questions or another public multilingual QA resource and pairing model answers with their cited documents. For each answer, automatically or manually judge whether the cited passages support the claims, then compare support rates across query language groups and retrieval language settings. Use the same evaluation pipeline across languages so differences come from retrieval/citation behavior rather than annotation format. This differs from the cited work by making citation support the dependent variable instead of response consistency or bias.",
+    "planned_evaluation": "Datasets: BordIRLines if public for evaluation, or a public multilingual QA set with retrieved sources and model answers; annotate a manageable subset of cited passages for support. Baselines: in-language retrieval only, multilingual retrieval, and a language-agnostic citation-support scorer such as NLI over translated or original text. Metrics: support accuracy, unsupported-citation rate, and per-language-group comparison of support scores. The claim is supported if low-resource queries show a statistically lower support rate or higher unsupported-citation rate after controlling for answer length and model.",
+    "risks": [
+      "Cross-lingual entailment tools may be unreliable, making it hard to tell whether failures come from the model or the evaluator.",
+      "The available multilingual data may not include enough citation-bearing outputs for a clean comparison.",
+      "Language effects might mostly reflect retrieval coverage rather than citation reasoning, which would make the result less specific than intended."
+    ],
+    "novelty": {
+      "queries": [
+        "citation support dataset evaluation",
+        "citation support claim verification"
+      ],
+      "closest_prior": [
+        "S06",
+        "S17",
+        "S16"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S06 (BordIRLines) directly studies multilingual RAG on territorial disputes and explicitly notes that response citation linguistic distribution varies more when querying in low-resource languages; it also analyzes the pipeline from retrieval to document contents. However, your idea’s key dependent variable is *citation support strength* (e.g., whether cited passages actually support the answer’s claims) and compares *support rates* across query-language groups using the same citation-support adjudication pipeline, which is not what S06’s abstract foregrounds (it emphasizes robustness/consistency and bias, plus citation distribution variance). S17 and S16 both target citation verification/evaluation quality (supported vs partially/unupported, or related citation evaluation tasks), but they do not indicate the cross-lingual “query language vs retrieval language” evaluation design needed to test weaker support for low-resource-language queries.",
+      "score": 3
+    },
+    "origin": "generated"
+  },
+  {
+    "id": "I3",
+    "title": "Aspect-level citation checking for ambiguous paragraphs",
+    "one_line": "Aspect-level evaluation will reveal unsupported subclaims in RAG paragraphs that paragraph-level citation metrics incorrectly count as supported.",
+    "gap": "The retrieved papers address hallucinations and ambiguous entities, but they do not fully test whether citation support evaluation should operate at the level of aspects or entity-disambiguated subclaims for long, mixed-factual paragraphs. E05-1 E05-2 E05-3 E08-1 E08-2 E08-3",
+    "gap_evidence_ids": [
+      "E05-1",
+      "E05-2",
+      "E05-3",
+      "E08-1",
+      "E08-2",
+      "E08-3"
+    ],
+    "method_sketch": "Take long-form RAG outputs about people, scientific claims, or political claims and decompose them into aspect-level subclaims, using a lightweight annotation scheme inspired by ClaimSpect. For each subclaim, match it to the cited evidence and judge support separately, with special attention to entity ambiguity and mixed factuality within a paragraph. Compare paragraph-level citation metrics against aspect-level support aggregation to see whether paragraph-level scoring overestimates support. This differs from the cited work by combining entity ambiguity with subclaim decomposition rather than evaluating a whole paragraph or a whole claim at once.",
+    "planned_evaluation": "Datasets: public biographies or other long-form factual writing with retrieval-based generation outputs; if needed, create a small annotation set from public RAG responses. Baselines: paragraph-level citation recall, FActScore-style scoring, and D-FActScore where applicable. Metrics: agreement with human support labels at paragraph and subclaim levels, rate of overestimated factuality, and error breakdown for entity ambiguity cases. The claim is supported if aspect-level scoring catches unsupported subclaims that paragraph-level metrics miss and aligns better with human judgments on ambiguous entities.",
+    "risks": [
+      "Subclaim annotation is time-consuming, so the study may stay small.",
+      "The improvement may be attributable to decomposition itself rather than citation checking, making the contribution less focused.",
+      "Existing work on aspect-based factuality or claim decomposition may already cover similar ideas, reducing the gap."
+    ],
+    "novelty": {
+      "queries": [
+        "citation checking aspect data",
+        "aspect evaluation claim support"
+      ],
+      "closest_prior": [
+        "S05",
+        "S08",
+        "S23"
+      ],
+      "status": "related_work_exists",
+      "rationale": "S05 is the closest overlap: it explicitly shows that existing factuality metrics and citation recall can overestimate support when long-form RAG paragraphs contain entity ambiguity, and it proposes an ambiguity-aware evaluation (D-FActScore) that decomposes/handles mixed factuality within a paragraph. S08 (ClaimSpect) overlaps on the core technique of decomposing nuanced claims into aspect/sub-aspect hierarchies for retrieval-augmented generation, but it is framed as constructing aspects and perspectives rather than judging citation support at aspect-level against matched evidence. S23 is about structured representations of atomic claims in dense narratives, but the abstract does not describe citation/evidence support checking or ambiguity-aware citation evaluation.",
+      "score": 3
+    },
+    "origin": "generated"
+  }
+]

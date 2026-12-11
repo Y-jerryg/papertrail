@@ -1,0 +1,64 @@
+{
+  "chain": "O",
+  "strategy": "O",
+  "round": 1,
+  "target": "methodology-p3",
+  "kind": "paragraph",
+  "section": "methodology",
+  "reason_codes": [
+    "no_gain"
+  ],
+  "reasons": [
+    "no_gain: the weighted style score of the methodology section does not fall (1.5 -> 2)"
+  ],
+  "original": "To keep transfer behavior, rather than feature engineering, as the main variable, we will compare the same transfer pipeline against two reference families. The first will be a transaction-only temporal GCN/LSTM baseline that uses temporal message passing and recurrent aggregation on the same transaction features. The second will be a graph encoder baseline that can ingest the graph structure directly but is otherwise matched to the same input representation and train/test splits. Both baselines will be trained and evaluated under the same source-to-target protocol, so that differences in performance can be attributed to the modeling choice and not to data handling.",
+  "candidate": "To keep transfer behavior as the main variable, we will compare the same transfer pipeline against two reference families. Feature engineering will be held constant across them. The first will be a transaction-only temporal GCN/LSTM baseline that uses temporal message passing and recurrent aggregation on the same transaction features. The second will be a graph encoder baseline that can ingest the graph structure directly but is otherwise matched to the same input representation and train/test splits. Both baselines will be trained and evaluated under the same source-to-target protocol, so that differences in performance can be attributed to the modeling choice and not to data handling.",
+  "findings": [
+    {
+      "category": "negative_parallelism",
+      "rule": "negative_parallelism",
+      "weight": 0.5,
+      "paragraph": 2,
+      "sentence": 0,
+      "match": "rather than",
+      "hint": "Keep the content of both halves; change only the sentence pattern, for example into two plain statements.",
+      "source": "wikipedia"
+    }
+  ],
+  "sentence_findings": [],
+  "checks": {
+    "quality_guard": {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "metrics": {
+        "words_before": 103,
+        "words_after": 107,
+        "length_ratio": 1.039,
+        "fk_before": 15.88,
+        "fk_after": 13.93
+      }
+    },
+    "citation_check": [],
+    "unflagged_kept": {
+      "kept": 3,
+      "total": 3,
+      "minimum_share": 0.5
+    },
+    "style": {
+      "section_weighted_before": 1.5,
+      "section_weighted_after": 2.0
+    }
+  },
+  "soft_flags": [],
+  "audit": null,
+  "style_before": 1.5,
+  "style_after": 2.0,
+  "call": {
+    "prompt": "revise_targeted_block@v1",
+    "model": "openai:gpt-5.4-mini",
+    "cache_key": "9dfa7bded9c05f33b8422f9cd6cade65368be8d49328cf2a1505452b13ceb4dd",
+    "cache_hit": true,
+    "cost_usd": 0.0
+  }
+}
