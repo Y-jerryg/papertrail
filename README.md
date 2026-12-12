@@ -22,7 +22,7 @@ Built for the NTU SC6117 Capstone, Track 5 ("Research Paper Writing — That Doe
 | Internet access | writing a new paper | the model API, Semantic Scholar and arXiv |
 | OpenAI API key (`OPENAI_API_KEY`) | writing a new paper | not needed to open or replay the four example papers |
 | Semantic Scholar API key (`S2_API_KEY`) | optional | without it Semantic Scholar often answers HTTP 429, and PaperTrail searches arXiv instead |
-| GPTZero API key (`GPTZERO_API_KEY`) | optional | automatic detector scans; without it, you type GPTZero's numbers into the app by hand |
+| GPTZero API key (`GPTZERO_API_KEY`) | optional | API scans from the command line (`papertrail scan api`); without it, you scan in GPTZero yourself and type the numbers into the app |
 
 Cost: each of the four example papers cost $0.10 to $0.13 in model fees and 164 to 182 seconds of model time
 when it was first written at full depth. The budget caps in `.env` stop a paper before it spends more than you
@@ -95,8 +95,9 @@ With a key, write a new paper:
    revision round changed and why each edit was kept or rejected, and use **Edit it yourself** for the last
    pass. That page shows where the checker found AI-style writing, and your edit goes through the same checks
    as the automatic ones.
-4. **Evaluation**: GPTZero's scores for the first draft and the revision. Scan a text yourself (paste it into
-   GPTZero and type in the three numbers) or use the API.
+4. **Evaluation**: GPTZero's scores for the first draft and the revision. On this page you scan a text yourself:
+   paste it into GPTZero, type in the three numbers and add the screenshot. Scores through the GPTZero API come
+   from the command line (`papertrail scan api`, below).
 5. **History & export**: download `final.md`, or `final_numbered.md` with numbered references.
 
 If a step fails, the page names the step and the reason and offers **Resume this paper**: finished steps are
