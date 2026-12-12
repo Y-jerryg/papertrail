@@ -28,9 +28,6 @@ build-backend = "uv_build"
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-# reference/ holds the kit's frozen, verified reference implementations; they are ported into
-# src/papertrail/ unchanged in behaviour and the folder is deleted after step 09 (see DECISIONS D-020).
-extend-exclude = ["reference"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]

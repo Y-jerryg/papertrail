@@ -1,177 +1,164 @@
 # PaperTrail
 
-PaperTrail is a research-paper drafting agent built for the NTU SC6117 Capstone (Track 5).
+PaperTrail turns a research area into a six-section research proposal (Abstract, Introduction, Related Work,
+Methodology, Experiments, Conclusion) that rests on real papers. It retrieves papers from Semantic Scholar and
+arXiv, keeps only the evidence quotes that code finds word for word in their abstracts, proposes ideas and checks
+each one for novelty, writes the draft, and checks every citation and number against the sources. It then
+revises the wording to remove AI-style patterns; a revision is kept only if the numbers, citations and meaning
+survive it.
 
-- **First half, the idea must be real:** it searches Semantic Scholar and arXiv for real papers, extracts
-  evidence quotes that code checks against the retrieved abstracts, proposes and novelty-checks an idea,
-  and writes a six-section draft (Abstract, Introduction, Related Work, Methodology, Experiments,
-  Conclusion) whose citations all point to retrieved papers.
-- **Second half, it should not read like an LLM:** a write → score → revise loop lowers the density of
-  AI-style patterns while guards make sure numbers, citations and claims survive every revision. The
-  default style rules (rule set v2) are the course's six symptoms plus nine rules taken literally from
-  Wikipedia's "Signs of AI writing" list and four extra rules; "instead of" is added to Wikipedia's
-  "not X but Y" list because the writer used it to dodge "rather than". Rule set v1 (the six symptoms
-  only) stays available with `--lint-rules v1`.
-  Two strategies are available: **O** (targeted revision loop) and **H** (humanizer rewrite agent).
-  GPTZero scores before and after revision are recorded with the exact text they belong to.
+Everything runs on your own machine, as a web app (Streamlit) and as a command-line tool. Each paper is saved
+with its sources, quotes, versions and edit decisions, so it can be opened, replayed and exported later.
+PaperTrail writes a study plan; it does not run the experiments it proposes.
 
-> Status: MVP built (build steps 01–13, 09B–09D); the held-out evaluation and the deliverables
-> (steps 14–17) are not done yet. Sections marked *(planned)* do not work yet.
->
-> Dev-set results (4 tasks, style rule set v2, [`eval/results/dev/report.md`](eval/results/dev/report.md)):
-> the style density D (lower is better) falls from 10.30 on the first drafts to 5.05 with strategy O and
-> 5.73 with R (means); H gives 9.76 and the generic rewrite G 10.12. GPTZero rates every scanned text
-> 100% AI: the first drafts, the O, H and R final versions and the plain baseline of two tasks (10 full
-> texts) and the 12 sections of one task's first draft and O version.
->
-> **Team members:** start with [`docs/README.md`](docs/README.md) (in Chinese). It points to the three documents you need.
+Built for the NTU SC6117 Capstone, Track 5 ("Research Paper Writing — That Doesn't Read Like a Robot").
 
-## Quickstart
+## Requirements
 
-Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you).
+| What | Needed for | Notes |
+| --- | --- | --- |
+| Windows, macOS or Linux | everything | GitHub Actions tests every push on Ubuntu and Windows |
+| [uv](https://docs.astral.sh/uv/) | installing and running | uv installs Python 3.12 by itself |
+| Internet access | writing a new paper | the model API, Semantic Scholar and arXiv |
+| OpenAI API key (`OPENAI_API_KEY`) | writing a new paper | not needed to open or replay the four example papers |
+| Semantic Scholar API key (`S2_API_KEY`) | optional | without it Semantic Scholar often answers HTTP 429, and PaperTrail searches arXiv instead |
+| GPTZero API key (`GPTZERO_API_KEY`) | optional | automatic detector scans; without it, you type GPTZero's numbers into the app by hand |
 
-```powershell
+Cost: each of the four example papers cost $0.10 to $0.13 in model fees and 164 to 182 seconds of model time
+when it was first written at full depth. The budget caps in `.env` stop a paper before it spends more than you
+allow.
+
+## Install from a clean checkout
+
+```bash
+git clone https://github.com/Y-jerryg/papertrail.git
+cd papertrail
 uv sync
-Copy-Item .env.example .env      # then put your own OPENAI_API_KEY into .env
-uv run papertrail doctor          # checks Python, packages, folders and which keys are set
-uv run papertrail run --brief eval/tasks/dev/DEV-01.yaml --mode quick --auto
-uv run streamlit run app.py       # web UI (see "Web UI" below)
 ```
 
-`doctor` never prints key values; it only says whether each key is set.
+Create your settings file from the template, then put your own key into it:
 
-## Running the pipeline
-
-One command runs the whole pipeline (a LangGraph state graph, `src/papertrail/graph.py`; the diagram is
-`docs/architecture.mmd`): intake → scout → read → ideate → pick_idea → plan → draft → verify → revision loop
-(strategy O or H) → finalize.
-
-```powershell
-# quick mode: 4-5 sources, 1 revision round; full mode: 6-12 sources, 2 rounds (strategy O)
-uv run papertrail run --brief eval/tasks/dev/DEV-01.yaml --mode quick --auto
-uv run papertrail run --brief eval/tasks/dev/DEV-02.yaml --mode full --auto --strategy H
-uv run papertrail resume --run-id <run_id>    # continue a stopped or failed run; finished steps are reused
-uv run papertrail budget                      # what was spent so far
+```bash
+# Windows PowerShell
+Copy-Item .env.example .env
+# macOS or Linux
+cp .env.example .env
 ```
 
-| Option | Meaning |
-|---|---|
-| `--brief <file>` | a task file (`eval/tasks/dev/*.yaml`, format in `eval/tasks/BRIEF_TEMPLATE.yaml`) |
-| `--mode quick\|full` | quick: 4–5 sources, 1 revision round, target ≤ 4 min and ≤ $0.35; full: 6–12 sources, 2 rounds, target ≤ 10 min and ≤ $0.60 |
-| `--strategy O\|H` | revision loop: O = targeted edits of the linter's findings, H = humanizer rewrite agent (default: `PAPERTRAIL_STYLE_STRATEGY`, else O) |
-| `--auto` | the --auto rule picks the idea (highest novelty score, never one judged "likely already done"). Without it the terminal asks, but only when it is interactive; otherwise the rule decides, so the command never hangs |
-| `--run-id <id>` | continue an existing run made from the same brief and mode instead of starting a new one |
-| `--max-rounds N` | at most N revision rounds (O: 1–5, H: 1–2) |
+Check the setup:
 
-While it runs, the command prints one line when a step starts and one when it ends (time, cost, model calls,
-cache hits, or "reused"). At the end it prints the per-step table, the totals, where the final draft is, why
-the revision loop stopped, and the measured time and cost against the mode's targets. Exit codes: 0 done,
-1 a step failed (the message names the step, the reason and the exact `resume` command), 2 unusable input or
-no choice given, 130 stopped with Ctrl+C.
+```bash
+uv run papertrail doctor            # Python, packages, folders and which keys are set
+uv run papertrail doctor --online   # also checks that OpenAI, Semantic Scholar and arXiv answer
+```
 
-Everything a run produces stays in `runs/<run_id>/`: `events.jsonl` (one English sentence per event, the
-basis of the UI and of replay), `calls.jsonl` (every model call with its cost), `manifest.json` (stage table),
-`pipeline.json` (settings and attempts), the stage files (`sources.json`, `evidence.json`, `ideas.json`,
-`idea.json`, `plan.json`, `draft.md`, `versions/v0.md`, `chains/<O|H>/…`) and the final outputs:
+`doctor` never prints a key; it only says whether each key is set. `.env` is git-ignored: never commit it.
 
-- `final.md`: the paper with the archive's citation markers `[@S01]` and the reference list;
-- `final_numbered.md`: the same paper with numbered citations `[1]` in order of first appearance;
-- `references.json`: the references, built by code from the retrieved metadata (no model involved);
-- `report.json`: final version, chain, strategy, stop reason, per-step time and cost, totals, targets.
+## Configure keys and models (.env)
 
-The stages can also be run one by one: `papertrail scout`, `ideate`, `draft`, `revise`, `scan` (see
-`uv run papertrail --help`).
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | empty | key for the model API; required to write papers |
+| `PAPERTRAIL_WRITER_MODEL` | `openai:gpt-5.4-mini` | writes the drafts and the revisions |
+| `PAPERTRAIL_AGENT_MODEL` | `openai:gpt-5.4-mini` | runs the tool-calling agents (paper search, humanizer agent) |
+| `PAPERTRAIL_JUDGE_MODEL` | `openai:gpt-5.4-nano` | judges citation support and meaning in the audits |
+| `PAPERTRAIL_STYLE_STRATEGY` | `O` | default revision method: `O` targeted edits, `H` humanizer agent, `R` full rewrite |
+| `PAPERTRAIL_RUN_BUDGET_USD` | `0.60` | spending cap per paper |
+| `PAPERTRAIL_TOTAL_BUDGET_USD` | `10.00` | spending cap over all papers |
+| `S2_API_KEY` | empty | Semantic Scholar key (optional) |
+| `GPTZERO_API_KEY` | empty | GPTZero key (optional) |
+| `PAPERTRAIL_CONTACT` | empty | contact shown in the User-Agent of literature requests, e.g. your email |
+| `PAPERTRAIL_AI_STATEMENT` | `0` | `1` appends an AI-use statement to exported drafts |
+| `APP_PASSCODE` | empty | passcode the web app asks for; set it before other machines can reach the app |
 
-## Web UI
+Models are written as `provider:model`. Every model you name needs a price entry in `config/prices.yaml`,
+because the budget caps are computed from it; `doctor` reports a missing entry.
 
-```powershell
+## Run the app and make a first paper
+
+```bash
 uv run streamlit run app.py      # then open http://localhost:8501 (another port: add --server.port 8502)
 ```
 
-The sidebar shows the name, then the paper that every page shows, then the four pages; the paper's ID is
-also in the page address, so a refresh keeps it. With a paper selected, every page starts with the same
-five-step strip (Brief, Papers & idea, First draft, Revision, Evaluation & export: each step done, in
-progress, waiting for you, not started or failed), drawn as stations on a line, and one highlighted
-sentence that says what comes next. Four pages:
+Without a key, open a finished paper first. The banner at the top offers **Replay an example paper**, or go to
+**History & export** and press **Replay** on a paper's row. The four example papers (DEV-01 to DEV-04) come with
+the repository; DEV-01, "Forecast accuracy versus tradable Bitcoin edge", is the paper we demonstrated. A replay
+calls no model and costs nothing.
 
-- **Start**: without a paper, a picture of the five steps, **Open an example paper** (a finished example in
-  one click) and the form (three example buttons fill it): research area, an optional idea of
-  your own, the depth (quick or full, with what past papers of that depth took), how the draft is revised
-  (targeted edits, humanizer agent or full rewrite) and whether PaperTrail or you pick the idea; then
-  **Start drafting**. With a paper selected: its stages with their times while it is written, the idea cards
-  with a **Use this idea** button when the paper waits for you, and the papers it rests on.
-- **Draft & Revise**: a summary card, then four tabs. *Read & check sources*: the six sections of any version,
-  citations as numbered links, and a **Show evidence** button per cited sentence (source, quote, whether the
-  source supports it). *What changed*: the AI-style score per round and why each revision stopped, then
-  versions side by side or inline with the kept and rejected edits and why. *AI-style score*: the six kinds
-  of AI-style writing before and after. *Edit it yourself*: a hand edit of one paragraph through the same
-  checks.
-- **Evaluation**: GPTZero's AI probability of the whole paper before and after, the sections as bars with
-  their word counts, and the scan wizard (one text at a time: copy the text, paste it into GPTZero by hand,
-  type the three numbers, drop the screenshot); the baseline and reader-study results when they exist.
-- **History & export**: every paper with its date, status, revision method, cost and time, with **Open**,
-  **Replay** and **Download** on each row; downloads (`final.md`, `final_numbered.md`, any version) and the
-  cost by step for the selected paper.
+With a key, write a new paper:
 
-A paper started in the browser is the same pipeline as `papertrail run` (same archive, same costs; one paper
-at a time per app). It keeps being written when you switch pages or refresh; the Start page follows it again.
-Stopping the app (Ctrl+C in its terminal) stops the paper too; resume it later.
-When a step fails, the page says which step, why and what to do next, and offers **Resume this paper**: the
-paper goes on from where it stopped and every finished step is reused from the archive, so nothing is paid
-twice (the same as `papertrail resume`).
+1. **Start**: type a research area or press an example button, add your own idea if you have one, choose the
+   depth (quick: 4 to 5 sources and 1 revision round; full: 6 to 12 sources and 2 rounds) and who picks the
+   idea, then press **Start drafting**.
+2. When the paper waits for you, read the idea cards and press **Use this idea** on one, or let PaperTrail pick.
+3. **Draft & Revise**: open **Show evidence** on any cited sentence to see its source and quote, see what each
+   revision round changed and why each edit was kept or rejected, and use **Edit it yourself** for the last
+   pass. That page shows where the checker found AI-style writing, and your edit goes through the same checks
+   as the automatic ones.
+4. **Evaluation**: GPTZero's scores for the first draft and the revision. Scan a text yourself (paste it into
+   GPTZero and type in the three numbers) or use the API.
+5. **History & export**: download `final.md`, or `final_numbered.md` with numbered references.
 
-### Without an API key: replay
+If a step fails, the page names the step and the reason and offers **Resume this paper**: finished steps are
+reused, so nothing is paid twice. Stopping the app stops the paper; resume it later.
 
-Without `OPENAI_API_KEY` the app says so at the top, switches the buttons that write a paper off and offers
-**Replay an example paper**; everything archived still works. `examples/runs/` holds four complete runs that
-come with the repository: the four papers of the evaluation (DEV-01 to DEV-04), full mode, targeted edits
-(strategy O) under style rule set v2. `20261210-061030-dev-01-a934` is the Bitcoin paper of the demo,
-"Forecast accuracy versus tradable Bitcoin edge". Each was rebuilt from the caches without a model call, and
-its first and final drafts are byte for byte those of the evaluation (`REBUILD_NOTE.md` in a run folder
-says how). They are read-only in the app. On
-**History & export**, press **Replay** on a paper's row (or pick one under **Replay a paper** and press
-**Replay this paper**): its steps come back in their original order, at their original pace (long pauses
-shortened) or faster, read from the run folder alone. A replay calls no model and costs nothing.
+The command line runs the same pipeline:
 
-### Look
+```bash
+uv run papertrail run --brief eval/tasks/dev/DEV-01.yaml --mode full --auto
+uv run papertrail resume --run-id <run_id>
+uv run papertrail budget
+uv run papertrail scan api --run-id <run_id>     # GPTZero scores through the API (needs GPTZERO_API_KEY)
+```
 
-Colours, fonts and the hidden developer toolbar are set in `.streamlit/config.toml`; the stylesheet is
-`src/papertrail/ui/theme.py` (presentation only). The fonts are served by the app itself from
-`static/fonts/`, so the interface looks the same on every machine and needs no network for them.
+Each paper is saved in `runs/<run_id>/`: `final.md` (citation markers and reference list), `final_numbered.md`
+(numbered citations), `references.json` (built by code from the retrieved metadata), `report.json` (stop reason,
+time and cost of each step) and `events.jsonl` (the record that replay reads).
 
-### Passcode
+## Run the tests
 
-Set `APP_PASSCODE` in `.env` and the app asks for it before showing anything (needed whenever the app can be
-reached from other machines). The passcode is never displayed.
+```bash
+uv run pytest -q          # offline test suite: no network, no keys, no API cost
+uv run ruff check .       # lint
+```
 
-## Repository map
+`uv run pytest -m live` runs the few tests that need network access or real keys. GitHub Actions runs the lint
+and the offline tests on Ubuntu and Windows for every push (`.github/workflows/ci.yml`).
+
+## Repository layout
 
 | Path | What it holds |
-|---|---|
-| `src/papertrail/` | the package: config, schemas, run store, LLM gateway, tools, nodes, graph, CLI, UI |
-| `tests/` | offline tests (no network, no keys, no API cost); `pytest -m live` runs the networked ones |
-| `reference/` | verified reference implementations and golden tests that the package ports |
-| `docs/` | spec, build steps, development log, decisions, blockers |
-| `eval/` | development and held-out tasks, evaluation protocol, failure log |
-| `examples/runs/` | four complete example runs, DEV-01 to DEV-04 (read-only in the UI, replayable without a key) |
-| `.streamlit/`, `static/fonts/` | the web interface's theme and its fonts (see `static/fonts/README.md`) |
-| `runs/`, `cache/`, `ledger/` | run archives, HTTP/LLM caches and the cost ledger (all git-ignored) |
+| --- | --- |
+| `app.py` | entry point of the web app |
+| `src/papertrail/` | the package: pipeline graph (`graph.py`), stages (`nodes/`), tools (`tools/`), agents (`agents/`), prompts (`prompts/`), web app (`ui/`), command line (`cli.py`) |
+| `tests/` | offline tests and their fixtures |
+| `examples/runs/` | the four example papers, replayable without a key |
+| `eval/tasks/dev/` | the four example briefs (DEV-01 to DEV-04) behind the Start page's example buttons |
+| `eval/human_refs/` | paragraphs from published papers (CC BY), used as writing examples by the full rewrite and for GPTZero reference scans |
+| `config/prices.yaml` | model prices used by the budget caps |
+| `docs/architecture.mmd` | the pipeline diagram, generated from the graph |
+| `.streamlit/`, `static/fonts/` | the web app's theme and its fonts (SIL Open Font License) |
+| `runs/`, `cache/`, `ledger/` | your papers, cached answers and the cost ledger; created at run time and git-ignored |
 
-## Development
+## Costs, caching and troubleshooting
 
-```powershell
-uv run pytest -q          # offline test suite
-uv run ruff check .       # lint
-uv run ruff format .      # format
-```
+- **Spending caps.** Every model call goes through one gateway that checks the per-paper and total caps before
+  it calls, and writes each call's cost to the ledger. `uv run papertrail budget` shows what was spent.
+- **Cache.** Model answers and literature results are cached on disk in `cache/`. Running the same brief again
+  reuses them and costs nothing; such a paper shows "from the cache", with the cost and time of its first
+  writing.
+- **Semantic Scholar answers HTTP 429.** It rate-limits requests without a key. Set `S2_API_KEY`, or let
+  PaperTrail continue with arXiv, which it does by itself.
+- **A step failed.** The page and the command line name the step and the reason; press **Resume this paper** or
+  run `uv run papertrail resume --run-id <run_id>`.
+- **Port 8501 is busy.** Start the app with `--server.port 8502`.
+- **The app should be reachable from other machines.** Set `APP_PASSCODE` in `.env` first.
 
 ## Acknowledgements
 
-Strategy H uses the writing guidance of [humanizer](https://github.com/blader/humanizer) by Siqi Chen
-(blader), MIT licence. Its `SKILL.md` and `LICENSE` are kept unmodified in
-`src/papertrail/prompts/third_party/humanizer/`, pinned to upstream commit
-`a32f24407364c74c812b43c15926d638bee1e072` (main on 2026-11-19) and downloaded on 2026-12-04; the code checks
-their SHA-256 before every use (`docs/DECISIONS.md` D-065).
+The humanizer agent uses the writing guidance of [humanizer](https://github.com/blader/humanizer) by Siqi Chen
+(MIT licence), kept unmodified in `src/papertrail/prompts/third_party/humanizer/`, pinned to upstream commit
+`a32f24407364c74c812b43c15926d638bee1e072`; the code checks its SHA-256 before every use.
 
-The web interface uses IBM Plex Sans, IBM Plex Mono (IBM Corp.) and Literata (The Literata Project Authors),
-all under the SIL Open Font License 1.1; the files and licence texts are in `static/fonts/`.
+The web interface uses IBM Plex Sans, IBM Plex Mono (IBM Corp.) and Literata (The Literata Project Authors), all
+under the SIL Open Font License 1.1; the files and licence texts are in `static/fonts/`.
